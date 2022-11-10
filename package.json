@@ -1,5 +1,5 @@
 {
-  "name": "wallet-app",
+  "name": "aurora-pass-app",
   "version": "1.0.0",
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
@@ -9,13 +9,31 @@
     "web": "expo start --web"
   },
   "dependencies": {
+    "@ethersproject/shims": "^5.7.0",
+    "@react-native-async-storage/async-storage": "^1.17.10",
+    "@react-navigation/native": "^6.0.13",
+    "@react-navigation/native-stack": "^6.9.1",
+    "@types/react": "~18.0.0",
+    "@types/react-native": "~0.69.1",
+    "@walletconnect/react-native-compat": "^2.1.0",
+    "@walletconnect/sign-client": "^2.1.0",
+    "ethers": "^5.7.2",
     "expo": "~46.0.16",
+    "expo-barcode-scanner": "^11.4.0",
+    "expo-clipboard": "~3.1.0",
+    "expo-secure-store": "^11.3.0",
     "expo-status-bar": "~1.4.0",
     "react": "18.0.0",
-    "react-native": "0.69.6"
+    "react-native": "0.69.6",
+    "react-native-dotenv": "^3.3.1",
+    "react-native-get-random-values": "^1.8.0",
+    "react-native-safe-area-context": "4.3.1",
+    "react-native-screens": "~3.15.0",
+    "typescript": "^4.6.3"
   },
   "devDependencies": {
-    "@babel/core": "^7.12.9"
+    "@babel/core": "^7.12.9",
+    "@walletconnect/types": "^2.1.0"
   },
   "private": true
 }
