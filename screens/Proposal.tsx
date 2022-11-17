@@ -1,16 +1,16 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../App"
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native"
-import useEvents from "../hooks/useEvents"
 import useClient from "../hooks/useClient"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
+import { navigate } from "../utils/RootNavigation"
 
 type Props = NativeStackScreenProps<RootStackParamList, "Proposal">
 
-const Proposal = ({ navigation }: Props) => {
-  const { proposal, resetProposal } = useEvents()
+const Proposal = ({ route }: Props) => {
   const { client, wallet, updatePairings } = useClient()
+  const { proposal } = route.params
 
   const onApprove = async () => {
     if (!proposal || !client || !wallet) return
@@ -42,12 +42,12 @@ const Proposal = ({ navigation }: Props) => {
 
       await acknowledged()
 
-      resetProposal()
       updatePairings()
-      navigation.navigate("Wallet")
+      navigate("Wallet")
     } catch (error) {
+      alert(error)
       console.log(error)
-      resetProposal()
+      navigate("WalletConnect")
     }
   }
 
@@ -61,8 +61,8 @@ const Proposal = ({ navigation }: Props) => {
         reason: getSdkError("USER_REJECTED_METHODS"),
       })
 
-      resetProposal()
-      navigation.navigate("WalletConnect")
+      // resetProposal()
+      navigate("WalletConnect")
     } catch (error) {
       console.log(error)
     }

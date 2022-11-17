@@ -1,26 +1,14 @@
-import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { RootStackParamList } from "../App"
 import { useState, useEffect } from "react"
 import { Text, View, StyleSheet } from "react-native"
 import * as Clipboard from "expo-clipboard"
 import { BarCodeScanner } from "expo-barcode-scanner"
 import useClient from "../hooks/useClient"
-import useEvents from "../hooks/useEvents"
 import Button from "../components/Button"
 
-type Props = NativeStackScreenProps<RootStackParamList, "WalletConnect">
-
-const WalletConnect = ({ navigation }: Props) => {
-  const { proposal } = useEvents()
+const WalletConnect = () => {
   const [hasPermission, setHasPermission] = useState<null | boolean>(null)
   const [scanned, setScanned] = useState(false)
-  const { wallet, client } = useClient()
-
-  useEffect(() => {
-    if (proposal) {
-      navigation.navigate("Proposal")
-    }
-  }, [client, proposal, wallet])
+  const { client } = useClient()
 
   useEffect(() => {
     ;(async () => {

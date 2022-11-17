@@ -1,5 +1,3 @@
-import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { RootStackParamList } from "../App"
 import {
   StyleSheet,
   View,
@@ -11,10 +9,9 @@ import useClient from "../hooks/useClient"
 import TextWithLabel from "../components/TextWithLabel"
 import Spacer from "../components/Spacer"
 import Button from "../components/Button"
+import { navigate } from "../utils/RootNavigation"
 
-type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
-
-const Wallet = ({ navigation }: Props) => {
+const Wallet = () => {
   const { wallet, createWallet, deleteWallet, pairings, deletePairing } =
     useClient()
 
@@ -37,7 +34,7 @@ const Wallet = ({ navigation }: Props) => {
               width: "100%",
             }}
           >
-            <Button onPress={() => navigation.navigate("WalletConnect")}>
+            <Button onPress={() => navigate("WalletConnect")}>
               WalletConnect
             </Button>
             <Spacer />
