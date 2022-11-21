@@ -20,7 +20,6 @@ export const useEventsManager = () => {
     switch (request.method) {
       case "eth_sign":
       case "personal_sign":
-        console.log("this runs")
         navigate("Request", { requestEvent, requestSession })
     }
   }
