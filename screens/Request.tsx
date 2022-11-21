@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../App"
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native"
-import useClient from "../hooks/useClient"
+import { useClient } from "../hooks/useClient"
 import { navigate } from "../utils/RootNavigation"
 import { getSignParamsMessage } from "../utils/helpers"
 import {

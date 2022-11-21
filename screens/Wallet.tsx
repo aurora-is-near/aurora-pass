@@ -5,15 +5,15 @@ import {
   TouchableOpacity,
   ScrollView,
 } from "react-native"
-import useClient from "../hooks/useClient"
 import TextWithLabel from "../components/TextWithLabel"
 import Spacer from "../components/Spacer"
 import Button from "../components/Button"
 import { navigate } from "../utils/RootNavigation"
+import useWalletConnect from "../hooks/useWalletConnect"
 
 const Wallet = () => {
   const { wallet, createWallet, deleteWallet, pairings, deletePairing } =
-    useClient()
+    useWalletConnect()
 
   return (
     <View style={styles.container}>

@@ -1,15 +1,17 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../App"
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native"
-import useClient from "../hooks/useClient"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
 import { navigate } from "../utils/RootNavigation"
+import useWalletConnect from "../hooks/useWalletConnect"
+import { useClient } from "../hooks/useClient"
 
 type Props = NativeStackScreenProps<RootStackParamList, "Proposal">
 
 const Proposal = ({ route }: Props) => {
-  const { client, wallet, updatePairings } = useClient()
+  const { client } = useClient()
+  const { wallet, updatePairings } = useWalletConnect()
   const { proposal } = route.params
 
   const onApprove = async () => {

@@ -1,11 +1,9 @@
 import { useEffect } from "react"
 import { SignClientTypes } from "@walletconnect/types"
-import useClient from "./useClient"
 import { navigate } from "../utils/RootNavigation"
+import SignClient from "@walletconnect/sign-client"
 
-export const useEventsManager = () => {
-  const { client } = useClient()
-
+export const useEventsManager = (client?: SignClient) => {
   const onSessionProposal = (
     proposal: SignClientTypes.EventArguments["session_proposal"]
   ) => navigate("Proposal", { proposal })

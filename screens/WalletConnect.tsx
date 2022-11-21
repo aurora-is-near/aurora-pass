@@ -2,8 +2,8 @@ import { useState, useEffect } from "react"
 import { Text, View, StyleSheet } from "react-native"
 import * as Clipboard from "expo-clipboard"
 import { BarCodeScanner } from "expo-barcode-scanner"
-import useClient from "../hooks/useClient"
 import Button from "../components/Button"
+import { useClient } from "../hooks/useClient"
 
 const WalletConnect = () => {
   const [hasPermission, setHasPermission] = useState<null | boolean>(null)
