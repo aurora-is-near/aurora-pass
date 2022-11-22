@@ -1,18 +1,18 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../App"
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native"
-import { useClient } from "../hooks/useClient"
 import { navigate } from "../utils/RootNavigation"
 import { getSignParamsMessage } from "../utils/helpers"
 import {
   approveEIP155Request,
   rejectEIP155Request,
 } from "../utils/EIP155RequestHelperUtil"
+import useWalletConnect from "../hooks/useWalletConnect"
 
 type Props = NativeStackScreenProps<RootStackParamList, "Request">
 
 const Request = ({ route }: Props) => {
-  const { client } = useClient()
+  const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
 
   // Ensure request and wallet are defined
