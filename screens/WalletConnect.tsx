@@ -4,6 +4,7 @@ import * as Clipboard from "expo-clipboard"
 import { BarCodeScanner } from "expo-barcode-scanner"
 import Button from "../components/Button"
 import useWalletConnect from "../hooks/useWalletConnect"
+import isValidUri from "../utils/isValidUri"
 
 const WalletConnect = () => {
   const [hasPermission, setHasPermission] = useState<null | boolean>(null)
@@ -19,6 +20,7 @@ const WalletConnect = () => {
 
   const onSuccess = async ({ data }: { data: string }) => {
     if (!client) return
+    if (!isValidUri(data)) return alert("Invalid URI.")
 
     try {
       setScanned(true)
@@ -33,6 +35,7 @@ const WalletConnect = () => {
 
     try {
       const uri = await Clipboard.getStringAsync()
+      if (!isValidUri(uri)) return alert("Invalid URI.")
       await client.core.pairing.pair({ uri })
     } catch (error: unknown) {
       alert(error)
