@@ -18,13 +18,18 @@ const WalletConnect = () => {
     })()
   }, [])
 
+  const pair = async (uri: string) => {
+    if (!client) return
+    if (!isValidUri(uri)) return alert("Invalid URI.")
+    await client.core.pairing.pair({ uri })
+  }
+
   const onSuccess = async ({ data }: { data: string }) => {
     if (!client) return
-    if (!isValidUri(data)) return alert("Invalid URI.")
 
     try {
       setScanned(true)
-      await client.core.pairing.pair({ uri: data })
+      await pair(data)
     } catch (error: unknown) {
       alert(error)
     }
@@ -35,8 +40,7 @@ const WalletConnect = () => {
 
     try {
       const uri = await Clipboard.getStringAsync()
-      if (!isValidUri(uri)) return alert("Invalid URI.")
-      await client.core.pairing.pair({ uri })
+      await pair(uri)
     } catch (error: unknown) {
       alert(error)
     }

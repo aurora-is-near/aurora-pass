@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { RootStackParamList } from "../App"
+import { RootStackParamList } from "../components/Screens"
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"

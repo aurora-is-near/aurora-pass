@@ -1,24 +1,26 @@
 import * as LocalAuthentication from "expo-local-authentication"
 import { StyleSheet, Text, View } from "react-native"
+import { useEffect } from "react"
 import { useAuth } from "../hooks/useAuth"
-import Button from "./Button"
 
-const Welcome = () => {
+const Login = () => {
   const { setAuthenticated } = useAuth()
 
-  const authenticate = async () => {
-    const { success } = await LocalAuthentication.authenticateAsync()
-    setAuthenticated(success)
-  }
+  useEffect(() => {
+    ;(async () => {
+      const { success } = await LocalAuthentication.authenticateAsync()
+      if (success) setAuthenticated(true)
+    })()
+  }, [])
 
   return (
     <View style={styles.container}>
-      <Button onPress={authenticate}>Open Aurora Pass</Button>
+      <Text>Authentication</Text>
     </View>
   )
 }
 
-export default Welcome
+export default Login
 
 const styles = StyleSheet.create({
   container: {

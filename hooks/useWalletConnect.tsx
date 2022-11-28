@@ -5,8 +5,7 @@ import {
   useContext,
   ReactNode,
 } from "react"
-import { ethers } from "ethers"
-import { getItemAsync, setItemAsync } from "expo-secure-store"
+import { getItemAsync } from "expo-secure-store"
 import { getSdkError } from "@walletconnect/utils"
 import {
   PairingTypes,
@@ -27,13 +26,12 @@ type WalletState = Wallet | null | undefined
 type ClientState = SignClient | undefined
 
 type UseWalletConnectContextType = {
-  createWallet: () => void
-  deleteWallet: () => void
   pairings: PairingTypes.Struct[]
   sessions: SessionTypes.Struct[]
   deletePairing: (topic: string) => void
   updatePairings: () => void
   wallet: WalletState
+  setWallet: (wallet: WalletState) => void
   client: ClientState
 }
 
@@ -108,25 +106,6 @@ export const UseWalletConnectProvider = ({
     })()
   }, [])
 
-  const createWallet = async () => {
-    const wallet = ethers.Wallet.createRandom()
-
-    const walletInfo = {
-      address: wallet.address,
-      privateKey: wallet.privateKey,
-      mnemonic: wallet.mnemonic.phrase,
-    }
-
-    await setItemAsync("wallet", JSON.stringify(walletInfo))
-
-    setWallet(walletInfo)
-  }
-
-  const deleteWallet = async () => {
-    await setItemAsync("wallet", "")
-    setWallet(null)
-  }
-
   const onSessionProposal = (
     proposal: SignClientTypes.EventArguments["session_proposal"]
   ) => navigate("Proposal", { proposal })
@@ -159,9 +138,8 @@ export const UseWalletConnectProvider = ({
   return (
     <UseWalletConnectContext.Provider
       value={{
-        createWallet,
-        deleteWallet,
         wallet,
+        setWallet,
         pairings,
         sessions,
         updatePairings,

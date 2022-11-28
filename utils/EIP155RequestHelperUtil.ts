@@ -2,7 +2,7 @@ import { getSignParamsMessage } from "./helpers"
 import { formatJsonRpcError, formatJsonRpcResult } from "@json-rpc-tools/utils"
 import { SignClientTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
-import { getWallet } from "./getWallet"
+import { getWallet } from "./walletUtil"
 
 export async function approveEIP155Request(
   requestEvent: SignClientTypes.EventArguments["session_request"]

@@ -1,22 +1,35 @@
-import {
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-} from "react-native"
+import { StyleSheet, View, TouchableOpacity, ScrollView } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
+import { createWallet, deleteWallet } from "../utils/walletUtil"
+import { navigate } from "../utils/RootNavigation"
+import useWalletConnect from "../hooks/useWalletConnect"
 import TextWithLabel from "../components/TextWithLabel"
 import Spacer from "../components/Spacer"
 import Button from "../components/Button"
-import { navigate } from "../utils/RootNavigation"
-import useWalletConnect from "../hooks/useWalletConnect"
+import Text from "../components/Text"
 
 const Wallet = () => {
-  const { wallet, createWallet, deleteWallet, pairings, deletePairing } =
-    useWalletConnect()
+  const { wallet, setWallet, pairings, deletePairing } = useWalletConnect()
+
+  const handleCreateWallet = async () => {
+    const wallet = await createWallet()
+    setWallet(wallet)
+    navigate("WalletCreated")
+  }
+
+  if (!wallet) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Spacer />
+        <Text size="lg">No wallet found.</Text>
+        <Spacer />
+        <Button onPress={handleCreateWallet}>Create wallet</Button>
+      </SafeAreaView>
+    )
+  }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={{
@@ -24,61 +37,52 @@ const Wallet = () => {
         }}
       >
         <Spacer />
-        {wallet === undefined && <Text>Loading...</Text>}
-        {wallet === null && (
-          <Button onPress={createWallet}>Create wallet</Button>
-        )}
-        {wallet && (
+        <View
+          style={{
+            width: "100%",
+          }}
+        >
+          <Button onPress={() => navigate("WalletConnect")}>
+            WalletConnect
+          </Button>
+          <Spacer />
           <View
             style={{
-              width: "100%",
+              borderWidth: 1,
+              padding: 10,
+              borderColor: "lightgray",
+              borderRadius: 5,
             }}
           >
-            <Button onPress={() => navigate("WalletConnect")}>
-              WalletConnect
-            </Button>
-            <Spacer />
             <View
               style={{
-                borderWidth: 1,
-                padding: 10,
-                borderColor: "lightgray",
-                borderRadius: 5,
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 10,
               }}
             >
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginBottom: 10,
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 16,
-                    fontWeight: "700",
-                  }}
-                >
-                  Wallet details
+              <Text weight="700">Wallet details</Text>
+              <TouchableOpacity onPress={deleteWallet}>
+                <Text color="destructive" size="sm">
+                  Delete wallet
                 </Text>
-                <TouchableOpacity onPress={deleteWallet}>
-                  <Text style={{ color: "red" }}>Delete wallet</Text>
-                </TouchableOpacity>
-              </View>
-              <TextWithLabel text={wallet.address} label="Address" />
-              <TextWithLabel text={wallet.mnemonic} label="Mnemonic" />
-              <TextWithLabel text={wallet.privateKey} label="Private key" />
+              </TouchableOpacity>
             </View>
+            <TextWithLabel text={wallet.address} label="Address" />
+            <TextWithLabel text={wallet.mnemonic} label="Mnemonic" />
+            <TextWithLabel text={wallet.privateKey} label="Private key" />
           </View>
-        )}
+        </View>
+        <Spacer />
+        <Button style="secondary" onPress={() => navigate("Mnemonic")}>
+          Back up Recovery Phrase
+        </Button>
         <Spacer />
         <Text
           style={{
-            alignSelf: "flex-start",
             marginBottom: 10,
-            fontSize: 16,
-            fontWeight: "600",
+            alignSelf: "flex-start",
           }}
         >
           Pairings
@@ -113,11 +117,9 @@ const Wallet = () => {
                   }}
                 >
                   <Text
-                    style={{
-                      fontSize: 12,
-                      color: pairing.active ? "#14532D" : "#7F1D1D",
-                      fontWeight: "600",
-                    }}
+                    size="sm"
+                    weight="600"
+                    color={pairing.active ? "success" : "destructive"}
                   >
                     {pairing.active ? "Active" : "Inactive"}
                   </Text>
@@ -129,11 +131,9 @@ const Wallet = () => {
                     borderRadius: 5,
                     backgroundColor: "#7F1D1D",
                   }}
+                  onPress={() => deletePairing(pairing.topic)}
                 >
-                  <Text
-                    style={{ color: "white", fontSize: 12, fontWeight: "600" }}
-                    onPress={() => deletePairing(pairing.topic)}
-                  >
+                  <Text color="reversed" size="sm" weight="600">
                     Delete
                   </Text>
                 </TouchableOpacity>
@@ -152,7 +152,7 @@ const Wallet = () => {
         )}
         <Spacer />
       </ScrollView>
-    </View>
+    </SafeAreaView>
   )
 }
 
