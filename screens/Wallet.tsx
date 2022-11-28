@@ -143,6 +143,8 @@ const Wallet = () => {
           ))
         ) : (
           <Text
+            color="secondary"
+            size="sm"
             style={{
               alignSelf: "flex-start",
             }}
