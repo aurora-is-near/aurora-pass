@@ -63,7 +63,6 @@ const Proposal = ({ route }: Props) => {
         reason: getSdkError("USER_REJECTED_METHODS"),
       })
 
-      // resetProposal()
       navigate("Wallet")
     } catch (error) {
       console.log(error)
