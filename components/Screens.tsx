@@ -20,7 +20,7 @@ export type RootStackParamList = {
   Wallet: undefined
   WalletConnect: undefined
   Mnemonic: undefined
-  Proposal: { proposal: SignClientTypes.EventArguments["session_proposal"] }
+  Connection: undefined
   Request: {
     requestEvent: SignClientTypes.EventArguments["session_request"]
     requestSession: SessionTypes.Struct
@@ -34,8 +34,14 @@ type MnemonicStackView = {
   MnemonicComplete: undefined
 }
 
+export type ConnectionStackView = {
+  WalletConnect: undefined
+  Proposal: { proposal: SignClientTypes.EventArguments["session_proposal"] }
+}
+
 const RootStack = createNativeStackNavigator<RootStackParamList>()
 const MnemonicStack = createNativeStackNavigator<MnemonicStackView>()
+const ConnectionStack = createNativeStackNavigator<ConnectionStackView>()
 
 const MnemonicStackView = () => (
   <MnemonicStack.Navigator
@@ -78,6 +84,29 @@ const MnemonicStackView = () => (
   </MnemonicStack.Navigator>
 )
 
+const ConnectionStackView = () => (
+  <ConnectionStack.Navigator
+    screenOptions={{
+      headerShown: false,
+    }}
+  >
+    <ConnectionStack.Screen
+      name="WalletConnect"
+      component={WalletConnect}
+      options={{
+        presentation: "modal",
+      }}
+    />
+    <ConnectionStack.Screen
+      name="Proposal"
+      component={Proposal}
+      options={{
+        presentation: "card",
+      }}
+    />
+  </ConnectionStack.Navigator>
+)
+
 const Screens = () => {
   const { authenticated } = useAuth()
 
@@ -90,28 +119,29 @@ const Screens = () => {
           }}
         >
           <RootStack.Screen name="Wallet" component={Wallet} />
-          <RootStack.Screen name="WalletConnect" component={WalletConnect} />
-          <RootStack.Screen name="Proposal" component={Proposal} />
+          {/* <RootStack.Screen name="Proposal" component={Proposal} /> */}
           <RootStack.Screen name="Request" component={Request} />
         </RootStack.Group>
       ) : (
         <RootStack.Screen name="Login" component={Login} />
       )}
-      <RootStack.Group screenOptions={{ presentation: "modal" }}>
-        <RootStack.Screen
-          name="WalletCreated"
-          component={WalletCreated}
-          options={{
-            headerShown: false,
-          }}
-        />
+      <RootStack.Group
+        screenOptions={{ presentation: "modal", headerShown: false }}
+      >
+        <RootStack.Screen name="WalletCreated" component={WalletCreated} />
+        {/* <RootStack.Screen name="WalletConnect" component={WalletConnect} /> */}
       </RootStack.Group>
+      <RootStack.Screen
+        name="Connection"
+        component={ConnectionStackView}
+        options={{ presentation: "modal", headerShown: false }}
+      />
       <RootStack.Screen
         name="Mnemonic"
         component={MnemonicStackView}
         options={{
-          headerShown: false,
           presentation: "modal",
+          headerShown: false,
         }}
       />
     </RootStack.Navigator>

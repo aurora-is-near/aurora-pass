@@ -42,7 +42,9 @@ const Wallet = () => {
             width: "100%",
           }}
         >
-          <Button onPress={() => navigate("WalletConnect")}>
+          <Button
+            onPress={() => navigate("Connection", { screen: "WalletConnect" })}
+          >
             WalletConnect
           </Button>
           <Spacer />

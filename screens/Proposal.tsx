@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { RootStackParamList } from "../components/Screens"
+import { ConnectionStackView } from "../components/Screens"
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
@@ -7,7 +7,7 @@ import { navigate } from "../utils/RootNavigation"
 import useWalletConnect from "../hooks/useWalletConnect"
 import useWallet from "../hooks/useWallet"
 
-type Props = NativeStackScreenProps<RootStackParamList, "Proposal">
+type Props = NativeStackScreenProps<ConnectionStackView, "Proposal">
 
 const Proposal = ({ route }: Props) => {
   const { wallet } = useWallet()
@@ -49,7 +49,7 @@ const Proposal = ({ route }: Props) => {
     } catch (error) {
       alert(error)
       console.log(error)
-      navigate("WalletConnect")
+      navigate("Wallet")
     }
   }
 
@@ -64,7 +64,7 @@ const Proposal = ({ route }: Props) => {
       })
 
       // resetProposal()
-      navigate("WalletConnect")
+      navigate("Wallet")
     } catch (error) {
       console.log(error)
     }

@@ -85,7 +85,7 @@ export const UseWalletConnectProvider = ({
 
   const onSessionProposal = (
     proposal: SignClientTypes.EventArguments["session_proposal"]
-  ) => navigate("Proposal", { proposal })
+  ) => navigate("Connection", { screen: "Proposal", params: { proposal } })
 
   const onSessionRequest = (
     requestEvent: SignClientTypes.EventArguments["session_request"]
