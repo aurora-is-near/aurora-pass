@@ -119,7 +119,6 @@ const Screens = () => {
           }}
         >
           <RootStack.Screen name="Wallet" component={Wallet} />
-          {/* <RootStack.Screen name="Proposal" component={Proposal} /> */}
           <RootStack.Screen name="Request" component={Request} />
         </RootStack.Group>
       ) : (
@@ -129,7 +128,6 @@ const Screens = () => {
         screenOptions={{ presentation: "modal", headerShown: false }}
       >
         <RootStack.Screen name="WalletCreated" component={WalletCreated} />
-        {/* <RootStack.Screen name="WalletConnect" component={WalletConnect} /> */}
       </RootStack.Group>
       <RootStack.Screen
         name="Connection"
