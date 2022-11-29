@@ -3,9 +3,9 @@ import Checkbox from "expo-checkbox"
 import Button from "../../components/Button"
 import Spacer from "../../components/Spacer"
 import Text from "../../components/Text"
-import useWalletConnect from "../../hooks/useWalletConnect"
 import { navigate } from "../../utils/RootNavigation"
 import { useState } from "react"
+import useWallet from "../../hooks/useWallet"
 
 const MnemonicPhrase = ({
   children,
@@ -28,7 +28,7 @@ const MnemonicPhrase = ({
 )
 
 const Phrase = () => {
-  const { wallet } = useWalletConnect()
+  const { wallet } = useWallet()
   const [checked, setChecked] = useState(false)
 
   const toggleCheckbox = () => setChecked((prev) => !prev)

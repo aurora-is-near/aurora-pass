@@ -2,11 +2,11 @@ import { StyleSheet, View } from "react-native"
 import Button from "../components/Button"
 import Spacer from "../components/Spacer"
 import Text from "../components/Text"
-import useWalletConnect from "../hooks/useWalletConnect"
+import useWallet from "../hooks/useWallet"
 import { navigate } from "../utils/RootNavigation"
 
 const WalletCreated = () => {
-  const { wallet } = useWalletConnect()
+  const { wallet } = useWallet()
 
   if (!wallet) return null
 

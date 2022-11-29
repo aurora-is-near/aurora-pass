@@ -5,12 +5,13 @@ import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
 import { navigate } from "../utils/RootNavigation"
 import useWalletConnect from "../hooks/useWalletConnect"
+import useWallet from "../hooks/useWallet"
 
 type Props = NativeStackScreenProps<RootStackParamList, "Proposal">
 
 const Proposal = ({ route }: Props) => {
-  const { client } = useWalletConnect()
-  const { wallet, updatePairings } = useWalletConnect()
+  const { wallet } = useWallet()
+  const { client, updatePairings } = useWalletConnect()
   const { proposal } = route.params
 
   const onApprove = async () => {

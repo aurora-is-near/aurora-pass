@@ -1,19 +1,19 @@
 import { StyleSheet, View, TouchableOpacity, ScrollView } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { createWallet, deleteWallet } from "../utils/walletUtil"
 import { navigate } from "../utils/RootNavigation"
 import useWalletConnect from "../hooks/useWalletConnect"
 import TextWithLabel from "../components/TextWithLabel"
 import Spacer from "../components/Spacer"
 import Button from "../components/Button"
 import Text from "../components/Text"
+import useWallet from "../hooks/useWallet"
 
 const Wallet = () => {
-  const { wallet, setWallet, pairings, deletePairing } = useWalletConnect()
+  const { wallet, createWallet, deleteWallet } = useWallet()
+  const { pairings, deletePairing } = useWalletConnect()
 
   const handleCreateWallet = async () => {
-    const wallet = await createWallet()
-    setWallet(wallet)
+    await createWallet()
     navigate("WalletCreated")
   }
 

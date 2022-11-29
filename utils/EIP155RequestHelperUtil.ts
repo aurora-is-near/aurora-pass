@@ -2,7 +2,18 @@ import { getSignParamsMessage } from "./helpers"
 import { formatJsonRpcError, formatJsonRpcResult } from "@json-rpc-tools/utils"
 import { SignClientTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
-import { getWallet } from "./walletUtil"
+import { ethers } from "ethers"
+import { getItemAsync } from "expo-secure-store"
+
+const getWallet = async () => {
+  const walletData = await getItemAsync("wallet")
+
+  if (!walletData) return undefined
+
+  const { privateKey } = JSON.parse(walletData)
+
+  return new ethers.Wallet(privateKey)
+}
 
 export async function approveEIP155Request(
   requestEvent: SignClientTypes.EventArguments["session_request"]

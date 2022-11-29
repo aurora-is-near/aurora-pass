@@ -3,13 +3,13 @@ import { useEffect, useMemo, useState } from "react"
 import { StyleSheet, TouchableOpacity, View } from "react-native"
 import Spacer from "../../components/Spacer"
 import Text from "../../components/Text"
-import useWalletConnect from "../../hooks/useWalletConnect"
+import useWallet from "../../hooks/useWallet"
 import { navigate } from "../../utils/RootNavigation"
 
 const Test = () => {
+  const { wallet } = useWallet()
   const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
   const [selectedWords, setSelectedWords] = useState<string[]>([])
-  const { wallet } = useWalletConnect()
 
   const regenerateTest = () => {
     setSelectedWords([])

@@ -5,7 +5,6 @@ import {
   useContext,
   ReactNode,
 } from "react"
-import { getItemAsync } from "expo-secure-store"
 import { getSdkError } from "@walletconnect/utils"
 import {
   PairingTypes,
@@ -16,13 +15,6 @@ import SignClient from "@walletconnect/sign-client"
 import { navigate } from "../utils/RootNavigation"
 import { WALLETCONNECT_PROJECT_ID } from "@env"
 
-type Wallet = {
-  address: string
-  privateKey: string
-  mnemonic: string
-}
-
-type WalletState = Wallet | null | undefined
 type ClientState = SignClient | undefined
 
 type UseWalletConnectContextType = {
@@ -30,8 +22,6 @@ type UseWalletConnectContextType = {
   sessions: SessionTypes.Struct[]
   deletePairing: (topic: string) => void
   updatePairings: () => void
-  wallet: WalletState
-  setWallet: (wallet: WalletState) => void
   client: ClientState
 }
 
@@ -53,7 +43,6 @@ export const UseWalletConnectProvider = ({
   children: ReactNode
 }) => {
   const [client, setClient] = useState<ClientState>()
-  const [wallet, setWallet] = useState<WalletState>()
   const [pairings, setPairings] = useState(client?.pairing?.values || [])
   const [sessions, setSessions] = useState(client?.session?.values || [])
 
@@ -94,18 +83,6 @@ export const UseWalletConnectProvider = ({
     updatePairings()
   }, [client])
 
-  useEffect(() => {
-    ;(async () => {
-      const wallet = await getItemAsync("wallet")
-
-      if (wallet) {
-        setWallet(JSON.parse(wallet))
-      } else {
-        setWallet(null)
-      }
-    })()
-  }, [])
-
   const onSessionProposal = (
     proposal: SignClientTypes.EventArguments["session_proposal"]
   ) => navigate("Proposal", { proposal })
@@ -138,8 +115,6 @@ export const UseWalletConnectProvider = ({
   return (
     <UseWalletConnectContext.Provider
       value={{
-        wallet,
-        setWallet,
         pairings,
         sessions,
         updatePairings,

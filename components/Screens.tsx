@@ -1,4 +1,4 @@
-import { Button, Text } from "react-native"
+import { Button } from "react-native"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { SessionTypes, SignClientTypes } from "@walletconnect/types"
 import { useAuth } from "../hooks/useAuth"
