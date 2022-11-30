@@ -1,16 +1,30 @@
-import { StyleSheet, View, TouchableOpacity, ScrollView } from "react-native"
+import {
+  StyleSheet,
+  View,
+  TouchableOpacity,
+  ScrollView,
+  Image,
+} from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { LinearGradient } from "expo-linear-gradient"
 import { navigate } from "../utils/RootNavigation"
 import useWalletConnect from "../hooks/useWalletConnect"
-import TextWithLabel from "../components/TextWithLabel"
 import Spacer from "../components/Spacer"
 import Button from "../components/Button"
 import Text from "../components/Text"
 import useWallet from "../hooks/useWallet"
+import { PairingTypes } from "@walletconnect/types"
+import PairingPlaceholder from "../components/PairingPlaceholder"
+import { SvgUri } from "react-native-svg"
 
 const Wallet = () => {
-  const { wallet, createWallet, deleteWallet } = useWallet()
-  const { pairings, deletePairing } = useWalletConnect()
+  const { wallet, createWallet } = useWallet()
+  const { pairings } = useWalletConnect()
+
+  const renderPairings: PairingTypes.Struct[] | undefined[] = [
+    ...pairings,
+    ...Array(2 - pairings.length),
+  ]
 
   const handleCreateWallet = async () => {
     await createWallet()
@@ -36,125 +50,144 @@ const Wallet = () => {
           width: "100%",
         }}
       >
-        <Spacer />
         <View
           style={{
-            width: "100%",
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
           }}
         >
-          <Button
-            onPress={() => navigate("Connection", { screen: "WalletConnect" })}
-          >
-            WalletConnect
-          </Button>
-          <Spacer />
-          <View
+          <View>
+            <Image
+              source={require("../assets/AuroraLogo.png")}
+              style={{
+                height: 30,
+                width: 135,
+                resizeMode: "contain",
+                flex: 1,
+              }}
+            />
+          </View>
+          <TouchableOpacity
             style={{
-              borderWidth: 1,
-              padding: 10,
-              borderColor: "lightgray",
-              borderRadius: 5,
+              backgroundColor: "#013F2D",
+              borderRadius: 9999,
+              height: 40,
+              width: 40,
+              justifyContent: "center",
+              alignItems: "center",
             }}
           >
-            <View
+            <Image
               style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 10,
+                width: 16,
+                resizeMode: "contain",
               }}
-            >
-              <Text weight="700">Wallet details</Text>
-              <TouchableOpacity onPress={deleteWallet}>
-                <Text color="destructive" size="sm">
-                  Delete wallet
-                </Text>
-              </TouchableOpacity>
-            </View>
-            <TextWithLabel text={wallet.address} label="Address" />
-            <TextWithLabel text={wallet.mnemonic} label="Mnemonic" />
-            <TextWithLabel text={wallet.privateKey} label="Private key" />
-          </View>
+              source={require("../assets/User.png")}
+            />
+          </TouchableOpacity>
         </View>
-        <Spacer />
-        <Button style="secondary" onPress={() => navigate("Mnemonic")}>
-          Back up Recovery Phrase
-        </Button>
-        <Spacer />
-        <Text
+        <View
           style={{
-            marginBottom: 10,
-            alignSelf: "flex-start",
+            marginTop: 50,
+            marginBottom: 40,
+            alignItems: "flex-start",
+            flexDirection: "row",
+            justifyContent: "space-between",
           }}
         >
-          Pairings
-        </Text>
-        {pairings.length > 0 ? (
-          pairings.map((pairing) => (
-            <View
-              key={pairing.topic}
+          <View
+            style={{
+              alignItems: "center",
+            }}
+          >
+            <TouchableOpacity
+              onPress={() =>
+                navigate("Connection", { screen: "WalletConnect" })
+              }
               style={{
-                padding: 10,
-                borderRadius: 5,
-                marginBottom: 5,
-                borderWidth: 1,
-                borderColor: "lightgray",
-                width: "100%",
+                height: 96,
+                width: 96,
+                position: "relative",
+                borderRadius: 26,
+                overflow: "hidden",
+                justifyContent: "center",
+                alignItems: "center",
               }}
             >
-              <View
+              <LinearGradient
+                colors={["#78D64B", "#FDFC47"]}
+                start={{
+                  x: 1,
+                  y: 0.5,
+                }}
+                end={{
+                  x: 0.3,
+                  y: 0.2,
+                }}
                 style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
+                  position: "absolute",
+                  width: "100%",
+                  height: "100%",
+                }}
+              />
+              <Image
+                style={{
+                  height: 32,
+                  width: 32,
+                }}
+                source={require("../assets/QRCode.png")}
+              />
+            </TouchableOpacity>
+            <Text style={{ marginTop: 10 }} size="sm" color="secondary">
+              Connect
+            </Text>
+          </View>
+          {renderPairings.map((pairing, index) => {
+            if (!pairing) return <PairingPlaceholder key={index} />
+
+            return (
+              <View
+                key={pairing.topic}
+                style={{
                   alignItems: "center",
-                  marginBottom: 10,
                 }}
               >
                 <View
                   style={{
-                    paddingHorizontal: 10,
-                    paddingVertical: 5,
-                    borderRadius: 5,
-                    backgroundColor: pairing.active ? "#86EFAC" : "#FCA5A5",
+                    height: 96,
+                    width: 96,
+                    borderRadius: 26,
+                    backgroundColor: "#fff",
+                    justifyContent: "center",
+                    alignItems: "center",
                   }}
                 >
-                  <Text
-                    size="sm"
-                    weight="600"
-                    color={pairing.active ? "success" : "destructive"}
-                  >
-                    {pairing.active ? "Active" : "Inactive"}
-                  </Text>
+                  {pairing.peerMetadata?.icons[0] && (
+                    <SvgUri
+                      width="50"
+                      height="50"
+                      uri={pairing.peerMetadata?.icons[0]}
+                    />
+                  )}
                 </View>
-                <TouchableOpacity
-                  style={{
-                    paddingHorizontal: 10,
-                    paddingVertical: 5,
-                    borderRadius: 5,
-                    backgroundColor: "#7F1D1D",
-                  }}
-                  onPress={() => deletePairing(pairing.topic)}
+                <Text style={{ marginTop: 10 }} size="sm" color="secondary">
+                  {pairing.peerMetadata?.name}
+                </Text>
+                <Text
+                  style={{ marginTop: 5, opacity: !pairing.active ? 0 : 1 }}
+                  size="xs"
+                  color="destructive"
                 >
-                  <Text color="reversed" size="sm" weight="600">
-                    Delete
-                  </Text>
-                </TouchableOpacity>
+                  Inactive
+                </Text>
               </View>
-              <Text>{pairing.topic}</Text>
-            </View>
-          ))
-        ) : (
-          <Text
-            color="secondary"
-            size="sm"
-            style={{
-              alignSelf: "flex-start",
-            }}
-          >
-            No pairings yet.
-          </Text>
-        )}
-        <Spacer />
+            )
+          })}
+        </View>
+        <Text size="xl" weight="700">
+          Recent transactions
+        </Text>
       </ScrollView>
     </SafeAreaView>
   )
@@ -165,8 +198,8 @@ export default Wallet
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "#000",
     alignItems: "center",
-    paddingHorizontal: 10,
+    paddingHorizontal: 20,
   },
 })

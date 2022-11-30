@@ -43,7 +43,7 @@ export const UseWalletConnectProvider = ({
   children: ReactNode
 }) => {
   const [client, setClient] = useState<ClientState>()
-  const [pairings, setPairings] = useState(client?.pairing?.values || [])
+  const [pairings, setPairings] = useState<PairingTypes.Struct[]>([])
   const [sessions, setSessions] = useState(client?.session?.values || [])
 
   useEffect(() => {
@@ -64,7 +64,10 @@ export const UseWalletConnectProvider = ({
     })()
   }, [])
 
-  const updatePairings = () => setPairings(client?.pairing?.values || [])
+  const updatePairings = () =>
+    setPairings(
+      client?.pairing?.values?.filter((pairing) => !!pairing.peerMetadata) || []
+    )
 
   const deletePairing = async (topic: string) => {
     try {

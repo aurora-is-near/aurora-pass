@@ -1,7 +1,7 @@
 import { TextStyle, StyleSheet, Text as RNText } from "react-native"
 
 type Props = {
-  children: string | number
+  children?: string | number
   align?: "left" | "center" | "right"
   size?: "xl" | "lg" | "md" | "sm" | "xs"
   color?:
@@ -40,7 +40,7 @@ export default Text
 
 const styles = StyleSheet.create({
   xl: {
-    fontSize: 20,
+    fontSize: 24,
   },
   lg: {
     fontSize: 18,
@@ -55,21 +55,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   primary: {
-    color: "#000",
+    color: "#fff",
   },
   secondary: {
-    color: "#6B7280",
+    color: "#97B9A2",
   },
   highlight: {
     color: "#06B6D4",
   },
   reversed: {
-    color: "#fff",
+    color: "#000",
   },
   success: {
     color: "#14532D",
   },
   destructive: {
-    color: "red",
+    color: "#EB5A5A",
   },
 })
