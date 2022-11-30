@@ -13,6 +13,7 @@ type Props = {
     | "destructive"
   weight?: "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900"
   style?: TextStyle
+  [rest: string]: any
 }
 
 const Text = ({
@@ -22,6 +23,7 @@ const Text = ({
   align = "left",
   weight = "500",
   style,
+  ...rest
 }: Props) => (
   <RNText
     style={{
@@ -31,6 +33,7 @@ const Text = ({
       ...styles[color],
       ...style,
     }}
+    {...rest}
   >
     {children}
   </RNText>

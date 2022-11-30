@@ -7,6 +7,7 @@ import {
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { LinearGradient } from "expo-linear-gradient"
+import { SvgUri } from "react-native-svg"
 import { navigate } from "../utils/RootNavigation"
 import useWalletConnect from "../hooks/useWalletConnect"
 import Spacer from "../components/Spacer"
@@ -15,16 +16,15 @@ import Text from "../components/Text"
 import useWallet from "../hooks/useWallet"
 import { PairingTypes } from "@walletconnect/types"
 import PairingPlaceholder from "../components/PairingPlaceholder"
-import { SvgUri } from "react-native-svg"
 
 const Wallet = () => {
   const { wallet, createWallet } = useWallet()
-  const { pairings } = useWalletConnect()
+  const { pairings, deletePairing } = useWalletConnect()
 
-  const renderPairings: PairingTypes.Struct[] | undefined[] = [
-    ...pairings,
-    ...Array(2 - pairings.length),
-  ]
+  const renderPairings: PairingTypes.Struct[] | undefined[] =
+    pairings.length < 2
+      ? [...pairings, ...Array(2 - pairings.length)]
+      : pairings
 
   const handleCreateWallet = async () => {
     await createWallet()
@@ -87,18 +87,17 @@ const Wallet = () => {
             />
           </TouchableOpacity>
         </View>
-        <View
+        <ScrollView
+          horizontal={true}
           style={{
             marginTop: 50,
             marginBottom: 40,
-            alignItems: "flex-start",
-            flexDirection: "row",
-            justifyContent: "space-between",
           }}
         >
           <View
             style={{
               alignItems: "center",
+              marginRight: 20,
             }}
           >
             <TouchableOpacity
@@ -151,12 +150,14 @@ const Wallet = () => {
                 key={pairing.topic}
                 style={{
                   alignItems: "center",
+                  marginRight: 20,
+                  width: 96,
                 }}
               >
                 <View
                   style={{
                     height: 96,
-                    width: 96,
+                    width: "100%",
                     borderRadius: 26,
                     backgroundColor: "#fff",
                     justifyContent: "center",
@@ -171,11 +172,18 @@ const Wallet = () => {
                     />
                   )}
                 </View>
-                <Text style={{ marginTop: 10 }} size="sm" color="secondary">
+                <Text
+                  style={{
+                    marginTop: 10,
+                  }}
+                  size="sm"
+                  color="secondary"
+                  numberOfLines={1}
+                >
                   {pairing.peerMetadata?.name}
                 </Text>
                 <Text
-                  style={{ marginTop: 5, opacity: !pairing.active ? 0 : 1 }}
+                  style={{ marginTop: 5, opacity: pairing.active ? 0 : 1 }}
                   size="xs"
                   color="destructive"
                 >
@@ -184,7 +192,7 @@ const Wallet = () => {
               </View>
             )
           })}
-        </View>
+        </ScrollView>
         <Text size="xl" weight="700">
           Recent transactions
         </Text>
