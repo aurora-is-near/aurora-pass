@@ -5,6 +5,7 @@ import Spacer from "../../components/Spacer"
 import Text from "../../components/Text"
 import useWallet from "../../hooks/useWallet"
 import { navigate } from "../../utils/RootNavigation"
+import { LinearGradient } from "expo-linear-gradient"
 
 const Test = () => {
   const { wallet } = useWallet()
@@ -52,26 +53,24 @@ const Test = () => {
 
   return (
     <View style={styles.container}>
-      <Spacer />
-      <Text size="xl" weight="700">
+      <Text size="xl" weight="700" style={{ marginBottom: 5 }}>
         Confirm your recovery phrase
       </Text>
-      <Spacer />
       <Text align="center" color="secondary">
         To be sure you wrote down your recovery phrase correctly, please select
         the correct words in the fields below.
       </Text>
-      <Spacer />
       <View
         style={{
-          backgroundColor: "#E5E7EB",
           width: "100%",
+          backgroundColor: "#013F2D",
+          borderRadius: 26,
+          paddingHorizontal: 20,
+          paddingTop: 20,
+          paddingBottom: 5,
+          marginTop: 38,
           flexDirection: "row",
           flexWrap: "wrap",
-          paddingHorizontal: 15,
-          paddingBottom: 5,
-          paddingTop: 15,
-          borderRadius: 15,
         }}
       >
         {mnemonicIndexes.map((key, index) => {
@@ -93,7 +92,7 @@ const Test = () => {
                   padding: 5,
                   borderWidth: 2,
                   borderRadius: 8,
-                  borderColor: active ? "#06B6D4" : "transparent",
+                  borderColor: active ? "#039C6F" : "transparent",
                 }}
               >
                 <Text
@@ -123,21 +122,50 @@ const Test = () => {
           justifyContent: "center",
         }}
       >
-        {shuffledMnemonic.map((word) => (
-          <TouchableOpacity
-            style={{
-              borderRadius: 9999,
-              backgroundColor: "#06B6D4",
-              paddingHorizontal: 15,
-              paddingVertical: 10,
-              marginTop: 8,
-              marginLeft: 8,
-            }}
-            onPress={() => handleWordSelect(word)}
-          >
-            <Text color="reversed">{word}</Text>
-          </TouchableOpacity>
-        ))}
+        {shuffledMnemonic.map((word) => {
+          const disabled = selectedWords.includes(word)
+
+          return (
+            <TouchableOpacity
+              key={word}
+              style={{
+                borderRadius: 9999,
+                overflow: "hidden",
+                marginTop: 8,
+                marginLeft: 8,
+                position: "relative",
+                opacity: disabled ? 0.5 : 1,
+              }}
+              onPress={() => handleWordSelect(word)}
+              disabled={disabled}
+            >
+              <LinearGradient
+                colors={["#78D64B", "#FDFC47"]}
+                start={{
+                  x: 1,
+                  y: 0.5,
+                }}
+                end={{
+                  x: 0.3,
+                  y: 0.2,
+                }}
+                style={{
+                  position: "absolute",
+                  width: "100%",
+                  height: "100%",
+                }}
+              />
+              <View
+                style={{
+                  paddingHorizontal: 15,
+                  paddingVertical: 10,
+                }}
+              >
+                <Text color="reversed">{word}</Text>
+              </View>
+            </TouchableOpacity>
+          )
+        })}
       </View>
       <Spacer />
     </View>
@@ -149,8 +177,8 @@ export default Test
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "#000",
     alignItems: "center",
-    padding: 10,
+    padding: 20,
   },
 })

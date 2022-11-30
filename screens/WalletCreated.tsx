@@ -19,17 +19,19 @@ const WalletCreated = () => {
       <Spacer />
       <View
         style={{
-          width: "60%",
+          width: "70%",
         }}
       >
         <Text color="secondary" align="center">
           {wallet.address}
         </Text>
       </View>
+
+      <Spacer />
       <Spacer />
       <Button onPress={() => navigate("Wallet")}>Continue</Button>
       <Spacer />
-      <Button style="secondary" onPress={() => navigate("Mnemonic")}>
+      <Button style="transparent" onPress={() => navigate("Mnemonic")}>
         Back up Recovery Phrase
       </Button>
     </View>
@@ -41,8 +43,8 @@ export default WalletCreated
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "#000",
     alignItems: "center",
-    padding: 10,
+    padding: 20,
   },
 })

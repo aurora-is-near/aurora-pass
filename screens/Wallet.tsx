@@ -10,7 +10,6 @@ import { LinearGradient } from "expo-linear-gradient"
 import { SvgUri } from "react-native-svg"
 import { navigate } from "../utils/RootNavigation"
 import useWalletConnect from "../hooks/useWalletConnect"
-import Spacer from "../components/Spacer"
 import Button from "../components/Button"
 import Text from "../components/Text"
 import useWallet from "../hooks/useWallet"
@@ -19,7 +18,7 @@ import PairingPlaceholder from "../components/PairingPlaceholder"
 
 const Wallet = () => {
   const { wallet, createWallet } = useWallet()
-  const { pairings, deletePairing } = useWalletConnect()
+  const { pairings } = useWalletConnect()
 
   const renderPairings: PairingTypes.Struct[] | undefined[] =
     pairings.length < 2
@@ -34,9 +33,15 @@ const Wallet = () => {
   if (!wallet) {
     return (
       <SafeAreaView style={styles.container}>
-        <Spacer />
-        <Text size="lg">No wallet found.</Text>
-        <Spacer />
+        <Image
+          source={require("../assets/AuroraLogo.png")}
+          style={{
+            height: 30,
+            width: 135,
+            resizeMode: "contain",
+            flex: 1,
+          }}
+        />
         <Button onPress={handleCreateWallet}>Create wallet</Button>
       </SafeAreaView>
     )
@@ -209,5 +214,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#000",
     alignItems: "center",
     paddingHorizontal: 20,
+    paddingBottom: 20,
   },
 })

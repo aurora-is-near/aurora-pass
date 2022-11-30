@@ -14,7 +14,9 @@ const MnemonicPhrase = ({
   children: string
   number: number
 }) => (
-  <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
+  <View
+    style={{ flexDirection: "row", alignItems: "flex-end", marginBottom: 4 }}
+  >
     <Text
       color="secondary"
       style={{
@@ -39,24 +41,21 @@ const Phrase = () => {
 
   return (
     <View style={styles.container}>
-      <Spacer />
-      <Text size="xl" weight="700">
+      <Text size="xl" weight="700" style={{ marginBottom: 5 }}>
         Your recovery phrase
       </Text>
-      <Spacer />
       <Text align="center" color="secondary">
         Write down your recovery phrase in the correct order and store it in a
         safe place.
       </Text>
-      <Spacer />
       <View
         style={{
-          backgroundColor: "#E5E7EB",
           width: "100%",
+          backgroundColor: "#013F2D",
+          borderRadius: 26,
+          padding: 20,
+          marginTop: 38,
           flexDirection: "row",
-          paddingHorizontal: 15,
-          paddingVertical: 10,
-          borderRadius: 15,
         }}
       >
         <View
@@ -82,6 +81,7 @@ const Phrase = () => {
           ))}
         </View>
       </View>
+      <Spacer />
       <Spacer />
       <View
         style={{
@@ -116,8 +116,8 @@ export default Phrase
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "#000",
     alignItems: "center",
-    padding: 10,
+    padding: 20,
   },
 })

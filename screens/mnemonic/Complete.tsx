@@ -6,10 +6,10 @@ import { navigate } from "../../utils/RootNavigation"
 
 const Complete = () => (
   <View style={styles.container}>
-    <Spacer />
     <Text size="xl" weight="700">
       You're all done!
     </Text>
+    <Spacer />
     <Spacer />
     <Button onPress={() => navigate("Wallet")}>Done</Button>
   </View>
@@ -20,8 +20,8 @@ export default Complete
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "#000",
     alignItems: "center",
-    padding: 10,
+    padding: 20,
   },
 })

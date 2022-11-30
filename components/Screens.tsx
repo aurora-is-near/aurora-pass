@@ -47,6 +47,13 @@ const MnemonicStackView = () => (
   <MnemonicStack.Navigator
     screenOptions={{
       headerTitle: "Backup Phrase",
+      headerShadowVisible: false,
+      headerStyle: {
+        backgroundColor: "#000",
+      },
+      headerTitleStyle: {
+        color: "#fff",
+      },
     }}
   >
     <MnemonicStack.Screen
