@@ -113,15 +113,17 @@ const Screens = () => {
   return (
     <RootStack.Navigator>
       {authenticated ? (
-        <RootStack.Group
-          screenOptions={{
-            headerShown: false,
-          }}
-        >
-          <RootStack.Screen name="Wallet" component={Wallet} />
-        </RootStack.Group>
+        <RootStack.Screen
+          name="Wallet"
+          component={Wallet}
+          options={{ headerShown: false }}
+        />
       ) : (
-        <RootStack.Screen name="Login" component={Login} />
+        <RootStack.Screen
+          name="Login"
+          component={Login}
+          options={{ headerShown: false }}
+        />
       )}
       <RootStack.Group
         screenOptions={{ presentation: "modal", headerShown: false }}
