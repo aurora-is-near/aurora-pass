@@ -6,13 +6,19 @@ import { navigationRef } from "../utils/RootNavigation"
 import Wallet from "../screens/Wallet"
 import WalletConnect from "../screens/WalletConnect"
 import Proposal from "../screens/Proposal"
-import Request from "../screens/Request"
+import SignModal from "../screens/SignModal"
 import Login from "../screens/Login"
 import WalletCreated from "../screens/WalletCreated"
 import Intro from "../screens/mnemonic/Intro"
 import Phrase from "../screens/mnemonic/Phrase"
 import Test from "../screens/mnemonic/Test"
 import Complete from "../screens/mnemonic/Complete"
+import SendTransactionModal from "../screens/SendTransactionModal"
+
+type SessionRequestParams = {
+  requestEvent: SignClientTypes.EventArguments["session_request"]
+  requestSession: SessionTypes.Struct
+}
 
 export type RootStackParamList = {
   WalletCreated: undefined
@@ -21,10 +27,8 @@ export type RootStackParamList = {
   WalletConnect: undefined
   Mnemonic: undefined
   Connection: undefined
-  Request: {
-    requestEvent: SignClientTypes.EventArguments["session_request"]
-    requestSession: SessionTypes.Struct
-  }
+  SignModal: SessionRequestParams
+  SendTransactionModal: SessionRequestParams
 }
 
 type MnemonicStackView = {
@@ -136,7 +140,11 @@ const Screens = () => {
         screenOptions={{ presentation: "modal", headerShown: false }}
       >
         <RootStack.Screen name="WalletCreated" component={WalletCreated} />
-        <RootStack.Screen name="Request" component={Request} />
+        <RootStack.Screen name="SignModal" component={SignModal} />
+        <RootStack.Screen
+          name="SendTransactionModal"
+          component={SendTransactionModal}
+        />
       </RootStack.Group>
       <RootStack.Screen
         name="Connection"

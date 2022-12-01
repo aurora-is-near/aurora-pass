@@ -13,17 +13,19 @@ import Text from "../components/Text"
 import Spacer from "../components/Spacer"
 import Button from "../components/Button"
 
-type Props = NativeStackScreenProps<RootStackParamList, "Request">
+type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
-const Request = ({ route }: Props) => {
+const SignModal = ({ route }: Props) => {
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
 
   // Ensure request and wallet are defined
   if (!requestEvent || !requestSession) {
     return (
-      <View>
-        <Text>Missing request data</Text>
+      <View style={styles.container}>
+        <Text color="secondary" size="sm">
+          Missing request data
+        </Text>
       </View>
     )
   }
@@ -84,7 +86,6 @@ const Request = ({ route }: Props) => {
           marginBottom: 5,
           marginTop: 26,
         }}
-        color="primary"
         size="lg"
         weight="700"
       >
@@ -132,7 +133,7 @@ const Request = ({ route }: Props) => {
   )
 }
 
-export default Request
+export default SignModal
 
 const styles = StyleSheet.create({
   container: {

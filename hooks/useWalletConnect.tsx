@@ -14,6 +14,7 @@ import {
 import SignClient from "@walletconnect/sign-client"
 import { navigate } from "../utils/RootNavigation"
 import { WALLETCONNECT_PROJECT_ID } from "@env"
+import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
 
 type ClientState = SignClient | undefined
 
@@ -98,9 +99,16 @@ export const UseWalletConnectProvider = ({
     const requestSession = client?.session.get(topic)
 
     switch (request.method) {
-      case "eth_sign":
-      case "personal_sign":
-        navigate("Request", { requestEvent, requestSession })
+      case EIP155_SIGNING_METHODS.ETH_SIGN:
+      case EIP155_SIGNING_METHODS.PERSONAL_SIGN:
+        navigate("SignModal", { requestEvent, requestSession })
+
+      case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION:
+      case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION:
+        return navigate("SendTransactionModal", {
+          requestEvent,
+          requestSession,
+        })
     }
   }
 
