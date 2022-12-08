@@ -15,6 +15,7 @@ import SignClient from "@walletconnect/sign-client"
 import { navigate } from "../utils/RootNavigation"
 import { WALLETCONNECT_PROJECT_ID } from "@env"
 import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
+import * as Notifications from "expo-notifications"
 
 type ClientState = SignClient | undefined
 
@@ -24,6 +25,18 @@ type UseWalletConnectContextType = {
   deletePairing: (topic: string) => void
   updatePairings: () => void
   client: ClientState
+}
+
+const sendNotification = async () => {
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: "New request",
+      body: "Tap to open.",
+    },
+    trigger: {
+      seconds: 5,
+    },
+  })
 }
 
 const UseWalletConnectContext = createContext({} as UseWalletConnectContextType)
@@ -91,7 +104,7 @@ export const UseWalletConnectProvider = ({
     proposal: SignClientTypes.EventArguments["session_proposal"]
   ) => navigate("Connection", { screen: "Proposal", params: { proposal } })
 
-  const onSessionRequest = (
+  const onSessionRequest = async (
     requestEvent: SignClientTypes.EventArguments["session_request"]
   ) => {
     const { topic, params } = requestEvent
@@ -101,10 +114,12 @@ export const UseWalletConnectProvider = ({
     switch (request.method) {
       case EIP155_SIGNING_METHODS.ETH_SIGN:
       case EIP155_SIGNING_METHODS.PERSONAL_SIGN:
-        navigate("SignModal", { requestEvent, requestSession })
+        await sendNotification()
+        return navigate("SignModal", { requestEvent, requestSession })
 
       case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION:
       case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION:
+        await sendNotification()
         return navigate("SendTransactionModal", {
           requestEvent,
           requestSession,

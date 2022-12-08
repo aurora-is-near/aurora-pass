@@ -29,6 +29,15 @@
     },
     "web": {
       "favicon": ""
-    }
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "icon": "",
+          "color": "#ffffff"
+        }
+      ]
+    ]
   }
 }
