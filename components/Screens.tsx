@@ -14,6 +14,7 @@ import Phrase from "../screens/mnemonic/Phrase"
 import Test from "../screens/mnemonic/Test"
 import Complete from "../screens/mnemonic/Complete"
 import SendTransactionModal from "../screens/SendTransactionModal"
+import Notifications from "../screens/Notifications"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -22,6 +23,7 @@ type SessionRequestParams = {
 
 export type RootStackParamList = {
   WalletCreated: undefined
+  Notifications: undefined
   Login: undefined
   Wallet: undefined
   WalletConnect: undefined
@@ -140,6 +142,7 @@ const Screens = () => {
         screenOptions={{ presentation: "modal", headerShown: false }}
       >
         <RootStack.Screen name="WalletCreated" component={WalletCreated} />
+        <RootStack.Screen name="Notifications" component={Notifications} />
         <RootStack.Screen name="SignModal" component={SignModal} />
         <RootStack.Screen
           name="SendTransactionModal"

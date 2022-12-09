@@ -5,6 +5,7 @@ import {
   ScrollView,
   Image,
 } from "react-native"
+import { useEffect } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { LinearGradient } from "expo-linear-gradient"
 import { SvgUri } from "react-native-svg"
@@ -15,6 +16,10 @@ import Text from "../components/Text"
 import useWallet from "../hooks/useWallet"
 import { PairingTypes } from "@walletconnect/types"
 import PairingPlaceholder from "../components/PairingPlaceholder"
+import { allowsNotifications } from "../utils/notifications"
+import { getItemAsync } from "expo-secure-store"
+
+const ONE_DAY = 60 * 60 * 24 * 1000
 
 const Wallet = () => {
   const { wallet, createWallet } = useWallet()
@@ -29,6 +34,20 @@ const Wallet = () => {
     await createWallet()
     navigate("WalletCreated")
   }
+
+  useEffect(() => {
+    ;(async () => {
+      const { granted, canAskAgain } = await allowsNotifications()
+
+      if (!granted && canAskAgain) {
+        const lastAsked = await getItemAsync("notificationsLastAsked")
+
+        if (Date.now() - Number(lastAsked) > ONE_DAY) {
+          navigate("Notifications")
+        }
+      }
+    })()
+  }, [])
 
   if (!wallet) {
     return (

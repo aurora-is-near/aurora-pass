@@ -9,7 +9,6 @@ import { UseAuthProvider } from "./hooks/useAuth"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { UseWalletProvider } from "./hooks/useWallet"
 import * as Notifications from "expo-notifications"
-import { useEffect } from "react"
 
 Notifications.setNotificationHandler({
   handleNotification: async () => {
@@ -23,47 +22,39 @@ Notifications.setNotificationHandler({
   handleError: () => console.log("error"),
 })
 
-const allowsNotifications = async () => {
-  const settings = await Notifications.getPermissionsAsync()
-  return (
-    settings.granted ||
-    settings.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL
-  )
+const something = {
+  canAskAgain: true,
+  expires: "never",
+  granted: false,
+  ios: {
+    alertStyle: 0,
+    allowsAlert: null,
+    allowsAnnouncements: null,
+    allowsBadge: null,
+    allowsCriticalAlerts: null,
+    allowsDisplayInCarPlay: null,
+    allowsDisplayInNotificationCenter: null,
+    allowsDisplayOnLockScreen: null,
+    allowsPreviews: 1,
+    allowsSound: null,
+    providesAppNotificationSettings: false,
+    status: 0,
+  },
+  status: "undetermined",
 }
 
-const requestNotificationsPermission = async () => {
-  await Notifications.requestPermissionsAsync({
-    ios: {
-      allowAlert: true,
-      allowBadge: true,
-      allowSound: true,
-      allowAnnouncements: true,
-    },
-  })
-}
-
-const App = () => {
-  useEffect(() => {
-    ;(async () => {
-      const notificationsGranted = await allowsNotifications()
-
-      if (!notificationsGranted) requestNotificationsPermission()
-    })()
-  }, [])
-
-  return (
-    <SafeAreaProvider>
-      <NavigationContainer ref={navigationRef}>
-        <UseAuthProvider>
-          <UseWalletProvider>
-            <UseWalletConnectProvider>
-              <Screens />
-            </UseWalletConnectProvider>
-          </UseWalletProvider>
-        </UseAuthProvider>
-      </NavigationContainer>
-    </SafeAreaProvider>
-  )
-}
+const App = () => (
+  <SafeAreaProvider>
+    <NavigationContainer ref={navigationRef}>
+      <UseAuthProvider>
+        <UseWalletProvider>
+          <UseWalletConnectProvider>
+            <Screens />
+          </UseWalletConnectProvider>
+        </UseWalletProvider>
+      </UseAuthProvider>
+    </NavigationContainer>
+  </SafeAreaProvider>
+)
 
 export default App
