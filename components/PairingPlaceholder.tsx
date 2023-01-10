@@ -1,14 +1,15 @@
 import { View } from "react-native"
+import { COLORS, SIZES } from "../constants/theme"
 
 const PairingPlaceholder = () => (
   <View
     style={{
-      height: 96,
-      width: 96,
-      marginRight: 20,
-      borderRadius: 26,
+      height: 80,
+      width: 80,
+      marginRight: 10,
+      borderRadius: SIZES.radius.lg,
       borderWidth: 1,
-      borderColor: "#013F2D",
+      borderColor: COLORS.green.darkMint,
       borderStyle: "dashed",
     }}
   />
