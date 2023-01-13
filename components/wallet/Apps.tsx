@@ -3,9 +3,9 @@ import { COLORS, FONTS, SIZES } from "../../constants/theme"
 import useWalletConnect from "../../hooks/useWalletConnect"
 import { PairingTypes } from "@walletconnect/types"
 import PairingPlaceholder from "../PairingPlaceholder"
-import { SvgUri } from "react-native-svg"
 import { navigate } from "../../utils/RootNavigation"
 import QRCode from "../../assets/icons/QRCode"
+import Icon from "../Icon"
 
 const Apps = () => {
   const { pairings } = useWalletConnect()
@@ -86,24 +86,15 @@ const Apps = () => {
                 width: 80,
               }}
             >
-              <View
+              <Icon
                 style={{
                   height: 80,
                   width: "100%",
                   borderRadius: 26,
-                  backgroundColor: "#fff",
-                  justifyContent: "center",
-                  alignItems: "center",
                 }}
-              >
-                {pairing.peerMetadata?.icons[0] && (
-                  <SvgUri
-                    width="50"
-                    height="50"
-                    uri={pairing.peerMetadata?.icons[0]}
-                  />
-                )}
-              </View>
+                url={pairing.peerMetadata?.icons[0]}
+                iconSize={50}
+              />
               <Text
                 style={{
                   ...FONTS.sm,

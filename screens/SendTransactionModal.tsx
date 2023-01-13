@@ -7,13 +7,13 @@ import {
   rejectEIP155Request,
 } from "../utils/EIP155RequestHelperUtil"
 import useWalletConnect from "../hooks/useWalletConnect"
-import { SvgUri } from "react-native-svg"
 import Text from "../components/Text"
 import Spacer from "../components/Spacer"
 import Button from "../components/Button"
 import { Fragment } from "react"
 import { capitalizeFirstLetter } from "../utils/helpers"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
+import Icon from "../components/Icon"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -69,24 +69,15 @@ const SendTransactionModal = ({ route }: Props) => {
         padding: 20,
       }}
     >
-      <View
+      <Icon
         style={{
           height: 96,
           width: 96,
           borderRadius: 26,
-          backgroundColor: "#fff",
-          justifyContent: "center",
-          alignItems: "center",
         }}
-      >
-        {requestSession.peer.metadata?.icons[0] && (
-          <SvgUri
-            width="45"
-            height="45"
-            uri={requestSession.peer.metadata?.icons[0]}
-          />
-        )}
-      </View>
+        url={requestSession.peer.metadata?.icons[0]}
+        iconSize={45}
+      />
       <Text
         style={{
           marginBottom: 5,

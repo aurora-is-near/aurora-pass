@@ -4,12 +4,12 @@ import { View, StyleSheet } from "react-native"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
 import { navigate } from "../utils/RootNavigation"
-import { SvgUri } from "react-native-svg"
 import useWalletConnect from "../hooks/useWalletConnect"
 import useWallet from "../hooks/useWallet"
 import Text from "../components/Text"
 import Button from "../components/Button"
 import Spacer from "../components/Spacer"
+import Icon from "../components/Icon"
 
 type Props = NativeStackScreenProps<ConnectionStackView, "Proposal">
 
@@ -81,20 +81,15 @@ const Proposal = ({ route }: Props) => {
 
   return (
     <View style={styles.container}>
-      <View
+      <Icon
         style={{
           height: 96,
           width: 96,
           borderRadius: 26,
-          backgroundColor: "#fff",
-          justifyContent: "center",
-          alignItems: "center",
         }}
-      >
-        {proposer.metadata?.icons[0] && (
-          <SvgUri width="45" height="45" uri={proposer.metadata?.icons[0]} />
-        )}
-      </View>
+        url={proposer.metadata?.icons[0]}
+        iconSize={45}
+      />
       <Text
         style={{
           marginBottom: 5,
