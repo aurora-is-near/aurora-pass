@@ -1,17 +1,4 @@
-// @ts-nocheck
-import Svg, { G, Path } from "react-native-svg"
-
-// <Svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" {...props}>
-//   <G
-//     fill="none"
-//     fillRule="evenodd"
-//     strokeLinecap="round"
-//     strokeLinejoin="round"
-//   >
-//     <Path d="M1 1.818C1 1.367 1.367 1 1.818 1h3.273c.452 0 .818.367.818.818v3.273a.818.818 0 0 1-.818.818H1.818A.818.818 0 0 1 1 5.091V1.818h0ZM1 8.91c0-.452.367-.818.818-.818h3.273c.452 0 .818.366.818.818v3.273a.818.818 0 0 1-.818.818H1.818A.818.818 0 0 1 1 12.182V8.909h0Zm7.09-7.09a.82.82 0 0 1 .82-.819h3.272c.451 0 .818.367.818.818v3.273a.818.818 0 0 1-.818.818H8.909a.818.818 0 0 1-.818-.818V1.818h0Z" />
-//     <Path d="M3.182 3.182h.545v.545h-.545v-.545Zm0 7.09h.545v.546h-.545v-.545Zm7.09-7.09h.546v.545h-.545v-.545ZM8.092 8.09h.545v.545h-.545V8.09Zm0 4.364h.545V13h-.545v-.545Zm4.364-4.364H13v.545h-.545V8.09Zm0 4.364H13V13h-.545v-.545Zm-2.183-2.181h.545v.545h-.545v-.545Z" />
-//   </G>
-// </Svg>
+import Svg, { Path } from "react-native-svg"
 
 const QRCode = (props: any) => (
   <Svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" {...props}>

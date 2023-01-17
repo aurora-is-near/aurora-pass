@@ -1,23 +1,25 @@
+import { useState } from "react"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
-import { View, StyleSheet, ScrollView } from "react-native"
+import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
 import { navigate } from "../utils/RootNavigation"
 import {
   approveEIP155Request,
   rejectEIP155Request,
 } from "../utils/EIP155RequestHelperUtil"
-import useWalletConnect from "../hooks/useWalletConnect"
-import Text from "../components/Text"
-import Spacer from "../components/Spacer"
-import Button from "../components/Button"
-import { Fragment } from "react"
-import { capitalizeFirstLetter } from "../utils/helpers"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
+import { midTruncate } from "../utils/helpers"
+import { FONTS, COLORS, SIZES } from "../constants/theme"
+import useWalletConnect from "../hooks/useWalletConnect"
+import TransactionInfo from "../components/TransactionInfo"
 import Icon from "../components/Icon"
+import ChevronDown from "../assets/icons/ChevronDown"
+import SwipeConfirm from "../components/SwipeConfirm"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
 const SendTransactionModal = ({ route }: Props) => {
+  const [showDetails, setShowDetails] = useState(false)
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
 
@@ -25,9 +27,7 @@ const SendTransactionModal = ({ route }: Props) => {
   if (!requestEvent || !requestSession) {
     return (
       <View style={styles.container}>
-        <Text color="secondary" size="sm">
-          Missing request data
-        </Text>
+        <Text>Missing request data</Text>
       </View>
     )
   }
@@ -65,79 +65,119 @@ const SendTransactionModal = ({ route }: Props) => {
     <ScrollView
       style={styles.container}
       contentContainerStyle={{
-        alignItems: "center",
         padding: 20,
+        justifyContent: "space-between",
+        flex: 1,
       }}
     >
-      <Icon
+      <View
         style={{
-          height: 96,
-          width: 96,
-          borderRadius: 26,
+          alignItems: "center",
         }}
-        url={requestSession.peer.metadata?.icons[0]}
-        iconSize={45}
-      />
-      <Text
-        style={{
-          marginBottom: 5,
-          marginTop: 26,
-        }}
-        size="lg"
-        weight="700"
       >
-        {requestSession.peer.metadata.name}
-      </Text>
-      <Text color="secondary" size="sm">
-        {requestSession.peer.metadata.url}
-      </Text>
+        <Icon
+          style={{
+            height: 54,
+            width: 54,
+            borderRadius: SIZES.radius.md,
+          }}
+          url={requestSession.peer.metadata?.icons[0]}
+          iconSize={26}
+        />
+        <Text
+          style={{
+            ...FONTS.xl,
+            marginTop: 20,
+            maxWidth: 250,
+            textAlign: "center",
+          }}
+        >
+          Review transaction to send ETH
+        </Text>
+        <View
+          style={{
+            width: "100%",
+            marginTop: 30,
+            backgroundColor: COLORS.white,
+            borderRadius: SIZES.radius.md,
+          }}
+        >
+          <TransactionInfo title="Amount">{transaction.value}</TransactionInfo>
+          <TransactionInfo title="Recipient">
+            {midTruncate(transaction.to, 13)}
+          </TransactionInfo>
+
+          {!showDetails ? (
+            <Pressable
+              style={{
+                padding: 18,
+                flexDirection: "row",
+                alignItems: "center",
+              }}
+              onPress={() => setShowDetails(true)}
+            >
+              <Text
+                style={{
+                  ...FONTS.md,
+                }}
+              >
+                View details
+              </Text>
+              <ChevronDown
+                style={{
+                  marginLeft: 5,
+                  marginTop: 1,
+                  height: 11,
+                  width: 11,
+                  stroke: COLORS.black,
+                }}
+              />
+            </Pressable>
+          ) : (
+            <>
+              <TransactionInfo title="Gas price">
+                {transaction.gasPrice}
+              </TransactionInfo>
+              <TransactionInfo title="Gas limit">
+                {transaction.gasLimit}
+              </TransactionInfo>
+              <TransactionInfo title="Nonce">
+                {transaction.nonce}
+              </TransactionInfo>
+              <TransactionInfo title="Data">{transaction.data}</TransactionInfo>
+              <TransactionInfo title="Chain">
+                {EIP155_CHAINS[chainId as TEIP155Chain]?.name}
+              </TransactionInfo>
+              <TransactionInfo title="Method">{request.method}</TransactionInfo>
+            </>
+          )}
+        </View>
+      </View>
 
       <View
         style={{
-          width: "100%",
-          backgroundColor: "#013F2D",
-          borderRadius: 26,
-          padding: 20,
-          marginTop: 38,
+          alignItems: "center",
+          marginTop: 40,
         }}
       >
-        <Text size="lg" weight="700">
-          Send / Sign transaction
-        </Text>
-
-        {Object.keys(transaction).map((key) => (
-          <Fragment key={key}>
-            <Text color="secondary" weight="700" style={{ marginTop: 15 }}>
-              {capitalizeFirstLetter(key)}
-            </Text>
-            <Text size="sm" style={{ marginTop: 3 }}>
-              {transaction[key]}
-            </Text>
-          </Fragment>
-        ))}
-
-        <Text color="secondary" weight="700" style={{ marginTop: 15 }}>
-          Chain(s)
-        </Text>
-        <Text size="sm" style={{ marginTop: 3 }}>
-          {EIP155_CHAINS[chainId as TEIP155Chain]?.name}
-        </Text>
-
-        <Text color="secondary" weight="700" style={{ marginTop: 15 }}>
-          Method
-        </Text>
-        <Text size="sm" style={{ marginTop: 3 }}>
-          {request.method}
-        </Text>
+        <SwipeConfirm prompt="Slide to send" onComplete={onApprove} />
+        <Pressable
+          style={{
+            paddingHorizontal: 15,
+            paddingVertical: 10,
+            marginTop: 15,
+          }}
+          onPress={onReject}
+        >
+          <Text
+            style={{
+              ...FONTS.md,
+            }}
+          >
+            Reject transaction
+          </Text>
+        </Pressable>
       </View>
-
-      <Spacer />
-      <Spacer />
-      <Button onPress={onApprove}>Approve</Button>
-      <Spacer />
-      <Button onPress={onReject} style="transparent">
-        Reject
-      </Button>
     </ScrollView>
   )
 }
@@ -147,6 +187,6 @@ export default SendTransactionModal
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000",
+    backgroundColor: COLORS.gray.light,
   },
 })

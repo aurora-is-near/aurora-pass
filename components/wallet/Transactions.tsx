@@ -3,7 +3,7 @@ import { Image, Pressable, Text, TextInput, View } from "react-native"
 import { format } from "date-fns"
 import { COLORS, FONTS, SIZES } from "../../constants/theme"
 import Search from "../../assets/icons/Search"
-import ArrowRight from "../../assets/icons/ArrowRight"
+import ChevronRight from "../../assets/icons/ChevronRight"
 import { capitalizeFirstLetter } from "../../utils/helpers"
 
 const statusColors = {
@@ -184,7 +184,7 @@ const Transactions = () => {
                       : transaction.amount}
                   </Text>
                 </View>
-                <ArrowRight
+                <ChevronRight
                   style={{
                     marginLeft: SIZES.spacing.sm,
                     stroke: COLORS.gray.dark,
