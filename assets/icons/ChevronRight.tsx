@@ -1,9 +1,11 @@
 import Svg, { Path } from "react-native-svg"
+import { IconProps } from "../../types/custom"
 
-const ChevronRight = (props: any) => (
-  <Svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 13" {...props}>
+const ChevronRight = ({ color, ...rest }: IconProps) => (
+  <Svg viewBox="0 0 8 13" {...rest}>
     <Path
       d="m1.5 1.5 5 5-5 5"
+      stroke={color}
       strokeWidth="1.5"
       fill="none"
       fillRule="evenodd"

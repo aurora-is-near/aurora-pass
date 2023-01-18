@@ -10,6 +10,7 @@ export const COLORS = {
   },
   green: {
     aurora: "#5DEB5A",
+    auroraDark: "#1BC917",
     light: "#D2F5C6",
     mid: "#025442",
     dark: "#012A1F",
@@ -31,6 +32,8 @@ export const SIZES = {
     sm: 8,
     md: 12,
     lg: 16,
+    xl: 20,
+    "2xl": 30,
   },
 } as const
 

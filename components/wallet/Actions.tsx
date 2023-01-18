@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native"
 import { COLORS, FONTS, SIZES } from "../../constants/theme"
 import ArrowUp from "../../assets/icons/ArrowUp"
 import ArrowDown from "../../assets/icons/ArrowDown"
-import Swap from "../../assets/icons/Swap"
+import SwapIcon from "../../assets/icons/Swap"
 
 const ActionButton = ({
   children,
@@ -42,10 +42,10 @@ const Actions = () => (
   >
     <ActionButton onPress={() => console.log("send")}>
       <ArrowUp
+        color={COLORS.green.dark}
         style={{
           height: 12,
           width: 10,
-          stroke: COLORS.green.dark,
         }}
       />
       <Text
@@ -65,10 +65,10 @@ const Actions = () => (
       }}
     >
       <ArrowDown
+        color={COLORS.green.dark}
         style={{
           height: 12,
           width: 10,
-          stroke: COLORS.green.dark,
         }}
       />
       <Text
@@ -82,11 +82,11 @@ const Actions = () => (
       </Text>
     </ActionButton>
     <ActionButton onPress={() => console.log("swap")}>
-      <Swap
+      <SwapIcon
+        color={COLORS.green.dark}
         style={{
           height: 12,
           width: 16,
-          fill: COLORS.green.dark,
         }}
       />
       <Text

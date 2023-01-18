@@ -144,11 +144,12 @@ const Screens = () => {
         <RootStack.Screen name="WalletCreated" component={WalletCreated} />
         <RootStack.Screen name="Notifications" component={Notifications} />
         <RootStack.Screen name="SignModal" component={SignModal} />
-        <RootStack.Screen
-          name="SendTransactionModal"
-          component={SendTransactionModal}
-        />
       </RootStack.Group>
+      <RootStack.Screen
+        name="SendTransactionModal"
+        component={SendTransactionModal}
+        options={{ headerShown: false }}
+      />
       <RootStack.Screen
         name="Connection"
         component={ConnectionStackView}

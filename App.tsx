@@ -22,27 +22,6 @@ Notifications.setNotificationHandler({
   handleError: () => console.log("error"),
 })
 
-const something = {
-  canAskAgain: true,
-  expires: "never",
-  granted: false,
-  ios: {
-    alertStyle: 0,
-    allowsAlert: null,
-    allowsAnnouncements: null,
-    allowsBadge: null,
-    allowsCriticalAlerts: null,
-    allowsDisplayInCarPlay: null,
-    allowsDisplayInNotificationCenter: null,
-    allowsDisplayOnLockScreen: null,
-    allowsPreviews: 1,
-    allowsSound: null,
-    providesAppNotificationSettings: false,
-    status: 0,
-  },
-  status: "undetermined",
-}
-
 const App = () => (
   <SafeAreaProvider>
     <NavigationContainer ref={navigationRef}>

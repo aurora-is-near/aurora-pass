@@ -48,10 +48,10 @@ const Apps = () => {
           onPress={() => navigate("Connection", { screen: "WalletConnect" })}
         >
           <QRCode
+            color={COLORS.black}
             style={{
               height: 15,
               width: 15,
-              stroke: COLORS.black,
             }}
           />
           <Text

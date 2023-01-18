@@ -9,3 +9,8 @@ export type TokenType = {
   amount: number
   icon: string
 }
+
+export type IconProps = {
+  color: string
+  [rest: string]: any
+}

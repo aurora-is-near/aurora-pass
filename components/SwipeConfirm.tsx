@@ -12,8 +12,8 @@ import { COLORS, FONTS } from "../constants/theme"
 import Spinner from "./Spinner"
 import usePrevious from "../hooks/usePrevious"
 
-const SLIDER_WIDTH = 300
-const BUTTON_WIDTH = 64
+export const SLIDER_WIDTH = 300
+export const BUTTON_WIDTH = 64
 
 const SwipeConfirm = ({
   prompt,
@@ -23,16 +23,15 @@ const SwipeConfirm = ({
   onComplete: () => Promise<void>
 }) => {
   const [swiped, setSwiped] = useState(false)
-  const position = useSharedValue(0)
-
   const prevSwiped = usePrevious(swiped)
+  const position = useSharedValue(0)
 
   const gesture = Gesture.Pan()
     .runOnJS(true)
     .onUpdate((e) => {
       position.value = e.translationX
     })
-    .onEnd(async () => {
+    .onEnd(() => {
       if (position.value > SLIDER_WIDTH - BUTTON_WIDTH) {
         setSwiped(true)
       } else {
@@ -64,7 +63,7 @@ const SwipeConfirm = ({
         width: SLIDER_WIDTH,
         height: BUTTON_WIDTH,
         borderRadius: 9999,
-        backgroundColor: swiped ? COLORS.green.aurora : COLORS.gray.mid,
+        backgroundColor: swiped ? COLORS.green.auroraDark : COLORS.gray.mid,
         position: "relative",
         alignItems: "center",
         justifyContent: "center",
@@ -92,7 +91,7 @@ const SwipeConfirm = ({
                   left: 0,
                   width: BUTTON_WIDTH,
                   height: BUTTON_WIDTH,
-                  backgroundColor: COLORS.green.aurora,
+                  backgroundColor: COLORS.green.auroraDark,
                   borderRadius: 9999,
                   alignItems: "flex-end",
                 },
@@ -108,10 +107,10 @@ const SwipeConfirm = ({
                 }}
               >
                 <ArrowRight
+                  color={COLORS.white}
                   style={{
                     height: 20,
                     width: 20,
-                    stroke: COLORS.white,
                   }}
                 />
               </View>

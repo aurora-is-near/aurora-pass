@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Image, Pressable, Text, TextInput, View } from "react-native"
 import { format } from "date-fns"
 import { COLORS, FONTS, SIZES } from "../../constants/theme"
-import Search from "../../assets/icons/Search"
+import SearchIcon from "../../assets/icons/Search"
 import ChevronRight from "../../assets/icons/ChevronRight"
 import { capitalizeFirstLetter } from "../../utils/helpers"
 
@@ -70,7 +70,8 @@ const Transactions = () => {
           paddingHorizontal: SIZES.spacing.sm,
         }}
       >
-        <Search
+        <SearchIcon
+          color={COLORS.black}
           style={{
             height: 14,
             width: 14,
@@ -185,9 +186,9 @@ const Transactions = () => {
                   </Text>
                 </View>
                 <ChevronRight
+                  color={COLORS.gray.dark}
                   style={{
                     marginLeft: SIZES.spacing.sm,
-                    stroke: COLORS.gray.dark,
                     height: 12,
                     width: 12,
                   }}

@@ -49,10 +49,10 @@ const Balance = () => (
         }}
       >
         <NotificationIcon
+          color={COLORS.black}
           style={{
             height: 19,
             width: 19,
-            fill: COLORS.black,
           }}
         />
         <View
@@ -85,6 +85,7 @@ const Balance = () => (
         }}
       >
         <UserIcon
+          color="#ABBABA"
           style={{
             height: 20,
             width: 20,
