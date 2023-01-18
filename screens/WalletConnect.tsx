@@ -1,10 +1,19 @@
 import { useState, useEffect } from "react"
-import { View, StyleSheet } from "react-native"
+import { View, StyleSheet, Image, Pressable, Text } from "react-native"
 import * as Clipboard from "expo-clipboard"
 import { BarCodeScanner } from "expo-barcode-scanner"
-import Button from "../components/Button"
 import useWalletConnect from "../hooks/useWalletConnect"
 import isValidUri from "../utils/isValidUri"
+import { COLORS, FONTS, SIZES } from "../constants/theme"
+
+const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
+  <View
+    style={{
+      flex,
+      backgroundColor: "rgba(0,0,0,0.2)",
+    }}
+  />
+)
 
 const WalletConnect = () => {
   const [hasPermission, setHasPermission] = useState<null | boolean>(null)
@@ -51,7 +60,7 @@ const WalletConnect = () => {
       style={{
         flex: 1,
         position: "relative",
-        backgroundColor: "lightgray",
+        backgroundColor: COLORS.gray.light,
       }}
     >
       {hasPermission && (
@@ -60,17 +69,59 @@ const WalletConnect = () => {
           style={StyleSheet.absoluteFillObject}
         />
       )}
+
+      <View
+        style={{
+          position: "absolute",
+          height: "100%",
+          width: "100%",
+          flexDirection: "row",
+        }}
+      >
+        <ShadedView />
+        <View>
+          <ShadedView />
+          <Image
+            source={require("../assets/QRReader.png")}
+            style={{
+              height: 320,
+              width: 320,
+              resizeMode: "contain",
+            }}
+          />
+          <ShadedView flex={2} />
+        </View>
+        <ShadedView />
+      </View>
+
       <View
         style={{
           position: "absolute",
           bottom: 50,
-          left: "15%",
-          right: "15%",
+          left: 0,
+          right: 0,
+          flexDirection: "row",
+          justifyContent: "center",
         }}
       >
-        <Button size="sm" onPress={onConnect}>
-          Press to paste URI
-        </Button>
+        <Pressable
+          style={{
+            backgroundColor: COLORS.white,
+            borderRadius: 9999,
+            paddingHorizontal: SIZES.spacing.xl,
+            paddingVertical: SIZES.spacing.sm,
+          }}
+          onPress={onConnect}
+        >
+          <Text
+            style={{
+              ...FONTS.sm,
+              fontWeight: "700",
+            }}
+          >
+            Paste
+          </Text>
+        </Pressable>
       </View>
     </View>
   )
