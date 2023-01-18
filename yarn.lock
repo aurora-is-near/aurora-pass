@@ -2485,7 +2485,7 @@
     pino "7.11.0"
     tslib "1.14.1"
 
-"@walletconnect/react-native-compat@^2.2.1":
+"@walletconnect/react-native-compat@^2.1.3":
   version "2.2.1"
   resolved "https://registry.yarnpkg.com/@walletconnect/react-native-compat/-/react-native-compat-2.2.1.tgz#811d7f5a66ca5434054299394ea7c2361862e7c2"
   integrity sha512-dlBf/Ij0KBV7i3FuVaxQS5N5OG1K6w8YxqIyrIhtiNBfHNSB0iZnazQxa8PompGnFyiGO9xYnwS8g0Qb6TOwOQ==
@@ -2520,7 +2520,7 @@
   dependencies:
     tslib "1.14.1"
 
-"@walletconnect/sign-client@^2.2.1":
+"@walletconnect/sign-client@^2.1.3":
   version "2.2.1"
   resolved "https://registry.yarnpkg.com/@walletconnect/sign-client/-/sign-client-2.2.1.tgz#eb29419d7bb8872a2e1ed6b48e7e56af39f6a073"
   integrity sha512-oABkkYPU8tlN42U8ht3Um7bzwrRiUb2S74Y0rWjc3xfs76g6MLO5Ja4ER1jAhCcECs9tFf84wdNwLLhT77JoSg==
@@ -2544,7 +2544,7 @@
   dependencies:
     tslib "1.14.1"
 
-"@walletconnect/types@2.2.1", "@walletconnect/types@^2.2.1":
+"@walletconnect/types@2.2.1", "@walletconnect/types@^2.1.3":
   version "2.2.1"
   resolved "https://registry.yarnpkg.com/@walletconnect/types/-/types-2.2.1.tgz#94e45a48e4d6d96d49b94f822182091df055b870"
   integrity sha512-97Ko6u6jC/B/7ymI2ddc+Hdn4x47Pkv0Y7IYHU0RD/J9878S5pJ2nQjDfWhvfDp1GWKgzHVDy6VHwaxDiLtkSw==
@@ -2556,7 +2556,7 @@
     "@walletconnect/logger" "^2.0.1"
     events "^3.3.0"
 
-"@walletconnect/utils@2.2.1", "@walletconnect/utils@^2.2.1":
+"@walletconnect/utils@2.2.1", "@walletconnect/utils@^2.1.3":
   version "2.2.1"
   resolved "https://registry.yarnpkg.com/@walletconnect/utils/-/utils-2.2.1.tgz#c8e991c5a58902fac900d0628b2aa59e28aef6a3"
   integrity sha512-DkjYcWMMBGznlyuenJkt1Z+IcPchhVbnYwMeQIZCu7gSbL9nUBsyzixfcWat5lapsBeGJDquhV63dU8pbkdhfg==
