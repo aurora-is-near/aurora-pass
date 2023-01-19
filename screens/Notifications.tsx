@@ -29,7 +29,6 @@ const Notifications = () => {
       <Text align="center">
         Aurora Pass will notify you when a new request is received
       </Text>
-
       <Spacer />
       <Spacer />
       <Button onPress={handleAllow}>Allow notifications</Button>

@@ -49,7 +49,8 @@ const Transactions = () => {
   return (
     <View
       style={{
-        marginTop: 30,
+        marginTop: SIZES.spacing["2xl"],
+        paddingBottom: SIZES.spacing.lg,
         paddingHorizontal: SIZES.spacing.lg,
       }}
     >

@@ -57,6 +57,7 @@ const Wallet = () => {
 
   return (
     <SafeAreaView
+      edges={["top", "left", "right"]}
       style={{
         flex: 1,
         backgroundColor: COLORS.white,
@@ -67,7 +68,6 @@ const Wallet = () => {
           backgroundColor: COLORS.gray.light,
           width: "100%",
         }}
-        showsVerticalScrollIndicator={false}
       >
         <View
           style={{
