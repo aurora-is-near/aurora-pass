@@ -85,7 +85,7 @@ const Balance = () => (
         }}
       >
         <UserIcon
-          color="#ABBABA"
+          color={COLORS.black}
           style={{
             height: 20,
             width: 20,

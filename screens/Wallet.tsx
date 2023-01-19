@@ -64,6 +64,7 @@ const Wallet = () => {
       }}
     >
       <ScrollView
+        alwaysBounceVertical={false}
         style={{
           backgroundColor: COLORS.gray.light,
           width: "100%",
