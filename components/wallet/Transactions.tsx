@@ -5,12 +5,9 @@ import { COLORS, FONTS, SIZES } from "../../constants/theme"
 import SearchIcon from "../../assets/icons/Search"
 import ChevronRight from "../../assets/icons/ChevronRight"
 import { capitalizeFirstLetter } from "../../utils/helpers"
-
-const statusColors = {
-  pending: COLORS.green.darkMint,
-  completed: COLORS.gray.dark,
-  failed: COLORS.red,
-}
+import ArrowUp from "../../assets/icons/ArrowUp"
+import ArrowDown from "../../assets/icons/ArrowDown"
+import ArrowRight from "../../assets/icons/ArrowRight"
 
 const transactions = [
   {
@@ -34,12 +31,20 @@ const transactions = [
   {
     id: "3",
     type: "swap",
-    fromToken: "AURORA",
-    toToken: "ETH",
+    fromToken: "ETH",
+    toToken: "AURORA",
     amount: 100.432,
     status: "completed",
     date: new Date(),
     exchange: "Trisolaris",
+  },
+  {
+    id: "4",
+    type: "receive",
+    token: "AURORA",
+    amount: 500,
+    status: "completed",
+    date: new Date(),
   },
 ]
 
@@ -119,16 +124,56 @@ const Transactions = () => {
                   alignItems: "center",
                 }}
               >
-                <Image
-                  source={require("../../assets/AuroraLogo.png")}
-                  style={{
-                    backgroundColor: "black",
-                    borderRadius: SIZES.radius.sm,
-                    height: 36,
-                    width: 36,
-                    resizeMode: "contain",
-                  }}
-                />
+                {transaction.type === "send" ? (
+                  <View
+                    style={{
+                      backgroundColor: COLORS.white,
+                      borderRadius: SIZES.radius.sm,
+                      height: 36,
+                      width: 36,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <ArrowUp
+                      color={COLORS.black}
+                      style={{
+                        height: 16,
+                        width: 13,
+                      }}
+                    />
+                  </View>
+                ) : transaction.type === "receive" ? (
+                  <View
+                    style={{
+                      backgroundColor: COLORS.white,
+                      borderRadius: SIZES.radius.sm,
+                      height: 36,
+                      width: 36,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <ArrowDown
+                      color={COLORS.black}
+                      style={{
+                        height: 16,
+                        width: 13,
+                      }}
+                    />
+                  </View>
+                ) : (
+                  <Image
+                    source={require("../../assets/AuroraLogo.png")}
+                    style={{
+                      backgroundColor: "black",
+                      borderRadius: SIZES.radius.sm,
+                      height: 36,
+                      width: 36,
+                      resizeMode: "contain",
+                    }}
+                  />
+                )}
                 <View
                   style={{
                     marginLeft: SIZES.spacing.sm,
@@ -139,20 +184,29 @@ const Transactions = () => {
                       ...FONTS.md,
                     }}
                   >
-                    {transaction.type === "swap"
-                      ? `${transaction.fromToken} to ${transaction.toToken}`
-                      : `${capitalizeFirstLetter(transaction.type)} ${
-                          transaction.token
-                        }`}
+                    {transaction.type === "swap" ? (
+                      <>
+                        {transaction.fromToken}{" "}
+                        <ArrowRight
+                          color={COLORS.black}
+                          style={{
+                            height: 8,
+                            width: 8,
+                          }}
+                        />{" "}
+                        {transaction.toToken}
+                      </>
+                    ) : (
+                      `${capitalizeFirstLetter(transaction.type)} ${
+                        transaction.token
+                      }`
+                    )}
                   </Text>
                   <Text
                     style={{
                       ...FONTS.sm,
                       lineHeight: 0,
-                      color:
-                        statusColors[
-                          transaction.status as keyof typeof statusColors
-                        ],
+                      color: COLORS.gray.dark,
                     }}
                   >
                     {transaction.status === "completed"
@@ -181,9 +235,13 @@ const Transactions = () => {
                       color: COLORS.green.dark,
                     }}
                   >
+                    {transaction.type === "send" && `-${transaction.amount}`}
+                    {transaction.type === "receive" && transaction.amount}
                     {transaction.type === "swap"
-                      ? `${transaction.amount} ${transaction.toToken}`
-                      : transaction.amount}
+                      ? transaction.toToken === "AURORA"
+                        ? transaction.amount
+                        : `${transaction.amount} ${transaction.toToken}`
+                      : null}
                   </Text>
                 </View>
                 <ChevronRight

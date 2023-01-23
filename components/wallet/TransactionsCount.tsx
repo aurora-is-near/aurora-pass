@@ -2,11 +2,13 @@ import { Pressable, Text, View } from "react-native"
 import { COLORS, FONTS, SIZES } from "../../constants/theme"
 import { AnimatedCircularProgress } from "react-native-circular-progress"
 
-const totalTransactions = 50
-const transactionsRemaining = 32
+const totalTransactions: number = 50
+const transactionsRemaining: number = 32
 
 const TransactionsCount = () => {
   const percentage = (transactionsRemaining / totalTransactions) * 100
+
+  const hasFreeTransactions = transactionsRemaining > 0
 
   return (
     <View
@@ -25,14 +27,40 @@ const TransactionsCount = () => {
           flex: 1,
         }}
       >
-        <AnimatedCircularProgress
-          size={30}
-          width={3}
-          rotation={0}
-          fill={percentage}
-          tintColor={COLORS.green.darkMint}
-          backgroundColor={COLORS.gray.mid}
-        />
+        {hasFreeTransactions ? (
+          <AnimatedCircularProgress
+            size={30}
+            width={3}
+            rotation={0}
+            fill={percentage}
+            tintColor={COLORS.green.darkMint}
+            backgroundColor={COLORS.gray.mid}
+          />
+        ) : (
+          <View
+            style={{
+              height: 30,
+              width: 30,
+              borderWidth: 3,
+              borderColor: COLORS.yellow,
+              borderRadius: 9999,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Text
+              style={{
+                color: COLORS.yellow,
+                fontSize: 18,
+                lineHeight: 0,
+                fontWeight: "800",
+                textAlign: "center",
+              }}
+            >
+              !
+            </Text>
+          </View>
+        )}
         <View
           style={{
             marginLeft: 10,
@@ -52,13 +80,15 @@ const TransactionsCount = () => {
               lineHeight: 0,
             }}
           >
-            {transactionsRemaining} remaining
+            {transactionsRemaining}/{totalTransactions} remaining
           </Text>
         </View>
       </View>
       <Pressable
         style={{
-          backgroundColor: COLORS.black,
+          backgroundColor: hasFreeTransactions
+            ? COLORS.gray.mid
+            : COLORS.green.auroraDark,
           borderRadius: SIZES.radius.sm,
           paddingHorizontal: 15,
           paddingVertical: 7,
@@ -69,11 +99,11 @@ const TransactionsCount = () => {
       >
         <Text
           style={{
-            color: COLORS.white,
+            color: hasFreeTransactions ? COLORS.black : COLORS.white,
             ...FONTS.sm,
           }}
         >
-          Upgrade
+          Get more
         </Text>
       </Pressable>
     </View>

@@ -4,16 +4,18 @@ import useWalletConnect from "../../hooks/useWalletConnect"
 import { PairingTypes } from "@walletconnect/types"
 import PairingPlaceholder from "../PairingPlaceholder"
 import { navigate } from "../../utils/RootNavigation"
+import * as Linking from "expo-linking"
 import QRCode from "../../assets/icons/QRCode"
 import Icon from "../Icon"
 
 const Apps = () => {
   const { pairings } = useWalletConnect()
 
-  const renderPairings: PairingTypes.Struct[] | undefined[] =
-    pairings.length < 2
-      ? [...pairings, ...Array(4 - pairings.length)]
-      : pairings
+  const noPairings = !pairings.length
+
+  const renderPairings: PairingTypes.Struct[] | undefined[] = noPairings
+    ? [...Array(4)]
+    : pairings
 
   return (
     <View
@@ -35,36 +37,38 @@ const Apps = () => {
         >
           Your apps
         </Text>
-        <Pressable
-          style={{
-            alignItems: "center",
-            justifyContent: "center",
-            flexDirection: "row",
-            paddingVertical: 6,
-            paddingHorizontal: 8,
-            borderRadius: SIZES.radius.sm,
-            backgroundColor: COLORS.gray.mid,
-          }}
-          onPress={() => navigate("Connection", { screen: "WalletConnect" })}
-        >
-          <QRCode
-            color={COLORS.black}
+        {!noPairings && (
+          <Pressable
             style={{
-              height: 15,
-              width: 15,
+              alignItems: "center",
+              justifyContent: "center",
+              flexDirection: "row",
+              paddingVertical: 6,
+              paddingHorizontal: 8,
+              borderRadius: SIZES.radius.sm,
+              backgroundColor: COLORS.gray.mid,
             }}
-          />
-          <Text
-            style={{
-              ...FONTS.sm,
-              lineHeight: 0,
-              marginLeft: 4,
-              color: COLORS.black,
-            }}
+            onPress={() => navigate("Connection", { screen: "WalletConnect" })}
           >
-            Connect
-          </Text>
-        </Pressable>
+            <QRCode
+              color={COLORS.black}
+              style={{
+                height: 15,
+                width: 15,
+              }}
+            />
+            <Text
+              style={{
+                ...FONTS.sm,
+                lineHeight: 0,
+                marginLeft: 4,
+                color: COLORS.black,
+              }}
+            >
+              Connect
+            </Text>
+          </Pressable>
+        )}
       </View>
       <ScrollView
         horizontal={true}
@@ -124,6 +128,61 @@ const Apps = () => {
           }}
         />
       </ScrollView>
+      {noPairings && (
+        <View
+          style={{
+            alignItems: "center",
+          }}
+        >
+          <Pressable
+            style={{
+              marginTop: 40,
+              backgroundColor: COLORS.green.auroraDark,
+              borderRadius: 9999,
+              paddingVertical: 20,
+              paddingHorizontal: 75,
+              alignItems: "center",
+              flexDirection: "row",
+              justifyContent: "center",
+            }}
+            onPress={() => navigate("Connection", { screen: "WalletConnect" })}
+          >
+            <QRCode
+              color={COLORS.white}
+              style={{
+                height: 16,
+                width: 16,
+              }}
+            />
+            <Text
+              style={{
+                color: COLORS.white,
+                fontSize: 17,
+                fontWeight: "600",
+                marginLeft: SIZES.spacing.sm,
+              }}
+            >
+              Connect to app
+            </Text>
+          </Pressable>
+          <Pressable
+            style={{
+              padding: SIZES.spacing.sm,
+              marginTop: SIZES.spacing.lg,
+            }}
+            onPress={() => Linking.openURL("https://aurora.dev/ecosystem")}
+          >
+            <Text
+              style={{
+                ...FONTS.md,
+                color: COLORS.green.dark,
+              }}
+            >
+              Explore ecosystem
+            </Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   )
 }

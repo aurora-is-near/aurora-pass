@@ -18,6 +18,7 @@ export const COLORS = {
     darkMint: "#038B67",
   },
   red: "#EB5A5A",
+  yellow: "#FFD370",
 } as const
 
 export const SIZES = {
