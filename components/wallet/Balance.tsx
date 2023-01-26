@@ -2,98 +2,106 @@ import { Pressable, Text, View } from "react-native"
 import NotificationIcon from "../../assets/icons/Notification"
 import UserIcon from "../../assets/icons/User"
 import { COLORS, FONTS, SIZES } from "../../constants/theme"
+import useBalances from "../../hooks/useBalances"
 
-const Balance = () => (
-  <View
-    style={{
-      paddingHorizontal: SIZES.spacing.lg,
-      flexDirection: "row",
-      justifyContent: "space-between",
-    }}
-  >
-    <View>
-      <Text
-        style={{
-          ...FONTS.sm,
-        }}
-      >
-        Portfolio balance
-      </Text>
-      <Text>
-        <Text
-          style={{
-            ...FONTS["3xl"],
-          }}
-        >
-          $712.
-        </Text>
-        <Text
-          style={{
-            ...FONTS.lg,
-          }}
-        >
-          14
-        </Text>
-      </Text>
-    </View>
+const Balance = () => {
+  const { totalPortfolioValue } = useBalances()
+  const formattedValue = totalPortfolioValue?.toFixed(2)
+  const integer = formattedValue?.split(".")[0]
+  const decimal = formattedValue?.split(".")[1]
+
+  return (
     <View
       style={{
+        paddingHorizontal: SIZES.spacing.lg,
         flexDirection: "row",
-        alignItems: "flex-start",
+        justifyContent: "space-between",
       }}
     >
-      <Pressable
-        style={{
-          padding: SIZES.spacing.sm,
-          position: "relative",
-        }}
-      >
-        <NotificationIcon
-          color={COLORS.black}
+      <View>
+        <Text
           style={{
-            height: 19,
-            width: 19,
-          }}
-        />
-        <View
-          style={{
-            borderRadius: 9999,
-            backgroundColor: COLORS.white,
-            height: 10,
-            width: 10,
-            position: "absolute",
-            top: 3,
-            right: 5,
-            alignItems: "center",
-            justifyContent: "center",
+            ...FONTS.sm,
           }}
         >
-          <View
+          Portfolio balance
+        </Text>
+        <Text style={{ height: FONTS["3xl"].lineHeight }}>
+          <Text
             style={{
-              backgroundColor: "green",
-              height: 5,
-              width: 5,
-              borderRadius: 9999,
+              ...FONTS["3xl"],
             }}
-          />
-        </View>
-      </Pressable>
-      <Pressable
+          >
+            {integer !== undefined ? `$${integer}.` : null}
+          </Text>
+          <Text
+            style={{
+              ...FONTS.lg,
+            }}
+          >
+            {decimal !== undefined ? decimal : null}
+          </Text>
+        </Text>
+      </View>
+      <View
         style={{
-          padding: SIZES.spacing.sm,
-          marginRight: -6,
+          flexDirection: "row",
+          alignItems: "flex-start",
         }}
       >
-        <UserIcon
-          color={COLORS.black}
+        <Pressable
           style={{
-            height: 20,
-            width: 20,
+            padding: SIZES.spacing.sm,
+            position: "relative",
           }}
-        />
-      </Pressable>
+        >
+          <NotificationIcon
+            color={COLORS.black}
+            style={{
+              height: 19,
+              width: 19,
+            }}
+          />
+          <View
+            style={{
+              borderRadius: 9999,
+              backgroundColor: COLORS.white,
+              height: 10,
+              width: 10,
+              position: "absolute",
+              top: 3,
+              right: 5,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <View
+              style={{
+                backgroundColor: "green",
+                height: 5,
+                width: 5,
+                borderRadius: 9999,
+              }}
+            />
+          </View>
+        </Pressable>
+        <Pressable
+          style={{
+            padding: SIZES.spacing.sm,
+            marginRight: -6,
+          }}
+        >
+          <UserIcon
+            color={COLORS.black}
+            style={{
+              height: 20,
+              width: 20,
+            }}
+          />
+        </Pressable>
+      </View>
     </View>
-  </View>
-)
+  )
+}
 
 export default Balance

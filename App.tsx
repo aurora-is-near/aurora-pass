@@ -9,6 +9,29 @@ import { UseAuthProvider } from "./hooks/useAuth"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { UseWalletProvider } from "./hooks/useWallet"
 import * as Notifications from "expo-notifications"
+import {
+  QueryClient,
+  QueryClientProvider,
+  onlineManager,
+  focusManager,
+} from "react-query"
+import NetInfo from "@react-native-community/netinfo"
+import { Platform, AppState, AppStateStatus } from "react-native"
+import { useEffect } from "react"
+
+const queryClient = new QueryClient()
+
+onlineManager.setEventListener((setOnline) => {
+  return NetInfo.addEventListener((state) => {
+    setOnline(state.isConnected ?? false)
+  })
+})
+
+const onAppStateChange = (status: AppStateStatus) => {
+  if (Platform.OS !== "web") {
+    focusManager.setFocused(status === "active")
+  }
+}
 
 Notifications.setNotificationHandler({
   handleNotification: async () => {
@@ -22,18 +45,27 @@ Notifications.setNotificationHandler({
   handleError: () => console.log("error"),
 })
 
-const App = () => (
-  <SafeAreaProvider>
-    <NavigationContainer ref={navigationRef}>
-      <UseAuthProvider>
-        <UseWalletProvider>
-          <UseWalletConnectProvider>
-            <Screens />
-          </UseWalletConnectProvider>
-        </UseWalletProvider>
-      </UseAuthProvider>
-    </NavigationContainer>
-  </SafeAreaProvider>
-)
+const App = () => {
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", onAppStateChange)
+    return () => subscription.remove()
+  }, [])
+
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <NavigationContainer ref={navigationRef}>
+          <UseAuthProvider>
+            <UseWalletProvider>
+              <UseWalletConnectProvider>
+                <Screens />
+              </UseWalletConnectProvider>
+            </UseWalletProvider>
+          </UseAuthProvider>
+        </NavigationContainer>
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  )
+}
 
 export default App

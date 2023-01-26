@@ -1,33 +1,27 @@
 import { useState } from "react"
-import { Image, Pressable, Text, View } from "react-native"
+import { Pressable, Text, View } from "react-native"
+import { SvgCssUri } from "react-native-svg"
 import { COLORS, FONTS, SIZES } from "../../constants/theme"
-import { TokenType } from "../../types/custom"
+import useBalances from "../../hooks/useBalances"
+import { Token } from "../../types/custom"
+import { parseUnits } from "ethers/lib/utils"
+import TokenAmount from "../TokenAmount"
+import Eth from "../../assets/icons/Eth"
+import formatTokenPrice from "../../utils/formatTokenPrice"
 
-const availableTokens: TokenType[] = [
-  { name: "AURORA", amount: 417.87, icon: "" },
-  {
-    name: "ETH",
-    amount: 0.542,
-    icon: "",
-  },
-  {
-    name: "USDT",
-    amount: 54.31,
-    icon: "",
-  },
-  {
-    name: "PLY",
-    amount: 8173.14,
-    icon: "",
-  },
-  {
-    name: "TRI",
-    amount: 301.1,
-    icon: "",
-  },
-]
+const TokenIcon = ({ token }: { token: Token }) =>
+  token.symbol === "ETH" ? (
+    <Eth
+      style={{
+        height: "100%",
+        width: "100%",
+      }}
+    />
+  ) : (
+    <SvgCssUri uri={token.logoURI} height="100%" width="100%" />
+  )
 
-const Token = ({ name, amount, icon, last }: TokenType & { last: boolean }) => (
+const TokenRow = ({ token, last }: { token: Token; last: boolean }) => (
   <View
     style={{
       flexDirection: "row",
@@ -42,23 +36,26 @@ const Token = ({ name, amount, icon, last }: TokenType & { last: boolean }) => (
         alignItems: "center",
       }}
     >
-      <Image
-        source={require("../../assets/AuroraLogo.png")}
+      <View
         style={{
-          backgroundColor: "black",
-          borderRadius: 9999,
           height: 32,
           width: 32,
-          resizeMode: "contain",
+          borderRadius: 9999,
+          backgroundColor: COLORS.gray.light,
+          overflow: "hidden",
+          alignItems: "center",
+          justifyContent: "center",
         }}
-      />
+      >
+        <TokenIcon token={token} />
+      </View>
       <Text
         style={{
           ...FONTS.md,
           marginLeft: 8,
         }}
       >
-        {name}
+        {token.symbol}
       </Text>
     </View>
     <View
@@ -71,29 +68,36 @@ const Token = ({ name, amount, icon, last }: TokenType & { last: boolean }) => (
           ...FONTS.md,
         }}
       >
-        {amount}
+        <TokenAmount
+          amount={token.balance}
+          decimals={token.decimals}
+          digits={
+            token.balance.lt(parseUnits("0.0001", token.decimals))
+              ? 6
+              : undefined
+          }
+        />
       </Text>
       <Text
         style={{
           ...FONTS.sm,
           color: COLORS.gray.dark,
+          height: 20,
         }}
       >
-        ${amount * 2}
+        {token ? formatTokenPrice(token) : ""}
       </Text>
     </View>
   </View>
 )
 
 const Tokens = () => {
+  const { balances } = useBalances()
   const [showAllTokens, setShowAllTokens] = useState(false)
 
   const visibleTokens =
-    !showAllTokens && availableTokens.length > 3
-      ? availableTokens.slice(0, 3)
-      : availableTokens
-  const hiddenTokens =
-    availableTokens.length > 3 ? availableTokens.slice(3) : []
+    !showAllTokens && balances.length > 3 ? balances.slice(0, 3) : balances
+  const hiddenTokens = balances.length > 3 ? balances.slice(3) : []
 
   return (
     <View
@@ -105,8 +109,9 @@ const Tokens = () => {
       {visibleTokens.map((token, index) => {
         const isLast = index === visibleTokens.length - 1
 
-        return <Token key={token.name} {...token} last={isLast} />
+        return <TokenRow key={token.name} token={token} last={isLast} />
       })}
+
       {!showAllTokens && hiddenTokens.length > 0 ? (
         <Pressable
           style={{
@@ -122,20 +127,22 @@ const Tokens = () => {
             }}
           >
             {hiddenTokens.slice(0, 3).map((token, index) => (
-              <Image
-                key={token.name}
-                source={require("../../assets/AuroraLogo.png")}
+              <View
+                key={token.symbol}
                 style={{
-                  backgroundColor: "black",
+                  backgroundColor: COLORS.gray.light,
+                  alignItems: "center",
+                  justifyContent: "center",
                   borderRadius: 9999,
                   height: 24,
                   width: 24,
                   borderColor: COLORS.white,
                   borderWidth: 1,
-                  resizeMode: "contain",
                   marginLeft: index === 0 ? 0 : -12,
                 }}
-              />
+              >
+                <TokenIcon token={token} />
+              </View>
             ))}
           </View>
           <Text
