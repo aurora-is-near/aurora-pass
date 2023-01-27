@@ -1,67 +1,55 @@
-import { LinearGradient } from "expo-linear-gradient"
-import { TouchableOpacity } from "react-native"
+import { ReactNode } from "react"
+import { Pressable, ViewStyle } from "react-native"
+import { SIZES, COLORS } from "../constants/theme"
 import Text from "./Text"
 
 type Props = {
   children: string
-  size?: "sm" | "md"
-  style?: "primary" | "secondary" | "transparent"
+  icon?: ReactNode
+  type?: "primary" | "transparent"
   onPress: () => void
   disabled?: boolean
+  style?: ViewStyle
 }
 
 const Button = ({
   children,
-  style = "primary",
+  icon,
+  type = "primary",
   onPress,
+  style,
   disabled,
-  size = "md",
-}: Props) => {
-  return (
-    <TouchableOpacity
+}: Props) => (
+  <Pressable
+    style={{
+      position: "relative",
+      justifyContent: "center",
+      alignItems: "center",
+      flexDirection: "row",
+      overflow: "hidden",
+      width: "100%",
+      opacity: disabled ? 0.5 : 1,
+      borderRadius: SIZES.radius.lg,
+      padding: 20,
+      backgroundColor:
+        type === "transparent" ? "transparent" : COLORS.green.auroraDark,
+      ...style,
+    }}
+    disabled={disabled}
+    onPress={onPress}
+  >
+    {icon}
+    <Text
       style={{
-        position: "relative",
-        justifyContent: "center",
-        alignItems: "center",
-        overflow: "hidden",
-        borderRadius: size === "sm" ? 8 : 14,
-        backgroundColor: style === "secondary" ? "#fff" : "transparent",
-        width: "100%",
-        opacity: disabled ? 0.5 : 1,
+        color: COLORS.white,
+        fontSize: 17,
+        fontWeight: "600",
+        marginLeft: icon ? SIZES.spacing.sm : 0,
       }}
-      disabled={disabled}
-      onPress={onPress}
     >
-      {style === "primary" && (
-        <LinearGradient
-          colors={["#78D64B", "#FDFC47"]}
-          start={{
-            x: 1,
-            y: 0.5,
-          }}
-          end={{
-            x: 0.3,
-            y: 0.2,
-          }}
-          style={{
-            position: "absolute",
-            width: "100%",
-            height: "100%",
-          }}
-        />
-      )}
-      <Text
-        size={size}
-        color={style === "transparent" ? "secondary" : "reversed"}
-        weight="700"
-        style={{
-          paddingVertical: size === "sm" ? 12 : 18,
-        }}
-      >
-        {children}
-      </Text>
-    </TouchableOpacity>
-  )
-}
+      {children}
+    </Text>
+  </Pressable>
+)
 
 export default Button

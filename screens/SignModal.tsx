@@ -117,7 +117,7 @@ const SignModal = ({ route }: Props) => {
       <Spacer />
       <Button onPress={onApprove}>Approve</Button>
       <Spacer />
-      <Button onPress={onReject} style="transparent">
+      <Button onPress={onReject} type="transparent">
         Reject
       </Button>
     </View>

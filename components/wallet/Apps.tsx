@@ -7,6 +7,7 @@ import { navigate } from "../../utils/RootNavigation"
 import * as Linking from "expo-linking"
 import QRCode from "../../assets/icons/QRCode"
 import Icon from "../Icon"
+import Button from "../Button"
 
 const Apps = () => {
   const { pairings } = useWalletConnect()
@@ -134,37 +135,23 @@ const Apps = () => {
             alignItems: "center",
           }}
         >
-          <Pressable
+          <Button
+            onPress={() => navigate("Connection", { screen: "WalletConnect" })}
             style={{
               marginTop: 40,
-              backgroundColor: COLORS.green.auroraDark,
-              borderRadius: 9999,
-              paddingVertical: 20,
-              paddingHorizontal: 75,
-              alignItems: "center",
-              flexDirection: "row",
-              justifyContent: "center",
             }}
-            onPress={() => navigate("Connection", { screen: "WalletConnect" })}
+            icon={
+              <QRCode
+                color={COLORS.white}
+                style={{
+                  height: 16,
+                  width: 16,
+                }}
+              />
+            }
           >
-            <QRCode
-              color={COLORS.white}
-              style={{
-                height: 16,
-                width: 16,
-              }}
-            />
-            <Text
-              style={{
-                color: COLORS.white,
-                fontSize: 17,
-                fontWeight: "600",
-                marginLeft: SIZES.spacing.sm,
-              }}
-            >
-              Connect to app
-            </Text>
-          </Pressable>
+            Connect to app
+          </Button>
           <Pressable
             style={{
               padding: SIZES.spacing.sm,

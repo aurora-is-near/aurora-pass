@@ -31,7 +31,7 @@ const WalletCreated = () => {
       <Spacer />
       <Button onPress={() => navigate("Wallet")}>Continue</Button>
       <Spacer />
-      <Button style="transparent" onPress={() => navigate("Mnemonic")}>
+      <Button type="transparent" onPress={() => navigate("Mnemonic")}>
         Back up Recovery Phrase
       </Button>
     </View>
