@@ -25,7 +25,7 @@ const Proposal = ({ route }: Props) => {
     try {
       const {
         id,
-        params: { requiredNamespaces, relays },
+        params: { relays },
       } = proposal
 
       // TODO: allow connecting to Ethereum and Goerli only for Rainbow Bridge,

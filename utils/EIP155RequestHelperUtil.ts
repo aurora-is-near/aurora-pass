@@ -1,4 +1,8 @@
-import { getSignParamsMessage } from "./helpers"
+import {
+  getSignParamsMessage,
+  getSignTypedDataParamsData,
+  isAllowedChain,
+} from "./helpers"
 import { formatJsonRpcError, formatJsonRpcResult } from "@json-rpc-tools/utils"
 import { SignClientTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
@@ -29,6 +33,8 @@ export async function approveEIP155Request(
   const wallet = await getWallet()
 
   if (!wallet) throw new Error("No wallet found")
+  if (!isAllowedChain(params.chainId))
+    throw new Error("Invalid chain for signing.")
 
   switch (request.method) {
     case EIP155_SIGNING_METHODS.ETH_SIGN:
@@ -36,6 +42,19 @@ export async function approveEIP155Request(
       const message = getSignParamsMessage(request.params)
       const signedMessage = await wallet.signMessage(message)
       return formatJsonRpcResult(id, signedMessage)
+
+    case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA:
+    case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V3:
+    case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V4:
+      const {
+        domain,
+        types,
+        message: data,
+      } = getSignTypedDataParamsData(request.params)
+      // https://github.com/ethers-io/ethers.js/issues/687#issuecomment-714069471
+      delete types.EIP712Domain
+      const signedData = await wallet._signTypedData(domain, types, data)
+      return formatJsonRpcResult(id, signedData)
 
     case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION:
       const provider = new providers.JsonRpcProvider(
@@ -61,7 +80,7 @@ export function rejectEIP155Request(
 ) {
   const { id } = request
 
-  return formatJsonRpcError(id, getSdkError("USER_REJECTED_METHODS").message)
+  return formatJsonRpcError(id, getSdkError("USER_REJECTED").message)
 }
 
 export function unsupportedChains(
