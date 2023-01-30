@@ -11,7 +11,7 @@ import {
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { midTruncate } from "../utils/helpers"
 import { FONTS, COLORS, SIZES } from "../constants/theme"
-import { BigNumber, ethers } from "ethers"
+import { BigNumber, ethers, providers } from "ethers"
 import useWalletConnect from "../hooks/useWalletConnect"
 import TransactionInfo from "../components/TransactionInfo"
 import Icon from "../components/Icon"
@@ -50,6 +50,10 @@ const SendTransactionModal = ({ route }: Props) => {
   useEffect(() => {
     ;(async () => {
       const tx = request.params[0]
+      const provider = new providers.JsonRpcProvider(
+        EIP155_CHAINS[chainId as TEIP155Chain].rpc
+      )
+      const nonce = await provider.getTransactionCount(tx.from)
       setTransaction({
         from: tx.from,
         to: tx.to,
@@ -60,7 +64,7 @@ const SendTransactionModal = ({ route }: Props) => {
         // TODO async estimate gas.
         gasLimit: BigNumber.from(tx.gas ?? tx.gasLimit),
         // TODO async get and manage nonce.
-        nonce: 0,
+        nonce,
       })
     })()
   }, [request])
