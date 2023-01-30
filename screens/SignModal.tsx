@@ -39,7 +39,7 @@ const SignModal = ({ route }: Props) => {
 
   // Get message, convert it to UTF8 string if it is valid hex
   const message = request.method.includes("eth_signTypedData")
-    ? JSON.stringify(getSignTypedDataParamsData(request.params))
+    ? JSON.stringify(getSignTypedDataParamsData(request.params), null, 2)
     : getSignParamsMessage(request.params)
 
   // Handle approve action (logic varies based on request method)
