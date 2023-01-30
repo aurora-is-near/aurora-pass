@@ -67,8 +67,8 @@ export const UseWalletConnectProvider = ({
         projectId: WALLETCONNECT_PROJECT_ID,
         relayUrl: "wss://relay.walletconnect.com",
         metadata: {
-          name: "Test Wallet",
-          description: "Test Wallet",
+          name: "Aurora Pass",
+          description: "Aurora Pass",
           url: "#",
           icons: ["https://walletconnect.com/walletconnect-logo.png"],
         },
