@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
 import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
@@ -30,6 +30,7 @@ const SendTransactionModal = ({ route }: Props) => {
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [error, setError] = useState(false)
+  const [transaction, setTransaction] = useState<any>()
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
 
@@ -45,24 +46,47 @@ const SendTransactionModal = ({ route }: Props) => {
   // Get required request data
   const { topic, params } = requestEvent
   const { request, chainId } = params
-  const transaction = request.params[0]
+
+  useEffect(() => {
+    ;(async () => {
+      const tx = request.params[0]
+      setTransaction({
+        from: tx.from,
+        to: tx.to,
+        data: tx.data,
+        value: BigNumber.from(tx.value ?? 0),
+        // NOTE: try gasPrice = 0, request gas price and token approval if failed.
+        gasPrice: BigNumber.from(0),
+        // TODO async estimate gas.
+        gasLimit: BigNumber.from(tx.gas ?? tx.gasLimit),
+        // TODO async get and manage nonce.
+        nonce: 0,
+      })
+    })()
+  }, [request])
+
+  if (!transaction) return <></>
+
   const amount = ethers.utils.formatUnits(transaction.value, 18)
   const gasPrice = ethers.utils.formatUnits(transaction.gasPrice, 9)
   const gasLimit = ethers.utils.formatUnits(transaction.gasLimit, 0)
-  const gasFee = BigNumber.from(transaction.gasPrice).mul(transaction.gasLimit)
+  const gasFee = transaction.gasPrice.mul(transaction.gasLimit)
   const totalFee = ethers.utils.formatUnits(gasFee, 18)
 
   // Handle approve action (logic varies based on request method)
   async function onApprove() {
     if (requestEvent) {
       try {
-        const response = await approveEIP155Request(requestEvent)
+        const response = await approveEIP155Request(requestEvent, {
+          walletTransaction: transaction,
+        })
         await client?.respond({
           topic,
           response,
         })
         setCompleted(true)
       } catch (error) {
+        console.error(error)
         setError(true)
       }
     }
@@ -79,6 +103,7 @@ const SendTransactionModal = ({ route }: Props) => {
         })
         navigate("Wallet")
       } catch (error) {
+        console.error(error)
         navigate("Wallet")
       }
     }

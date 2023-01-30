@@ -24,8 +24,17 @@ const getWallet = async () => {
   return new ethers.Wallet(privateKey)
 }
 
+/**
+ * Execute request methods.
+ * eth_sendTransaction method must provide the parsed options.walletTransaction
+ * containing nonce and gas settings approved by the user.
+ * @param requestEvent Raw WalletConnect request.
+ * @param options { walletTransaction }
+ * @returns JsonRpcResult<string>
+ */
 export async function approveEIP155Request(
-  requestEvent: SignClientTypes.EventArguments["session_request"]
+  requestEvent: SignClientTypes.EventArguments["session_request"],
+  options?: { walletTransaction: any }
 ) {
   const { params, id } = requestEvent
   const { chainId, request } = params
@@ -57,12 +66,17 @@ export async function approveEIP155Request(
       return formatJsonRpcResult(id, signedData)
 
     case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION:
+      if (!options?.walletTransaction)
+        throw new Error("Wallet must parse tx request.")
+
       const provider = new providers.JsonRpcProvider(
         EIP155_CHAINS[chainId as TEIP155Chain].rpc
       )
-      const sendTransaction = request.params[0]
       const connectedWallet = wallet.connect(provider)
-      const { hash } = await connectedWallet.sendTransaction(sendTransaction)
+
+      const { hash } = await connectedWallet.sendTransaction(
+        options.walletTransaction
+      )
       return formatJsonRpcResult(id, hash)
 
     case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION:
