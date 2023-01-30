@@ -42,7 +42,7 @@ const Notifications = () => {
         </View>
         <Text
           style={{
-            ...FONTS.lg,
+            ...FONTS.xl,
             marginTop: SIZES.spacing["2xl"],
             textAlign: "center",
           }}

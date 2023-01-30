@@ -27,7 +27,7 @@ const TransactionInfo = ({
     </Text>
     <Text
       style={{
-        ...FONTS["2xl"],
+        ...FONTS["3xl"],
       }}
     >
       {children}

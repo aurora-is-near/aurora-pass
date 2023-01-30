@@ -76,7 +76,7 @@ const SwipeConfirm = ({
           <View>
             <Text
               style={{
-                ...FONTS.lg,
+                ...FONTS.xl,
                 fontWeight: "400",
               }}
             >

@@ -151,7 +151,7 @@ const SendTransactionModal = ({ route }: Props) => {
             </View>
             <Text
               style={{
-                ...FONTS.xl,
+                ...FONTS["2xl"],
                 color: COLORS.white,
                 textAlign: "center",
                 marginTop: 40,
@@ -258,7 +258,7 @@ const SendTransactionModal = ({ route }: Props) => {
           />
           <Text
             style={{
-              ...FONTS.xl,
+              ...FONTS["2xl"],
               marginTop: 20,
               maxWidth: 250,
               textAlign: "center",

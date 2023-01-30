@@ -61,7 +61,7 @@ const Transactions = () => {
     >
       <Text
         style={{
-          ...FONTS.lg,
+          ...FONTS.xl,
         }}
       >
         Recent transactions

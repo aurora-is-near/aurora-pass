@@ -82,7 +82,7 @@ const TokenRow = ({ token, last }: { token: Token; last: boolean }) => (
         style={{
           ...FONTS.sm,
           color: COLORS.gray.dark,
-          height: 20,
+          height: 18,
         }}
       >
         {token ? formatTokenPrice(token) : ""}

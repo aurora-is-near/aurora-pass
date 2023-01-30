@@ -39,12 +39,13 @@ export const SIZES = {
 } as const
 
 export const FONTS = {
-  sm: { fontSize: 13, lineHeight: 20, fontWeight: "500" },
+  sm: { fontSize: 13, lineHeight: 18, fontWeight: "500" },
   md: { fontSize: 15, lineHeight: 20, fontWeight: "500" },
-  lg: { fontSize: 21, lineHeight: 26, fontWeight: "600" },
-  xl: { fontSize: 23, lineHeight: 28, fontWeight: "500" },
-  "2xl": { fontSize: 30, lineHeight: 37, fontWeight: "500" },
-  "3xl": { fontSize: 34, lineHeight: 42, fontWeight: "500" },
+  lg: { fontSize: 17, lineHeight: 20, fontWeight: "600" },
+  xl: { fontSize: 21, lineHeight: 26, fontWeight: "600" },
+  "2xl": { fontSize: 23, lineHeight: 28, fontWeight: "500" },
+  "3xl": { fontSize: 30, lineHeight: 37, fontWeight: "500" },
+  "4xl": { fontSize: 34, lineHeight: 42, fontWeight: "500" },
 } as const
 
 const appTheme = { COLORS, SIZES, FONTS }

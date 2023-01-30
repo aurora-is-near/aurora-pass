@@ -1,12 +1,13 @@
 import { ReactNode } from "react"
-import { Pressable, StyleSheet, ViewStyle } from "react-native"
-import { SIZES, COLORS } from "../constants/theme"
-import Text from "./Text"
+import { Pressable, StyleSheet, Text, ViewStyle } from "react-native"
+import { SIZES, COLORS, FONTS } from "../constants/theme"
 
 type Props = {
   children: string
   icon?: ReactNode
-  type?: "primary" | "transparent"
+  size?: "sm" | "md"
+  fontSize?: "sm" | "md" | "lg"
+  type?: "primary" | "secondary" | "black" | "transparent"
   onPress: () => void
   disabled?: boolean
   style?: ViewStyle
@@ -15,29 +16,46 @@ type Props = {
 const Button = ({
   children,
   icon,
+  size = "md",
+  fontSize = "lg",
   type = "primary",
   onPress,
   style,
   disabled,
 }: Props) => (
   <Pressable
-    style={{
-      ...styles.button,
-      opacity: disabled ? 0.5 : 1,
-      backgroundColor:
-        type === "transparent" ? "transparent" : COLORS.green.auroraDark,
-      ...style,
-    }}
+    style={[
+      styles.button,
+      disabled && { opacity: 0.5 },
+      size === "sm" && {
+        borderRadius: SIZES.radius.sm,
+        paddingVertical: SIZES.spacing.sm,
+        paddingHorizontal: SIZES.spacing.md,
+      },
+      size === "md" && {
+        borderRadius: SIZES.radius.lg,
+        padding: SIZES.spacing.xl,
+        width: "100%",
+      },
+      type === "transparent" && { backgroundColor: "transparent" },
+      type === "primary" && { backgroundColor: COLORS.green.auroraDark },
+      type === "secondary" && { backgroundColor: COLORS.gray.mid },
+      type === "black" && { backgroundColor: COLORS.black },
+      style,
+    ]}
     disabled={disabled}
     onPress={onPress}
   >
     {icon}
+
     <Text
-      style={{
-        ...styles.text,
-        color: type === "primary" ? COLORS.white : COLORS.black,
-        marginLeft: icon ? SIZES.spacing.sm : 0,
-      }}
+      style={[
+        FONTS[fontSize as keyof typeof FONTS],
+        ["primary", "black"].includes(type)
+          ? { color: COLORS.white }
+          : { color: COLORS.black },
+        icon ? { marginLeft: SIZES.spacing.sm } : null,
+      ]}
     >
       {children}
     </Text>
@@ -53,12 +71,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     overflow: "hidden",
-    width: "100%",
-    borderRadius: SIZES.radius.lg,
-    padding: SIZES.spacing.xl,
-  },
-  text: {
-    fontSize: 17,
-    fontWeight: "600",
   },
 })

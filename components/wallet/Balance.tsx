@@ -26,17 +26,17 @@ const Balance = () => {
         >
           Portfolio balance
         </Text>
-        <Text style={{ height: FONTS["3xl"].lineHeight }}>
+        <Text style={{ height: FONTS["4xl"].lineHeight }}>
           <Text
             style={{
-              ...FONTS["3xl"],
+              ...FONTS["4xl"],
             }}
           >
             {integer !== undefined ? `$${integer}.` : null}
           </Text>
           <Text
             style={{
-              ...FONTS.lg,
+              ...FONTS.xl,
             }}
           >
             {decimal !== undefined ? decimal : null}

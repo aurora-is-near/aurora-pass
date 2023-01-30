@@ -33,7 +33,7 @@ const Apps = () => {
       >
         <Text
           style={{
-            ...FONTS.lg,
+            ...FONTS.xl,
           }}
         >
           Your apps
