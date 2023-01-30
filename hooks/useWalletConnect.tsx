@@ -14,8 +14,12 @@ import {
 import SignClient from "@walletconnect/sign-client"
 import { navigate } from "../utils/RootNavigation"
 import { WALLETCONNECT_PROJECT_ID } from "@env"
-import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
+import { AURORA_CHAINS, EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
 import * as Notifications from "expo-notifications"
+import {
+  unsupportedChains,
+  unsupportedMethods,
+} from "../utils/EIP155RequestHelperUtil"
 
 type ClientState = SignClient | undefined
 
@@ -111,6 +115,14 @@ export const UseWalletConnectProvider = ({
     const { request } = params
     const requestSession = client?.session.get(topic)
 
+    if (!AURORA_CHAINS.includes(params.chainId)) {
+      const response = unsupportedChains(requestEvent)
+      await client?.respond({
+        topic,
+        response,
+      })
+      return
+    }
     switch (request.method) {
       case EIP155_SIGNING_METHODS.ETH_SIGN:
       case EIP155_SIGNING_METHODS.PERSONAL_SIGN:
@@ -125,6 +137,11 @@ export const UseWalletConnectProvider = ({
           requestSession,
         })
     }
+    const response = unsupportedMethods(requestEvent)
+    await client?.respond({
+      topic,
+      response,
+    })
   }
 
   useEffect(() => {

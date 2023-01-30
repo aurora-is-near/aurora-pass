@@ -47,6 +47,8 @@ export const EIP155_TEST_CHAINS = {
 
 export const EIP155_CHAINS = { ...EIP155_MAINNET_CHAINS, ...EIP155_TEST_CHAINS }
 
+export const AURORA_CHAINS = ["eip155:1313161554", "eip155:1313161555"]
+
 /**
  * Methods
  */

@@ -63,3 +63,19 @@ export function rejectEIP155Request(
 
   return formatJsonRpcError(id, getSdkError("USER_REJECTED_METHODS").message)
 }
+
+export function unsupportedChains(
+  request: SignClientTypes.EventArguments["session_request"]
+) {
+  const { id } = request
+
+  return formatJsonRpcError(id, getSdkError("UNSUPPORTED_CHAINS").message)
+}
+
+export function unsupportedMethods(
+  request: SignClientTypes.EventArguments["session_request"]
+) {
+  const { id } = request
+
+  return formatJsonRpcError(id, getSdkError("UNSUPPORTED_METHODS").message)
+}
