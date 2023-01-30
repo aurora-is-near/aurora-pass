@@ -1,4 +1,8 @@
-import { getSignParamsMessage } from "./helpers"
+import {
+  getSignParamsMessage,
+  getSignTypedDataParamsData,
+  isAllowedChain,
+} from "./helpers"
 import { formatJsonRpcError, formatJsonRpcResult } from "@json-rpc-tools/utils"
 import { SignClientTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
@@ -20,8 +24,17 @@ const getWallet = async () => {
   return new ethers.Wallet(privateKey)
 }
 
+/**
+ * Execute request methods.
+ * eth_sendTransaction method must provide the parsed options.walletTransaction
+ * containing nonce and gas settings approved by the user.
+ * @param requestEvent Raw WalletConnect request.
+ * @param options { walletTransaction }
+ * @returns JsonRpcResult<string>
+ */
 export async function approveEIP155Request(
-  requestEvent: SignClientTypes.EventArguments["session_request"]
+  requestEvent: SignClientTypes.EventArguments["session_request"],
+  options?: { walletTransaction: any }
 ) {
   const { params, id } = requestEvent
   const { chainId, request } = params
@@ -29,6 +42,8 @@ export async function approveEIP155Request(
   const wallet = await getWallet()
 
   if (!wallet) throw new Error("No wallet found")
+  if (!isAllowedChain(params.chainId))
+    throw new Error("Invalid chain for signing.")
 
   switch (request.method) {
     case EIP155_SIGNING_METHODS.ETH_SIGN:
@@ -37,13 +52,31 @@ export async function approveEIP155Request(
       const signedMessage = await wallet.signMessage(message)
       return formatJsonRpcResult(id, signedMessage)
 
+    case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA:
+    case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V3:
+    case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V4:
+      const {
+        domain,
+        types,
+        message: data,
+      } = getSignTypedDataParamsData(request.params)
+      // https://github.com/ethers-io/ethers.js/issues/687#issuecomment-714069471
+      delete types.EIP712Domain
+      const signedData = await wallet._signTypedData(domain, types, data)
+      return formatJsonRpcResult(id, signedData)
+
     case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION:
+      if (!options?.walletTransaction)
+        throw new Error("Wallet must parse tx request.")
+
       const provider = new providers.JsonRpcProvider(
         EIP155_CHAINS[chainId as TEIP155Chain].rpc
       )
-      const sendTransaction = request.params[0]
       const connectedWallet = wallet.connect(provider)
-      const { hash } = await connectedWallet.sendTransaction(sendTransaction)
+
+      const { hash } = await connectedWallet.sendTransaction(
+        options.walletTransaction
+      )
       return formatJsonRpcResult(id, hash)
 
     case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION:
@@ -61,5 +94,21 @@ export function rejectEIP155Request(
 ) {
   const { id } = request
 
-  return formatJsonRpcError(id, getSdkError("USER_REJECTED_METHODS").message)
+  return formatJsonRpcError(id, getSdkError("USER_REJECTED").message)
+}
+
+export function unsupportedChains(
+  request: SignClientTypes.EventArguments["session_request"]
+) {
+  const { id } = request
+
+  return formatJsonRpcError(id, getSdkError("UNSUPPORTED_CHAINS").message)
+}
+
+export function unsupportedMethods(
+  request: SignClientTypes.EventArguments["session_request"]
+) {
+  const { id } = request
+
+  return formatJsonRpcError(id, getSdkError("UNSUPPORTED_METHODS").message)
 }

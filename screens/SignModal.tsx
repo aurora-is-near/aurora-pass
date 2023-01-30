@@ -2,7 +2,10 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
 import { View, StyleSheet } from "react-native"
 import { navigate } from "../utils/RootNavigation"
-import { getSignParamsMessage } from "../utils/helpers"
+import {
+  getSignParamsMessage,
+  getSignTypedDataParamsData,
+} from "../utils/helpers"
 import {
   approveEIP155Request,
   rejectEIP155Request,
@@ -35,7 +38,9 @@ const SignModal = ({ route }: Props) => {
   const { request } = params
 
   // Get message, convert it to UTF8 string if it is valid hex
-  const message = getSignParamsMessage(request.params)
+  const message = request.method.includes("eth_signTypedData")
+    ? JSON.stringify(getSignTypedDataParamsData(request.params), null, 2)
+    : getSignParamsMessage(request.params)
 
   // Handle approve action (logic varies based on request method)
   async function onApprove() {

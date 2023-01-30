@@ -10,6 +10,7 @@ import Text from "../components/Text"
 import Button from "../components/Button"
 import Spacer from "../components/Spacer"
 import Icon from "../components/Icon"
+import { EIP155_CHAINS } from "../utils/EIP155Data"
 
 type Props = NativeStackScreenProps<ConnectionStackView, "Proposal">
 
@@ -24,21 +25,26 @@ const Proposal = ({ route }: Props) => {
     try {
       const {
         id,
-        params: { requiredNamespaces, relays },
+        params: { relays },
       } = proposal
 
+      // TODO: allow connecting to Ethereum and Goerli only for Rainbow Bridge,
+      // const isRainbowBridge = proposal.params.proposer.metadata.name === "Rainbow Bridge"
       const namespaces: SessionTypes.Namespaces = {}
-      Object.keys(requiredNamespaces).forEach((key) => {
-        const accounts: string[] = []
-        requiredNamespaces[key].chains.map((chain) =>
-          accounts.push(`${chain}:${wallet.address}`)
-        )
-        namespaces[key] = {
-          accounts,
-          methods: requiredNamespaces[key].methods,
-          events: requiredNamespaces[key].events,
-        }
-      })
+      const accounts = Object.keys(EIP155_CHAINS).map(
+        (chain) => `${chain}:${wallet.address}`
+      )
+      namespaces.eip155 = {
+        accounts,
+        methods: [
+          "eth_sendTransaction",
+          "eth_sign",
+          "eth_signTransaction", // TODO remove.
+          "eth_signTypedData",
+          "personal_sign",
+        ],
+        events: ["accountsChanged", "chainChanged"],
+      }
 
       const { acknowledged } = await client.approve({
         id,

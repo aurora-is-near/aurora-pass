@@ -16,6 +16,11 @@ import { navigate } from "../utils/RootNavigation"
 import { WALLETCONNECT_PROJECT_ID } from "@env"
 import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
 import * as Notifications from "expo-notifications"
+import {
+  unsupportedChains,
+  unsupportedMethods,
+} from "../utils/EIP155RequestHelperUtil"
+import { isAllowedChain } from "../utils/helpers"
 
 type ClientState = SignClient | undefined
 
@@ -67,8 +72,8 @@ export const UseWalletConnectProvider = ({
         projectId: WALLETCONNECT_PROJECT_ID,
         relayUrl: "wss://relay.walletconnect.com",
         metadata: {
-          name: "Test Wallet",
-          description: "Test Wallet",
+          name: "Aurora Pass",
+          description: "Aurora Pass",
           url: "#",
           icons: ["https://walletconnect.com/walletconnect-logo.png"],
         },
@@ -111,9 +116,20 @@ export const UseWalletConnectProvider = ({
     const { request } = params
     const requestSession = client?.session.get(topic)
 
+    if (!isAllowedChain(params.chainId)) {
+      const response = unsupportedChains(requestEvent)
+      await client?.respond({
+        topic,
+        response,
+      })
+      return
+    }
     switch (request.method) {
       case EIP155_SIGNING_METHODS.ETH_SIGN:
       case EIP155_SIGNING_METHODS.PERSONAL_SIGN:
+      case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA:
+      case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V3:
+      case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V4:
         await sendNotification()
         return navigate("SignModal", { requestEvent, requestSession })
 
@@ -125,6 +141,11 @@ export const UseWalletConnectProvider = ({
           requestSession,
         })
     }
+    const response = unsupportedMethods(requestEvent)
+    await client?.respond({
+      topic,
+      response,
+    })
   }
 
   useEffect(() => {

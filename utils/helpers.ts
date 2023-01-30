@@ -1,4 +1,5 @@
 import { utils } from "ethers"
+import { AURORA_CHAINS } from "./EIP155Data"
 
 /**
  * Converts hex to utf8 string if it is valid bytes
@@ -22,6 +23,21 @@ export const getSignParamsMessage = (params: string[]) => {
   return convertHexToUtf8(message)
 }
 
+/**
+ * Gets data from various signTypedData request methods by filtering out
+ * a value that is not an address (thus is data).
+ * If data is a string convert it to object
+ */
+export function getSignTypedDataParamsData(params: string[]) {
+  const data = params.filter((p) => !utils.isAddress(p))[0]
+
+  if (typeof data === "string") {
+    return JSON.parse(data)
+  }
+
+  return data
+}
+
 export const capitalizeFirstLetter = (string: string) => {
   return string.charAt(0).toUpperCase() + string.slice(1)
 }
@@ -35,4 +51,9 @@ export const midTruncate = (string = "", maxLength = 16) => {
     backChars = Math.floor(charsToShow / 2)
 
   return `${string.slice(0, frontChars)}…${string.slice(-backChars)}`
+}
+
+export const isAllowedChain = (chainId: string): boolean => {
+  return true // Temporarily allow other chains for testing on https://react-app.walletconnect.com/
+  return AURORA_CHAINS.includes(chainId)
 }
