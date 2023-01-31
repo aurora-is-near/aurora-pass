@@ -30,6 +30,8 @@ const SendTransactionModal = ({ route }: Props) => {
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [error, setError] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("")
+  const [errorDetails, setErrorDetails] = useState("")
   const [transaction, setTransaction] = useState<any>()
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
@@ -59,7 +61,7 @@ const SendTransactionModal = ({ route }: Props) => {
         to: tx.to,
         data: tx.data,
         value: BigNumber.from(tx.value ?? 0),
-        // NOTE: try gasPrice = 0, request gas price and token approval if failed.
+        // NOTE: gasPrice = 0, only free transactions available (topup with apply/google pay)
         gasPrice: BigNumber.from(0),
         // TODO async estimate gas.
         gasLimit: BigNumber.from(tx.gas ?? tx.gasLimit),
@@ -84,13 +86,34 @@ const SendTransactionModal = ({ route }: Props) => {
         const response = await approveEIP155Request(requestEvent, {
           walletTransaction: transaction,
         })
+        // TODO bump local nonce
         await client?.respond({
           topic,
           response,
         })
         setCompleted(true)
-      } catch (error) {
+      } catch (error: any) {
         console.error(error)
+        if (!error?.body) {
+          setError(true)
+          setErrorMessage("Unexpected error.")
+          setErrorDetails(error)
+          return
+        }
+        if (
+          [
+            "intrinsic gas too low",
+            "Internal Error",
+            "ERR_INCORRECT_NONCE",
+            "Out Of Fund",
+          ].some((err) => error.body.includes(err))
+        ) {
+          setErrorMessage("Failed to send the transaction.")
+        } else {
+          // TODO bump local nonce
+          setErrorMessage("Transaction execution failed.")
+        }
+        setErrorDetails(error.body)
         setError(true)
       }
     }
@@ -117,6 +140,33 @@ const SendTransactionModal = ({ route }: Props) => {
     return (
       <View>
         <Text>error</Text>
+        <Text>{errorMessage}</Text>
+        <Text>{errorDetails}</Text>
+        <Pressable
+          onPress={() => {
+            onReject()
+            navigate("Wallet")
+          }}
+          style={{
+            width: SLIDER_WIDTH,
+            height: BUTTON_WIDTH,
+            backgroundColor: COLORS.red,
+            borderRadius: 9999,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              color: COLORS.white,
+              fontSize: 18,
+              fontWeight: "600",
+              textAlign: "center",
+            }}
+          >
+            Finish
+          </Text>
+        </Pressable>
       </View>
     )
   }
