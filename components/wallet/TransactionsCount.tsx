@@ -33,7 +33,7 @@ const TransactionsCount = () => {
             width={3}
             rotation={0}
             fill={percentage}
-            tintColor={COLORS.green.darkMint}
+            tintColor={COLORS.green.auroraDark}
             backgroundColor={COLORS.gray.mid}
           />
         ) : (
