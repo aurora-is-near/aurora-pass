@@ -10,35 +10,17 @@ import { navigate } from "../../utils/RootNavigation"
 
 const Actions = () => {
   const { totalPortfolioValue } = useBalances()
-  const disableSwap = totalPortfolioValue === 0
+  const noTokens = totalPortfolioValue === 0
 
   return (
     <View style={styles.container}>
       <View style={styles.buttonRow}>
         <Button
-          onPress={() => console.log("send")}
-          size="sm"
-          fontSize="md"
-          type="secondary"
-          style={{ flex: 1 }}
-          icon={
-            <ArrowUp
-              color={COLORS.green.dark}
-              style={{
-                height: 12,
-                width: 10,
-              }}
-            />
-          }
-        >
-          Send
-        </Button>
-        <Button
           onPress={() => console.log("receive")}
           size="sm"
           fontSize="md"
           type="secondary"
-          style={{ flex: 1, marginHorizontal: 10 }}
+          style={{ flex: 1 }}
           icon={
             <ArrowDown
               color={COLORS.green.dark}
@@ -52,12 +34,31 @@ const Actions = () => {
           Receive
         </Button>
         <Button
+          onPress={() => console.log("send")}
+          size="sm"
+          fontSize="md"
+          type="secondary"
+          style={{ flex: 1, marginHorizontal: 10 }}
+          disabled={noTokens}
+          icon={
+            <ArrowUp
+              color={COLORS.green.dark}
+              style={{
+                height: 12,
+                width: 10,
+              }}
+            />
+          }
+        >
+          Send
+        </Button>
+        <Button
           onPress={() => console.log("swap")}
           size="sm"
           fontSize="md"
           type="secondary"
           style={{ flex: 1 }}
-          disabled={disableSwap}
+          disabled={noTokens}
           icon={
             <SwapIcon
               color={COLORS.green.dark}
