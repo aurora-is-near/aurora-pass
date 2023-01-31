@@ -56,18 +56,22 @@ const SendTransactionModal = ({ route }: Props) => {
         EIP155_CHAINS[chainId as TEIP155Chain].rpc
       )
       const nonce = await provider.getTransactionCount(tx.from)
-      setTransaction({
+      let transaction = {
         from: tx.from,
         to: tx.to,
         data: tx.data,
         value: BigNumber.from(tx.value ?? 0),
         // NOTE: gasPrice = 0, only free transactions available (topup with apply/google pay)
         gasPrice: BigNumber.from(0),
-        // TODO async estimate gas.
-        gasLimit: BigNumber.from(tx.gas ?? tx.gasLimit),
-        // TODO async get and manage nonce.
         nonce,
-      })
+      }
+      let gasLimit
+      if (!tx.gas && !tx.gasLimit) {
+        gasLimit = await provider.estimateGas(transaction)
+      } else {
+        gasLimit = BigNumber.from(tx.gas ?? tx.gasLimit)
+      }
+      setTransaction({ ...transaction, gasLimit })
     })()
   }, [request])
 
