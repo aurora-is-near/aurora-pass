@@ -6,12 +6,12 @@ import useBalances from "../../hooks/useBalances"
 import { Token } from "../../types/custom"
 import { parseUnits } from "ethers/lib/utils"
 import TokenAmount from "../TokenAmount"
-import Eth from "../../assets/icons/Eth"
+import EthIcon from "../../assets/icons/EthIcon"
 import formatTokenPrice from "../../utils/formatTokenPrice"
 
 const TokenIcon = ({ token }: { token: Token }) =>
   token.symbol === "ETH" ? (
-    <Eth
+    <EthIcon
       style={{
         height: "100%",
         width: "100%",
@@ -63,11 +63,7 @@ const TokenRow = ({ token, last }: { token: Token; last: boolean }) => (
         alignItems: "flex-end",
       }}
     >
-      <Text
-        style={{
-          ...FONTS.md,
-        }}
-      >
+      <Text style={FONTS.md}>
         <TokenAmount
           amount={token.balance}
           decimals={token.decimals}

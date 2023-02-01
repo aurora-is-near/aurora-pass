@@ -15,6 +15,7 @@ import Test from "../screens/mnemonic/Test"
 import Complete from "../screens/mnemonic/Complete"
 import SendTransactionModal from "../screens/SendTransactionModal"
 import Notifications from "../screens/Notifications"
+import { COLORS } from "../constants/theme"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -25,7 +26,7 @@ export type RootStackParamList = {
   WalletCreated: undefined
   Notifications: undefined
   Login: undefined
-  Wallet: undefined
+  Wallet: { backupDone?: boolean }
   WalletConnect: undefined
   Mnemonic: undefined
   Connection: undefined
@@ -55,10 +56,7 @@ const MnemonicStackView = () => (
       headerTitle: "Backup Phrase",
       headerShadowVisible: false,
       headerStyle: {
-        backgroundColor: "#000",
-      },
-      headerTitleStyle: {
-        color: "#fff",
+        backgroundColor: COLORS.gray.light,
       },
     }}
   >

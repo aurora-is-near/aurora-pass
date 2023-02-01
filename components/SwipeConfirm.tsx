@@ -7,8 +7,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated"
-import ArrowRight from "../assets/icons/ArrowRight"
-import { COLORS, FONTS } from "../constants/theme"
+import ArrowRightIcon from "../assets/icons/ArrowRightIcon"
+import { COLORS, FONTS, FONTWEIGHTS } from "../constants/theme"
 import Spinner from "./Spinner"
 import usePrevious from "../hooks/usePrevious"
 
@@ -77,7 +77,7 @@ const SwipeConfirm = ({
             <Text
               style={{
                 ...FONTS.xl,
-                fontWeight: "400",
+                fontWeight: FONTWEIGHTS.normal,
               }}
             >
               {prompt}
@@ -106,7 +106,7 @@ const SwipeConfirm = ({
                   justifyContent: "center",
                 }}
               >
-                <ArrowRight
+                <ArrowRightIcon
                   color={COLORS.white}
                   style={{
                     height: 20,

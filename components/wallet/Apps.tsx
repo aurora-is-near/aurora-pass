@@ -1,11 +1,11 @@
 import { Pressable, ScrollView, Text, View } from "react-native"
-import { COLORS, FONTS, SIZES } from "../../constants/theme"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWalletConnect from "../../hooks/useWalletConnect"
 import { PairingTypes } from "@walletconnect/types"
 import PairingPlaceholder from "../PairingPlaceholder"
 import { navigate } from "../../utils/RootNavigation"
 import * as Linking from "expo-linking"
-import QRCode from "../../assets/icons/QRCode"
+import QRCodeIcon from "../../assets/icons/QRCodeIcon"
 import Icon from "../Icon"
 import Button from "../Button"
 
@@ -34,6 +34,7 @@ const Apps = () => {
         <Text
           style={{
             ...FONTS.xl,
+            fontWeight: FONTWEIGHTS.medium,
           }}
         >
           Your apps
@@ -51,7 +52,7 @@ const Apps = () => {
             }}
             onPress={() => navigate("Connection", { screen: "WalletConnect" })}
           >
-            <QRCode
+            <QRCodeIcon
               color={COLORS.black}
               style={{
                 height: 15,
@@ -103,7 +104,7 @@ const Apps = () => {
               <Text
                 style={{
                   ...FONTS.sm,
-                  fontWeight: "600",
+                  fontWeight: FONTWEIGHTS.medium,
                   marginTop: 5,
                 }}
                 numberOfLines={1}
@@ -113,7 +114,7 @@ const Apps = () => {
               <Text
                 style={{
                   ...FONTS.sm,
-                  fontWeight: "600",
+                  fontWeight: FONTWEIGHTS.medium,
                   color: COLORS.red,
                   opacity: pairing.active ? 0 : 1,
                 }}
@@ -141,7 +142,7 @@ const Apps = () => {
               marginTop: 40,
             }}
             icon={
-              <QRCode
+              <QRCodeIcon
                 color={COLORS.white}
                 style={{
                   height: 16,

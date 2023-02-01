@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from "react-native"
-import { COLORS, FONTS, SIZES } from "../../constants/theme"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { AnimatedCircularProgress } from "react-native-circular-progress"
 
 const totalTransactions: number = 50
@@ -66,11 +66,7 @@ const TransactionsCount = () => {
             marginLeft: 10,
           }}
         >
-          <Text
-            style={{
-              ...FONTS.md,
-            }}
-          >
+          <Text style={[FONTS.md, { fontWeight: FONTWEIGHTS.normal }]}>
             Free transactions
           </Text>
           <Text
@@ -99,8 +95,9 @@ const TransactionsCount = () => {
       >
         <Text
           style={{
-            color: hasFreeTransactions ? COLORS.black : COLORS.white,
             ...FONTS.sm,
+            fontWeight: FONTWEIGHTS.normal,
+            color: hasFreeTransactions ? COLORS.black : COLORS.white,
           }}
         >
           Get more

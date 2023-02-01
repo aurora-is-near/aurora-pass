@@ -1,6 +1,6 @@
 import { ReactNode } from "react"
 import { Pressable, StyleSheet, Text, ViewStyle } from "react-native"
-import { SIZES, COLORS, FONTS } from "../constants/theme"
+import { SIZES, COLORS, FONTS, FONTWEIGHTS } from "../constants/theme"
 
 type Props = {
   children: string
@@ -47,10 +47,10 @@ const Button = ({
     onPress={onPress}
   >
     {icon}
-
     <Text
       style={[
         FONTS[fontSize as keyof typeof FONTS],
+        { fontWeight: FONTWEIGHTS.normal },
         ["primary", "black"].includes(type)
           ? { color: COLORS.white }
           : { color: COLORS.black },

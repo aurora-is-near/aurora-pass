@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
-import { View, StyleSheet } from "react-native"
+import { View, StyleSheet, Text } from "react-native"
 import { navigate } from "../utils/RootNavigation"
 import {
   getSignParamsMessage,
@@ -11,10 +11,10 @@ import {
   rejectEIP155Request,
 } from "../utils/EIP155RequestHelperUtil"
 import useWalletConnect from "../hooks/useWalletConnect"
-import Text from "../components/Text"
-import Spacer from "../components/Spacer"
 import Button from "../components/Button"
 import Icon from "../components/Icon"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import ErrorIcon from "../assets/icons/ErrorIcon"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
@@ -26,9 +26,20 @@ const SignModal = ({ route }: Props) => {
   if (!requestEvent || !requestSession) {
     return (
       <View style={styles.container}>
-        <Text color="secondary" size="sm">
-          Missing request data
-        </Text>
+        <View />
+        <View style={{ alignItems: "center" }}>
+          <View style={styles.errorIconContainer}>
+            <ErrorIcon
+              color={COLORS.gray.dark}
+              style={{
+                height: 52,
+                width: 52,
+              }}
+            />
+          </View>
+          <Text style={styles.heading}>Missing request data</Text>
+        </View>
+        <Button onPress={() => navigate("Wallet")}>Back to wallet</Button>
       </View>
     )
   }
@@ -68,63 +79,37 @@ const SignModal = ({ route }: Props) => {
 
   return (
     <View style={styles.container}>
-      <Icon
-        style={{
-          height: 96,
-          width: 96,
-          borderRadius: 26,
-        }}
-        url={requestSession.peer.metadata?.icons[0]}
-        iconSize={45}
-      />
-      <Text
-        style={{
-          marginBottom: 5,
-          marginTop: 26,
-        }}
-        size="lg"
-        weight="700"
-      >
-        {requestSession.peer.metadata.name}
-      </Text>
-      <Text color="secondary" size="sm">
-        {requestSession.peer.metadata.url}
-      </Text>
+      <View style={{ width: "100%", alignItems: "center" }}>
+        <Icon
+          style={styles.icon}
+          url={requestSession.peer.metadata?.icons[0]}
+          iconSize={45}
+        />
+        <Text style={styles.heading}>{requestSession.peer.metadata.name}</Text>
+        <Text style={styles.paragraph}>{requestSession.peer.metadata.url}</Text>
 
-      <View
-        style={{
-          width: "100%",
-          backgroundColor: "#013F2D",
-          borderRadius: 26,
-          padding: 20,
-          marginTop: 38,
-        }}
-      >
-        <Text size="lg" weight="700">
-          Sign message
-        </Text>
+        <View style={styles.infoContainer}>
+          <Text style={{ ...FONTS.md, fontWeight: FONTWEIGHTS.medium }}>
+            Sign message
+          </Text>
 
-        <Text color="secondary" weight="700" style={{ marginTop: 15 }}>
-          Message
-        </Text>
-        <Text size="sm" style={{ marginTop: 3 }}>
-          {message}
-        </Text>
-        <Text color="secondary" weight="700" style={{ marginTop: 15 }}>
-          Method
-        </Text>
-        <Text size="sm" style={{ marginTop: 3 }}>
-          {request.method}
-        </Text>
+          <Text style={styles.keyText}>Message</Text>
+          <Text style={styles.valueText}>{message}</Text>
+          <Text style={styles.keyText}>Method</Text>
+          <Text style={styles.valueText}>{request.method}</Text>
+        </View>
       </View>
 
-      <Spacer />
-      <Spacer />
-      <Button onPress={onApprove}>Approve</Button>
-      <Spacer />
-      <Button onPress={onReject} type="transparent">
-        Reject
-      </Button>
+      <View style={{ width: "100%" }}>
+        <Button onPress={onApprove}>Approve</Button>
+        <Button
+          style={{ marginTop: SIZES.spacing.md }}
+          onPress={onReject}
+          type="transparent"
+        >
+          Reject
+        </Button>
+      </View>
     </View>
   )
 }
@@ -134,8 +119,51 @@ export default SignModal
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000",
     alignItems: "center",
-    padding: 20,
+    justifyContent: "space-between",
+    backgroundColor: COLORS.gray.light,
+    paddingHorizontal: SIZES.spacing.xl,
+    paddingVertical: 50,
+  },
+  icon: {
+    height: 96,
+    width: 96,
+    borderRadius: SIZES.radius["2xl"],
+  },
+  infoContainer: {
+    width: "100%",
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.radius.lg,
+    paddingHorizontal: SIZES.spacing.xl,
+    paddingVertical: SIZES.spacing.lg,
+    marginTop: SIZES.spacing["2xl"],
+  },
+  heading: {
+    ...FONTS["2xl"],
+    marginTop: SIZES.spacing.xl,
+    fontWeight: FONTWEIGHTS.normal,
+    textAlign: "center",
+  },
+  paragraph: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.light,
+    textAlign: "center",
+    marginTop: SIZES.spacing.md,
+    color: COLORS.gray.text,
+  },
+  keyText: {
+    ...FONTS.sm,
+    fontWeight: FONTWEIGHTS.medium,
+    color: COLORS.gray.dark,
+    marginTop: 15,
+  },
+  valueText: { ...FONTS.md, marginTop: 3 },
+  errorIconContainer: {
+    height: 110,
+    width: 110,
+    borderRadius: SIZES.radius["2xl"],
+    backgroundColor: COLORS.gray.mid,
+    alignItems: "center",
+    justifyContent: "center",
   },
 })

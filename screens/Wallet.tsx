@@ -1,4 +1,4 @@
-import { StyleSheet, ScrollView, Image, View } from "react-native"
+import { StyleSheet, ScrollView, Image, View, Text } from "react-native"
 import { useEffect } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { navigate } from "../utils/RootNavigation"
@@ -6,17 +6,21 @@ import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
 import { allowsNotifications } from "../utils/notifications"
 import { getItemAsync } from "expo-secure-store"
-import { COLORS, SIZES } from "../constants/theme"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Actions from "../components/wallet/Actions"
 import Balance from "../components/wallet/Balance"
 import Tokens from "../components/wallet/Tokens"
 import Apps from "../components/wallet/Apps"
 import Transactions from "../components/wallet/Transactions"
 import TransactionsCount from "../components/wallet/TransactionsCount"
+import type { NativeStackScreenProps } from "@react-navigation/native-stack"
+import { RootStackParamList } from "../components/Screens"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
-const Wallet = () => {
+type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
+
+const Wallet = ({ route }: Props) => {
   const { wallet, createWallet } = useWallet()
 
   const handleCreateWallet = async () => {
@@ -41,15 +45,29 @@ const Wallet = () => {
   if (!wallet) {
     return (
       <SafeAreaView style={styles.container}>
-        <Image
-          source={require("../assets/AuroraLogo.png")}
-          style={{
-            height: 30,
-            width: 135,
-            resizeMode: "contain",
-            flex: 1,
-          }}
-        />
+        <View />
+        <View style={{ alignItems: "center" }}>
+          <View style={styles.logoContainer}>
+            <Image
+              source={require("../assets/AuroraTriangleGradient.png")}
+              style={{
+                height: 52,
+                width: 52,
+                resizeMode: "contain",
+              }}
+            />
+          </View>
+          <Text
+            style={{
+              ...FONTS.xl,
+              fontWeight: FONTWEIGHTS.medium,
+              marginTop: SIZES.spacing.lg,
+              textAlign: "center",
+            }}
+          >
+            Aurora Pass
+          </Text>
+        </View>
         <Button onPress={handleCreateWallet}>Create wallet</Button>
       </SafeAreaView>
     )
@@ -77,7 +95,7 @@ const Wallet = () => {
           }}
         >
           <Balance />
-          <Actions />
+          <Actions isBackupDone={route.params?.backupDone} />
           <Tokens />
           <TransactionsCount />
         </View>
@@ -93,6 +111,18 @@ export default Wallet
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.gray.light,
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: SIZES.spacing.xl,
+    paddingVertical: 50,
+  },
+  logoContainer: {
+    height: 110,
+    width: 110,
+    borderRadius: SIZES.radius["2xl"],
+    backgroundColor: "#013F2D",
+    alignItems: "center",
+    justifyContent: "center",
   },
 })

@@ -1,16 +1,15 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ConnectionStackView } from "../components/Screens"
-import { View, StyleSheet } from "react-native"
+import { View, StyleSheet, Text } from "react-native"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
 import { navigate } from "../utils/RootNavigation"
 import useWalletConnect from "../hooks/useWalletConnect"
 import useWallet from "../hooks/useWallet"
-import Text from "../components/Text"
 import Button from "../components/Button"
-import Spacer from "../components/Spacer"
 import Icon from "../components/Icon"
 import { EIP155_CHAINS } from "../utils/EIP155Data"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 
 type Props = NativeStackScreenProps<ConnectionStackView, "Proposal">
 
@@ -87,75 +86,52 @@ const Proposal = ({ route }: Props) => {
 
   return (
     <View style={styles.container}>
-      <Icon
-        style={{
-          height: 96,
-          width: 96,
-          borderRadius: 26,
-        }}
-        url={proposer.metadata?.icons[0]}
-        iconSize={45}
-      />
-      <Text
-        style={{
-          marginBottom: 5,
-          marginTop: 26,
-        }}
-        color="primary"
-        size="lg"
-        weight="700"
-      >
-        {proposer.metadata.name}
-      </Text>
-      <Text color="secondary" size="sm">
-        {proposer.metadata.url}
-      </Text>
+      <View style={{ width: "100%", alignItems: "center" }}>
+        <Icon
+          style={styles.icon}
+          url={proposer.metadata?.icons[0]}
+          iconSize={45}
+        />
+        <Text style={styles.heading}>{proposer.metadata.name}</Text>
+        <Text style={styles.paragraph}>{proposer.metadata.url}</Text>
 
-      <View
-        style={{
-          width: "100%",
-          backgroundColor: "#013F2D",
-          borderRadius: 26,
-          padding: 20,
-          marginTop: 38,
-        }}
-      >
-        <Text size="lg" weight="700">
-          Session Proposal
-        </Text>
-        {Object.keys(requiredNamespaces).map((chain) => (
-          <View key={chain}>
-            {requiredNamespaces[chain].methods?.length > 0 ? (
-              <>
-                <Text color="secondary" weight="700" style={{ marginTop: 15 }}>
-                  Methods
-                </Text>
-                <Text size="sm" style={{ marginTop: 3 }}>
-                  {requiredNamespaces[chain].methods.join(", ")}
-                </Text>
-              </>
-            ) : null}
-            {requiredNamespaces[chain].events?.length > 0 ? (
-              <>
-                <Text color="secondary" weight="700" style={{ marginTop: 15 }}>
-                  Events
-                </Text>
-                <Text size="sm" style={{ marginTop: 3 }}>
-                  {requiredNamespaces[chain].events.join(", ")}
-                </Text>
-              </>
-            ) : null}
-          </View>
-        ))}
+        <View style={styles.infoContainer}>
+          <Text style={{ ...FONTS.md, fontWeight: FONTWEIGHTS.medium }}>
+            Session Proposal
+          </Text>
+          {Object.keys(requiredNamespaces).map((chain) => (
+            <View key={chain}>
+              {requiredNamespaces[chain].methods?.length > 0 ? (
+                <>
+                  <Text style={styles.keyText}>Methods</Text>
+                  <Text style={styles.valueText}>
+                    {requiredNamespaces[chain].methods.join(", ")}
+                  </Text>
+                </>
+              ) : null}
+              {requiredNamespaces[chain].events?.length > 0 ? (
+                <>
+                  <Text style={styles.keyText}>Events</Text>
+                  <Text style={styles.valueText}>
+                    {requiredNamespaces[chain].events.join(", ")}
+                  </Text>
+                </>
+              ) : null}
+            </View>
+          ))}
+        </View>
       </View>
 
-      <Spacer />
-      <Spacer />
-      <Button onPress={onApprove}>Approve</Button>
-      <Spacer />
-      <Button onPress={onReject} type="transparent">
-        Reject
-      </Button>
+      <View style={{ width: "100%" }}>
+        <Button onPress={onApprove}>Approve</Button>
+        <Button
+          style={{ marginTop: SIZES.spacing.md }}
+          onPress={onReject}
+          type="transparent"
+        >
+          Reject
+        </Button>
+      </View>
     </View>
   )
 }
@@ -165,8 +141,42 @@ export default Proposal
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000",
-    alignItems: "center",
-    padding: 20,
+    backgroundColor: COLORS.gray.light,
+    paddingHorizontal: SIZES.spacing.xl,
+    paddingVertical: 50,
+    justifyContent: "space-between",
   },
+  icon: {
+    height: 96,
+    width: 96,
+    borderRadius: SIZES.radius["2xl"],
+  },
+  heading: {
+    ...FONTS["2xl"],
+    marginTop: SIZES.spacing.xl,
+    fontWeight: FONTWEIGHTS.normal,
+    textAlign: "center",
+  },
+  paragraph: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.light,
+    textAlign: "center",
+    marginTop: SIZES.spacing.md,
+    color: COLORS.gray.text,
+  },
+  infoContainer: {
+    width: "100%",
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.radius.lg,
+    paddingHorizontal: SIZES.spacing.xl,
+    paddingVertical: SIZES.spacing.lg,
+    marginTop: SIZES.spacing["2xl"],
+  },
+  keyText: {
+    ...FONTS.sm,
+    fontWeight: FONTWEIGHTS.medium,
+    color: COLORS.gray.dark,
+    marginTop: 15,
+  },
+  valueText: { ...FONTS.md, marginTop: 3 },
 })

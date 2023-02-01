@@ -4,7 +4,7 @@ import * as Clipboard from "expo-clipboard"
 import { BarCodeScanner } from "expo-barcode-scanner"
 import useWalletConnect from "../hooks/useWalletConnect"
 import isValidUri from "../utils/isValidUri"
-import { COLORS, FONTS, SIZES } from "../constants/theme"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 
 const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
   <View
@@ -116,7 +116,7 @@ const WalletConnect = () => {
           <Text
             style={{
               ...FONTS.sm,
-              fontWeight: "700",
+              fontWeight: FONTWEIGHTS.semibold,
             }}
           >
             Paste

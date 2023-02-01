@@ -1,11 +1,9 @@
-import { setItemAsync } from "expo-secure-store"
 import { useEffect, useMemo, useState } from "react"
-import { StyleSheet, TouchableOpacity, View } from "react-native"
-import Spacer from "../../components/Spacer"
-import Text from "../../components/Text"
-import useWallet from "../../hooks/useWallet"
+import { Pressable, StyleSheet, Text, View } from "react-native"
+import { setItemAsync } from "expo-secure-store"
 import { navigate } from "../../utils/RootNavigation"
-import { LinearGradient } from "expo-linear-gradient"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import useWallet from "../../hooks/useWallet"
 
 const Test = () => {
   const { wallet } = useWallet()
@@ -27,7 +25,7 @@ const Test = () => {
   useEffect(() => {
     if (selectedWords.length !== 4) return
     ;(async () => {
-      await setItemAsync("mnemonicBackupDone", "true")
+      await setItemAsync("backupDone", "true")
       navigate("MnemonicComplete")
     })()
   }, [selectedWords])
@@ -53,121 +51,62 @@ const Test = () => {
 
   return (
     <View style={styles.container}>
-      <Text size="xl" weight="700" style={{ marginBottom: 5 }}>
-        Confirm your recovery phrase
-      </Text>
-      <Text align="center" color="secondary">
+      <Text style={styles.heading}>Confirm your recovery phrase</Text>
+      <Text style={styles.paragraph}>
         To be sure you wrote down your recovery phrase correctly, please select
         the correct words in the fields below.
       </Text>
-      <View
-        style={{
-          width: "100%",
-          backgroundColor: "#013F2D",
-          borderRadius: 26,
-          paddingHorizontal: 20,
-          paddingTop: 20,
-          paddingBottom: 5,
-          marginTop: 38,
-          flexDirection: "row",
-          flexWrap: "wrap",
-        }}
-      >
+      <View style={styles.mnemonicBox}>
         {mnemonicIndexes.map((key, index) => {
           const active = selectedWords.length === index
 
           return (
-            <View
-              key={key}
-              style={{
-                width: "50%",
-                marginBottom: 10,
-                flexDirection: "row",
-              }}
-            >
+            <View key={key} style={styles.mnemonicPhraseContainer}>
               <View
-                style={{
-                  flex: 1,
-                  flexDirection: "row",
-                  padding: 5,
-                  borderWidth: 2,
-                  borderRadius: 8,
-                  borderColor: active ? "#039C6F" : "transparent",
-                }}
+                style={[
+                  styles.mnemonicPhrase,
+                  { borderColor: active ? COLORS.gray.text : "transparent" },
+                ]}
               >
-                <Text
-                  style={{
-                    width: 25,
-                  }}
-                  color="secondary"
-                >
-                  {key + 1}
+                <Text style={styles.mnemonicNumber}>{key + 1}</Text>
+                <Text style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.medium }}>
+                  {selectedWords[index]}
                 </Text>
-                <Text>{selectedWords[index]}</Text>
               </View>
               <View
                 style={{
-                  width: 25,
+                  width: SIZES.spacing.xl,
                 }}
               />
             </View>
           )
         })}
       </View>
-      <Spacer />
-      <View
-        style={{
-          flexDirection: "row",
-          flexWrap: "wrap",
-          justifyContent: "center",
-        }}
-      >
+      <View style={styles.mnemonicButtonContainer}>
         {shuffledMnemonic.map((word) => {
           const disabled = selectedWords.includes(word)
 
           return (
-            <TouchableOpacity
+            <Pressable
               key={word}
-              style={{
-                borderRadius: 9999,
-                overflow: "hidden",
-                marginTop: 8,
-                marginLeft: 8,
-                position: "relative",
-                opacity: disabled ? 0.5 : 1,
-              }}
+              style={[styles.mnemonicButton, { opacity: disabled ? 0.5 : 1 }]}
               onPress={() => handleWordSelect(word)}
               disabled={disabled}
             >
-              <LinearGradient
-                colors={["#78D64B", "#FDFC47"]}
-                start={{
-                  x: 1,
-                  y: 0.5,
-                }}
-                end={{
-                  x: 0.3,
-                  y: 0.2,
-                }}
+              <Text
                 style={{
-                  position: "absolute",
-                  width: "100%",
-                  height: "100%",
-                }}
-              />
-              <View
-                style={{
+                  ...FONTS.md,
                   paddingHorizontal: 15,
                   paddingVertical: 10,
+                  color: COLORS.white,
                 }}
               >
-                <Text color="reversed">{word}</Text>
-              </View>
-            </TouchableOpacity>
+                {word}
+              </Text>
+            </Pressable>
           )
         })}
       </View>
-      <Spacer />
     </View>
   )
 }
@@ -177,8 +116,61 @@ export default Test
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000",
+    backgroundColor: COLORS.gray.light,
     alignItems: "center",
-    padding: 20,
+    paddingHorizontal: SIZES.spacing.xl,
+    paddingVertical: 50,
+  },
+  heading: {
+    ...FONTS.xl,
+    fontWeight: FONTWEIGHTS.medium,
+    textAlign: "center",
+  },
+  paragraph: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.light,
+    textAlign: "center",
+    marginTop: SIZES.spacing.sm,
+    color: COLORS.gray.text,
+  },
+  mnemonicBox: {
+    width: "100%",
+    marginTop: SIZES.spacing.xl,
+    backgroundColor: COLORS.gray.mid,
+    borderRadius: SIZES.radius.lg,
+    padding: SIZES.spacing.xl,
+    paddingBottom: SIZES.spacing.xl - SIZES.spacing.md,
+    flexDirection: "row",
+    flexWrap: "wrap",
+  },
+  mnemonicPhraseContainer: {
+    width: "50%",
+    flexDirection: "row",
+    marginBottom: SIZES.spacing.md,
+  },
+  mnemonicPhrase: {
+    flex: 1,
+    flexDirection: "row",
+    padding: SIZES.spacing.sm,
+    borderWidth: 2,
+    borderRadius: SIZES.radius.sm,
+  },
+  mnemonicNumber: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.medium,
+    color: COLORS.gray.dark,
+    width: 30,
+  },
+  mnemonicButtonContainer: {
+    marginTop: SIZES.spacing.xl,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+  },
+  mnemonicButton: {
+    borderRadius: SIZES.radius.full,
+    marginTop: SIZES.spacing.sm,
+    marginLeft: SIZES.spacing.sm,
+    backgroundColor: COLORS.green.auroraDark,
   },
 })

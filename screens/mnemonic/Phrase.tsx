@@ -1,11 +1,14 @@
-import { StyleSheet, TouchableOpacity, View } from "react-native"
-import Checkbox from "expo-checkbox"
-import Button from "../../components/Button"
-import Spacer from "../../components/Spacer"
-import Text from "../../components/Text"
+import { useEffect, useState } from "react"
+import { Pressable, StyleSheet, Text, View } from "react-native"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { navigate } from "../../utils/RootNavigation"
-import { useState } from "react"
+import * as Clipboard from "expo-clipboard"
+import Checkbox from "expo-checkbox"
 import useWallet from "../../hooks/useWallet"
+import Button from "../../components/Button"
+import InfoIcon from "../../assets/icons/InfoIcon"
+import CopyIcon from "../../assets/icons/CopyIcon"
+import CheckIcon from "../../assets/icons/CheckIcon"
 
 const MnemonicPhrase = ({
   children,
@@ -14,24 +17,25 @@ const MnemonicPhrase = ({
   children: string
   number: number
 }) => (
-  <View
-    style={{ flexDirection: "row", alignItems: "flex-end", marginBottom: 4 }}
-  >
-    <Text
-      color="secondary"
-      style={{
-        width: 25,
-      }}
-    >
-      {number}
+  <View style={styles.mnemonicPhraseContainer}>
+    <Text style={styles.mnemonicNumber}>{number}</Text>
+    <Text style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.medium }}>
+      {children}
     </Text>
-    <Text size="lg">{children}</Text>
   </View>
 )
 
 const Phrase = () => {
   const { wallet } = useWallet()
   const [checked, setChecked] = useState(false)
+  const [didCopy, setDidCopy] = useState(false)
+
+  useEffect(() => {
+    if (didCopy) {
+      const timeout = setTimeout(() => setDidCopy(false), 1000)
+      return () => clearTimeout(timeout)
+    }
+  }, [didCopy])
 
   const toggleCheckbox = () => setChecked((prev) => !prev)
 
@@ -39,74 +43,113 @@ const Phrase = () => {
 
   const mnemonic = wallet.mnemonic.split(" ")
 
+  const copyMnemonic = async () => {
+    await Clipboard.setStringAsync(wallet.mnemonic)
+    setDidCopy(true)
+  }
+
   return (
     <View style={styles.container}>
-      <Text size="xl" weight="700" style={{ marginBottom: 5 }}>
-        Your recovery phrase
-      </Text>
-      <Text align="center" color="secondary">
-        Write down your recovery phrase in the correct order and store it in a
-        safe place.
-      </Text>
+      <View
+        style={{
+          alignItems: "center",
+        }}
+      >
+        <Text style={styles.heading}>Your recovery phrase</Text>
+        <Text style={styles.paragraph}>
+          Write down your recovery phrase in the correct order and store it in a
+          safe place.
+        </Text>
+      </View>
+
+      <View
+        style={{
+          alignItems: "center",
+        }}
+      >
+        <View style={styles.infoContainer}>
+          <InfoIcon
+            color="#62563D"
+            style={{
+              height: 24,
+              width: 24,
+            }}
+          />
+          <Text style={styles.infoText}>
+            Never share your recovery phrase with anyone, store it securely!
+          </Text>
+        </View>
+        <View style={styles.mnemonicBox}>
+          <View style={styles.mnemonicHalf}>
+            {mnemonic.slice(0, 6).map((word: string, index) => (
+              <MnemonicPhrase key={word} number={index + 1}>
+                {word}
+              </MnemonicPhrase>
+            ))}
+          </View>
+          <View style={styles.mnemonicHalf}>
+            {mnemonic.slice(6, 12).map((word: string, index) => (
+              <MnemonicPhrase key={word} number={index + 7}>
+                {word}
+              </MnemonicPhrase>
+            ))}
+          </View>
+        </View>
+        <Pressable onPress={copyMnemonic} style={styles.copyButton}>
+          <View style={styles.copyIcon}>
+            {didCopy ? (
+              <CheckIcon
+                color={COLORS.gray.dark}
+                style={{
+                  height: 18,
+                  width: 18,
+                }}
+              />
+            ) : (
+              <CopyIcon
+                color={COLORS.gray.dark}
+                style={{
+                  height: 28,
+                  width: 28,
+                }}
+              />
+            )}
+          </View>
+          <Text style={styles.copyText}>Copy</Text>
+        </Pressable>
+      </View>
       <View
         style={{
           width: "100%",
-          backgroundColor: "#013F2D",
-          borderRadius: 26,
-          padding: 20,
-          marginTop: 38,
-          flexDirection: "row",
         }}
       >
         <View
           style={{
-            width: "50%",
+            flexDirection: "row",
           }}
         >
-          {mnemonic.slice(0, 6).map((word: string, index) => (
-            <MnemonicPhrase key={word} number={index + 1}>
-              {word}
-            </MnemonicPhrase>
-          ))}
+          <Checkbox
+            style={{ marginTop: SIZES.spacing.xs }}
+            value={checked}
+            onValueChange={toggleCheckbox}
+          />
+          <Pressable style={styles.checkBoxButton} onPress={toggleCheckbox}>
+            <Text style={styles.checkBoxText}>
+              I understand that if I lose my recovery phrase, I will lose access
+              to my funds
+            </Text>
+          </Pressable>
         </View>
-        <View
+        <Button
+          disabled={!checked}
           style={{
-            width: "50%",
+            marginTop: SIZES.spacing.lg,
           }}
+          onPress={() => navigate("MnemonicTest")}
         >
-          {mnemonic.slice(6, 12).map((word: string, index) => (
-            <MnemonicPhrase key={word} number={index + 7}>
-              {word}
-            </MnemonicPhrase>
-          ))}
-        </View>
+          Continue
+        </Button>
       </View>
-      <Spacer />
-      <Spacer />
-      <View
-        style={{
-          flexDirection: "row",
-        }}
-      >
-        <Checkbox value={checked} onValueChange={toggleCheckbox} />
-        <TouchableOpacity
-          style={{
-            flex: 1,
-            marginLeft: 10,
-          }}
-          onPress={toggleCheckbox}
-          activeOpacity={1}
-        >
-          <Text color="secondary">
-            I understand that if I lose my recovery phrase, I will lose access
-            to my funds
-          </Text>
-        </TouchableOpacity>
-      </View>
-      <Spacer />
-      <Button disabled={!checked} onPress={() => navigate("MnemonicTest")}>
-        Continue
-      </Button>
     </View>
   )
 }
@@ -116,8 +159,84 @@ export default Phrase
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000",
+    backgroundColor: COLORS.gray.light,
     alignItems: "center",
-    padding: 20,
+    justifyContent: "space-between",
+    paddingHorizontal: SIZES.spacing.xl,
+    paddingVertical: 50,
+  },
+  heading: {
+    ...FONTS.xl,
+    fontWeight: FONTWEIGHTS.medium,
+    textAlign: "center",
+  },
+  paragraph: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.light,
+    textAlign: "center",
+    marginTop: SIZES.spacing.sm,
+    color: COLORS.gray.text,
+  },
+  infoContainer: {
+    backgroundColor: "#FFE2A1",
+    width: "100%",
+    borderRadius: SIZES.radius.lg,
+    paddingVertical: SIZES.spacing.sm,
+    paddingHorizontal: SIZES.spacing.md,
+    flexDirection: "row",
+  },
+  infoText: {
+    ...FONTS.sm,
+    fontWeight: FONTWEIGHTS.normal,
+    marginLeft: SIZES.spacing.sm,
+    color: "#62563D",
+  },
+  mnemonicBox: {
+    width: "100%",
+    marginTop: SIZES.spacing.md,
+    backgroundColor: COLORS.gray.mid,
+    borderRadius: SIZES.radius.lg,
+    padding: SIZES.spacing.xl,
+    flexDirection: "row",
+  },
+  mnemonicHalf: {
+    width: "50%",
+    marginBottom: -SIZES.spacing.md,
+  },
+  mnemonicPhraseContainer: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    marginBottom: SIZES.spacing.md,
+  },
+  mnemonicNumber: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.medium,
+    color: COLORS.gray.dark,
+    width: 30,
+  },
+  copyButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: SIZES.spacing.md,
+  },
+  copyIcon: {
+    height: 28,
+    width: 28,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  copyText: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.medium,
+    color: COLORS.gray.dark,
+    marginLeft: SIZES.spacing.sm,
+  },
+  checkBoxButton: {
+    flex: 1,
+    marginLeft: 10,
+  },
+  checkBoxText: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.light,
   },
 })
