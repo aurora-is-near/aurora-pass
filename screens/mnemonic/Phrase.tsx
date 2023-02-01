@@ -67,7 +67,7 @@ const Phrase = () => {
           alignItems: "center",
         }}
       >
-        <View style={styles.infoBox}>
+        <View style={styles.infoContainer}>
           <InfoIcon
             color="#62563D"
             style={{
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     marginTop: SIZES.spacing.sm,
     color: COLORS.gray.text,
   },
-  infoBox: {
+  infoContainer: {
     backgroundColor: "#FFE2A1",
     width: "100%",
     borderRadius: SIZES.radius.lg,

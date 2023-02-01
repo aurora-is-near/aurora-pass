@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   logoContainer: {
     height: 110,
     width: 110,
-    borderRadius: 28,
+    borderRadius: SIZES.radius["2xl"],
     backgroundColor: "#013F2D",
     alignItems: "center",
     justifyContent: "center",

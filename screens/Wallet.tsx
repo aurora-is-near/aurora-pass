@@ -1,4 +1,4 @@
-import { StyleSheet, ScrollView, Image, View } from "react-native"
+import { StyleSheet, ScrollView, Image, View, Text } from "react-native"
 import { useEffect } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { navigate } from "../utils/RootNavigation"
@@ -6,7 +6,7 @@ import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
 import { allowsNotifications } from "../utils/notifications"
 import { getItemAsync } from "expo-secure-store"
-import { COLORS, SIZES } from "../constants/theme"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Actions from "../components/wallet/Actions"
 import Balance from "../components/wallet/Balance"
 import Tokens from "../components/wallet/Tokens"
@@ -45,15 +45,29 @@ const Wallet = ({ route }: Props) => {
   if (!wallet) {
     return (
       <SafeAreaView style={styles.container}>
-        <Image
-          source={require("../assets/AuroraLogo.png")}
-          style={{
-            height: 30,
-            width: 135,
-            resizeMode: "contain",
-            flex: 1,
-          }}
-        />
+        <View />
+        <View style={{ alignItems: "center" }}>
+          <View style={styles.logoContainer}>
+            <Image
+              source={require("../assets/AuroraTriangleGradient.png")}
+              style={{
+                height: 52,
+                width: 52,
+                resizeMode: "contain",
+              }}
+            />
+          </View>
+          <Text
+            style={{
+              ...FONTS.xl,
+              fontWeight: FONTWEIGHTS.medium,
+              marginTop: SIZES.spacing.lg,
+              textAlign: "center",
+            }}
+          >
+            Aurora Pass
+          </Text>
+        </View>
         <Button onPress={handleCreateWallet}>Create wallet</Button>
       </SafeAreaView>
     )
@@ -97,6 +111,18 @@ export default Wallet
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.gray.light,
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: SIZES.spacing.xl,
+    paddingVertical: 50,
+  },
+  logoContainer: {
+    height: 110,
+    width: 110,
+    borderRadius: SIZES.radius["2xl"],
+    backgroundColor: "#013F2D",
+    alignItems: "center",
+    justifyContent: "center",
   },
 })

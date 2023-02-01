@@ -1,39 +1,48 @@
-import { StyleSheet, View } from "react-native"
-import Button from "../components/Button"
-import Spacer from "../components/Spacer"
-import Text from "../components/Text"
-import useWallet from "../hooks/useWallet"
+import { Image, StyleSheet, Text, View } from "react-native"
 import { navigate } from "../utils/RootNavigation"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import useWallet from "../hooks/useWallet"
+import Button from "../components/Button"
 
 const WalletCreated = () => {
   const { wallet } = useWallet()
 
   if (!wallet) return null
 
+  const { address } = wallet
+
+  const half1 = address.substring(0, address.length / 2)
+  const half2 = address.substring(address.length / 2)
+
   return (
     <View style={styles.container}>
-      <Spacer />
-      <Text size="xl" weight="700">
-        Wallet created!
-      </Text>
-      <Spacer />
-      <View
-        style={{
-          width: "70%",
-        }}
-      >
-        <Text color="secondary" align="center">
-          {wallet.address}
-        </Text>
+      <View />
+      <View style={{ alignItems: "center" }}>
+        <View style={styles.logoContainer}>
+          <Image
+            source={require("../assets/AuroraTriangleGradient.png")}
+            style={{
+              height: 52,
+              width: 52,
+              resizeMode: "contain",
+            }}
+          />
+        </View>
+        <Text style={styles.heading}>Wallet created!</Text>
+        <Text style={styles.paragraph}>{half1}</Text>
+        <Text style={styles.paragraph}>{half2}</Text>
       </View>
 
-      <Spacer />
-      <Spacer />
-      <Button onPress={() => navigate("Wallet")}>Continue</Button>
-      <Spacer />
-      <Button type="transparent" onPress={() => navigate("Mnemonic")}>
-        Back up Recovery Phrase
-      </Button>
+      <View style={{ width: "100%" }}>
+        <Button onPress={() => navigate("Wallet")}>Continue</Button>
+        <Button
+          type="transparent"
+          style={{ marginTop: SIZES.spacing.sm }}
+          onPress={() => navigate("Mnemonic")}
+        >
+          Back up Recovery Phrase
+        </Button>
+      </View>
     </View>
   )
 }
@@ -43,8 +52,32 @@ export default WalletCreated
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000",
     alignItems: "center",
-    padding: 20,
+    justifyContent: "space-between",
+    backgroundColor: COLORS.gray.light,
+    paddingHorizontal: SIZES.spacing.xl,
+    paddingVertical: 50,
+  },
+  logoContainer: {
+    height: 110,
+    width: 110,
+    borderRadius: SIZES.radius["2xl"],
+    backgroundColor: "#013F2D",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  heading: {
+    ...FONTS["2xl"],
+    marginTop: SIZES.spacing.xl,
+    marginBottom: SIZES.spacing.md,
+    fontWeight: FONTWEIGHTS.normal,
+    textAlign: "center",
+  },
+  paragraph: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.light,
+    textAlign: "center",
+    color: COLORS.gray.text,
+    maxWidth: 250,
   },
 })

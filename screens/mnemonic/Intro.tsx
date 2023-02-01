@@ -6,7 +6,7 @@ import FileIcon from "../../assets/icons/FileIcon"
 
 const Intro = () => (
   <View style={styles.container}>
-    <View style={styles.textContainer}>
+    <View style={{ alignItems: "center" }}>
       <View style={styles.logoContainer}>
         <FileIcon
           color={COLORS.gray.dark}
@@ -38,13 +38,10 @@ const styles = StyleSheet.create({
     paddingTop: 100,
     paddingBottom: 50,
   },
-  textContainer: {
-    alignItems: "center",
-  },
   logoContainer: {
     height: 110,
     width: 110,
-    borderRadius: 28,
+    borderRadius: SIZES.radius["2xl"],
     backgroundColor: COLORS.gray.mid,
     alignItems: "center",
     justifyContent: "center",

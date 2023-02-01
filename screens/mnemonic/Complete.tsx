@@ -1,8 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient"
-import { StyleSheet, View } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
 import CheckIcon from "../../assets/icons/CheckIcon"
 import Button from "../../components/Button"
-import Text from "../../components/Text"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { navigate } from "../../utils/RootNavigation"
 
