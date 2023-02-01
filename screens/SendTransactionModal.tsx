@@ -32,6 +32,7 @@ const SendTransactionModal = ({ route }: Props) => {
   const [error, setError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [errorDetails, setErrorDetails] = useState("")
+  const [topupFreeTx, setTopUpFreeTx] = useState(false)
   const [transaction, setTransaction] = useState<any>()
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
@@ -104,7 +105,10 @@ const SendTransactionModal = ({ route }: Props) => {
           setErrorDetails(error)
           return
         }
-        if (
+        if (error.body.includes("Gas price too low")) {
+          // TODO: check error message of new infra.
+          setTopUpFreeTx(true)
+        } else if (
           [
             "intrinsic gas too low",
             "Internal Error",
@@ -138,6 +142,39 @@ const SendTransactionModal = ({ route }: Props) => {
         navigate("Wallet")
       }
     }
+  }
+
+  if (topupFreeTx) {
+    return (
+      <View>
+        <Text>You're out of free transactions.</Text>
+        <Pressable
+          onPress={() => {
+            setTopUpFreeTx(false)
+            setError(false)
+          }}
+          style={{
+            width: SLIDER_WIDTH,
+            height: BUTTON_WIDTH,
+            backgroundColor: COLORS.black,
+            borderRadius: 9999,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              color: COLORS.white,
+              fontSize: 18,
+              fontWeight: "600",
+              textAlign: "center",
+            }}
+          >
+            Purchase
+          </Text>
+        </Pressable>
+      </View>
+    )
   }
 
   if (error) {
