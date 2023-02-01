@@ -7,7 +7,7 @@ import { RootStackParamList } from "../components/Screens"
 import { LinearGradient } from "expo-linear-gradient"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
-import { midTruncate } from "../utils/helpers"
+import { getLatestNonce, midTruncate, saveLatestNonce } from "../utils/helpers"
 import {
   approveEIP155Request,
   rejectEIP155Request,
@@ -31,6 +31,9 @@ const SendTransactionModal = ({ route }: Props) => {
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [error, setError] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("")
+  const [errorDetails, setErrorDetails] = useState("")
+  const [topupFreeTx, setTopUpFreeTx] = useState(false)
   const [transaction, setTransaction] = useState<any>()
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
@@ -54,19 +57,25 @@ const SendTransactionModal = ({ route }: Props) => {
       const provider = new providers.JsonRpcProvider(
         EIP155_CHAINS[chainId as TEIP155Chain].rpc
       )
-      const nonce = await provider.getTransactionCount(tx.from)
-      setTransaction({
+      const queriedNonce = await provider.getTransactionCount(tx.from)
+      const localNonce = await getLatestNonce(tx.from)
+      const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
+      let transaction = {
         from: tx.from,
         to: tx.to,
         data: tx.data,
         value: BigNumber.from(tx.value ?? 0),
-        // NOTE: try gasPrice = 0, request gas price and token approval if failed.
+        // NOTE: gasPrice = 0, only free transactions available (topup with apply/google pay)
         gasPrice: BigNumber.from(0),
-        // TODO async estimate gas.
-        gasLimit: BigNumber.from(tx.gas ?? tx.gasLimit),
-        // TODO async get and manage nonce.
         nonce,
-      })
+      }
+      let gasLimit
+      if (!tx.gas && !tx.gasLimit) {
+        gasLimit = await provider.estimateGas(transaction)
+      } else {
+        gasLimit = BigNumber.from(tx.gas ?? tx.gasLimit)
+      }
+      setTransaction({ ...transaction, gasLimit })
     })()
   }, [request])
 
@@ -85,13 +94,42 @@ const SendTransactionModal = ({ route }: Props) => {
         const response = await approveEIP155Request(requestEvent, {
           walletTransaction: transaction,
         })
+        await saveLatestNonce(transaction.from, transaction.nonce + 1)
         await client?.respond({
           topic,
           response,
         })
         setCompleted(true)
-      } catch (error) {
+      } catch (error: any) {
         console.error(error)
+        if (!error?.body) {
+          setError(true)
+          setErrorMessage("Unexpected error.")
+          setErrorDetails(error)
+          return
+        }
+        if (error.body.includes("ERR_INCORRECT_NONCE")) {
+          // NOTE: Decrement nonce in case it was wrongly bumped,
+          // the queried nonce will be used next time.
+          await saveLatestNonce(transaction.from, transaction.nonce - 1)
+        }
+        if (error.body.includes("Gas price too low")) {
+          // TODO: check error message of new infra.
+          setTopUpFreeTx(true)
+        } else if (
+          [
+            "intrinsic gas too low",
+            "Internal Error",
+            "ERR_INCORRECT_NONCE",
+            "Out Of Fund",
+          ].some((err) => error.body.includes(err))
+        ) {
+          setErrorMessage("Failed to send the transaction.")
+        } else {
+          await saveLatestNonce(transaction.from, transaction.nonce + 1)
+          setErrorMessage("Transaction execution failed.")
+        }
+        setErrorDetails(error.body)
         setError(true)
       }
     }
@@ -114,10 +152,70 @@ const SendTransactionModal = ({ route }: Props) => {
     }
   }
 
+  if (topupFreeTx) {
+    return (
+      <View>
+        <Text>You're out of free transactions.</Text>
+        <Pressable
+          onPress={() => {
+            setTopUpFreeTx(false)
+            setError(false)
+          }}
+          style={{
+            width: SLIDER_WIDTH,
+            height: BUTTON_WIDTH,
+            backgroundColor: COLORS.black,
+            borderRadius: 9999,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              color: COLORS.white,
+              fontSize: 18,
+              fontWeight: "600",
+              textAlign: "center",
+            }}
+          >
+            Purchase
+          </Text>
+        </Pressable>
+      </View>
+    )
+  }
+
   if (error) {
     return (
       <View>
         <Text>error</Text>
+        <Text>{errorMessage}</Text>
+        <Text>{errorDetails}</Text>
+        <Pressable
+          onPress={() => {
+            onReject()
+            navigate("Wallet")
+          }}
+          style={{
+            width: SLIDER_WIDTH,
+            height: BUTTON_WIDTH,
+            backgroundColor: COLORS.red,
+            borderRadius: 9999,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              color: COLORS.white,
+              fontSize: 18,
+              fontWeight: "600",
+              textAlign: "center",
+            }}
+          >
+            Finish
+          </Text>
+        </Pressable>
       </View>
     )
   }

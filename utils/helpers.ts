@@ -1,5 +1,6 @@
 import { utils } from "ethers"
 import { AURORA_CHAINS } from "./EIP155Data"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 
 /**
  * Converts hex to utf8 string if it is valid bytes
@@ -56,4 +57,73 @@ export const midTruncate = (string = "", maxLength = 16) => {
 export const isAllowedChain = (chainId: string): boolean => {
   return true // Temporarily allow other chains for testing on https://react-app.walletconnect.com/
   return AURORA_CHAINS.includes(chainId)
+}
+
+export const getLatestNonce = async (address: string): Promise<number> => {
+  const nonces = JSON.parse((await AsyncStorage.getItem("@nonces")) ?? "{}")
+  const nonce = nonces[address] ?? 0
+  return nonce
+}
+
+export const saveLatestNonce = async (address: string, nonce: number) => {
+  const nonces = JSON.parse((await AsyncStorage.getItem("@nonces")) ?? "{}")
+  nonces[address] = nonce
+  await AsyncStorage.setItem("@nonces", JSON.stringify(nonces))
+}
+
+export const getTransactions = async (): Promise<any> => {
+  // const transactions = JSON.parse((await AsyncStorage.getItem("@transactions")) ?? "[]")
+  const exampleTransactions = [
+    {
+      hash: "0x1",
+      type: "swap",
+      fromToken: "AURORA",
+      toToken: "ETH",
+      amount: "543200000000000000",
+      decimals: 18,
+      status: "failed",
+      date: new Date(),
+      tx: {},
+    },
+    {
+      hash: "0x2",
+      type: "send",
+      token: "AURORA",
+      amount: "1000000000000000000000",
+      decimals: 18,
+      status: "completed",
+      date: new Date(),
+      tx: {},
+    },
+    {
+      hash: "0x3",
+      type: "swap",
+      fromToken: "ETH",
+      toToken: "AURORA",
+      amount: "100432000000000000000",
+      decimals: 18,
+      status: "completed",
+      date: new Date(),
+      tx: {},
+    },
+    {
+      hash: "0x4",
+      type: "receive",
+      token: "AURORA",
+      amount: "500000000000000000000",
+      decimals: 18,
+      status: "completed",
+      date: new Date(),
+      tx: {},
+    },
+    {
+      hash: "0x5",
+      type: "dapp",
+      status: "completed",
+      date: new Date(),
+      tx: {},
+      website: "Web2 app name",
+    },
+  ]
+  return exampleTransactions
 }

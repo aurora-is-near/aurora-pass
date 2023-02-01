@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   StyleSheet,
   Image,
@@ -11,52 +11,22 @@ import { format } from "date-fns"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import SearchIcon from "../../assets/icons/SearchIcon"
 import ChevronRightIcon from "../../assets/icons/ChevronRightIcon"
-import { capitalizeFirstLetter } from "../../utils/helpers"
+import { capitalizeFirstLetter, getTransactions } from "../../utils/helpers"
 import ArrowUpIcon from "../../assets/icons/ArrowUpIcon"
 import ArrowDownIcon from "../../assets/icons/ArrowDownIcon"
 import ArrowRightIcon from "../../assets/icons/ArrowRightIcon"
-
-const transactions = [
-  {
-    id: "1",
-    type: "swap",
-    fromToken: "AURORA",
-    toToken: "ETH",
-    amount: 0.5432,
-    status: "pending",
-    date: new Date(),
-    exchange: "Uniswap",
-  },
-  {
-    id: "2",
-    type: "send",
-    token: "AURORA",
-    amount: 1000,
-    status: "completed",
-    date: new Date(),
-  },
-  {
-    id: "3",
-    type: "swap",
-    fromToken: "ETH",
-    toToken: "AURORA",
-    amount: 100.432,
-    status: "completed",
-    date: new Date(),
-    exchange: "Trisolaris",
-  },
-  {
-    id: "4",
-    type: "receive",
-    token: "AURORA",
-    amount: 500,
-    status: "completed",
-    date: new Date(),
-  },
-]
+import TokenAmount from "../TokenAmount"
 
 const Transactions = () => {
   const [searchValue, setSearchValue] = useState("")
+  const [transactions, setTransactions] = useState<any[]>([])
+
+  useEffect(() => {
+    ;(async () => {
+      const transactions = await getTransactions()
+      setTransactions(transactions)
+    })()
+  }, [])
 
   return (
     <View style={styles.container}>
@@ -84,7 +54,7 @@ const Transactions = () => {
 
           return (
             <Pressable
-              key={transaction.id}
+              key={transaction.hash}
               onPress={() => console.log("go to transaction")}
               style={{
                 ...styles.transactionRow,
@@ -150,11 +120,16 @@ const Transactions = () => {
                           {transaction.toToken}
                         </Text>
                       </>
-                    ) : (
+                    ) : transaction.type === "send" ||
+                      transaction.type === "receive" ? (
                       <Text style={styles.transactionText}>
                         {`${capitalizeFirstLetter(transaction.type)} ${
                           transaction.token
                         }`}
+                      </Text>
+                    ) : (
+                      <Text style={styles.transactionText}>
+                        {transaction.website}: function call
                       </Text>
                     )}
                   </View>
@@ -165,41 +140,62 @@ const Transactions = () => {
                   </Text>
                 </View>
               </View>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
-              >
+              {transaction.type !== "dapp" && (
                 <View
                   style={{
-                    ...styles.transactionAmountContainer,
-                    backgroundColor:
-                      transaction.type === "receive" ||
-                      transaction.toToken === "AURORA"
-                        ? COLORS.green.light
-                        : COLORS.gray.mid,
+                    flexDirection: "row",
+                    alignItems: "center",
                   }}
                 >
-                  <Text style={styles.transactionAmountText}>
-                    {transaction.type === "send" && `-${transaction.amount}`}
-                    {transaction.type === "receive" && transaction.amount}
-                    {transaction.type === "swap"
-                      ? transaction.toToken === "AURORA"
-                        ? transaction.amount
-                        : `${transaction.amount} ${transaction.toToken}`
-                      : null}
-                  </Text>
+                  <View
+                    style={{
+                      ...styles.transactionAmountContainer,
+                      backgroundColor:
+                        transaction.type === "receive" ||
+                        transaction.toToken === "AURORA"
+                          ? COLORS.green.light
+                          : COLORS.gray.mid,
+                    }}
+                  >
+                    <Text style={styles.transactionAmountText}>
+                      {transaction.type === "send" ? (
+                        <>
+                          -
+                          <TokenAmount
+                            amount={transaction.amount}
+                            decimals={transaction.decimals}
+                          ></TokenAmount>{" "}
+                          {transaction.token}
+                        </>
+                      ) : transaction.type === "receive" ? (
+                        <>
+                          <TokenAmount
+                            amount={transaction.amount}
+                            decimals={transaction.decimals}
+                          ></TokenAmount>{" "}
+                          {transaction.token}
+                        </>
+                      ) : transaction.type === "swap" ? (
+                        <>
+                          <TokenAmount
+                            amount={transaction.amount}
+                            decimals={transaction.decimals}
+                          ></TokenAmount>{" "}
+                          {transaction.toToken}
+                        </>
+                      ) : null}
+                    </Text>
+                  </View>
+                  <ChevronRightIcon
+                    color={COLORS.gray.dark}
+                    style={{
+                      marginLeft: SIZES.spacing.sm,
+                      height: 12,
+                      width: 12,
+                    }}
+                  />
                 </View>
-                <ChevronRightIcon
-                  color={COLORS.gray.dark}
-                  style={{
-                    marginLeft: SIZES.spacing.sm,
-                    height: 12,
-                    width: 12,
-                  }}
-                />
-              </View>
+              )}
             </Pressable>
           )
         })}
