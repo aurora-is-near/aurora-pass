@@ -70,3 +70,60 @@ export const saveLatestNonce = async (address: string, nonce: number) => {
   nonces[address] = nonce
   await AsyncStorage.setItem("@nonces", JSON.stringify(nonces))
 }
+
+export const getTransactions = async (): Promise<any> => {
+  // const transactions = JSON.parse((await AsyncStorage.getItem("@transactions")) ?? "[]")
+  const exampleTransactions = [
+    {
+      hash: "0x1",
+      type: "swap",
+      fromToken: "AURORA",
+      toToken: "ETH",
+      amount: "543200000000000000",
+      decimals: 18,
+      status: "failed",
+      date: new Date(),
+      tx: {},
+    },
+    {
+      hash: "0x2",
+      type: "send",
+      token: "AURORA",
+      amount: "1000000000000000000000",
+      decimals: 18,
+      status: "completed",
+      date: new Date(),
+      tx: {},
+    },
+    {
+      hash: "0x3",
+      type: "swap",
+      fromToken: "ETH",
+      toToken: "AURORA",
+      amount: "100432000000000000000",
+      decimals: 18,
+      status: "completed",
+      date: new Date(),
+      tx: {},
+    },
+    {
+      hash: "0x4",
+      type: "receive",
+      token: "AURORA",
+      amount: "500000000000000000000",
+      decimals: 18,
+      status: "completed",
+      date: new Date(),
+      tx: {},
+    },
+    {
+      hash: "0x5",
+      type: "dapp",
+      status: "completed",
+      date: new Date(),
+      tx: {},
+      website: "Web2 app name",
+    },
+  ]
+  return exampleTransactions
+}
