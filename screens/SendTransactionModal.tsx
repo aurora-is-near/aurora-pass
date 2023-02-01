@@ -9,7 +9,7 @@ import {
   rejectEIP155Request,
 } from "../utils/EIP155RequestHelperUtil"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
-import { midTruncate } from "../utils/helpers"
+import { getLatestNonce, midTruncate, saveLatestNonce } from "../utils/helpers"
 import { FONTS, COLORS, SIZES } from "../constants/theme"
 import { BigNumber, ethers, providers } from "ethers"
 import useWalletConnect from "../hooks/useWalletConnect"
@@ -56,7 +56,9 @@ const SendTransactionModal = ({ route }: Props) => {
       const provider = new providers.JsonRpcProvider(
         EIP155_CHAINS[chainId as TEIP155Chain].rpc
       )
-      const nonce = await provider.getTransactionCount(tx.from)
+      const queriedNonce = await provider.getTransactionCount(tx.from)
+      const localNonce = await getLatestNonce(tx.from)
+      const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
       let transaction = {
         from: tx.from,
         to: tx.to,
@@ -91,7 +93,7 @@ const SendTransactionModal = ({ route }: Props) => {
         const response = await approveEIP155Request(requestEvent, {
           walletTransaction: transaction,
         })
-        // TODO bump local nonce
+        await saveLatestNonce(transaction.from, transaction.nonce + 1)
         await client?.respond({
           topic,
           response,
@@ -104,6 +106,11 @@ const SendTransactionModal = ({ route }: Props) => {
           setErrorMessage("Unexpected error.")
           setErrorDetails(error)
           return
+        }
+        if (error.body.includes("ERR_INCORRECT_NONCE")) {
+          // NOTE: Decrement nonce in case it was wrongly bumped,
+          // the queried nonce will be used next time.
+          await saveLatestNonce(transaction.from, transaction.nonce - 1)
         }
         if (error.body.includes("Gas price too low")) {
           // TODO: check error message of new infra.
@@ -118,7 +125,7 @@ const SendTransactionModal = ({ route }: Props) => {
         ) {
           setErrorMessage("Failed to send the transaction.")
         } else {
-          // TODO bump local nonce
+          await saveLatestNonce(transaction.from, transaction.nonce + 1)
           setErrorMessage("Transaction execution failed.")
         }
         setErrorDetails(error.body)

@@ -1,5 +1,6 @@
 import { utils } from "ethers"
 import { AURORA_CHAINS } from "./EIP155Data"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 
 /**
  * Converts hex to utf8 string if it is valid bytes
@@ -56,4 +57,16 @@ export const midTruncate = (string = "", maxLength = 16) => {
 export const isAllowedChain = (chainId: string): boolean => {
   return true // Temporarily allow other chains for testing on https://react-app.walletconnect.com/
   return AURORA_CHAINS.includes(chainId)
+}
+
+export const getLatestNonce = async (address: string): Promise<number> => {
+  const nonces = JSON.parse((await AsyncStorage.getItem("@nonces")) ?? "{}")
+  const nonce = nonces[address] ?? 0
+  return nonce
+}
+
+export const saveLatestNonce = async (address: string, nonce: number) => {
+  const nonces = JSON.parse((await AsyncStorage.getItem("@nonces")) ?? "{}")
+  nonces[address] = nonce
+  await AsyncStorage.setItem("@nonces", JSON.stringify(nonces))
 }
