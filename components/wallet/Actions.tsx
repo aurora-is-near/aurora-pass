@@ -1,16 +1,39 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
-import { COLORS, FONTS, SIZES } from "../../constants/theme"
-import ArrowUp from "../../assets/icons/ArrowUp"
-import ArrowDown from "../../assets/icons/ArrowDown"
-import SwapIcon from "../../assets/icons/Swap"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { getItemAsync, setItemAsync } from "expo-secure-store"
+import { navigate } from "../../utils/RootNavigation"
+import ArrowDownIcon from "../../assets/icons/ArrowDownIcon"
+import ArrowUpIcon from "../../assets/icons/ArrowUpIcon"
+import SwapIcon from "../../assets/icons/SwapIcon"
+import XIcon from "../../assets/icons/XIcon"
 import useBalances from "../../hooks/useBalances"
 import Button from "../Button"
-import XIcon from "../../assets/icons/XIcon"
-import { navigate } from "../../utils/RootNavigation"
+import { useEffect, useState } from "react"
 
-const Actions = () => {
+const ONE_DAY = 60 * 60 * 24 * 1000
+
+const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
   const { totalPortfolioValue } = useBalances()
   const noTokens = totalPortfolioValue === 0
+  const [showBackupPrompt, setShowBackupPrompt] = useState(false)
+
+  const dismissBackupPrompt = async () => {
+    await setItemAsync("backupDismissed", Date.now().toString())
+    setShowBackupPrompt(false)
+  }
+
+  useEffect(() => {
+    ;(async () => {
+      const backupDone = await getItemAsync("backupDone")
+      const backupDismissed = await getItemAsync("backupDismissed")
+
+      if (!!backupDone) return setShowBackupPrompt(false)
+
+      if (Date.now() - Number(backupDismissed) > ONE_DAY) {
+        setShowBackupPrompt(true)
+      }
+    })()
+  }, [isBackupDone])
 
   return (
     <View style={styles.container}>
@@ -22,7 +45,7 @@ const Actions = () => {
           type="secondary"
           style={{ flex: 1 }}
           icon={
-            <ArrowDown
+            <ArrowDownIcon
               color={COLORS.green.dark}
               style={{
                 height: 12,
@@ -41,7 +64,7 @@ const Actions = () => {
           style={{ flex: 1, marginHorizontal: 10 }}
           disabled={noTokens}
           icon={
-            <ArrowUp
+            <ArrowUpIcon
               color={COLORS.green.dark}
               style={{
                 height: 12,
@@ -72,78 +95,67 @@ const Actions = () => {
           Swap
         </Button>
       </View>
-      <View
-        style={{
-          position: "relative",
-          borderRadius: SIZES.radius.sm,
-          padding: SIZES.spacing.lg,
-          marginTop: SIZES.spacing.md,
-          backgroundColor: "#FFE2A1",
-        }}
-      >
-        <Pressable
-          onPress={() => console.log("close")}
-          style={{
-            position: "absolute",
-            justifyContent: "center",
-            alignItems: "center",
-            padding: 8,
-            top: 4,
-            right: 4,
-          }}
-        >
-          <View
+
+      {showBackupPrompt && (
+        <View style={styles.backupPromptContainer}>
+          <Pressable
+            onPress={dismissBackupPrompt}
+            style={styles.dismissBackupButton}
+          >
+            <View
+              style={{
+                height: 11,
+                width: 11,
+              }}
+            >
+              <XIcon color={COLORS.black} />
+            </View>
+          </Pressable>
+          <Text
             style={{
-              height: 11,
-              width: 11,
+              ...FONTS.md,
+              fontWeight: FONTWEIGHTS.normal,
             }}
           >
-            <XIcon color={COLORS.black} />
+            Backup your wallet
+          </Text>
+          <Text
+            style={{
+              ...FONTS.sm,
+              marginTop: SIZES.spacing.xs,
+              color: "#62563D",
+            }}
+          >
+            Record your recovery phrase so you can restore your wallet in the
+            future.
+          </Text>
+          <View
+            style={{
+              marginTop: 10,
+              flexDirection: "row",
+              alignItems: "center",
+            }}
+          >
+            <Button
+              type="black"
+              size="sm"
+              fontSize="sm"
+              onPress={() => navigate("Mnemonic")}
+            >
+              Backup now
+            </Button>
+            <Button
+              type="secondary"
+              size="sm"
+              fontSize="sm"
+              style={{ backgroundColor: "#D6C695", marginLeft: 10 }}
+              onPress={() => console.log("learn more")}
+            >
+              Learn more
+            </Button>
           </View>
-        </Pressable>
-        <Text
-          style={{
-            ...FONTS.md,
-          }}
-        >
-          Backup your wallet
-        </Text>
-        <Text
-          style={{
-            ...FONTS.sm,
-            marginTop: SIZES.spacing.xs,
-            color: "#62563D",
-          }}
-        >
-          Record your recovery phrase so you can restore your wallet in the
-          future.
-        </Text>
-        <View
-          style={{
-            marginTop: 10,
-            flexDirection: "row",
-            alignItems: "center",
-          }}
-        >
-          <Button
-            type="black"
-            size="sm"
-            fontSize="sm"
-            onPress={() => navigate("Mnemonic")}
-          >
-            Backup now
-          </Button>
-          <Button
-            type="secondary"
-            size="sm"
-            fontSize="sm"
-            style={{ backgroundColor: "#D6C695", marginLeft: 10 }}
-            onPress={() => console.log("learn more")}
-          >
-            Learn more
-          </Button>
         </View>
-      </View>
+      )}
     </View>
   )
 }
@@ -173,5 +185,20 @@ const styles = StyleSheet.create({
     ...FONTS.md,
     marginLeft: 10,
     color: COLORS.green.dark,
+  },
+  backupPromptContainer: {
+    position: "relative",
+    borderRadius: SIZES.radius.sm,
+    padding: SIZES.spacing.lg,
+    marginTop: SIZES.spacing.md,
+    backgroundColor: "#FFE2A1",
+  },
+  dismissBackupButton: {
+    position: "absolute",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 8,
+    top: 4,
+    right: 4,
   },
 })

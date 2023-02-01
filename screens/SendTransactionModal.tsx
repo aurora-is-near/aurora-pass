@@ -15,13 +15,13 @@ import { BigNumber, ethers, providers } from "ethers"
 import useWalletConnect from "../hooks/useWalletConnect"
 import TransactionInfo from "../components/TransactionInfo"
 import Icon from "../components/Icon"
-import ChevronDown from "../assets/icons/ChevronDown"
+import ChevronDownIcon from "../assets/icons/ChevronDownIcon"
 import SwipeConfirm, {
   BUTTON_WIDTH,
   SLIDER_WIDTH,
 } from "../components/SwipeConfirm"
-import CheckIcon from "../assets/icons/Check"
-import OpenLinkIcon from "../assets/icons/OpenLink"
+import CheckIcon from "../assets/icons/CheckIcon"
+import OpenLinkIcon from "../assets/icons/OpenLinkIcon"
 import { SafeAreaView } from "react-native-safe-area-context"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
@@ -317,14 +317,8 @@ const SendTransactionModal = ({ route }: Props) => {
                 }}
                 onPress={() => setShowDetails(true)}
               >
-                <Text
-                  style={{
-                    ...FONTS.md,
-                  }}
-                >
-                  View details
-                </Text>
-                <ChevronDown
+                <Text style={FONTS.md}>View details</Text>
+                <ChevronDownIcon
                   color={COLORS.black}
                   style={{
                     marginLeft: 5,
@@ -373,28 +367,11 @@ const SendTransactionModal = ({ route }: Props) => {
             }}
             onPress={onReject}
           >
-            <Text
-              style={{
-                ...FONTS.md,
-              }}
-            >
-              Reject transaction
-            </Text>
+            <Text style={FONTS.md}>Reject transaction</Text>
           </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>
-  )
-
-  return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={{
-        padding: 20,
-        // flex: 1,
-        // justifyContent: "space-between",
-      }}
-    ></ScrollView>
   )
 }
 

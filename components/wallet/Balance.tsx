@@ -1,8 +1,8 @@
 import { Pressable, Text, View } from "react-native"
-import NotificationIcon from "../../assets/icons/Notification"
-import UserIcon from "../../assets/icons/User"
-import { COLORS, FONTS, SIZES } from "../../constants/theme"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import NotificationIcon from "../../assets/icons/NotificationIcon"
 import useBalances from "../../hooks/useBalances"
+import UserIcon from "../../assets/icons/UserIcon"
 
 const Balance = () => {
   const { totalPortfolioValue } = useBalances()
@@ -19,26 +19,14 @@ const Balance = () => {
       }}
     >
       <View>
-        <Text
-          style={{
-            ...FONTS.sm,
-          }}
-        >
+        <Text style={[FONTS.sm, { fontWeight: FONTWEIGHTS.normal }]}>
           Portfolio balance
         </Text>
         <Text style={{ height: FONTS["4xl"].lineHeight }}>
-          <Text
-            style={{
-              ...FONTS["4xl"],
-            }}
-          >
+          <Text style={[FONTS["4xl"], { fontWeight: FONTWEIGHTS.medium }]}>
             {integer !== undefined ? `$${integer}.` : null}
           </Text>
-          <Text
-            style={{
-              ...FONTS.xl,
-            }}
-          >
+          <Text style={[FONTS.xl, { fontWeight: FONTWEIGHTS.medium }]}>
             {decimal !== undefined ? decimal : null}
           </Text>
         </Text>

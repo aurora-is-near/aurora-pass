@@ -1,13 +1,20 @@
 import { useState } from "react"
-import { Image, Pressable, Text, TextInput, View } from "react-native"
+import {
+  StyleSheet,
+  Image,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from "react-native"
 import { format } from "date-fns"
-import { COLORS, FONTS, SIZES } from "../../constants/theme"
-import SearchIcon from "../../assets/icons/Search"
-import ChevronRight from "../../assets/icons/ChevronRight"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import SearchIcon from "../../assets/icons/SearchIcon"
+import ChevronRightIcon from "../../assets/icons/ChevronRightIcon"
 import { capitalizeFirstLetter } from "../../utils/helpers"
-import ArrowUp from "../../assets/icons/ArrowUp"
-import ArrowDown from "../../assets/icons/ArrowDown"
-import ArrowRight from "../../assets/icons/ArrowRight"
+import ArrowUpIcon from "../../assets/icons/ArrowUpIcon"
+import ArrowDownIcon from "../../assets/icons/ArrowDownIcon"
+import ArrowRightIcon from "../../assets/icons/ArrowRightIcon"
 
 const transactions = [
   {
@@ -52,30 +59,9 @@ const Transactions = () => {
   const [searchValue, setSearchValue] = useState("")
 
   return (
-    <View
-      style={{
-        marginTop: SIZES.spacing["2xl"],
-        paddingBottom: SIZES.spacing.lg,
-        paddingHorizontal: SIZES.spacing.lg,
-      }}
-    >
-      <Text
-        style={{
-          ...FONTS.xl,
-        }}
-      >
-        Recent transactions
-      </Text>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          marginTop: SIZES.spacing.md,
-          backgroundColor: COLORS.gray.mid,
-          borderRadius: SIZES.radius.sm,
-          paddingHorizontal: SIZES.spacing.sm,
-        }}
-      >
+    <View style={styles.container}>
+      <Text style={styles.heading}>Recent transactions</Text>
+      <View style={styles.searchInput}>
         <SearchIcon
           color={COLORS.black}
           style={{
@@ -88,19 +74,11 @@ const Transactions = () => {
           value={searchValue}
           placeholder="Search..."
           placeholderTextColor={COLORS.gray.dark}
-          style={{
-            padding: SIZES.spacing.sm,
-            ...FONTS.md,
-            lineHeight: 0,
-          }}
+          style={styles.searchText}
         />
       </View>
-      <View
-        style={{
-          marginTop: SIZES.spacing.sm,
-          paddingBottom: SIZES.spacing.md,
-        }}
-      >
+
+      <View style={styles.transactionsContainer}>
         {transactions.map((transaction, index) => {
           const isLast = index === transactions.length - 1
 
@@ -109,12 +87,8 @@ const Transactions = () => {
               key={transaction.id}
               onPress={() => console.log("go to transaction")}
               style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-                paddingVertical: SIZES.spacing.md,
+                ...styles.transactionRow,
                 borderBottomWidth: isLast ? 0 : 1,
-                borderColor: COLORS.gray.mid,
               }}
             >
               <View
@@ -124,91 +98,67 @@ const Transactions = () => {
                   alignItems: "center",
                 }}
               >
-                {transaction.type === "send" ? (
-                  <View
-                    style={{
-                      backgroundColor: COLORS.white,
-                      borderRadius: SIZES.radius.sm,
-                      height: 36,
-                      width: 36,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <ArrowUp
+                <View style={styles.transactionIconContainer}>
+                  {transaction.type === "send" ? (
+                    <ArrowUpIcon
                       color={COLORS.black}
                       style={{
                         height: 16,
                         width: 13,
                       }}
                     />
-                  </View>
-                ) : transaction.type === "receive" ? (
-                  <View
-                    style={{
-                      backgroundColor: COLORS.white,
-                      borderRadius: SIZES.radius.sm,
-                      height: 36,
-                      width: 36,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <ArrowDown
+                  ) : transaction.type === "receive" ? (
+                    <ArrowDownIcon
                       color={COLORS.black}
                       style={{
                         height: 16,
                         width: 13,
                       }}
                     />
-                  </View>
-                ) : (
-                  <Image
-                    source={require("../../assets/AuroraLogo.png")}
-                    style={{
-                      backgroundColor: "black",
-                      borderRadius: SIZES.radius.sm,
-                      height: 36,
-                      width: 36,
-                      resizeMode: "contain",
-                    }}
-                  />
-                )}
+                  ) : (
+                    <Image
+                      source={require("../../assets/AuroraLogo.png")}
+                      style={styles.transactionIcon}
+                    />
+                  )}
+                </View>
                 <View
                   style={{
                     marginLeft: SIZES.spacing.sm,
                   }}
                 >
-                  <Text
+                  <View
                     style={{
-                      ...FONTS.md,
+                      flexDirection: "row",
+                      alignItems: "center",
                     }}
                   >
                     {transaction.type === "swap" ? (
                       <>
-                        {transaction.fromToken}{" "}
-                        <ArrowRight
+                        <Text style={styles.transactionText}>
+                          {transaction.fromToken}
+                        </Text>
+                        <ArrowRightIcon
                           color={COLORS.black}
                           style={{
+                            marginHorizontal: SIZES.spacing.xs,
                             height: 8,
                             width: 8,
                           }}
-                        />{" "}
-                        {transaction.toToken}
+                        />
+                        <Text style={styles.transactionText}>
+                          {transaction.toToken}
+                        </Text>
                       </>
                     ) : (
-                      `${capitalizeFirstLetter(transaction.type)} ${
-                        transaction.token
-                      }`
+                      <Text style={styles.transactionText}>
+                        {`${capitalizeFirstLetter(transaction.type)} ${
+                          transaction.token
+                        }`}
+                      </Text>
                     )}
-                  </Text>
-                  <Text
-                    style={{
-                      ...FONTS.sm,
-                      lineHeight: 0,
-                      color: COLORS.gray.dark,
-                    }}
-                  >
+                  </View>
+                  <Text style={styles.transactionStatusText}>
                     {transaction.status === "completed"
                       ? format(transaction.date, "MMM dd")
                       : capitalizeFirstLetter(transaction.status)}
@@ -223,18 +173,15 @@ const Transactions = () => {
               >
                 <View
                   style={{
-                    borderRadius: SIZES.radius.sm,
-                    backgroundColor: COLORS.green.light,
-                    paddingHorizontal: SIZES.spacing.sm,
-                    paddingVertical: SIZES.spacing.xs,
+                    ...styles.transactionAmountContainer,
+                    backgroundColor:
+                      transaction.type === "receive" ||
+                      transaction.toToken === "AURORA"
+                        ? COLORS.green.light
+                        : COLORS.gray.mid,
                   }}
                 >
-                  <Text
-                    style={{
-                      ...FONTS.sm,
-                      color: COLORS.green.dark,
-                    }}
-                  >
+                  <Text style={styles.transactionAmountText}>
                     {transaction.type === "send" && `-${transaction.amount}`}
                     {transaction.type === "receive" && transaction.amount}
                     {transaction.type === "swap"
@@ -244,7 +191,7 @@ const Transactions = () => {
                       : null}
                   </Text>
                 </View>
-                <ChevronRight
+                <ChevronRightIcon
                   color={COLORS.gray.dark}
                   style={{
                     marginLeft: SIZES.spacing.sm,
@@ -262,3 +209,74 @@ const Transactions = () => {
 }
 
 export default Transactions
+
+const styles = StyleSheet.create({
+  container: {
+    marginTop: SIZES.spacing["2xl"],
+    paddingBottom: SIZES.spacing.lg,
+    paddingHorizontal: SIZES.spacing.lg,
+  },
+  heading: {
+    ...FONTS.xl,
+    fontWeight: FONTWEIGHTS.medium,
+  },
+  searchInput: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: SIZES.spacing.md,
+    backgroundColor: COLORS.gray.mid,
+    borderRadius: SIZES.radius.sm,
+    paddingHorizontal: SIZES.spacing.sm,
+  },
+  searchText: {
+    ...FONTS.md,
+    padding: SIZES.spacing.sm,
+    lineHeight: 0,
+  },
+  transactionsContainer: {
+    marginTop: SIZES.spacing.sm,
+    paddingBottom: SIZES.spacing.md,
+  },
+  transactionRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: SIZES.spacing.md,
+    borderColor: COLORS.gray.mid,
+  },
+  transactionIconContainer: {
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.radius.sm,
+    height: 36,
+    width: 36,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  transactionIcon: {
+    backgroundColor: COLORS.black,
+    borderRadius: SIZES.radius.sm,
+    height: 36,
+    width: 36,
+    resizeMode: "contain",
+  },
+  transactionText: {
+    ...FONTS.md,
+    fontWeight: FONTWEIGHTS.normal,
+  },
+  transactionStatusText: {
+    ...FONTS.sm,
+    fontWeight: FONTWEIGHTS.normal,
+    lineHeight: 0,
+    color: COLORS.gray.dark,
+  },
+  transactionAmountContainer: {
+    borderRadius: SIZES.radius.sm,
+    paddingHorizontal: SIZES.spacing.sm,
+    paddingVertical: SIZES.spacing.xs,
+  },
+  transactionAmountText: {
+    ...FONTS.sm,
+    fontWeight: FONTWEIGHTS.normal,
+    color: COLORS.green.dark,
+  },
+})

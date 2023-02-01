@@ -1,7 +1,7 @@
 import { setItemAsync } from "expo-secure-store"
 import { useEffect } from "react"
 import { StyleSheet, Text, View, Image } from "react-native"
-import { COLORS, FONTS, SIZES } from "../constants/theme"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { requestNotificationsPermission } from "../utils/notifications"
 import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
@@ -43,6 +43,7 @@ const Notifications = () => {
         <Text
           style={{
             ...FONTS.xl,
+            fontWeight: FONTWEIGHTS.medium,
             marginTop: SIZES.spacing["2xl"],
             textAlign: "center",
           }}
@@ -51,8 +52,8 @@ const Notifications = () => {
         </Text>
         <Text
           style={{
-            fontSize: 17,
-            fontWeight: "400",
+            ...FONTS.lg,
+            fontWeight: FONTWEIGHTS.light,
             textAlign: "center",
             maxWidth: 260,
             marginTop: SIZES.spacing.sm,

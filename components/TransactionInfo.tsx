@@ -1,5 +1,5 @@
 import { Text, View } from "react-native"
-import { COLORS, FONTS } from "../constants/theme"
+import { COLORS, FONTS, FONTWEIGHTS } from "../constants/theme"
 
 const TransactionInfo = ({
   title,
@@ -25,13 +25,7 @@ const TransactionInfo = ({
     >
       {title}
     </Text>
-    <Text
-      style={{
-        ...FONTS["3xl"],
-      }}
-    >
-      {children}
-    </Text>
+    <Text style={FONTS["3xl"]}>{children}</Text>
   </View>
 )
 

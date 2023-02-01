@@ -1,7 +1,7 @@
 // @ts-nocheck
 import Svg, { Circle, G, Path } from "react-native-svg"
 
-const Eth = ({ ...props }: any) => (
+const EthIcon = ({ ...props }: any) => (
   <Svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" {...props}>
     <G fill="none" fillRule="evenodd">
       <Circle cx="16" cy="16" r="16" fill="#5c76ee" />
@@ -17,4 +17,4 @@ const Eth = ({ ...props }: any) => (
   </Svg>
 )
 
-export default Eth
+export default EthIcon

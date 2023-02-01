@@ -1,12 +1,12 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../../types/custom"
 
-const OpenLink = ({ color, ...rest }: IconProps) => (
-  <Svg viewBox="0 0 9 9" {...rest}>
+const ArrowRightIcon = ({ color, ...rest }: IconProps) => (
+  <Svg viewBox="0 0 19 16" {...rest}>
     <Path
-      d="M1.4 7.678 8.155.922m0 0h-6.08m6.08 0v6.08"
+      d="m10.833 1.381 6.667 6.5m0 0-6.667 6.5m6.667-6.5h-16"
       stroke={color}
-      strokeWidth="1.33"
+      strokeWidth="2.08"
       fill="none"
       fillRule="evenodd"
       strokeLinecap="round"
@@ -15,4 +15,4 @@ const OpenLink = ({ color, ...rest }: IconProps) => (
   </Svg>
 )
 
-export default OpenLink
+export default ArrowRightIcon

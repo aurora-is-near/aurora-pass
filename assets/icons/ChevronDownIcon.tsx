@@ -1,10 +1,10 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../../types/custom"
 
-const ChevronRight = ({ color, ...rest }: IconProps) => (
-  <Svg viewBox="0 0 8 13" {...rest}>
+const ChevronDownIcon = ({ color, ...rest }: IconProps) => (
+  <Svg viewBox="0 0 10 6" {...rest}>
     <Path
-      d="m1.5 1.5 5 5-5 5"
+      d="M9 1 5 5 1 1"
       stroke={color}
       strokeWidth="1.5"
       fill="none"
@@ -15,4 +15,4 @@ const ChevronRight = ({ color, ...rest }: IconProps) => (
   </Svg>
 )
 
-export default ChevronRight
+export default ChevronDownIcon

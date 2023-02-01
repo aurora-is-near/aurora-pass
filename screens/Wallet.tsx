@@ -13,10 +13,14 @@ import Tokens from "../components/wallet/Tokens"
 import Apps from "../components/wallet/Apps"
 import Transactions from "../components/wallet/Transactions"
 import TransactionsCount from "../components/wallet/TransactionsCount"
+import type { NativeStackScreenProps } from "@react-navigation/native-stack"
+import { RootStackParamList } from "../components/Screens"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
-const Wallet = () => {
+type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
+
+const Wallet = ({ route }: Props) => {
   const { wallet, createWallet } = useWallet()
 
   const handleCreateWallet = async () => {
@@ -77,7 +81,7 @@ const Wallet = () => {
           }}
         >
           <Balance />
-          <Actions />
+          <Actions isBackupDone={route.params?.backupDone} />
           <Tokens />
           <TransactionsCount />
         </View>

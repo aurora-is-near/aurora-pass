@@ -3,10 +3,10 @@ export const COLORS = {
   secondary: "rgba(0,0,0,0.5)",
   white: "#fff",
   gray: {
-    border: "#E1E1E1",
     light: "#F3F6F6",
     mid: "#E2E9E9",
     dark: "#7F7F7F",
+    text: "#585858",
   },
   green: {
     aurora: "#5DEB5A",
@@ -14,8 +14,6 @@ export const COLORS = {
     light: "#D2F5C6",
     mid: "#025442",
     dark: "#012A1F",
-    mint: "#D6F8EF",
-    darkMint: "#038B67",
   },
   red: "#EB5A5A",
   yellow: "#FFD370",
@@ -39,15 +37,23 @@ export const SIZES = {
 } as const
 
 export const FONTS = {
-  sm: { fontSize: 13, lineHeight: 18, fontWeight: "500" },
-  md: { fontSize: 15, lineHeight: 20, fontWeight: "500" },
-  lg: { fontSize: 17, lineHeight: 20, fontWeight: "600" },
-  xl: { fontSize: 21, lineHeight: 26, fontWeight: "600" },
-  "2xl": { fontSize: 23, lineHeight: 28, fontWeight: "500" },
-  "3xl": { fontSize: 30, lineHeight: 37, fontWeight: "500" },
-  "4xl": { fontSize: 34, lineHeight: 42, fontWeight: "500" },
+  sm: { fontSize: 13, lineHeight: 18 },
+  md: { fontSize: 15, lineHeight: 20 },
+  lg: { fontSize: 17, lineHeight: 22 },
+  xl: { fontSize: 21, lineHeight: 26 },
+  "2xl": { fontSize: 23, lineHeight: 28 },
+  "3xl": { fontSize: 30, lineHeight: 37 },
+  "4xl": { fontSize: 34, lineHeight: 42 },
 } as const
 
-const appTheme = { COLORS, SIZES, FONTS }
+export const FONTWEIGHTS = {
+  light: "400",
+  normal: "500",
+  medium: "600",
+  semibold: "700",
+  bold: "800",
+} as const
+
+const appTheme = { COLORS, SIZES, FONTS, FONTWEIGHTS }
 
 export default appTheme
