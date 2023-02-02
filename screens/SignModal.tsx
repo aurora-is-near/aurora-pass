@@ -56,7 +56,7 @@ const SignModal = ({ route }: Props) => {
   // Handle approve action (logic varies based on request method)
   async function onApprove() {
     if (requestEvent) {
-      const response = await approveEIP155Request(requestEvent)
+      const { response } = await approveEIP155Request(requestEvent)
       await client?.respond({
         topic,
         response,
