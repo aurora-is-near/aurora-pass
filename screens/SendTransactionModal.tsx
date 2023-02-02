@@ -135,7 +135,9 @@ const SendTransactionModal = ({ route }: Props) => {
       status,
       date: new Date().toISOString(),
       tx: result.tx,
-      website: "Web2 app name",
+      dappName: requestSession.peer.metadata.name,
+      dappUrl: requestSession.peer.metadata.url,
+      dappIcon: requestSession.peer.metadata.icons[0],
     })
     await client?.respond({
       topic,
