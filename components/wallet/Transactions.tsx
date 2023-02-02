@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { useState, useCallback } from "react"
+import { useFocusEffect } from "@react-navigation/native"
 import {
   StyleSheet,
   Image,
@@ -21,12 +22,14 @@ const Transactions = () => {
   const [searchValue, setSearchValue] = useState("")
   const [transactions, setTransactions] = useState<any[]>([])
 
-  useEffect(() => {
-    ;(async () => {
-      const transactions = await getTransactions()
-      setTransactions(transactions)
-    })()
-  }, [])
+  useFocusEffect(
+    useCallback(() => {
+      ;(async () => {
+        const transactions = await getTransactions()
+        setTransactions(transactions)
+      })()
+    }, [])
+  )
 
   return (
     <View style={styles.container}>
