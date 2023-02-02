@@ -71,8 +71,18 @@ export const saveLatestNonce = async (address: string, nonce: number) => {
   await AsyncStorage.setItem("@nonces", JSON.stringify(nonces))
 }
 
+export const saveTransaction = async (transaction: any): Promise<any> => {
+  const transactions = JSON.parse(
+    (await AsyncStorage.getItem("@transactions")) ?? "[]"
+  )
+  const allTransactions = [...transactions, transaction]
+  await AsyncStorage.setItem("@transactions", JSON.stringify(allTransactions))
+}
+
 export const getTransactions = async (): Promise<any> => {
-  // const transactions = JSON.parse((await AsyncStorage.getItem("@transactions")) ?? "[]")
+  const transactions = JSON.parse(
+    (await AsyncStorage.getItem("@transactions")) ?? "[]"
+  )
   const exampleTransactions = [
     {
       hash: "0x1",
@@ -82,7 +92,7 @@ export const getTransactions = async (): Promise<any> => {
       amount: "543200000000000000",
       decimals: 18,
       status: "failed",
-      date: new Date(),
+      date: new Date().toISOString(),
       tx: {},
     },
     {
@@ -91,8 +101,8 @@ export const getTransactions = async (): Promise<any> => {
       token: "AURORA",
       amount: "1000000000000000000000",
       decimals: 18,
-      status: "completed",
-      date: new Date(),
+      status: "succeded",
+      date: new Date().toISOString(),
       tx: {},
     },
     {
@@ -102,8 +112,8 @@ export const getTransactions = async (): Promise<any> => {
       toToken: "AURORA",
       amount: "100432000000000000000",
       decimals: 18,
-      status: "completed",
-      date: new Date(),
+      status: "succeded",
+      date: new Date().toISOString(),
       tx: {},
     },
     {
@@ -112,18 +122,18 @@ export const getTransactions = async (): Promise<any> => {
       token: "AURORA",
       amount: "500000000000000000000",
       decimals: 18,
-      status: "completed",
-      date: new Date(),
+      status: "succeded",
+      date: new Date().toISOString(),
       tx: {},
     },
     {
       hash: "0x5",
       type: "dapp",
-      status: "completed",
-      date: new Date(),
+      status: "succeded",
+      date: new Date().toISOString(),
       tx: {},
       website: "Web2 app name",
     },
   ]
-  return exampleTransactions
+  return [...exampleTransactions, ...transactions]
 }

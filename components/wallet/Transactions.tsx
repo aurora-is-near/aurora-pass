@@ -134,8 +134,8 @@ const Transactions = () => {
                     )}
                   </View>
                   <Text style={styles.transactionStatusText}>
-                    {transaction.status === "completed"
-                      ? format(transaction.date, "MMM dd")
+                    {transaction.status === "succeded"
+                      ? format(Date.parse(transaction.date), "MMM dd")
                       : capitalizeFirstLetter(transaction.status)}
                   </Text>
                 </View>

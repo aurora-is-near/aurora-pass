@@ -7,7 +7,12 @@ import { RootStackParamList } from "../components/Screens"
 import { LinearGradient } from "expo-linear-gradient"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
-import { getLatestNonce, midTruncate, saveLatestNonce } from "../utils/helpers"
+import {
+  getLatestNonce,
+  midTruncate,
+  saveLatestNonce,
+  saveTransaction,
+} from "../utils/helpers"
 import {
   approveEIP155Request,
   rejectEIP155Request,
@@ -89,50 +94,54 @@ const SendTransactionModal = ({ route }: Props) => {
 
   // Handle approve action (logic varies based on request method)
   async function onApprove() {
-    if (requestEvent) {
-      try {
-        const response = await approveEIP155Request(requestEvent, {
-          walletTransaction: transaction,
-        })
-        await saveLatestNonce(transaction.from, transaction.nonce + 1)
-        await client?.respond({
-          topic,
-          response,
-        })
-        setCompleted(true)
-      } catch (error: any) {
-        console.error(error)
-        if (!error?.body) {
-          setError(true)
-          setErrorMessage("Unexpected error.")
-          setErrorDetails(error)
-          return
-        }
-        if (error.body.includes("ERR_INCORRECT_NONCE")) {
-          // NOTE: Decrement nonce in case it was wrongly bumped,
-          // the queried nonce will be used next time.
-          await saveLatestNonce(transaction.from, transaction.nonce - 1)
-        }
-        if (error.body.includes("Gas price too low")) {
-          // TODO: check error message of new infra.
-          setTopUpFreeTx(true)
-        } else if (
-          [
-            "intrinsic gas too low",
-            "Internal Error",
-            "ERR_INCORRECT_NONCE",
-            "Out Of Fund",
-          ].some((err) => error.body.includes(err))
-        ) {
-          setErrorMessage("Failed to send the transaction.")
-        } else {
-          await saveLatestNonce(transaction.from, transaction.nonce + 1)
-          setErrorMessage("Transaction execution failed.")
-        }
-        setErrorDetails(error.body)
-        setError(true)
+    if (!requestEvent) return
+    let response, result, error: any
+    try {
+      ;({ response, result, error } = await approveEIP155Request(requestEvent, {
+        tx: transaction,
+      }))
+    } catch (error: any) {
+      console.error(error)
+      if (error?.body?.includes("ERR_INCORRECT_NONCE")) {
+        // NOTE: Decrement nonce in case it was wrongly bumped,
+        // the queried nonce will be used next time.
+        await saveLatestNonce(transaction.from, transaction.nonce - 1)
       }
+      if (error?.body?.includes("Gas price too low")) {
+        setTopUpFreeTx(true)
+      } else {
+        setError(true)
+        setErrorMessage("Error sending transaction.")
+        setErrorDetails(error)
+      }
+      const rejectResponse = rejectEIP155Request(requestEvent)
+      await client?.respond({
+        topic,
+        response: rejectResponse,
+      })
+      return
     }
+    let status = "succeded"
+    if (error) {
+      setError(true)
+      setErrorMessage("Transaction execution failed.")
+      setErrorDetails(error.body)
+      status = "failed"
+    }
+    await saveLatestNonce(transaction.from, transaction.nonce + 1)
+    await saveTransaction({
+      hash: result.tx.hash,
+      type: "dapp",
+      status,
+      date: new Date().toISOString(),
+      tx: result.tx,
+      website: "Web2 app name",
+    })
+    await client?.respond({
+      topic,
+      response,
+    })
+    setCompleted(true)
   }
 
   // Handle reject action
@@ -193,7 +202,6 @@ const SendTransactionModal = ({ route }: Props) => {
         <Text>{errorDetails}</Text>
         <Pressable
           onPress={() => {
-            onReject()
             navigate("Wallet")
           }}
           style={{

@@ -3,10 +3,14 @@ import {
   getSignTypedDataParamsData,
   isAllowedChain,
 } from "./helpers"
-import { formatJsonRpcError, formatJsonRpcResult } from "@json-rpc-tools/utils"
+import {
+  JsonRpcResult,
+  formatJsonRpcError,
+  formatJsonRpcResult,
+} from "@json-rpc-tools/utils"
 import { SignClientTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
-import { providers, ethers } from "ethers"
+import { providers, Wallet, utils } from "ethers"
 import { getItemAsync } from "expo-secure-store"
 import {
   EIP155_CHAINS,
@@ -21,7 +25,13 @@ const getWallet = async () => {
 
   const { privateKey } = JSON.parse(walletData)
 
-  return new ethers.Wallet(privateKey)
+  return new Wallet(privateKey)
+}
+
+type RequestResult = {
+  response: JsonRpcResult<string>
+  result: { signature: string; tx?: any }
+  error?: any
 }
 
 /**
@@ -34,8 +44,8 @@ const getWallet = async () => {
  */
 export async function approveEIP155Request(
   requestEvent: SignClientTypes.EventArguments["session_request"],
-  options?: { walletTransaction: any }
-) {
+  options?: { tx: any }
+): Promise<RequestResult> {
   const { params, id } = requestEvent
   const { chainId, request } = params
 
@@ -50,7 +60,10 @@ export async function approveEIP155Request(
     case EIP155_SIGNING_METHODS.PERSONAL_SIGN:
       const message = getSignParamsMessage(request.params)
       const signedMessage = await wallet.signMessage(message)
-      return formatJsonRpcResult(id, signedMessage)
+      return {
+        response: formatJsonRpcResult(id, signedMessage),
+        result: { signature: signedMessage },
+      }
 
     case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA:
     case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V3:
@@ -63,26 +76,57 @@ export async function approveEIP155Request(
       // https://github.com/ethers-io/ethers.js/issues/687#issuecomment-714069471
       delete types.EIP712Domain
       const signedData = await wallet._signTypedData(domain, types, data)
-      return formatJsonRpcResult(id, signedData)
+      return {
+        response: formatJsonRpcResult(id, signedData),
+        result: { signature: signedData },
+      }
 
     case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION:
-      if (!options?.walletTransaction)
-        throw new Error("Wallet must parse tx request.")
+      if (!options?.tx) throw new Error("Wallet must parse tx request.")
 
       const provider = new providers.JsonRpcProvider(
         EIP155_CHAINS[chainId as TEIP155Chain].rpc
       )
       const connectedWallet = wallet.connect(provider)
-
-      const { hash } = await connectedWallet.sendTransaction(
-        options.walletTransaction
-      )
-      return formatJsonRpcResult(id, hash)
+      const populatedTx = await connectedWallet.populateTransaction(options.tx)
+      const signedTx = await connectedWallet.signTransaction(populatedTx)
+      const hash = utils.keccak256(signedTx)
+      try {
+        await provider.sendTransaction(signedTx)
+        return {
+          response: formatJsonRpcResult(id, hash),
+          result: { tx: { ...populatedTx, hash }, signature: signedTx },
+        }
+      } catch (error: any) {
+        console.error(error)
+        // NOTE: throw when tx not sent, return error and tx hash when sent.
+        if (
+          !error?.body ||
+          [
+            "Gas price too low",
+            "intrinsic gas too low",
+            "Internal Error",
+            "ERR_INCORRECT_NONCE",
+            "Out Of Fund",
+          ].some((err) => error.body.includes(err))
+        ) {
+          // TODO: check error message of new infra.
+          throw error
+        }
+        return {
+          response: formatJsonRpcResult(id, hash),
+          result: { tx: { ...populatedTx, hash }, signature: signedTx },
+          error,
+        }
+      }
 
     case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION:
       const signTransaction = request.params[0]
       const signature = await wallet.signTransaction(signTransaction)
-      return formatJsonRpcResult(id, signature)
+      return {
+        response: formatJsonRpcResult(id, signature),
+        result: { signature },
+      }
 
     default:
       throw new Error(getSdkError("INVALID_METHOD").message)
