@@ -87,7 +87,11 @@ const Transactions = () => {
                     />
                   ) : (
                     <Image
-                      source={require("../../assets/AuroraLogo.png")}
+                      source={
+                        transaction.dappIcon
+                          ? { uri: transaction.dappIcon }
+                          : require("../../assets/AuroraLogo.png")
+                      }
                       style={styles.transactionIcon}
                     />
                   )}
@@ -129,7 +133,7 @@ const Transactions = () => {
                       </Text>
                     ) : (
                       <Text style={styles.transactionText}>
-                        {transaction.website}: function call
+                        {transaction.dappName}: function call
                       </Text>
                     )}
                   </View>

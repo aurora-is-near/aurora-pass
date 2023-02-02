@@ -132,7 +132,10 @@ export const getTransactions = async (): Promise<any> => {
       status: "succeded",
       date: new Date().toISOString(),
       tx: {},
-      website: "Web2 app name",
+      dappName: "Web2 app name",
+      dappUrl: "https://web2.com",
+      dappIcon:
+        "https://rainbow-bridge-next-testnet-git-pa-wc-v2-auroraisnear.vercel.app/static/apple-icon-180x180.png",
     },
   ]
   return [...exampleTransactions, ...transactions]
