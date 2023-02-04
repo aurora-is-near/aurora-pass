@@ -63,7 +63,7 @@ const SendTransactionModal = ({ route }: Props) => {
         EIP155_CHAINS[chainId as TEIP155Chain].rpc
       )
       const queriedNonce = await provider.getTransactionCount(tx.from)
-      const localNonce = await getLatestNonce(tx.from)
+      const localNonce = await getLatestNonce(tx.from, chainId as TEIP155Chain)
       const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
       let transaction = {
         from: tx.from,
@@ -105,7 +105,11 @@ const SendTransactionModal = ({ route }: Props) => {
       if (error?.body?.includes("ERR_INCORRECT_NONCE")) {
         // NOTE: Decrement nonce in case it was wrongly bumped,
         // the queried nonce will be used next time.
-        await saveLatestNonce(transaction.from, transaction.nonce - 1)
+        await saveLatestNonce(
+          transaction.from,
+          chainId as TEIP155Chain,
+          transaction.nonce - 1
+        )
       }
       if (error?.body?.includes("Gas price too low")) {
         setTopUpFreeTx(true)
@@ -128,7 +132,11 @@ const SendTransactionModal = ({ route }: Props) => {
       setErrorDetails(error.body)
       status = "failed"
     }
-    await saveLatestNonce(transaction.from, transaction.nonce + 1)
+    await saveLatestNonce(
+      transaction.from,
+      chainId as TEIP155Chain,
+      transaction.nonce + 1
+    )
     await saveTransaction({
       hash: result.tx.hash,
       type: "dapp",
