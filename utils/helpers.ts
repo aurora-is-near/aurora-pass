@@ -1,5 +1,5 @@
 import { utils } from "ethers"
-import { AURORA_CHAINS } from "./EIP155Data"
+import { AURORA_CHAINS, TEIP155Chain } from "./EIP155Data"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 
 /**
@@ -59,16 +59,28 @@ export const isAllowedChain = (chainId: string): boolean => {
   return AURORA_CHAINS.includes(chainId)
 }
 
-export const getLatestNonce = async (address: string): Promise<number> => {
-  const nonces = JSON.parse((await AsyncStorage.getItem("@nonces")) ?? "{}")
-  const nonce = nonces[address] ?? 0
+export const getLatestNonce = async (
+  address: string,
+  chainId: TEIP155Chain
+): Promise<number> => {
+  const nonces = JSON.parse(
+    (await AsyncStorage.getItem("@noncesByChainId")) ?? "{}"
+  )
+  const nonce = nonces[address]?.[chainId] ?? 0
   return nonce
 }
 
-export const saveLatestNonce = async (address: string, nonce: number) => {
-  const nonces = JSON.parse((await AsyncStorage.getItem("@nonces")) ?? "{}")
-  nonces[address] = nonce
-  await AsyncStorage.setItem("@nonces", JSON.stringify(nonces))
+export const saveLatestNonce = async (
+  address: string,
+  chainId: TEIP155Chain,
+  nonce: number
+) => {
+  const nonces = JSON.parse(
+    (await AsyncStorage.getItem("@noncesByChainId")) ?? "{}"
+  )
+  if (!nonces[address]) nonces[address] = {}
+  nonces[address][chainId] = nonce
+  await AsyncStorage.setItem("@noncesByChainId", JSON.stringify(nonces))
 }
 
 export const saveTransaction = async (transaction: any): Promise<any> => {
