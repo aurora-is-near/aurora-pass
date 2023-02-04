@@ -164,15 +164,8 @@ export const UseWalletConnectProvider = ({
 
   useEffect(() => {
     if (!client) return
-
     client.on("session_proposal", onSessionProposal)
     client.on("session_request", onSessionRequest)
-    /*
-    client.on("session_ping", (data) => console.log("ping", data))
-    client.on("session_event", (data) => console.log("event", data))
-    client.on("session_update", (data) => console.log("update", data))
-    client.on("session_delete", (data) => console.log("delete", data))
-    */
   }, [client])
 
   return (

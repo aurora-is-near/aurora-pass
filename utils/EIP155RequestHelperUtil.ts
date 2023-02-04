@@ -81,7 +81,7 @@ export async function approveEIP155Request(
         result: { signature: signedData },
       }
 
-    case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION:
+    case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION: {
       if (!options?.tx) throw new Error("Wallet must parse tx request.")
 
       const provider = new providers.JsonRpcProvider(
@@ -119,14 +119,17 @@ export async function approveEIP155Request(
           error,
         }
       }
+    }
 
-    case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION:
-      const signTransaction = request.params[0]
-      const signature = await wallet.signTransaction(signTransaction)
+    case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION: {
+      const tx = request.params[0]
+      const signedTx = await wallet.signTransaction(tx)
+      const hash = utils.keccak256(signedTx)
       return {
-        response: formatJsonRpcResult(id, signature),
-        result: { signature },
+        response: formatJsonRpcResult(id, signedTx),
+        result: { tx: { ...tx, hash }, signature: signedTx },
       }
+    }
 
     default:
       throw new Error(getSdkError("INVALID_METHOD").message)
