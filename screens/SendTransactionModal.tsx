@@ -112,10 +112,10 @@ const SendTransactionModal = ({ route }: Props) => {
       } else {
         setError(true)
         setErrorMessage("Error sending transaction.")
-        setErrorDetails(error)
+        setErrorDetails(JSON.stringify(error))
       }
       const rejectResponse = rejectEIP155Request(requestEvent)
-      await client?.respond({
+      await client?.respondSessionRequest({
         topic,
         response: rejectResponse,
       })
@@ -139,7 +139,7 @@ const SendTransactionModal = ({ route }: Props) => {
       dappUrl: requestSession.peer.metadata.url,
       dappIcon: requestSession.peer.metadata.icons[0],
     })
-    await client?.respond({
+    await client?.respondSessionRequest({
       topic,
       response,
     })
@@ -151,7 +151,7 @@ const SendTransactionModal = ({ route }: Props) => {
     if (requestEvent) {
       try {
         const response = rejectEIP155Request(requestEvent)
-        await client?.respond({
+        await client?.respondSessionRequest({
           topic,
           response,
         })

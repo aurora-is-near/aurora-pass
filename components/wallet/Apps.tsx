@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWalletConnect from "../../hooks/useWalletConnect"
-import { PairingTypes } from "@walletconnect/types"
+import { SessionTypes } from "@walletconnect/types"
 import PairingPlaceholder from "../PairingPlaceholder"
 import { navigate } from "../../utils/RootNavigation"
 import * as Linking from "expo-linking"
@@ -10,11 +10,11 @@ import Icon from "../Icon"
 import Button from "../Button"
 
 const Apps = () => {
-  const { pairings } = useWalletConnect()
+  const { pairings, deleteAllPairings } = useWalletConnect()
 
   const noPairings = !pairings.length
 
-  const renderPairings: PairingTypes.Struct[] | undefined[] = noPairings
+  const renderPairings: SessionTypes.Struct[] | undefined[] = noPairings
     ? [...Array(4)]
     : pairings
 
@@ -98,7 +98,7 @@ const Apps = () => {
                   width: "100%",
                   borderRadius: 26,
                 }}
-                url={pairing.peerMetadata?.icons[0]}
+                url={pairing.peer.metadata.icons[0]}
                 iconSize={50}
               />
               <Text
@@ -109,14 +109,14 @@ const Apps = () => {
                 }}
                 numberOfLines={1}
               >
-                {pairing.peerMetadata?.name}
+                {pairing.peer.metadata.name}
               </Text>
               <Text
                 style={{
                   ...FONTS.sm,
                   fontWeight: FONTWEIGHTS.medium,
                   color: COLORS.red,
-                  opacity: pairing.active ? 0 : 1,
+                  opacity: pairing.acknowledged ? 0 : 1,
                 }}
               >
                 Inactive
