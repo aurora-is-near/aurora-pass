@@ -6,12 +6,9 @@ import {
   ReactNode,
 } from "react"
 import { getSdkError } from "@walletconnect/utils"
-import {
-  PairingTypes,
-  SessionTypes,
-  SignClientTypes,
-} from "@walletconnect/types"
-import SignClient from "@walletconnect/sign-client"
+import { SessionTypes, SignClientTypes } from "@walletconnect/types"
+import { Core } from "@walletconnect/core"
+import Client from "@walletconnect/web3wallet"
 import { navigate } from "../utils/RootNavigation"
 import { WALLETCONNECT_PROJECT_ID } from "@env"
 import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
@@ -22,12 +19,12 @@ import {
 } from "../utils/EIP155RequestHelperUtil"
 import { isAllowedChain } from "../utils/helpers"
 
-type ClientState = SignClient | undefined
+type ClientState = Client | undefined
 
 type UseWalletConnectContextType = {
-  pairings: PairingTypes.Struct[]
-  sessions: SessionTypes.Struct[]
+  pairings: SessionTypes.Struct[]
   deletePairing: (topic: string) => void
+  deleteAllPairings: () => void
   updatePairings: () => void
   client: ClientState
 }
@@ -62,15 +59,17 @@ export const UseWalletConnectProvider = ({
   children: ReactNode
 }) => {
   const [client, setClient] = useState<ClientState>()
-  const [pairings, setPairings] = useState<PairingTypes.Struct[]>([])
-  const [sessions, setSessions] = useState(client?.session?.values || [])
+  const [pairings, setPairings] = useState<SessionTypes.Struct[]>([])
 
   useEffect(() => {
     ;(async () => {
-      const client = await SignClient.init({
-        // logger: "debug",
+      const core = new Core({
         projectId: WALLETCONNECT_PROJECT_ID,
-        relayUrl: "wss://relay.walletconnect.com",
+        // relayUrl: "wss://relay.walletconnect.com",
+      })
+
+      const client = await Client.init({
+        core,
         metadata: {
           name: "Aurora Pass",
           description: "Aurora Pass",
@@ -84,21 +83,34 @@ export const UseWalletConnectProvider = ({
   }, [])
 
   const updatePairings = () =>
-    setPairings(
-      client?.pairing?.values?.filter((pairing) => !!pairing.peerMetadata) || []
+    setPairings(Object.values(client?.getActiveSessions() || {}))
+
+  const deleteAllPairings = async () => {
+    await Promise.all(
+      Object.keys(client?.getActiveSessions() || {}).map(async (topic) => {
+        try {
+          await client?.disconnectSession({
+            topic,
+            reason: getSdkError("USER_DISCONNECTED"),
+          })
+        } catch (error) {
+          console.error(error)
+        }
+      })
     )
+    updatePairings()
+  }
 
   const deletePairing = async (topic: string) => {
     try {
-      await client?.disconnect({
+      await client?.disconnectSession({
         topic,
         reason: getSdkError("USER_DISCONNECTED"),
       })
-      const newPairings = pairings.filter((pairing) => pairing.topic !== topic)
-      setPairings(newPairings)
     } catch (error) {
-      console.log(error)
+      console.error(error)
     }
+    updatePairings()
   }
 
   useEffect(() => {
@@ -114,11 +126,13 @@ export const UseWalletConnectProvider = ({
   ) => {
     const { topic, params } = requestEvent
     const { request } = params
-    const requestSession = client?.session.get(topic)
+    const requestSession = Object.values(
+      client?.getActiveSessions() || {}
+    ).find((s) => s.topic === topic)
 
     if (!isAllowedChain(params.chainId)) {
       const response = unsupportedChains(requestEvent)
-      await client?.respond({
+      await client?.respondSessionRequest({
         topic,
         response,
       })
@@ -142,7 +156,7 @@ export const UseWalletConnectProvider = ({
         })
     }
     const response = unsupportedMethods(requestEvent)
-    await client?.respond({
+    await client?.respondSessionRequest({
       topic,
       response,
     })
@@ -153,19 +167,21 @@ export const UseWalletConnectProvider = ({
 
     client.on("session_proposal", onSessionProposal)
     client.on("session_request", onSessionRequest)
+    /*
     client.on("session_ping", (data) => console.log("ping", data))
     client.on("session_event", (data) => console.log("event", data))
     client.on("session_update", (data) => console.log("update", data))
     client.on("session_delete", (data) => console.log("delete", data))
+    */
   }, [client])
 
   return (
     <UseWalletConnectContext.Provider
       value={{
         pairings,
-        sessions,
         updatePairings,
         deletePairing,
+        deleteAllPairings,
         client,
       }}
     >

@@ -39,13 +39,11 @@ const Proposal = ({ route }: Props) => {
         events: ["accountsChanged", "chainChanged"],
       }
 
-      const { acknowledged } = await client.approve({
+      const session = await client.approveSession({
         id,
         relayProtocol: relays[0].protocol,
         namespaces,
       })
-
-      await acknowledged()
 
       updatePairings()
       navigate("Wallet")
@@ -61,7 +59,7 @@ const Proposal = ({ route }: Props) => {
 
     try {
       const { id } = proposal
-      await client.reject({
+      await client.rejectSession({
         id,
         reason: getSdkError("USER_REJECTED_METHODS"),
       })

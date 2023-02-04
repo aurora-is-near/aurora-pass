@@ -57,7 +57,7 @@ const SignModal = ({ route }: Props) => {
   async function onApprove() {
     if (requestEvent) {
       const { response } = await approveEIP155Request(requestEvent)
-      await client?.respond({
+      await client?.respondSessionRequest({
         topic,
         response,
       })
@@ -69,7 +69,7 @@ const SignModal = ({ route }: Props) => {
   async function onReject() {
     if (requestEvent) {
       const response = rejectEIP155Request(requestEvent)
-      await client?.respond({
+      await client?.respondSessionRequest({
         topic,
         response,
       })
