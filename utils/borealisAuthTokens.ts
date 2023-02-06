@@ -4,7 +4,7 @@ export const BOREALIS_AUTH_TOKEN_PREFIX = "BOREALIS_AUTH_TOKEN="
 const SIGN_MESSAGE_PATTERN = new RegExp(
   `^${BOREALIS_AUTH_TOKEN_PREFIX}([0-9a-zA-Z]{44})`
 )
-const borealisAuthTokenKey = "@borealisAuthTokens"
+const borealisAuthTokenKey = "borealisAuthTokens"
 
 export const extractBorealisAuthToken = (message: string): string | null => {
   const match = message.match(SIGN_MESSAGE_PATTERN)
