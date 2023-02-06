@@ -29,6 +29,7 @@ import Icon from "../components/Icon"
 import ChevronDownIcon from "../assets/icons/ChevronDownIcon"
 import OpenLinkIcon from "../assets/icons/OpenLinkIcon"
 import CheckIcon from "../assets/icons/CheckIcon"
+import { getBorealisProvider } from "../utils/provider"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -59,9 +60,7 @@ const SendTransactionModal = ({ route }: Props) => {
   useEffect(() => {
     ;(async () => {
       const tx = request.params[0]
-      const provider = new providers.JsonRpcProvider(
-        EIP155_CHAINS[chainId as TEIP155Chain].rpc
-      )
+      const provider = await getBorealisProvider(chainId as TEIP155Chain, topic)
       const queriedNonce = await provider.getTransactionCount(tx.from)
       const localNonce = await getLatestNonce(tx.from, chainId as TEIP155Chain)
       const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
