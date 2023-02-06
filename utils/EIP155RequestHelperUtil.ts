@@ -1,8 +1,4 @@
-import {
-  getSignParamsMessage,
-  getSignTypedDataParamsData,
-  isAllowedChain,
-} from "./helpers"
+import { AURORA_PLUS_API_KEY } from "@env"
 import {
   JsonRpcResult,
   formatJsonRpcError,
@@ -13,10 +9,20 @@ import { getSdkError } from "@walletconnect/utils"
 import { providers, Wallet, utils } from "ethers"
 import { getItemAsync } from "expo-secure-store"
 import {
-  EIP155_CHAINS,
+  getSignParamsMessage,
+  getSignTypedDataParamsData,
+  isAllowedChain,
+} from "./helpers"
+import {
+  AURORA_CHAINS,
   EIP155_SIGNING_METHODS,
   TEIP155Chain,
 } from "./EIP155Data"
+import {
+  extractBorealisAuthToken,
+  saveBorealisAuthToken,
+} from "./borealisAuthTokens"
+import { getBorealisProvider } from "./provider"
 
 const getWallet = async () => {
   const walletData = await getItemAsync("wallet")
@@ -46,7 +52,7 @@ export async function approveEIP155Request(
   requestEvent: SignClientTypes.EventArguments["session_request"],
   options?: { tx: any }
 ): Promise<RequestResult> {
-  const { params, id } = requestEvent
+  const { params, id, topic } = requestEvent
   const { chainId, request } = params
 
   const wallet = await getWallet()
@@ -59,6 +65,8 @@ export async function approveEIP155Request(
     case EIP155_SIGNING_METHODS.ETH_SIGN:
     case EIP155_SIGNING_METHODS.PERSONAL_SIGN:
       const message = getSignParamsMessage(request.params)
+      const authToken = extractBorealisAuthToken(message)
+      if (authToken) await saveBorealisAuthToken(topic, authToken)
       const signedMessage = await wallet.signMessage(message)
       return {
         response: formatJsonRpcResult(id, signedMessage),
@@ -83,10 +91,15 @@ export async function approveEIP155Request(
 
     case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION: {
       if (!options?.tx) throw new Error("Wallet must parse tx request.")
+      if (!AURORA_CHAINS.includes(chainId))
+        throw new Error("Only Aurora networks are compatible with Aurora Pass.")
 
-      const provider = new providers.JsonRpcProvider(
-        EIP155_CHAINS[chainId as TEIP155Chain].rpc
-      )
+      // NOTE: use api key for testing until account based free tx available in infra.
+      if (!AURORA_PLUS_API_KEY) throw new Error("Set AURORA_PLUS_API_KEY in .env")
+      await saveBorealisAuthToken(topic, AURORA_PLUS_API_KEY) // TODO delete
+
+      // NOTE: If available, use the auth token of the connected dApp sponsoring tx fees.
+      const provider = await getBorealisProvider(chainId as TEIP155Chain, topic)
       const connectedWallet = wallet.connect(provider)
       const populatedTx = await connectedWallet.populateTransaction(options.tx)
       const signedTx = await connectedWallet.signTransaction(populatedTx)

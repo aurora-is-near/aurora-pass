@@ -1,5 +1,3 @@
-import { AURORA_PLUS_API_KEY } from "@env"
-
 /**
  * @desc Refference list of eip155 chains
  * @url https://chainlist.org
@@ -26,8 +24,7 @@ export const EIP155_MAINNET_CHAINS = {
     name: "Aurora Mainnet",
     logo: "/chain-logos/eip155-1.png", // TODO
     rgb: "99, 125, 234",
-    // NOTE: use api key for testing until account based free tx available in infra.
-    rpc: `https://mainnet.aurora.dev/${AURORA_PLUS_API_KEY}`,
+    rpc: `https://mainnet.aurora.dev`,
   },
 }
 
@@ -44,8 +41,7 @@ export const EIP155_TEST_CHAINS = {
     name: "Aurora Testnet",
     logo: "/chain-logos/eip155-1.png", // TODO
     rgb: "99, 125, 234",
-    // NOTE: use api key for testing until account based free tx available in infra.
-    rpc: `https://testnet.aurora.dev/${AURORA_PLUS_API_KEY}`,
+    rpc: `https://testnet.aurora.dev`,
   },
 }
 

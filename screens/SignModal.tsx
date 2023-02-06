@@ -55,26 +55,24 @@ const SignModal = ({ route }: Props) => {
 
   // Handle approve action (logic varies based on request method)
   async function onApprove() {
-    if (requestEvent) {
-      const { response } = await approveEIP155Request(requestEvent)
-      await client?.respondSessionRequest({
-        topic,
-        response,
-      })
-      navigate("Wallet")
-    }
+    if (!requestEvent) return
+    const { response } = await approveEIP155Request(requestEvent)
+    await client?.respondSessionRequest({
+      topic,
+      response,
+    })
+    navigate("Wallet")
   }
 
   // Handle reject action
   async function onReject() {
-    if (requestEvent) {
-      const response = rejectEIP155Request(requestEvent)
-      await client?.respondSessionRequest({
-        topic,
-        response,
-      })
-      navigate("Wallet")
-    }
+    if (!requestEvent) return
+    const response = rejectEIP155Request(requestEvent)
+    await client?.respondSessionRequest({
+      topic,
+      response,
+    })
+    navigate("Wallet")
   }
 
   return (
