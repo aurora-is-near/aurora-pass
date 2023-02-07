@@ -101,7 +101,7 @@ const SendTransactionModal = ({ route }: Props) => {
       }))
     } catch (error: any) {
       console.error(error)
-      if (error?.body?.includes("ERR_INCORRECT_NONCE")) {
+      if (error.body?.includes("ERR_INCORRECT_NONCE")) {
         // NOTE: Decrement nonce in case it was wrongly bumped,
         // the queried nonce will be used next time.
         await saveLatestNonce(
@@ -110,12 +110,12 @@ const SendTransactionModal = ({ route }: Props) => {
           transaction.nonce - 1
         )
       }
-      if (error?.body?.includes("Gas price too low")) {
+      if (error.body?.includes("Gas price too low")) {
         setTopUpFreeTx(true)
       } else {
         setError(true)
         setErrorMessage("Error sending transaction.")
-        setErrorDetails(JSON.stringify(error))
+        setErrorDetails(error.body ?? error.message ?? error.toString())
       }
       const rejectResponse = rejectEIP155Request(requestEvent)
       await client?.respondSessionRequest({
@@ -128,7 +128,7 @@ const SendTransactionModal = ({ route }: Props) => {
     if (error) {
       setError(true)
       setErrorMessage("Transaction execution failed.")
-      setErrorDetails(error.body)
+      setErrorDetails(error.body ?? error.message ?? error.toString())
       status = "failed"
     }
     await saveLatestNonce(
