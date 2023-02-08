@@ -17,6 +17,7 @@ import SendTransactionModal from "../screens/SendTransactionModal"
 import Notifications from "../screens/Notifications"
 import { COLORS } from "../constants/theme"
 import EmailSent from "../screens/EmailSent"
+import ImportWallet from "../screens/ImportWallet"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -34,23 +35,24 @@ export type RootStackParamList = {
   Connection: undefined
   SignModal: SessionRequestParams
   SendTransactionModal: SessionRequestParams
+  ImportWallet: undefined
 }
 
-type MnemonicStackView = {
+export type MnemonicStackParamList = {
   MnemonicIntro: undefined
   MnemonicPhrase: undefined
   MnemonicTest: undefined
   MnemonicComplete: undefined
 }
 
-export type ConnectionStackView = {
+export type ConnectionStackParamList = {
   WalletConnect: undefined
   Proposal: { proposal: SignClientTypes.EventArguments["session_proposal"] }
 }
 
 const RootStack = createNativeStackNavigator<RootStackParamList>()
-const MnemonicStack = createNativeStackNavigator<MnemonicStackView>()
-const ConnectionStack = createNativeStackNavigator<ConnectionStackView>()
+const MnemonicStack = createNativeStackNavigator<MnemonicStackParamList>()
+const ConnectionStack = createNativeStackNavigator<ConnectionStackParamList>()
 
 const MnemonicStackView = () => (
   <MnemonicStack.Navigator
@@ -143,6 +145,7 @@ const Screens = () => {
         <RootStack.Screen name="WalletCreated" component={WalletCreated} />
         <RootStack.Screen name="Notifications" component={Notifications} />
         <RootStack.Screen name="SignModal" component={SignModal} />
+        <RootStack.Screen name="ImportWallet" component={ImportWallet} />
       </RootStack.Group>
       <RootStack.Screen
         name="SendTransactionModal"

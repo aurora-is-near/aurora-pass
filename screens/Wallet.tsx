@@ -1,12 +1,12 @@
-import { StyleSheet, ScrollView, Image, View, Text } from "react-native"
-import { useEffect } from "react"
+import { StyleSheet, ScrollView, Image, View, Alert } from "react-native"
+import { useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
 import { allowsNotifications } from "../utils/notifications"
 import { getItemAsync } from "expo-secure-store"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { COLORS, SIZES } from "../constants/theme"
 import Actions from "../components/wallet/Actions"
 import Balance from "../components/wallet/Balance"
 import Tokens from "../components/wallet/Tokens"
@@ -21,11 +21,20 @@ const ONE_DAY = 60 * 60 * 24 * 1000
 type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
 
 const Wallet = ({ route }: Props) => {
+  const [loading, setLoading] = useState(false)
   const { wallet, createWallet } = useWallet()
 
   const handleCreateWallet = async () => {
-    await createWallet()
-    navigate("WalletCreated")
+    try {
+      setLoading(true)
+
+      await createWallet()
+      setLoading(false)
+      navigate("WalletCreated")
+    } catch {
+      Alert.alert("Something went wrong.", "Wallet could not be created.")
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -57,18 +66,26 @@ const Wallet = ({ route }: Props) => {
               }}
             />
           </View>
-          <Text
+        </View>
+        <View
+          style={{
+            width: "100%",
+          }}
+        >
+          <Button onPress={() => navigate("ImportWallet")}>
+            Import wallet
+          </Button>
+          <Button
+            loading={loading}
+            type="transparent"
+            onPress={handleCreateWallet}
             style={{
-              ...FONTS.xl,
-              fontWeight: FONTWEIGHTS.medium,
-              marginTop: SIZES.spacing.lg,
-              textAlign: "center",
+              marginTop: SIZES.spacing.md,
             }}
           >
-            Aurora Pass
-          </Text>
+            Create new wallet
+          </Button>
         </View>
-        <Button onPress={handleCreateWallet}>Create wallet</Button>
       </SafeAreaView>
     )
   }

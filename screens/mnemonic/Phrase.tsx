@@ -73,6 +73,8 @@ const Phrase = () => {
             style={{
               height: 24,
               width: 24,
+              flex: 1,
+              marginRight: SIZES.spacing.sm,
             }}
           />
           <Text style={styles.infoText}>
@@ -188,7 +190,7 @@ const styles = StyleSheet.create({
   infoText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
-    marginLeft: SIZES.spacing.sm,
+    flexShrink: 1,
     color: "#62563D",
   },
   mnemonicBox: {
