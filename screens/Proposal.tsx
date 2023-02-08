@@ -8,7 +8,7 @@ import useWalletConnect from "../hooks/useWalletConnect"
 import useWallet from "../hooks/useWallet"
 import Button from "../components/Button"
 import Icon from "../components/Icon"
-import { EIP155_CHAINS } from "../utils/EIP155Data"
+import { EIP155_CHAINS, EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 
 type Props = NativeStackScreenProps<ConnectionStackView, "Proposal">
@@ -35,23 +35,15 @@ const Proposal = ({ route }: Props) => {
       )
       namespaces.eip155 = {
         accounts,
-        methods: [
-          "eth_sendTransaction",
-          "eth_sign",
-          "eth_signTransaction", // TODO remove.
-          "eth_signTypedData",
-          "personal_sign",
-        ],
+        methods: Object.values(EIP155_SIGNING_METHODS),
         events: ["accountsChanged", "chainChanged"],
       }
 
-      const { acknowledged } = await client.approve({
+      const session = await client.approveSession({
         id,
         relayProtocol: relays[0].protocol,
         namespaces,
       })
-
-      await acknowledged()
 
       updatePairings()
       navigate("Wallet")
@@ -67,7 +59,7 @@ const Proposal = ({ route }: Props) => {
 
     try {
       const { id } = proposal
-      await client.reject({
+      await client.rejectSession({
         id,
         reason: getSdkError("USER_REJECTED_METHODS"),
       })

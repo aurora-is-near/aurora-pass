@@ -1,18 +1,28 @@
+import { AURORA_PLUS_API_KEY } from "@env"
+import {
+  JsonRpcResult,
+  formatJsonRpcError,
+  formatJsonRpcResult,
+} from "@json-rpc-tools/utils"
+import { SignClientTypes } from "@walletconnect/types"
+import { getSdkError } from "@walletconnect/utils"
+import { providers, Wallet, utils } from "ethers"
+import { getItemAsync } from "expo-secure-store"
 import {
   getSignParamsMessage,
   getSignTypedDataParamsData,
   isAllowedChain,
 } from "./helpers"
-import { formatJsonRpcError, formatJsonRpcResult } from "@json-rpc-tools/utils"
-import { SignClientTypes } from "@walletconnect/types"
-import { getSdkError } from "@walletconnect/utils"
-import { providers, ethers } from "ethers"
-import { getItemAsync } from "expo-secure-store"
 import {
-  EIP155_CHAINS,
+  AURORA_CHAINS,
   EIP155_SIGNING_METHODS,
   TEIP155Chain,
 } from "./EIP155Data"
+import {
+  extractBorealisAuthToken,
+  saveBorealisAuthToken,
+} from "./borealisAuthTokens"
+import { getBorealisProvider } from "./provider"
 
 const getWallet = async () => {
   const walletData = await getItemAsync("wallet")
@@ -21,7 +31,13 @@ const getWallet = async () => {
 
   const { privateKey } = JSON.parse(walletData)
 
-  return new ethers.Wallet(privateKey)
+  return new Wallet(privateKey)
+}
+
+type RequestResult = {
+  response: JsonRpcResult<string>
+  result: { signature: string; tx?: any }
+  error?: any
 }
 
 /**
@@ -34,9 +50,9 @@ const getWallet = async () => {
  */
 export async function approveEIP155Request(
   requestEvent: SignClientTypes.EventArguments["session_request"],
-  options?: { walletTransaction: any }
-) {
-  const { params, id } = requestEvent
+  options?: { tx: any }
+): Promise<RequestResult> {
+  const { params, id, topic } = requestEvent
   const { chainId, request } = params
 
   const wallet = await getWallet()
@@ -49,8 +65,13 @@ export async function approveEIP155Request(
     case EIP155_SIGNING_METHODS.ETH_SIGN:
     case EIP155_SIGNING_METHODS.PERSONAL_SIGN:
       const message = getSignParamsMessage(request.params)
+      const authToken = extractBorealisAuthToken(message)
+      if (authToken) await saveBorealisAuthToken(topic, authToken)
       const signedMessage = await wallet.signMessage(message)
-      return formatJsonRpcResult(id, signedMessage)
+      return {
+        response: formatJsonRpcResult(id, signedMessage),
+        result: { signature: signedMessage },
+      }
 
     case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA:
     case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V3:
@@ -63,26 +84,65 @@ export async function approveEIP155Request(
       // https://github.com/ethers-io/ethers.js/issues/687#issuecomment-714069471
       delete types.EIP712Domain
       const signedData = await wallet._signTypedData(domain, types, data)
-      return formatJsonRpcResult(id, signedData)
+      return {
+        response: formatJsonRpcResult(id, signedData),
+        result: { signature: signedData },
+      }
 
-    case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION:
-      if (!options?.walletTransaction)
-        throw new Error("Wallet must parse tx request.")
+    case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION: {
+      if (!options?.tx) throw new Error("Wallet must parse tx request.")
+      if (!AURORA_CHAINS.includes(chainId))
+        throw new Error("Only Aurora networks are compatible with Aurora Pass.")
 
-      const provider = new providers.JsonRpcProvider(
-        EIP155_CHAINS[chainId as TEIP155Chain].rpc
-      )
+      // NOTE: use api key for testing until account based free tx available in infra.
+      if (!AURORA_PLUS_API_KEY) throw new Error("Set AURORA_PLUS_API_KEY in .env")
+      await saveBorealisAuthToken(topic, AURORA_PLUS_API_KEY) // TODO delete
+
+      // NOTE: If available, use the auth token of the connected dApp sponsoring tx fees.
+      const provider = await getBorealisProvider(chainId as TEIP155Chain, topic)
       const connectedWallet = wallet.connect(provider)
+      const populatedTx = await connectedWallet.populateTransaction(options.tx)
+      const signedTx = await connectedWallet.signTransaction(populatedTx)
+      const hash = utils.keccak256(signedTx)
+      try {
+        await provider.sendTransaction(signedTx)
+        return {
+          response: formatJsonRpcResult(id, hash),
+          result: { tx: { ...populatedTx, hash }, signature: signedTx },
+        }
+      } catch (error: any) {
+        console.error(error)
+        // NOTE: throw when tx not sent, return error and tx hash when sent.
+        if (
+          !error?.body ||
+          [
+            "Gas price too low",
+            "intrinsic gas too low",
+            "Internal Error",
+            "ERR_INCORRECT_NONCE",
+            "Out Of Fund",
+          ].some((err) => error.body.includes(err))
+        ) {
+          // TODO: check error message of new infra.
+          throw error
+        }
+        return {
+          response: formatJsonRpcResult(id, hash),
+          result: { tx: { ...populatedTx, hash }, signature: signedTx },
+          error,
+        }
+      }
+    }
 
-      const { hash } = await connectedWallet.sendTransaction(
-        options.walletTransaction
-      )
-      return formatJsonRpcResult(id, hash)
-
-    case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION:
-      const signTransaction = request.params[0]
-      const signature = await wallet.signTransaction(signTransaction)
-      return formatJsonRpcResult(id, signature)
+    case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION: {
+      const tx = request.params[0]
+      const signedTx = await wallet.signTransaction(tx)
+      const hash = utils.keccak256(signedTx)
+      return {
+        response: formatJsonRpcResult(id, signedTx),
+        result: { tx: { ...tx, hash }, signature: signedTx },
+      }
+    }
 
     default:
       throw new Error(getSdkError("INVALID_METHOD").message)

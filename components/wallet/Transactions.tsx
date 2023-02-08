@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { useState, useCallback } from "react"
+import { useFocusEffect } from "@react-navigation/native"
 import {
   StyleSheet,
   Image,
@@ -21,12 +22,14 @@ const Transactions = () => {
   const [searchValue, setSearchValue] = useState("")
   const [transactions, setTransactions] = useState<any[]>([])
 
-  useEffect(() => {
-    ;(async () => {
-      const transactions = await getTransactions()
-      setTransactions(transactions)
-    })()
-  }, [])
+  useFocusEffect(
+    useCallback(() => {
+      ;(async () => {
+        const transactions = await getTransactions()
+        setTransactions(transactions)
+      })()
+    }, [])
+  )
 
   return (
     <View style={styles.container}>
@@ -87,7 +90,11 @@ const Transactions = () => {
                     />
                   ) : (
                     <Image
-                      source={require("../../assets/AuroraLogo.png")}
+                      source={
+                        transaction.dappIcon
+                          ? { uri: transaction.dappIcon }
+                          : require("../../assets/AuroraLogo.png")
+                      }
                       style={styles.transactionIcon}
                     />
                   )}
@@ -129,13 +136,13 @@ const Transactions = () => {
                       </Text>
                     ) : (
                       <Text style={styles.transactionText}>
-                        {transaction.website}: function call
+                        {transaction.dappName}: function call
                       </Text>
                     )}
                   </View>
                   <Text style={styles.transactionStatusText}>
-                    {transaction.status === "completed"
-                      ? format(transaction.date, "MMM dd")
+                    {transaction.status === "succeded"
+                      ? format(Date.parse(transaction.date), "MMM dd")
                       : capitalizeFirstLetter(transaction.status)}
                   </Text>
                 </View>

@@ -7,7 +7,12 @@ import { RootStackParamList } from "../components/Screens"
 import { LinearGradient } from "expo-linear-gradient"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
-import { getLatestNonce, midTruncate, saveLatestNonce } from "../utils/helpers"
+import {
+  getLatestNonce,
+  midTruncate,
+  saveLatestNonce,
+  saveTransaction,
+} from "../utils/helpers"
 import {
   approveEIP155Request,
   rejectEIP155Request,
@@ -24,6 +29,7 @@ import Icon from "../components/Icon"
 import ChevronDownIcon from "../assets/icons/ChevronDownIcon"
 import OpenLinkIcon from "../assets/icons/OpenLinkIcon"
 import CheckIcon from "../assets/icons/CheckIcon"
+import { getBorealisProvider } from "../utils/provider"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -54,11 +60,9 @@ const SendTransactionModal = ({ route }: Props) => {
   useEffect(() => {
     ;(async () => {
       const tx = request.params[0]
-      const provider = new providers.JsonRpcProvider(
-        EIP155_CHAINS[chainId as TEIP155Chain].rpc
-      )
+      const provider = await getBorealisProvider(chainId as TEIP155Chain, topic)
       const queriedNonce = await provider.getTransactionCount(tx.from)
-      const localNonce = await getLatestNonce(tx.from)
+      const localNonce = await getLatestNonce(tx.from, chainId as TEIP155Chain)
       const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
       let transaction = {
         from: tx.from,
@@ -89,50 +93,64 @@ const SendTransactionModal = ({ route }: Props) => {
 
   // Handle approve action (logic varies based on request method)
   async function onApprove() {
-    if (requestEvent) {
-      try {
-        const response = await approveEIP155Request(requestEvent, {
-          walletTransaction: transaction,
-        })
-        await saveLatestNonce(transaction.from, transaction.nonce + 1)
-        await client?.respond({
-          topic,
-          response,
-        })
-        setCompleted(true)
-      } catch (error: any) {
-        console.error(error)
-        if (!error?.body) {
-          setError(true)
-          setErrorMessage("Unexpected error.")
-          setErrorDetails(error)
-          return
-        }
-        if (error.body.includes("ERR_INCORRECT_NONCE")) {
-          // NOTE: Decrement nonce in case it was wrongly bumped,
-          // the queried nonce will be used next time.
-          await saveLatestNonce(transaction.from, transaction.nonce - 1)
-        }
-        if (error.body.includes("Gas price too low")) {
-          // TODO: check error message of new infra.
-          setTopUpFreeTx(true)
-        } else if (
-          [
-            "intrinsic gas too low",
-            "Internal Error",
-            "ERR_INCORRECT_NONCE",
-            "Out Of Fund",
-          ].some((err) => error.body.includes(err))
-        ) {
-          setErrorMessage("Failed to send the transaction.")
-        } else {
-          await saveLatestNonce(transaction.from, transaction.nonce + 1)
-          setErrorMessage("Transaction execution failed.")
-        }
-        setErrorDetails(error.body)
-        setError(true)
+    if (!requestEvent) return
+    let response, result, error: any
+    try {
+      ;({ response, result, error } = await approveEIP155Request(requestEvent, {
+        tx: transaction,
+      }))
+    } catch (error: any) {
+      console.error(error)
+      if (error.body?.includes("ERR_INCORRECT_NONCE")) {
+        // NOTE: Decrement nonce in case it was wrongly bumped,
+        // the queried nonce will be used next time.
+        await saveLatestNonce(
+          transaction.from,
+          chainId as TEIP155Chain,
+          transaction.nonce - 1
+        )
       }
+      if (error.body?.includes("Gas price too low")) {
+        setTopUpFreeTx(true)
+      } else {
+        setError(true)
+        setErrorMessage("Error sending transaction.")
+        setErrorDetails(error.body ?? error.message ?? error.toString())
+      }
+      const rejectResponse = rejectEIP155Request(requestEvent)
+      await client?.respondSessionRequest({
+        topic,
+        response: rejectResponse,
+      })
+      return
     }
+    let status = "succeded"
+    if (error) {
+      setError(true)
+      setErrorMessage("Transaction execution failed.")
+      setErrorDetails(error.body ?? error.message ?? error.toString())
+      status = "failed"
+    }
+    await saveLatestNonce(
+      transaction.from,
+      chainId as TEIP155Chain,
+      transaction.nonce + 1
+    )
+    await saveTransaction({
+      hash: result.tx.hash,
+      type: "dapp",
+      status,
+      date: new Date().toISOString(),
+      tx: result.tx,
+      dappName: requestSession.peer.metadata.name,
+      dappUrl: requestSession.peer.metadata.url,
+      dappIcon: requestSession.peer.metadata.icons[0],
+    })
+    await client?.respondSessionRequest({
+      topic,
+      response,
+    })
+    setCompleted(true)
   }
 
   // Handle reject action
@@ -140,7 +158,7 @@ const SendTransactionModal = ({ route }: Props) => {
     if (requestEvent) {
       try {
         const response = rejectEIP155Request(requestEvent)
-        await client?.respond({
+        await client?.respondSessionRequest({
           topic,
           response,
         })
@@ -193,7 +211,6 @@ const SendTransactionModal = ({ route }: Props) => {
         <Text>{errorDetails}</Text>
         <Pressable
           onPress={() => {
-            onReject()
             navigate("Wallet")
           }}
           style={{
