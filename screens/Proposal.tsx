@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { ConnectionStackView } from "../components/Screens"
+import { ConnectionStackParamList } from "../components/Screens"
 import { View, StyleSheet, Text } from "react-native"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
@@ -11,7 +11,7 @@ import Icon from "../components/Icon"
 import { EIP155_CHAINS, EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 
-type Props = NativeStackScreenProps<ConnectionStackView, "Proposal">
+type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
 const Proposal = ({ route }: Props) => {
   const { wallet } = useWallet()

@@ -37,10 +37,6 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const [wallet, setWallet] = useState<WalletState>()
 
   useEffect(() => {
-    deleteItemAsync("wallet")
-  }, [])
-
-  useEffect(() => {
     ;(async () => {
       const wallet = await getItemAsync("wallet")
 
