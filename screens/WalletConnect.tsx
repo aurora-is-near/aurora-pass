@@ -3,7 +3,7 @@ import { View, StyleSheet, Image, Pressable, Text } from "react-native"
 import * as Clipboard from "expo-clipboard"
 import { BarCodeScanner } from "expo-barcode-scanner"
 import useWalletConnect from "../hooks/useWalletConnect"
-import isValidUri from "../utils/isValidUri"
+import { isValidUri } from "../utils/validation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 
 const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (

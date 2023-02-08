@@ -16,6 +16,7 @@ import Complete from "../screens/mnemonic/Complete"
 import SendTransactionModal from "../screens/SendTransactionModal"
 import Notifications from "../screens/Notifications"
 import { COLORS } from "../constants/theme"
+import EmailSent from "../screens/EmailSent"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -26,6 +27,7 @@ export type RootStackParamList = {
   WalletCreated: undefined
   Notifications: undefined
   Login: undefined
+  EmailSent: { email: string }
   Wallet: { backupDone?: boolean }
   WalletConnect: undefined
   Mnemonic: undefined
@@ -119,22 +121,21 @@ const ConnectionStackView = () => (
 )
 
 const Screens = () => {
-  const { authenticated } = useAuth()
+  const { user, unlocked } = useAuth()
 
   return (
     <RootStack.Navigator>
-      {authenticated ? (
+      {user && unlocked ? (
         <RootStack.Screen
           name="Wallet"
           component={Wallet}
           options={{ headerShown: false }}
         />
       ) : (
-        <RootStack.Screen
-          name="Login"
-          component={Login}
-          options={{ headerShown: false }}
-        />
+        <RootStack.Group screenOptions={{ headerShown: false }}>
+          <RootStack.Screen name="Login" component={Login} />
+          <RootStack.Screen name="EmailSent" component={EmailSent} />
+        </RootStack.Group>
       )}
       <RootStack.Group
         screenOptions={{ presentation: "modal", headerShown: false }}

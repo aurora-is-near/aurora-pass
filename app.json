@@ -1,5 +1,6 @@
 {
   "expo": {
+    "scheme": "aurora-pass",
     "name": "aurora-pass-app",
     "slug": "aurora-pass-app",
     "version": "1.0.0",

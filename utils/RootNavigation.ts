@@ -1,15 +1,7 @@
 import { createNavigationContainerRef } from "@react-navigation/native"
-import { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { RootStackParamList } from "../App"
+import { RootStackParamList } from "../components/Screens"
 
 export const navigationRef = createNavigationContainerRef<RootStackParamList>()
 
-export const navigate = (
-  name: keyof RootStackParamList,
-  params?: any
-  // params?: NativeStackScreenProps<
-  //   RootStackParamList,
-  //   typeof name
-  // >["route"]["params"]
-) =>
+export const navigate = (name: keyof RootStackParamList, params?: any) =>
   navigationRef.isReady() ? navigationRef.navigate(name, params) : undefined
