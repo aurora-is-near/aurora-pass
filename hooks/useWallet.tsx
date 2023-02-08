@@ -5,7 +5,7 @@ import {
   useContext,
   ReactNode,
 } from "react"
-import { getItemAsync, setItemAsync } from "expo-secure-store"
+import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store"
 import { ethers } from "ethers"
 
 type Wallet = {
@@ -19,6 +19,7 @@ type WalletState = Wallet | null | undefined
 type UseWalletContextType = {
   wallet: WalletState
   createWallet: () => Promise<void>
+  importWallet: (mnemonic: string) => Promise<void>
   deleteWallet: () => Promise<void>
 }
 
@@ -36,6 +37,10 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const [wallet, setWallet] = useState<WalletState>()
 
   useEffect(() => {
+    deleteItemAsync("wallet")
+  }, [])
+
+  useEffect(() => {
     ;(async () => {
       const wallet = await getItemAsync("wallet")
 
@@ -47,9 +52,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     })()
   }, [])
 
-  const createWallet = async () => {
-    const wallet = ethers.Wallet.createRandom()
-
+  const saveWallet = async (wallet: ethers.Wallet) => {
     const walletInfo = {
       address: wallet.address,
       privateKey: wallet.privateKey,
@@ -61,8 +64,18 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     setWallet(walletInfo)
   }
 
+  const importWallet = async (mnemonic: string) => {
+    const wallet = ethers.Wallet.fromMnemonic(mnemonic)
+    await saveWallet(wallet)
+  }
+
+  const createWallet = async () => {
+    const wallet = ethers.Wallet.createRandom()
+    await saveWallet(wallet)
+  }
+
   const deleteWallet = async () => {
-    await setItemAsync("wallet", "")
+    await deleteItemAsync("wallet")
     setWallet(null)
   }
 
@@ -71,6 +84,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       value={{
         wallet,
         createWallet,
+        importWallet,
         deleteWallet,
       }}
     >
