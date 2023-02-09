@@ -5,8 +5,7 @@ import {
   useEffect,
   useState,
 } from "react"
-import { AuthSession } from "@supabase/supabase-js"
-import { AuthChangeEvent, Session, User } from "@supabase/gotrue-js"
+import { ApiError, Session, User } from "@supabase/gotrue-js"
 import * as LocalAuthentication from "expo-local-authentication"
 import * as Linking from "expo-linking"
 import supabase from "../utils/supabase"
@@ -14,7 +13,7 @@ import supabase from "../utils/supabase"
 type UseAuthContextType = {
   user: User | null | false
   unlocked: boolean
-  signOut: () => Promise<void>
+  signOut: () => Promise<{ error: ApiError | null }>
 }
 
 export const UseAuthContext = createContext({} as UseAuthContextType)
@@ -71,8 +70,7 @@ export const UseAuthProvider = ({ children }: { children: ReactNode }) => {
       handleUserUpdate(session)
 
       const { data: authListener } = supabase.auth.onAuthStateChange(
-        async (_event: AuthChangeEvent, session: AuthSession) =>
-          handleUserUpdate(session)
+        (_event, session) => handleUserUpdate(session)
       )
 
       return () => authListener?.unsubscribe()
