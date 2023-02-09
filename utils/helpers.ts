@@ -1,6 +1,7 @@
-import { utils } from "ethers"
+import { Wallet, utils } from "ethers"
 import { AURORA_CHAINS, TEIP155Chain } from "./EIP155Data"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import { SavedTransaction, WalletTransaction } from "../types/custom"
 
 /**
  * Converts hex to utf8 string if it is valid bytes
@@ -83,7 +84,7 @@ export const saveLatestNonce = async (
   await AsyncStorage.setItem("@noncesByChainId", JSON.stringify(nonces))
 }
 
-export const saveTransaction = async (transaction: any): Promise<any> => {
+export const saveTransaction = async (transaction: SavedTransaction) => {
   const transactions = JSON.parse(
     (await AsyncStorage.getItem("@transactions")) ?? "[]"
   )
@@ -91,59 +92,93 @@ export const saveTransaction = async (transaction: any): Promise<any> => {
   await AsyncStorage.setItem("@transactions", JSON.stringify(allTransactions))
 }
 
-export const getTransactions = async (): Promise<any> => {
+export const getTransactions = async (): Promise<SavedTransaction[]> => {
   const transactions = JSON.parse(
     (await AsyncStorage.getItem("@transactions")) ?? "[]"
   )
-  const exampleTransactions = [
+  const exampleTransactions: SavedTransaction[] = [
     {
       hash: "0x1",
       type: "swap",
-      fromToken: "AURORA",
-      toToken: "ETH",
-      amount: "543200000000000000",
-      decimals: 18,
+      fromToken: {
+        symbol: "AURORA",
+        address: "",
+        name: "",
+        decimals: 18,
+        logoURI: "",
+      },
+      fromAmount: "",
+      toToken: {
+        symbol: "ETH",
+        address: "",
+        name: "",
+        decimals: 18,
+        logoURI: "",
+      },
+      toAmount: "543200000000000000",
       status: "failed",
       date: new Date().toISOString(),
-      tx: {},
+      tx: {} as WalletTransaction,
     },
     {
       hash: "0x2",
       type: "send",
-      token: "AURORA",
+      token: {
+        symbol: "AURORA",
+        address: "",
+        name: "",
+        decimals: 18,
+        logoURI: "",
+      },
       amount: "1000000000000000000000",
-      decimals: 18,
       status: "succeded",
       date: new Date().toISOString(),
-      tx: {},
+      tx: {} as WalletTransaction,
     },
     {
       hash: "0x3",
       type: "swap",
-      fromToken: "ETH",
-      toToken: "AURORA",
-      amount: "100432000000000000000",
-      decimals: 18,
+      fromAmount: "",
+      fromToken: {
+        symbol: "ETH",
+        address: "",
+        name: "",
+        decimals: 18,
+        logoURI: "",
+      },
+      toToken: {
+        symbol: "AURORA",
+        address: "",
+        name: "",
+        decimals: 18,
+        logoURI: "",
+      },
+      toAmount: "100432000000000000000",
       status: "succeded",
       date: new Date().toISOString(),
-      tx: {},
+      tx: {} as WalletTransaction,
     },
     {
       hash: "0x4",
       type: "receive",
-      token: "AURORA",
+      token: {
+        symbol: "AURORA",
+        address: "",
+        name: "",
+        decimals: 18,
+        logoURI: "",
+      },
       amount: "500000000000000000000",
-      decimals: 18,
       status: "succeded",
       date: new Date().toISOString(),
-      tx: {},
+      tx: {} as WalletTransaction,
     },
     {
       hash: "0x5",
       type: "dapp",
       status: "succeded",
       date: new Date().toISOString(),
-      tx: {},
+      tx: {} as WalletTransaction,
       dappName: "Web2 app name",
       dappUrl: "https://web2.com",
       dappIcon:

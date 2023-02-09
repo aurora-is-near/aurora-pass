@@ -23,6 +23,7 @@ import {
   saveBorealisAuthToken,
 } from "./borealisAuthTokens"
 import { getBorealisProvider } from "./provider"
+import { WalletTransaction } from "../types/custom"
 
 const getWallet = async () => {
   const walletData = await getItemAsync("wallet")
@@ -36,7 +37,7 @@ const getWallet = async () => {
 
 type RequestResult = {
   response: JsonRpcResult<string>
-  result: { signature: string; tx?: any }
+  result: { signature: string; tx?: WalletTransaction }
   error?: any
 }
 
@@ -50,7 +51,7 @@ type RequestResult = {
  */
 export async function approveEIP155Request(
   requestEvent: SignClientTypes.EventArguments["session_request"],
-  options?: { tx: any }
+  options?: { tx?: WalletTransaction }
 ): Promise<RequestResult> {
   const { params, id, topic } = requestEvent
   const { chainId, request } = params
@@ -95,13 +96,16 @@ export async function approveEIP155Request(
         throw new Error("Only Aurora networks are compatible with Aurora Pass.")
 
       // NOTE: use api key for testing until account based free tx available in infra.
-      if (!AURORA_PLUS_API_KEY) throw new Error("Set AURORA_PLUS_API_KEY in .env")
+      if (!AURORA_PLUS_API_KEY)
+        throw new Error("Set AURORA_PLUS_API_KEY in .env")
       await saveBorealisAuthToken(topic, AURORA_PLUS_API_KEY) // TODO delete
 
       // NOTE: If available, use the auth token of the connected dApp sponsoring tx fees.
       const provider = await getBorealisProvider(chainId as TEIP155Chain, topic)
       const connectedWallet = wallet.connect(provider)
-      const populatedTx = await connectedWallet.populateTransaction(options.tx)
+      const populatedTx = (await connectedWallet.populateTransaction(
+        options.tx
+      )) as WalletTransaction
       const signedTx = await connectedWallet.signTransaction(populatedTx)
       const hash = utils.keccak256(signedTx)
       try {

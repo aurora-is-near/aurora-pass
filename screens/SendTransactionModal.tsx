@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, ethers, providers } from "ethers"
@@ -30,6 +30,7 @@ import ChevronDownIcon from "../assets/icons/ChevronDownIcon"
 import OpenLinkIcon from "../assets/icons/OpenLinkIcon"
 import CheckIcon from "../assets/icons/CheckIcon"
 import { getBorealisProvider } from "../utils/provider"
+import { WalletTransaction } from "../types/custom"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -40,7 +41,7 @@ const SendTransactionModal = ({ route }: Props) => {
   const [errorMessage, setErrorMessage] = useState("")
   const [errorDetails, setErrorDetails] = useState("")
   const [topupFreeTx, setTopUpFreeTx] = useState(false)
-  const [transaction, setTransaction] = useState<any>()
+  const [transaction, setTransaction] = useState<WalletTransaction>()
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
 
@@ -59,41 +60,48 @@ const SendTransactionModal = ({ route }: Props) => {
 
   useEffect(() => {
     ;(async () => {
-      const tx = request.params[0]
-      const provider = await getBorealisProvider(chainId as TEIP155Chain, topic)
-      const queriedNonce = await provider.getTransactionCount(tx.from)
-      const localNonce = await getLatestNonce(tx.from, chainId as TEIP155Chain)
-      const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
-      let transaction = {
-        from: tx.from,
-        to: tx.to,
-        data: tx.data,
-        value: BigNumber.from(tx.value ?? 0),
-        // NOTE: gasPrice = 0, only free transactions available (topup with apply/google pay)
-        gasPrice: BigNumber.from(0),
-        nonce,
+      console.log(requestSession, requestEvent)
+      try {
+        const tx = request.params[0]
+        const provider = await getBorealisProvider(
+          chainId as TEIP155Chain,
+          topic
+        )
+        const queriedNonce = await provider.getTransactionCount(tx.from)
+        const localNonce = await getLatestNonce(
+          tx.from,
+          chainId as TEIP155Chain
+        )
+        const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
+        let transaction = {
+          from: tx.from,
+          to: tx.to,
+          data: tx.data,
+          value: BigNumber.from(tx.value ?? 0),
+          // NOTE: gasPrice = 0, only free transactions available (topup with apply/google pay)
+          gasPrice: BigNumber.from(0),
+          nonce,
+        }
+        let gasLimit
+        if (!tx.gas && !tx.gasLimit) {
+          gasLimit = await provider.estimateGas(transaction)
+        } else {
+          gasLimit = BigNumber.from(tx.gas ?? tx.gasLimit)
+        }
+        setTransaction({ ...transaction, gasLimit })
+      } catch (error) {
+        console.error(error)
+        setError(true)
+        setErrorMessage(
+          `Failed to parse transaction request from ${requestSession.peer.metadata.name}`
+        )
       }
-      let gasLimit
-      if (!tx.gas && !tx.gasLimit) {
-        gasLimit = await provider.estimateGas(transaction)
-      } else {
-        gasLimit = BigNumber.from(tx.gas ?? tx.gasLimit)
-      }
-      setTransaction({ ...transaction, gasLimit })
     })()
   }, [request])
 
-  if (!transaction) return <></>
-
-  const amount = ethers.utils.formatUnits(transaction.value, 18)
-  const gasPrice = ethers.utils.formatUnits(transaction.gasPrice, 9)
-  const gasLimit = ethers.utils.formatUnits(transaction.gasLimit, 0)
-  const gasFee = transaction.gasPrice.mul(transaction.gasLimit)
-  const totalFee = ethers.utils.formatUnits(gasFee, 18)
-
   // Handle approve action (logic varies based on request method)
-  async function onApprove() {
-    if (!requestEvent) return
+  const onApprove = useCallback(async () => {
+    if (!requestEvent || !transaction) return
     let response, result, error: any
     try {
       ;({ response, result, error } = await approveEIP155Request(requestEvent, {
@@ -137,11 +145,11 @@ const SendTransactionModal = ({ route }: Props) => {
       transaction.nonce + 1
     )
     await saveTransaction({
-      hash: result.tx.hash,
+      hash: result.tx!.hash!,
       type: "dapp",
       status,
       date: new Date().toISOString(),
-      tx: result.tx,
+      tx: result.tx!,
       dappName: requestSession.peer.metadata.name,
       dappUrl: requestSession.peer.metadata.url,
       dappIcon: requestSession.peer.metadata.icons[0],
@@ -151,10 +159,10 @@ const SendTransactionModal = ({ route }: Props) => {
       response,
     })
     setCompleted(true)
-  }
+  }, [requestEvent, requestSession, topic, transaction, chainId])
 
   // Handle reject action
-  async function onReject() {
+  const onReject = useCallback(async () => {
     if (requestEvent) {
       try {
         const response = rejectEIP155Request(requestEvent)
@@ -168,37 +176,12 @@ const SendTransactionModal = ({ route }: Props) => {
         navigate("Wallet")
       }
     }
-  }
+  }, [requestEvent, topic])
 
-  if (topupFreeTx) {
+  if (!transaction && !error) {
     return (
       <View>
-        <Text>You're out of free transactions.</Text>
-        <Pressable
-          onPress={() => {
-            setTopUpFreeTx(false)
-            setError(false)
-          }}
-          style={{
-            width: SLIDER_WIDTH,
-            height: BUTTON_WIDTH,
-            backgroundColor: COLORS.black,
-            borderRadius: 9999,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Text
-            style={{
-              color: COLORS.white,
-              fontSize: 18,
-              fontWeight: "600",
-              textAlign: "center",
-            }}
-          >
-            Purchase
-          </Text>
-        </Pressable>
+        <Text>Loading</Text>
       </View>
     )
   }
@@ -237,6 +220,39 @@ const SendTransactionModal = ({ route }: Props) => {
     )
   }
 
+  if (topupFreeTx) {
+    return (
+      <View>
+        <Text>You're out of free transactions.</Text>
+        <Pressable
+          onPress={() => {
+            setTopUpFreeTx(false)
+            setError(false)
+          }}
+          style={{
+            width: SLIDER_WIDTH,
+            height: BUTTON_WIDTH,
+            backgroundColor: COLORS.black,
+            borderRadius: 9999,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              color: COLORS.white,
+              fontSize: 18,
+              fontWeight: "600",
+              textAlign: "center",
+            }}
+          >
+            Purchase
+          </Text>
+        </Pressable>
+      </View>
+    )
+  }
+
   if (completed) {
     return (
       <View style={styles.completedContainer}>
@@ -269,11 +285,9 @@ const SendTransactionModal = ({ route }: Props) => {
                 }}
               />
             </View>
-            <Text style={styles.completedHeading}>
-              You just sent {amount} ETH
-            </Text>
+            <Text style={styles.completedHeading}>Transaction succeded</Text>
             <Text style={styles.completedParagraph}>
-              It should be with the recipient in about 3 seconds.
+              You may return to the app.
             </Text>
           </View>
           <View>
@@ -292,6 +306,14 @@ const SendTransactionModal = ({ route }: Props) => {
       </View>
     )
   }
+
+  if (!transaction) return <></>
+
+  const amount = ethers.utils.formatUnits(transaction.value, 18)
+  const gasPrice = ethers.utils.formatUnits(transaction.gasPrice, 9)
+  const gasLimit = ethers.utils.formatUnits(transaction.gasLimit, 0)
+  const gasFee = transaction.gasPrice.mul(transaction.gasLimit)
+  const totalFee = ethers.utils.formatUnits(gasFee, 18)
 
   return (
     <SafeAreaView
@@ -318,9 +340,9 @@ const SendTransactionModal = ({ route }: Props) => {
             url={requestSession.peer.metadata?.icons[0]}
             iconSize={45}
           />
-          <Text style={styles.heading}>Review transaction to send ETH</Text>
+          <Text style={styles.heading}>Review transaction</Text>
           <View style={styles.detailsContainer}>
-            <TransactionInfo title="Amount">{amount}</TransactionInfo>
+            <TransactionInfo title="Value (ETH)">{amount}</TransactionInfo>
             <TransactionInfo title="Recipient">
               {midTruncate(transaction.to, 13)}
             </TransactionInfo>
@@ -346,7 +368,7 @@ const SendTransactionModal = ({ route }: Props) => {
                 <TransactionInfo title="Gas limit">{gasLimit}</TransactionInfo>
                 <TransactionInfo title="Gas fee">{totalFee}</TransactionInfo>
                 <TransactionInfo title="Nonce">
-                  {transaction.nonce}
+                  {transaction.nonce.toString()}
                 </TransactionInfo>
                 <TransactionInfo title="Data">
                   {transaction.data}
