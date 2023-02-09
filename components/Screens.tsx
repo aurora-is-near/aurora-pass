@@ -18,6 +18,7 @@ import Notifications from "../screens/Notifications"
 import { COLORS } from "../constants/theme"
 import EmailSent from "../screens/EmailSent"
 import ImportWallet from "../screens/ImportWallet"
+import Settings from "../screens/Settings"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -36,6 +37,7 @@ export type RootStackParamList = {
   SignModal: SessionRequestParams
   SendTransactionModal: SessionRequestParams
   ImportWallet: undefined
+  Settings: undefined
 }
 
 export type MnemonicStackParamList = {
@@ -146,6 +148,7 @@ const Screens = () => {
         <RootStack.Screen name="Notifications" component={Notifications} />
         <RootStack.Screen name="SignModal" component={SignModal} />
         <RootStack.Screen name="ImportWallet" component={ImportWallet} />
+        <RootStack.Screen name="Settings" component={Settings} />
       </RootStack.Group>
       <RootStack.Screen
         name="SendTransactionModal"

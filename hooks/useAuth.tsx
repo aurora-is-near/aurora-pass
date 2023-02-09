@@ -5,6 +5,7 @@ import {
   useEffect,
   useState,
 } from "react"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import { ApiError, Session, User } from "@supabase/gotrue-js"
 import * as LocalAuthentication from "expo-local-authentication"
 import * as Linking from "expo-linking"

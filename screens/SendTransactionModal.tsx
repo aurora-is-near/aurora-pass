@@ -305,6 +305,7 @@ const SendTransactionModal = ({ route }: Props) => {
           flexGrow: 1,
           padding: SIZES.spacing.xl,
         }}
+        alwaysBounceVertical={false}
       >
         <View
           style={{

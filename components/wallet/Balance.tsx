@@ -1,8 +1,9 @@
-import { Pressable, Text, View } from "react-native"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import NotificationIcon from "../../assets/icons/NotificationIcon"
 import useBalances from "../../hooks/useBalances"
 import UserIcon from "../../assets/icons/UserIcon"
+import { navigate } from "../../utils/RootNavigation"
 
 const Balance = () => {
   const { totalPortfolioValue } = useBalances()
@@ -11,13 +12,7 @@ const Balance = () => {
   const decimal = formattedValue?.split(".")[1]
 
   return (
-    <View
-      style={{
-        paddingHorizontal: SIZES.spacing.lg,
-        flexDirection: "row",
-        justifyContent: "space-between",
-      }}
-    >
+    <View style={styles.container}>
       <View>
         <Text style={[FONTS.sm, { fontWeight: FONTWEIGHTS.normal }]}>
           Portfolio balance
@@ -31,18 +26,8 @@ const Balance = () => {
           </Text>
         </Text>
       </View>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "flex-start",
-        }}
-      >
-        <Pressable
-          style={{
-            padding: SIZES.spacing.sm,
-            position: "relative",
-          }}
-        >
+      <View style={styles.buttonsContainer}>
+        <Pressable style={styles.button}>
           <NotificationIcon
             color={COLORS.black}
             style={{
@@ -50,34 +35,18 @@ const Balance = () => {
               width: 19,
             }}
           />
-          <View
-            style={{
-              borderRadius: 9999,
-              backgroundColor: COLORS.white,
-              height: 10,
-              width: 10,
-              position: "absolute",
-              top: 3,
-              right: 5,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <View
-              style={{
-                backgroundColor: "green",
-                height: 5,
-                width: 5,
-                borderRadius: 9999,
-              }}
-            />
+          <View style={styles.notificationCircleContainer}>
+            <View style={styles.notificationCircle} />
           </View>
         </Pressable>
         <Pressable
-          style={{
-            padding: SIZES.spacing.sm,
-            marginRight: -6,
-          }}
+          onPress={() => navigate("Settings")}
+          style={[
+            styles.button,
+            {
+              marginRight: -6,
+            },
+          ]}
         >
           <UserIcon
             color={COLORS.black}
@@ -93,3 +62,36 @@ const Balance = () => {
 }
 
 export default Balance
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: SIZES.spacing.lg,
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  buttonsContainer: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+  },
+  button: {
+    padding: SIZES.spacing.sm,
+    position: "relative",
+  },
+  notificationCircleContainer: {
+    borderRadius: 9999,
+    backgroundColor: COLORS.white,
+    height: 10,
+    width: 10,
+    position: "absolute",
+    top: 3,
+    right: 5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  notificationCircle: {
+    backgroundColor: "green",
+    height: 5,
+    width: 5,
+    borderRadius: 9999,
+  },
+})
