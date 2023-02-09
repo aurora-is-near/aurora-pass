@@ -28,3 +28,35 @@ export type TokenPriceMap = {
     usd: number
   }
 }
+
+export type WalletTransaction = {
+  from: string
+  to: string
+  data: string
+  value: BigNumber
+  gasPrice: BigNumber
+  gasLimit: BigNumber
+  nonce: number
+  hash?: string
+}
+
+export type SavedTransaction = {
+  hash: string
+  type: string
+  status: string
+  date: string
+  tx: WalletTransaction
+  // Swap
+  fromToken?: TokenInfo
+  fromAmount?: string
+  toToken?: TokenInfo
+  toAmount?: string
+  // Send
+  token?: TokenInfo
+  amount?: string
+  decimals?: number
+  // WC
+  dappName?: string
+  dappUrl?: string
+  dappIcon?: string
+}
