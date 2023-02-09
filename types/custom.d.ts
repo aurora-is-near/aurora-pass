@@ -37,6 +37,8 @@ export type WalletTransaction = {
   gasPrice: BigNumber
   gasLimit: BigNumber
   nonce: number
+  chainId: number
+  type: number
   hash?: string
 }
 

@@ -81,6 +81,8 @@ const SendTransactionModal = ({ route }: Props) => {
           // NOTE: gasPrice = 0, only free transactions available (topup with apply/google pay)
           gasPrice: BigNumber.from(0),
           nonce,
+          type: 0,
+          chainId: EIP155_CHAINS[chainId as TEIP155Chain].chainId,
         }
         let gasLimit
         if (!tx.gas && !tx.gasLimit) {

@@ -103,16 +103,13 @@ export async function approveEIP155Request(
       // NOTE: If available, use the auth token of the connected dApp sponsoring tx fees.
       const provider = await getBorealisProvider(chainId as TEIP155Chain, topic)
       const connectedWallet = wallet.connect(provider)
-      const populatedTx = (await connectedWallet.populateTransaction(
-        options.tx
-      )) as WalletTransaction
-      const signedTx = await connectedWallet.signTransaction(populatedTx)
+      const signedTx = await connectedWallet.signTransaction(options.tx)
       const hash = utils.keccak256(signedTx)
       try {
         await provider.sendTransaction(signedTx)
         return {
           response: formatJsonRpcResult(id, hash),
-          result: { tx: { ...populatedTx, hash }, signature: signedTx },
+          result: { tx: { ...options.tx, hash }, signature: signedTx },
         }
       } catch (error: any) {
         console.error(error)
@@ -132,7 +129,7 @@ export async function approveEIP155Request(
         }
         return {
           response: formatJsonRpcResult(id, hash),
-          result: { tx: { ...populatedTx, hash }, signature: signedTx },
+          result: { tx: { ...options.tx, hash }, signature: signedTx },
           error,
         }
       }
