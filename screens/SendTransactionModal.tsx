@@ -30,6 +30,7 @@ import ChevronDownIcon from "../assets/icons/ChevronDownIcon"
 import OpenLinkIcon from "../assets/icons/OpenLinkIcon"
 import CheckIcon from "../assets/icons/CheckIcon"
 import { getBorealisProvider } from "../utils/provider"
+import { WalletTransaction } from "../types/custom"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -40,7 +41,7 @@ const SendTransactionModal = ({ route }: Props) => {
   const [errorMessage, setErrorMessage] = useState("")
   const [errorDetails, setErrorDetails] = useState("")
   const [topupFreeTx, setTopUpFreeTx] = useState(false)
-  const [transaction, setTransaction] = useState<any>()
+  const [transaction, setTransaction] = useState<WalletTransaction>()
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
 
@@ -144,11 +145,11 @@ const SendTransactionModal = ({ route }: Props) => {
       transaction.nonce + 1
     )
     await saveTransaction({
-      hash: result.tx.hash,
+      hash: result.tx!.hash!,
       type: "dapp",
       status,
       date: new Date().toISOString(),
-      tx: result.tx,
+      tx: result.tx!,
       dappName: requestSession.peer.metadata.name,
       dappUrl: requestSession.peer.metadata.url,
       dappIcon: requestSession.peer.metadata.icons[0],
@@ -306,6 +307,8 @@ const SendTransactionModal = ({ route }: Props) => {
     )
   }
 
+  if (!transaction) return <></>
+
   const amount = ethers.utils.formatUnits(transaction.value, 18)
   const gasPrice = ethers.utils.formatUnits(transaction.gasPrice, 9)
   const gasLimit = ethers.utils.formatUnits(transaction.gasLimit, 0)
@@ -364,7 +367,7 @@ const SendTransactionModal = ({ route }: Props) => {
                 <TransactionInfo title="Gas limit">{gasLimit}</TransactionInfo>
                 <TransactionInfo title="Gas fee">{totalFee}</TransactionInfo>
                 <TransactionInfo title="Nonce">
-                  {transaction.nonce}
+                  {transaction.nonce.toString()}
                 </TransactionInfo>
                 <TransactionInfo title="Data">
                   {transaction.data}

@@ -17,10 +17,11 @@ import ArrowUpIcon from "../../assets/icons/ArrowUpIcon"
 import ArrowDownIcon from "../../assets/icons/ArrowDownIcon"
 import ArrowRightIcon from "../../assets/icons/ArrowRightIcon"
 import TokenAmount from "../TokenAmount"
+import { SavedTransaction } from "../../types/custom"
 
 const Transactions = () => {
   const [searchValue, setSearchValue] = useState("")
-  const [transactions, setTransactions] = useState<any[]>([])
+  const [transactions, setTransactions] = useState<SavedTransaction[]>([])
 
   useFocusEffect(
     useCallback(() => {
@@ -113,7 +114,7 @@ const Transactions = () => {
                     {transaction.type === "swap" ? (
                       <>
                         <Text style={styles.transactionText}>
-                          {transaction.fromToken}
+                          {transaction.fromToken?.symbol}
                         </Text>
                         <ArrowRightIcon
                           color={COLORS.black}
@@ -124,14 +125,14 @@ const Transactions = () => {
                           }}
                         />
                         <Text style={styles.transactionText}>
-                          {transaction.toToken}
+                          {transaction.toToken?.symbol}
                         </Text>
                       </>
                     ) : transaction.type === "send" ||
                       transaction.type === "receive" ? (
                       <Text style={styles.transactionText}>
                         {`${capitalizeFirstLetter(transaction.type)} ${
-                          transaction.token
+                          transaction.token?.symbol
                         }`}
                       </Text>
                     ) : (
@@ -159,7 +160,7 @@ const Transactions = () => {
                       ...styles.transactionAmountContainer,
                       backgroundColor:
                         transaction.type === "receive" ||
-                        transaction.toToken === "AURORA"
+                        transaction.toToken?.symbol === "AURORA"
                           ? COLORS.green.light
                           : COLORS.gray.mid,
                     }}
@@ -169,26 +170,26 @@ const Transactions = () => {
                         <>
                           -
                           <TokenAmount
-                            amount={transaction.amount}
-                            decimals={transaction.decimals}
+                            amount={transaction.amount!}
+                            decimals={transaction.token?.decimals}
                           ></TokenAmount>{" "}
-                          {transaction.token}
+                          {transaction.token?.symbol}
                         </>
                       ) : transaction.type === "receive" ? (
                         <>
                           <TokenAmount
-                            amount={transaction.amount}
-                            decimals={transaction.decimals}
+                            amount={transaction.amount!}
+                            decimals={transaction.token?.decimals}
                           ></TokenAmount>{" "}
-                          {transaction.token}
+                          {transaction.token?.symbol}
                         </>
                       ) : transaction.type === "swap" ? (
                         <>
                           <TokenAmount
-                            amount={transaction.amount}
-                            decimals={transaction.decimals}
+                            amount={transaction.toAmount!}
+                            decimals={transaction.toToken?.decimals}
                           ></TokenAmount>{" "}
-                          {transaction.toToken}
+                          {transaction.toToken?.symbol}
                         </>
                       ) : null}
                     </Text>
