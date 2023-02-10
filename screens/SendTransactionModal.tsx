@@ -80,7 +80,7 @@ const SendTransactionModal = ({ route }: Props) => {
           to: tx.to,
           data: tx.data,
           value: BigNumber.from(tx.value ?? 0),
-          // NOTE: gasPrice = 0, only free transactions available (topup with apply/google pay)
+          // NOTE: gasPrice = 0, only free transactions available (topup with apple/google pay)
           gasPrice: BigNumber.from(0),
           nonce,
           type: 0,
