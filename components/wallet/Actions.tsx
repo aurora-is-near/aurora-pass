@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import { getItemAsync, setItemAsync } from "expo-secure-store"
+import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store"
 import { navigate } from "../../utils/RootNavigation"
 import ArrowDownIcon from "../../assets/icons/ArrowDownIcon"
 import ArrowUpIcon from "../../assets/icons/ArrowUpIcon"
@@ -15,7 +15,7 @@ const ONE_DAY = 60 * 60 * 24 * 1000
 const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
   const { totalPortfolioValue } = useBalances()
   const noTokens = totalPortfolioValue === 0
-  const [showBackupPrompt, setShowBackupPrompt] = useState(true)
+  const [showBackupPrompt, setShowBackupPrompt] = useState(false)
 
   const dismissBackupPrompt = async () => {
     await setItemAsync("backupDismissed", Date.now().toString())
