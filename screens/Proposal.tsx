@@ -14,12 +14,12 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
 const Proposal = ({ route }: Props) => {
-  const { wallet } = useWallet()
+  const { walletAddress } = useWallet()
   const { client, updatePairings } = useWalletConnect()
   const { proposal } = route.params
 
   const onApprove = async () => {
-    if (!proposal || !client || !wallet) return
+    if (!proposal || !client || !walletAddress) return
 
     try {
       const {
@@ -31,7 +31,7 @@ const Proposal = ({ route }: Props) => {
       // const isRainbowBridge = proposal.params.proposer.metadata.name === "Rainbow Bridge"
       const namespaces: SessionTypes.Namespaces = {}
       const accounts = Object.keys(EIP155_CHAINS).map(
-        (chain) => `${chain}:${wallet.address}`
+        (chain) => `${chain}:${walletAddress}`
       )
       namespaces.eip155 = {
         accounts,

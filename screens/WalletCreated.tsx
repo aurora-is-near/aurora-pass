@@ -5,11 +5,9 @@ import useWallet from "../hooks/useWallet"
 import Button from "../components/Button"
 
 const WalletCreated = () => {
-  const { wallet } = useWallet()
+  const { walletAddress: address } = useWallet()
 
-  if (!wallet) return null
-
-  const { address } = wallet
+  if (!address) return null
 
   const half1 = address.substring(0, address.length / 2)
   const half2 = address.substring(address.length / 2)

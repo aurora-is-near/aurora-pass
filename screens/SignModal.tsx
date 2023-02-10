@@ -15,10 +15,12 @@ import Button from "../components/Button"
 import Icon from "../components/Icon"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ErrorIcon from "../assets/icons/ErrorIcon"
+import useWallet from "../hooks/useWallet"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
 const SignModal = ({ route }: Props) => {
+  const { walletAddress } = useWallet()
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
 
@@ -56,7 +58,10 @@ const SignModal = ({ route }: Props) => {
   // Handle approve action (logic varies based on request method)
   async function onApprove() {
     if (!requestEvent) return
-    const { response } = await approveEIP155Request(requestEvent)
+    if (!walletAddress) return
+    const { response } = await approveEIP155Request(requestEvent, {
+      walletAddress,
+    })
     await client?.respondSessionRequest({
       topic,
       response,

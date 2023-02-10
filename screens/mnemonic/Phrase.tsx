@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import { navigate } from "../../utils/RootNavigation"
+import { navigate, navigationRef } from "../../utils/RootNavigation"
 import * as Clipboard from "expo-clipboard"
 import Checkbox from "expo-checkbox"
-import useWallet from "../../hooks/useWallet"
+import useWallet, { getMnemonic } from "../../hooks/useWallet"
 import Button from "../../components/Button"
 import InfoIcon from "../../assets/icons/InfoIcon"
 import CopyIcon from "../../assets/icons/CopyIcon"
@@ -26,9 +26,21 @@ const MnemonicPhrase = ({
 )
 
 const Phrase = () => {
-  const { wallet } = useWallet()
   const [checked, setChecked] = useState(false)
   const [didCopy, setDidCopy] = useState(false)
+  const [mnemonic, setMnemonic] = useState<string[]>([])
+
+  useEffect(() => {
+    ;(async () => {
+      try {
+        const mnemonic = await getMnemonic({})
+        setMnemonic(mnemonic.split(" "))
+      } catch (error) {
+        console.error(error)
+        navigationRef.goBack()
+      }
+    })()
+  }, [])
 
   useEffect(() => {
     if (didCopy) {
@@ -39,12 +51,8 @@ const Phrase = () => {
 
   const toggleCheckbox = () => setChecked((prev) => !prev)
 
-  if (!wallet) return null
-
-  const mnemonic = wallet.mnemonic.split(" ")
-
   const copyMnemonic = async () => {
-    await Clipboard.setStringAsync(wallet.mnemonic)
+    await Clipboard.setStringAsync(mnemonic.join(" "))
     setDidCopy(true)
   }
 
@@ -143,7 +151,7 @@ const Phrase = () => {
           </Pressable>
         </View>
         <Button
-          disabled={!checked}
+          disabled={!checked || !mnemonic.length}
           style={{
             marginTop: SIZES.spacing.lg,
           }}

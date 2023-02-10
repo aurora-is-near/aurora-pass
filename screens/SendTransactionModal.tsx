@@ -31,10 +31,12 @@ import OpenLinkIcon from "../assets/icons/OpenLinkIcon"
 import CheckIcon from "../assets/icons/CheckIcon"
 import { getBorealisProvider } from "../utils/provider"
 import { WalletTransaction } from "../types/custom"
+import useWallet from "../hooks/useWallet"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
 const SendTransactionModal = ({ route }: Props) => {
+  const { walletAddress } = useWallet()
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [error, setError] = useState(false)
@@ -103,14 +105,19 @@ const SendTransactionModal = ({ route }: Props) => {
 
   // Handle approve action (logic varies based on request method)
   const onApprove = useCallback(async () => {
+    if (!walletAddress) return
     if (!requestEvent || !transaction) return
     let response, result, error: any
     try {
       ;({ response, result, error } = await approveEIP155Request(requestEvent, {
         tx: transaction,
+        walletAddress,
       }))
     } catch (error: any) {
       console.error(error)
+      if (error.message?.includes("Authentication needed")) {
+        throw error
+      }
       if (error.body?.includes("ERR_INCORRECT_NONCE")) {
         // NOTE: Decrement nonce in case it was wrongly bumped,
         // the queried nonce will be used next time.

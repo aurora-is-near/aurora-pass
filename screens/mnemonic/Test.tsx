@@ -1,14 +1,26 @@
 import { useEffect, useMemo, useState } from "react"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { setItemAsync } from "expo-secure-store"
-import { navigate } from "../../utils/RootNavigation"
+import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import useWallet from "../../hooks/useWallet"
+import { getMnemonic } from "../../hooks/useWallet"
 
 const Test = () => {
-  const { wallet } = useWallet()
   const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
   const [selectedWords, setSelectedWords] = useState<string[]>([])
+  const [mnemonic, setMnemonic] = useState<string[]>([])
+
+  useEffect(() => {
+    ;(async () => {
+      try {
+        const mnemonic = await getMnemonic({ skipAuth: true })
+        setMnemonic(mnemonic.split(" "))
+      } catch (error) {
+        console.error(error)
+        navigationRef.goBack()
+      }
+    })()
+  }, [])
 
   const regenerateTest = () => {
     setSelectedWords([])
@@ -30,11 +42,9 @@ const Test = () => {
     })()
   }, [selectedWords])
 
-  if (!wallet) return null
-
   const shuffledMnemonic = useMemo(
-    () => wallet.mnemonic.split(" ").sort(() => Math.random() - 0.5),
-    [wallet]
+    () => [...mnemonic].sort(() => Math.random() - 0.5),
+    [mnemonic]
   )
 
   const handleWordSelect = (word: string) => {
@@ -42,7 +52,7 @@ const Test = () => {
 
     const correctWordIndex = mnemonicIndexes[selectedWords.length]
 
-    if (wallet.mnemonic.split(" ")[correctWordIndex] === word) {
+    if (mnemonic[correctWordIndex] === word) {
       setSelectedWords((prev) => [...prev, word])
     } else {
       regenerateTest()

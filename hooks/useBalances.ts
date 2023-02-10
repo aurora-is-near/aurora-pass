@@ -61,8 +61,7 @@ export const getTokenBalances = async (
 }
 
 const useBalances = () => {
-  const { wallet } = useWallet()
-  const address = wallet?.address
+  const { walletAddress: address } = useWallet()
   const [balances, setBalances] = useState<Token[]>([])
   const [tokenList, setTokenList] = useState<TokenInfo[]>([])
   const tokenPrices = useTokenPrices()
