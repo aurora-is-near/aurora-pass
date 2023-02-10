@@ -58,7 +58,7 @@ const Transactions = () => {
 
           return (
             <Pressable
-              key={transaction.hash}
+              key={index}
               onPress={() => console.log("go to transaction")}
               style={{
                 ...styles.transactionRow,
