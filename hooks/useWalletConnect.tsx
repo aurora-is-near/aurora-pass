@@ -9,11 +9,14 @@ import { getSdkError } from "@walletconnect/utils"
 import { SessionTypes, SignClientTypes } from "@walletconnect/types"
 import { Core } from "@walletconnect/core"
 import Client from "@walletconnect/web3wallet"
-import { navigate } from "../utils/RootNavigation"
-import { WALLETCONNECT_PROJECT_ID } from "@env"
-import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
+import { utils } from "ethers"
 import * as Notifications from "expo-notifications"
+import { WALLETCONNECT_PROJECT_ID } from "@env"
+import { navigate } from "../utils/RootNavigation"
+import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
+import useWallet from "./useWallet"
 import {
+  unsupportedAccounts,
   unsupportedChains,
   unsupportedMethods,
 } from "../utils/EIP155RequestHelperUtil"
@@ -58,6 +61,7 @@ export const UseWalletConnectProvider = ({
 }: {
   children: ReactNode
 }) => {
+  const { walletAddress } = useWallet()
   const [client, setClient] = useState<ClientState>()
   const [pairings, setPairings] = useState<SessionTypes.Struct[]>([])
 
@@ -139,21 +143,54 @@ export const UseWalletConnectProvider = ({
       return
     }
     switch (request.method) {
-      case EIP155_SIGNING_METHODS.ETH_SIGN:
-      case EIP155_SIGNING_METHODS.PERSONAL_SIGN:
-      case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA:
-      case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V3:
-      case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V4:
+      case EIP155_SIGNING_METHODS.PERSONAL_SIGN: {
+        const requestWallet = request.params[1]
+        if (utils.getAddress(requestWallet) !== walletAddress) {
+          const response = unsupportedAccounts(requestEvent)
+          await client?.respondSessionRequest({
+            topic,
+            response,
+          })
+          return
+        }
         await sendNotification()
         return navigate("SignModal", { requestEvent, requestSession })
+      }
+
+      case EIP155_SIGNING_METHODS.ETH_SIGN:
+      case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA:
+      case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V3:
+      case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V4: {
+        const requestWallet = request.params[0]
+        if (utils.getAddress(requestWallet) !== walletAddress) {
+          const response = unsupportedAccounts(requestEvent)
+          await client?.respondSessionRequest({
+            topic,
+            response,
+          })
+          return
+        }
+        await sendNotification()
+        return navigate("SignModal", { requestEvent, requestSession })
+      }
 
       case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION:
-      case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION:
+      case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION: {
+        const requestWallet = request.params[0].from
+        if (utils.getAddress(requestWallet) !== walletAddress) {
+          const response = unsupportedAccounts(requestEvent)
+          await client?.respondSessionRequest({
+            topic,
+            response,
+          })
+          return
+        }
         await sendNotification()
         return navigate("SendTransactionModal", {
           requestEvent,
           requestSession,
         })
+      }
     }
     const response = unsupportedMethods(requestEvent)
     await client?.respondSessionRequest({
@@ -166,6 +203,9 @@ export const UseWalletConnectProvider = ({
     if (!client) return
     client.on("session_proposal", onSessionProposal)
     client.on("session_request", onSessionRequest)
+    // TODO Listen to session_delete after upgrading web3Wallet fix (currently v1.1.1)
+    // https://github.com/WalletConnect/walletconnect-monorepo/blob/v2.0/packages/web3wallet/package.json
+    // client.on("session_delete", console.log(1111, "hello"))
   }, [client])
 
   return (

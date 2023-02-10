@@ -166,3 +166,11 @@ export function unsupportedMethods(
 
   return formatJsonRpcError(id, getSdkError("UNSUPPORTED_METHODS").message)
 }
+
+export function unsupportedAccounts(
+  request: SignClientTypes.EventArguments["session_request"]
+) {
+  const { id } = request
+
+  return formatJsonRpcError(id, getSdkError("UNSUPPORTED_ACCOUNTS").message)
+}
