@@ -148,8 +148,8 @@ const Screens = () => {
         <RootStack.Screen name="Notifications" component={Notifications} />
         <RootStack.Screen name="SignModal" component={SignModal} />
         <RootStack.Screen name="ImportWallet" component={ImportWallet} />
-        <RootStack.Screen name="Settings" component={Settings} />
       </RootStack.Group>
+      <RootStack.Screen name="Settings" component={Settings} />
       <RootStack.Screen
         name="SendTransactionModal"
         component={SendTransactionModal}

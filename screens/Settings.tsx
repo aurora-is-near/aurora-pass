@@ -130,7 +130,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: COLORS.gray.light,
     paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: 80,
+    paddingTop: 40,
+    paddingBottom: 60,
   },
   iconContainer: {
     height: 80,
