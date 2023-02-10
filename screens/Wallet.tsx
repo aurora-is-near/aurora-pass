@@ -22,7 +22,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
 
 const Wallet = ({ route }: Props) => {
   const [loading, setLoading] = useState(false)
-  const { wallet, createWallet } = useWallet()
+  const { walletAddress, createWallet } = useWallet()
 
   const handleCreateWallet = async () => {
     try {
@@ -51,7 +51,7 @@ const Wallet = ({ route }: Props) => {
     })()
   }, [])
 
-  if (!wallet) {
+  if (!walletAddress) {
     return (
       <SafeAreaView style={styles.container}>
         <View />

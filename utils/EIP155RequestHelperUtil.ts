@@ -24,16 +24,7 @@ import {
 } from "./borealisAuthTokens"
 import { getBorealisProvider } from "./provider"
 import { WalletTransaction } from "../types/custom"
-
-const getWallet = async () => {
-  const walletData = await getItemAsync("wallet")
-
-  if (!walletData) return undefined
-
-  const { privateKey } = JSON.parse(walletData)
-
-  return new Wallet(privateKey)
-}
+import { getSignerWallet } from "../hooks/useWallet"
 
 type RequestResult = {
   response: JsonRpcResult<string>
@@ -51,12 +42,14 @@ type RequestResult = {
  */
 export async function approveEIP155Request(
   requestEvent: SignClientTypes.EventArguments["session_request"],
-  options?: { tx?: WalletTransaction }
+  options?: { tx?: WalletTransaction; walletAddress: string }
 ): Promise<RequestResult> {
   const { params, id, topic } = requestEvent
   const { chainId, request } = params
 
-  const wallet = await getWallet()
+  if (!options?.walletAddress)
+    throw new Error("Wallet must provide walletAddress.")
+  const wallet = await getSignerWallet(options.walletAddress)
 
   if (!wallet) throw new Error("No wallet found")
   if (!isAllowedChain(params.chainId))

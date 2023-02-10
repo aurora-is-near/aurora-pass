@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { Text, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
-import * as LocalAuthentication from "expo-local-authentication"
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -42,8 +41,13 @@ const SwipeConfirm = ({
   useEffect(() => {
     if (!prevSwiped && swiped) {
       ;(async () => {
-        const { success } = await LocalAuthentication.authenticateAsync()
-        if (success) onComplete()
+        try {
+          await onComplete()
+        } catch (error: any) {
+          if (error.message?.includes("Authentication needed")) {
+            // TODO reset the swipe when user didn't authenticate.
+          }
+        }
       })()
     }
   }, [swiped])
