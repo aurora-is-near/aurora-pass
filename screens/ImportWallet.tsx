@@ -1,9 +1,17 @@
 import { useState } from "react"
-import { Alert, StyleSheet, Text, TextInput, View } from "react-native"
+import {
+  Alert,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableWithoutFeedback,
+  View,
+} from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
 import { navigate } from "../utils/RootNavigation"
+import { Keyboard } from "react-native"
 
 const ImportWallet = () => {
   const { importWallet } = useWallet()
@@ -29,24 +37,27 @@ const ImportWallet = () => {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.contentContainer}>
-        <Text style={styles.heading}>Import wallet</Text>
-        <Text style={styles.paragraph}>Enter wallet recovery phrase</Text>
-        <View style={styles.inputContainer}>
-          <TextInput
-            onChangeText={setMnemonic}
-            value={mnemonic}
-            style={styles.input}
-            multiline={true}
-            textAlignVertical="top"
-          />
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <View style={styles.container}>
+        <View style={styles.contentContainer}>
+          <Text style={styles.heading}>Import wallet</Text>
+          <Text style={styles.paragraph}>Enter wallet recovery phrase</Text>
+          <View style={styles.inputContainer}>
+            <TextInput
+              onChangeText={setMnemonic}
+              value={mnemonic}
+              style={styles.input}
+              multiline={true}
+              textAlignVertical="top"
+              keyboardType="default"
+            />
+          </View>
         </View>
+        <Button onPress={submit} loading={loading}>
+          Import
+        </Button>
       </View>
-      <Button onPress={submit} loading={loading}>
-        Import
-      </Button>
-    </View>
+    </TouchableWithoutFeedback>
   )
 }
 
