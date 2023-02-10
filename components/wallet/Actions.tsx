@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store"
+import { getItemAsync, setItemAsync } from "expo-secure-store"
 import { navigate } from "../../utils/RootNavigation"
 import ArrowDownIcon from "../../assets/icons/ArrowDownIcon"
 import ArrowUpIcon from "../../assets/icons/ArrowUpIcon"
