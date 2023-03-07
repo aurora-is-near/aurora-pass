@@ -3,7 +3,7 @@ import { EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
 import { utils } from "ethers"
 
 /**
- * Queries a contract abi from aurora explorer
+ * Queries a contract abi from aurora explorer and parse tx.data.
  * @param tx.to Contract address
  * @param tx.data Transaction data
  * @param tx.value Transaction value
