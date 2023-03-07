@@ -72,7 +72,7 @@ const SendTransactionModal = ({ route }: Props) => {
           chainId as TEIP155Chain,
           topic
         )
-        if (tx.data) {
+        if (tx.data && tx.to) {
           try {
             setParsedData(await parseTxData(tx, chainId as TEIP155Chain))
           } catch (error) {
