@@ -18,6 +18,7 @@ export const EIP155_MAINNET_CHAINS = {
     logo: "/chain-logos/eip155-1.png", // TODO
     rgb: "99, 125, 234",
     rpc: "https://cloudflare-eth.com/",
+    explorer: "https://etherscan.io"
   },
   "eip155:1313161554": {
     chainId: 1313161554,
@@ -25,6 +26,7 @@ export const EIP155_MAINNET_CHAINS = {
     logo: "/chain-logos/eip155-1.png", // TODO
     rgb: "99, 125, 234",
     rpc: `https://mainnet.aurora.dev`,
+    explorer: "https://explorer.aurora.dev"
   },
 }
 
@@ -35,6 +37,7 @@ export const EIP155_TEST_CHAINS = {
     logo: "/chain-logos/eip155-1.png", // TODO
     rgb: "99, 125, 234",
     rpc: "https://goerli.infura.io/v3/9aa3d95b3bc440fa88ea12eaa4456161",
+    explorer: "https://goerli.etherscan.io"
   },
   "eip155:1313161555": {
     chainId: 1313161555,
@@ -42,6 +45,7 @@ export const EIP155_TEST_CHAINS = {
     logo: "/chain-logos/eip155-1.png", // TODO
     rgb: "99, 125, 234",
     rpc: `https://testnet.aurora.dev`,
+    explorer: "https://explorer.testnet.aurora.dev"
   },
 }
 

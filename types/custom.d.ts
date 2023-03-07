@@ -1,3 +1,5 @@
+import { TransactionDescription } from "ethers/lib/utils"
+
 export type UserStatus =
   | "loading"
   | "noWallet"
@@ -48,6 +50,7 @@ export type SavedTransaction = {
   status: string
   date: string
   tx: WalletTransaction
+  parsedData?: TransactionDescription
   // Swap
   fromToken?: TokenInfo
   fromAmount?: string

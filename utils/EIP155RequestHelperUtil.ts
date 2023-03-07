@@ -26,7 +26,7 @@ import { getBorealisProvider } from "./provider"
 import { WalletTransaction } from "../types/custom"
 import { getSignerWallet } from "../hooks/useWallet"
 
-type RequestResult = {
+export type RequestResult = {
   response: JsonRpcResult<string>
   result: { signature: string; tx?: WalletTransaction }
   error?: any
