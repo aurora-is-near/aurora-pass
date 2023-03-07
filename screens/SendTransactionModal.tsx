@@ -3,8 +3,9 @@ import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { RootStackParamList } from "../components/Screens"
+import * as Linking from "expo-linking"
 import { LinearGradient } from "expo-linear-gradient"
+import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
 import {
@@ -14,6 +15,7 @@ import {
   saveTransaction,
 } from "../utils/helpers"
 import {
+  RequestResult,
   approveEIP155Request,
   rejectEIP155Request,
 } from "../utils/EIP155RequestHelperUtil"
@@ -118,12 +120,12 @@ const SendTransactionModal = ({ route }: Props) => {
   const onApprove = useCallback(async () => {
     if (!walletAddress) return
     if (!requestEvent || !transaction) return
-    let response, result, error: any
+    let requestResult: RequestResult | undefined = undefined
     try {
-      ;({ response, result, error } = await approveEIP155Request(requestEvent, {
+      requestResult = await approveEIP155Request(requestEvent, {
         tx: transaction,
         walletAddress,
-      }))
+      })
     } catch (error: any) {
       console.error(error)
       if (error.message?.includes("Authentication needed")) {
@@ -152,6 +154,7 @@ const SendTransactionModal = ({ route }: Props) => {
       })
       return
     }
+    const { response, result, error } = requestResult
     let status = "succeded"
     if (error) {
       setError(true)
@@ -164,6 +167,7 @@ const SendTransactionModal = ({ route }: Props) => {
       chainId as TEIP155Chain,
       transaction.nonce + 1
     )
+    setTransaction(() => result.tx)
     await saveTransaction({
       hash: result.tx!.hash!,
       type: "dapp",
@@ -175,11 +179,11 @@ const SendTransactionModal = ({ route }: Props) => {
       dappUrl: requestSession.peer.metadata.url,
       dappIcon: requestSession.peer.metadata.icons[0],
     })
+    setCompleted(true)
     await client?.respondSessionRequest({
       topic,
       response,
     })
-    setCompleted(true)
   }, [requestEvent, requestSession, topic, transaction, chainId])
 
   // Handle reject action
@@ -237,6 +241,24 @@ const SendTransactionModal = ({ route }: Props) => {
             Finish
           </Text>
         </Pressable>
+        {completed && transaction?.hash && (
+          <Pressable
+            onPress={() =>
+              Linking.openURL(
+                `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
+                  transaction?.hash
+                }`
+              )
+            }
+            style={styles.explorerLink}
+          >
+            <Text style={styles.explorerLinkText}>View on explorer</Text>
+            <OpenLinkIcon
+              color={COLORS.white}
+              style={styles.explorerLinkIcon}
+            />
+          </Pressable>
+        )}
       </View>
     )
   }
@@ -315,13 +337,24 @@ const SendTransactionModal = ({ route }: Props) => {
             <Pressable onPress={() => navigate("Wallet")} style={styles.button}>
               <Text style={styles.buttonText}>Done</Text>
             </Pressable>
-            <Pressable style={styles.explorerLink}>
-              <Text style={styles.explorerLinkText}>View on explorer</Text>
-              <OpenLinkIcon
-                color={COLORS.white}
-                style={styles.explorerLinkIcon}
-              />
-            </Pressable>
+            {transaction?.hash && (
+              <Pressable
+                onPress={() =>
+                  Linking.openURL(
+                    `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
+                      transaction.hash
+                    }`
+                  )
+                }
+                style={styles.explorerLink}
+              >
+                <Text style={styles.explorerLinkText}>View on explorer</Text>
+                <OpenLinkIcon
+                  color={COLORS.white}
+                  style={styles.explorerLinkIcon}
+                />
+              </Pressable>
+            )}
           </View>
         </View>
       </View>
