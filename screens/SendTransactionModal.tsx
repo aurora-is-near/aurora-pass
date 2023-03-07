@@ -72,18 +72,19 @@ const SendTransactionModal = ({ route }: Props) => {
           chainId as TEIP155Chain,
           topic
         )
-        if (tx.data && tx.to) {
-          try {
-            setParsedData(await parseTxData(tx, chainId as TEIP155Chain))
-          } catch (error) {
-            console.log("Parsed tx data not available:", error)
-          }
-        }
-        const queriedNonce = await provider.getTransactionCount(tx.from)
-        const localNonce = await getLatestNonce(
-          tx.from,
-          chainId as TEIP155Chain
-        )
+        const [queriedNonce, localNonce, _] = await Promise.all([
+          provider.getTransactionCount(tx.from),
+          getLatestNonce(tx.from, chainId as TEIP155Chain),
+          (async () => {
+            if (tx.data && tx.to) {
+              try {
+                setParsedData(await parseTxData(tx, chainId as TEIP155Chain))
+              } catch (error) {
+                console.log("Parsed tx data not available:", error)
+              }
+            }
+          })(),
+        ])
         const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
         let transaction = {
           from: tx.from,
