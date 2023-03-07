@@ -137,7 +137,8 @@ const Transactions = () => {
                       </Text>
                     ) : (
                       <Text style={styles.transactionText}>
-                        {transaction.dappName}: function call
+                        {transaction.dappName}:{" "}
+                        {transaction.parsedData?.name ?? "function call"}
                       </Text>
                     )}
                   </View>

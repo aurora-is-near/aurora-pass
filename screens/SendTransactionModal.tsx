@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { BigNumber, ethers, providers } from "ethers"
+import { BigNumber, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { RootStackParamList } from "../components/Screens"
 import { LinearGradient } from "expo-linear-gradient"
@@ -32,6 +32,8 @@ import CheckIcon from "../assets/icons/CheckIcon"
 import { getBorealisProvider } from "../utils/provider"
 import { WalletTransaction } from "../types/custom"
 import useWallet from "../hooks/useWallet"
+import { TransactionDescription } from "ethers/lib/utils"
+import parseTxData from "../utils/parseTxData"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -44,6 +46,7 @@ const SendTransactionModal = ({ route }: Props) => {
   const [errorDetails, setErrorDetails] = useState("")
   const [topupFreeTx, setTopUpFreeTx] = useState(false)
   const [transaction, setTransaction] = useState<WalletTransaction>()
+  const [parsedData, setParsedData] = useState<TransactionDescription>()
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
 
@@ -69,6 +72,13 @@ const SendTransactionModal = ({ route }: Props) => {
           chainId as TEIP155Chain,
           topic
         )
+        if (tx.data) {
+          try {
+            setParsedData(await parseTxData(tx, chainId as TEIP155Chain))
+          } catch (error) {
+            console.log("Parsed tx data not available:", error)
+          }
+        }
         const queriedNonce = await provider.getTransactionCount(tx.from)
         const localNonce = await getLatestNonce(
           tx.from,
@@ -159,6 +169,7 @@ const SendTransactionModal = ({ route }: Props) => {
       status,
       date: new Date().toISOString(),
       tx: result.tx!,
+      parsedData,
       dappName: requestSession.peer.metadata.name,
       dappUrl: requestSession.peer.metadata.url,
       dappIcon: requestSession.peer.metadata.icons[0],
@@ -318,11 +329,11 @@ const SendTransactionModal = ({ route }: Props) => {
 
   if (!transaction) return <></>
 
-  const amount = ethers.utils.formatUnits(transaction.value, 18)
-  const gasPrice = ethers.utils.formatUnits(transaction.gasPrice, 9)
-  const gasLimit = ethers.utils.formatUnits(transaction.gasLimit, 0)
+  const amount = utils.formatUnits(transaction.value, 18)
+  const gasPrice = utils.formatUnits(transaction.gasPrice, 9)
+  const gasLimit = utils.formatUnits(transaction.gasLimit, 0)
   const gasFee = transaction.gasPrice.mul(transaction.gasLimit)
-  const totalFee = ethers.utils.formatUnits(gasFee, 18)
+  const totalFee = utils.formatUnits(gasFee, 18)
 
   return (
     <SafeAreaView
@@ -351,10 +362,19 @@ const SendTransactionModal = ({ route }: Props) => {
           />
           <Text style={styles.heading}>Review transaction</Text>
           <View style={styles.detailsContainer}>
-            <TransactionInfo title="Value (ETH)">{amount}</TransactionInfo>
+            {!transaction.value.isZero() && (
+              <TransactionInfo title="Value (ETH)">{amount}</TransactionInfo>
+            )}
             <TransactionInfo title="Recipient">
-              {midTruncate(transaction.to, 13)}
+              {transaction.to
+                ? midTruncate(transaction.to, 13)
+                : "Deploy contract"}
             </TransactionInfo>
+            {parsedData && (
+              <TransactionInfo title="Function">
+                {parsedData.name}
+              </TransactionInfo>
+            )}
 
             {!showDetails ? (
               <Pressable
@@ -382,6 +402,13 @@ const SendTransactionModal = ({ route }: Props) => {
                 <TransactionInfo title="Data">
                   {transaction.data}
                 </TransactionInfo>
+                {parsedData && (
+                  <TransactionInfo title="Parsed Data">
+                    {`${parsedData.signature} ${JSON.stringify(
+                      parsedData.args.map((arg) => arg.toString())
+                    )}`}
+                  </TransactionInfo>
+                )}
                 <TransactionInfo title="Chain">
                   {EIP155_CHAINS[chainId as TEIP155Chain]?.name}
                 </TransactionInfo>
