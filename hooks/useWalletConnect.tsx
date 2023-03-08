@@ -203,7 +203,9 @@ export const UseWalletConnectProvider = ({
     if (!client) return
     client.on("session_proposal", onSessionProposal)
     client.on("session_request", onSessionRequest)
-    client.on("session_delete", (e) => deletePairing(e.topic))
+    client.on("session_delete", (e) => {
+      setPairings((pairings) => pairings.filter((p) => p.topic !== e.topic))
+    })
   }, [client])
 
   return (
