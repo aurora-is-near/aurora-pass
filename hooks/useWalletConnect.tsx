@@ -203,9 +203,7 @@ export const UseWalletConnectProvider = ({
     if (!client) return
     client.on("session_proposal", onSessionProposal)
     client.on("session_request", onSessionRequest)
-    // TODO Listen to session_delete after upgrading web3Wallet fix (currently v1.1.1)
-    // https://github.com/WalletConnect/walletconnect-monorepo/blob/v2.0/packages/web3wallet/package.json
-    // client.on("session_delete", console.log(1111, "hello"))
+    client.on("session_delete", (e) => deletePairing(e.topic))
   }, [client])
 
   return (
