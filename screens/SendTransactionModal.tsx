@@ -36,6 +36,8 @@ import { WalletTransaction } from "../types/custom"
 import useWallet from "../hooks/useWallet"
 import { TransactionDescription } from "ethers/lib/utils"
 import parseTxData from "../utils/parseTxData"
+import { AURORA_PLUS_API_KEY } from "@env"
+import { saveBorealisAuthToken } from "../utils/borealisAuthTokens"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -69,21 +71,40 @@ const SendTransactionModal = ({ route }: Props) => {
     ;(async () => {
       console.log(requestSession, requestEvent)
       try {
+        // NOTE: use api key for testing until account based free tx available in infra.
+        if (!AURORA_PLUS_API_KEY)
+          throw new Error("Set AURORA_PLUS_API_KEY in .env")
+        await saveBorealisAuthToken(topic, AURORA_PLUS_API_KEY) // TODO delete
+
         const tx = request.params[0]
         const provider = await getBorealisProvider(
           chainId as TEIP155Chain,
           topic
         )
-        const [queriedNonce, localNonce, _] = await Promise.all([
+        const [queriedNonce, localNonce, gasPrice, _] = await Promise.all([
           provider.getTransactionCount(tx.from),
           getLatestNonce(tx.from, chainId as TEIP155Chain),
           (async () => {
-            if (tx.data && tx.to) {
-              try {
-                setParsedData(await parseTxData(tx, chainId as TEIP155Chain))
-              } catch (error) {
-                console.log("Parsed tx data not available:", error)
+            try {
+              if (chainId === "eip155:1313161556") {
+                // NOTE: innovation silo doesn't have free transactions so query gasPrice.
+                const gasPrice = await provider.getGasPrice()
+                return gasPrice
+              } else {
+                // NOTE: only free transactions available on Aurora (topup with apple/google pay)
+                return BigNumber.from(0)
               }
+            } catch (error) {
+              console.log("Failed to query gasPrice", error)
+            }
+          })(),
+          (async () => {
+            try {
+              if (tx.data && tx.to) {
+                setParsedData(await parseTxData(tx, chainId as TEIP155Chain))
+              }
+            } catch (error) {
+              console.log("Parsed tx data not available:", error)
             }
           })(),
         ])
@@ -93,8 +114,7 @@ const SendTransactionModal = ({ route }: Props) => {
           to: tx.to,
           data: tx.data,
           value: BigNumber.from(tx.value ?? 0),
-          // NOTE: gasPrice = 0, only free transactions available (topup with apple/google pay)
-          gasPrice: BigNumber.from(0),
+          gasPrice,
           nonce,
           type: 0,
           chainId: EIP155_CHAINS[chainId as TEIP155Chain].chainId,
@@ -397,7 +417,13 @@ const SendTransactionModal = ({ route }: Props) => {
           <Text style={styles.heading}>Review transaction</Text>
           <View style={styles.detailsContainer}>
             {!transaction.value.isZero() && (
-              <TransactionInfo title="Value (ETH)">{amount}</TransactionInfo>
+              <TransactionInfo
+                title={`Value (${
+                  EIP155_CHAINS[chainId as TEIP155Chain].nativeCurrency.symbol
+                })`}
+              >
+                {amount}
+              </TransactionInfo>
             )}
             <TransactionInfo title="Recipient">
               {transaction.to
