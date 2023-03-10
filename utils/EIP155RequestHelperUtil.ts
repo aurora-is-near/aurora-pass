@@ -104,6 +104,7 @@ export async function approveEIP155Request(
         if (
           !error?.body ||
           [
+            "ERR_NOT_ALLOWED",
             "Gas price too low",
             "intrinsic gas too low",
             "Internal Error",
