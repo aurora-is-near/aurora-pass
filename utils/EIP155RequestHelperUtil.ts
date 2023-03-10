@@ -1,4 +1,3 @@
-import { AURORA_PLUS_API_KEY } from "@env"
 import {
   JsonRpcResult,
   formatJsonRpcError,
@@ -87,11 +86,6 @@ export async function approveEIP155Request(
       if (!options?.tx) throw new Error("Wallet must parse tx request.")
       if (!AURORA_CHAINS.includes(chainId))
         throw new Error("Only Aurora networks are compatible with Aurora Pass.")
-
-      // NOTE: use api key for testing until account based free tx available in infra.
-      if (!AURORA_PLUS_API_KEY)
-        throw new Error("Set AURORA_PLUS_API_KEY in .env")
-      await saveBorealisAuthToken(topic, AURORA_PLUS_API_KEY) // TODO delete
 
       // NOTE: If available, use the auth token of the connected dApp sponsoring tx fees.
       const provider = await getBorealisProvider(chainId as TEIP155Chain, topic)
