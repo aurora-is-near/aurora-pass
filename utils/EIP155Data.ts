@@ -7,6 +7,10 @@
  * Types
  */
 export type TEIP155Chain = keyof typeof EIP155_CHAINS
+export type AuroraChain =
+  | "eip155:1313161554"
+  | "eip155:1313161555"
+  | "eip155:1313161556"
 
 /**
  * Chains
@@ -23,6 +27,7 @@ export const EIP155_MAINNET_CHAINS = {
       decimals: 18,
       name: "Ethereum",
       symbol: "ETH",
+      logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
   },
   "eip155:1313161554": {
@@ -36,6 +41,7 @@ export const EIP155_MAINNET_CHAINS = {
       decimals: 18,
       name: "Ethereum",
       symbol: "ETH",
+      logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
   },
   "eip155:1313161556": {
@@ -49,6 +55,7 @@ export const EIP155_MAINNET_CHAINS = {
       decimals: 18,
       name: "InnoToken",
       symbol: "INNO",
+      logoURI: "https://auroracloud.dev/static/tokens/INNO.svg",
     },
   },
 }
@@ -64,7 +71,8 @@ export const EIP155_TEST_CHAINS = {
     nativeCurrency: {
       decimals: 18,
       name: "Goerli ETH",
-      symbol: "ETH",
+      symbol: "GoerliETH",
+      logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
   },
   "eip155:1313161555": {
@@ -77,14 +85,15 @@ export const EIP155_TEST_CHAINS = {
     nativeCurrency: {
       decimals: 18,
       name: "Goerli ETH",
-      symbol: "ETH",
+      symbol: "goerliETH",
+      logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
   },
 }
 
 export const EIP155_CHAINS = { ...EIP155_MAINNET_CHAINS, ...EIP155_TEST_CHAINS }
 
-export const AURORA_CHAINS = [
+export const AURORA_CHAINS: AuroraChain[] = [
   "eip155:1313161554",
   "eip155:1313161555",
   "eip155:1313161556",

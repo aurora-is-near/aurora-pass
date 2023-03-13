@@ -84,7 +84,7 @@ export async function approveEIP155Request(
 
     case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION: {
       if (!options?.tx) throw new Error("Wallet must parse tx request.")
-      if (!AURORA_CHAINS.includes(chainId))
+      if (!AURORA_CHAINS.includes(chainId as any))
         throw new Error("Only Aurora networks are compatible with Aurora Pass.")
 
       // NOTE: If available, use the auth token of the connected dApp sponsoring tx fees.
