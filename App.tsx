@@ -8,6 +8,7 @@ import Screens from "./components/Screens"
 import { UseAuthProvider } from "./hooks/useAuth"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { UseWalletProvider } from "./hooks/useWallet"
+import { UseBalancesProvider } from "./hooks/useBalances"
 import * as Notifications from "expo-notifications"
 import {
   QueryClient,
@@ -57,9 +58,11 @@ const App = () => {
         <NavigationContainer ref={navigationRef}>
           <UseAuthProvider>
             <UseWalletProvider>
-              <UseWalletConnectProvider>
-                <Screens />
-              </UseWalletConnectProvider>
+              <UseBalancesProvider>
+                <UseWalletConnectProvider>
+                  <Screens />
+                </UseWalletConnectProvider>
+              </UseBalancesProvider>
             </UseWalletProvider>
           </UseAuthProvider>
         </NavigationContainer>

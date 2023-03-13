@@ -12,7 +12,7 @@ export const getBorealisProvider = async (
   chainId: TEIP155Chain,
   topic: string
 ): Promise<providers.JsonRpcProvider> => {
-  if (!AURORA_CHAINS.includes(chainId)) {
+  if (!AURORA_CHAINS.includes(chainId as any)) {
     return new providers.JsonRpcProvider(
       EIP155_CHAINS[chainId as TEIP155Chain].rpc
     )
