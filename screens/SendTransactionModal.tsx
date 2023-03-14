@@ -54,6 +54,17 @@ const SendTransactionModal = ({ route }: Props) => {
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
 
+  const resetRequest = useCallback(() => {
+    setShowDetails(false)
+    setCompleted(false)
+    setError(false)
+    setErrorMessage("")
+    setErrorDetails("")
+    setTopUpFreeTx(false)
+    setTransaction(undefined)
+    setParsedData(undefined)
+  }, [])
+
   // Ensure request and wallet are defined
   if (!requestEvent || !requestSession) {
     return (
@@ -70,12 +81,15 @@ const SendTransactionModal = ({ route }: Props) => {
   useEffect(() => {
     ;(async () => {
       console.log(requestSession, requestEvent)
-      try {
-        // NOTE: use api key for testing until account based free tx available in infra.
-        if (!AURORA_PLUS_API_KEY)
-          throw new Error("Set AURORA_PLUS_API_KEY in .env")
-        await saveBorealisAuthToken(topic, AURORA_PLUS_API_KEY) // TODO delete
+      // NOTE: use api key for testing until account based free tx available in infra.
+      if (!AURORA_PLUS_API_KEY)
+        throw new Error("Set AURORA_PLUS_API_KEY in .env")
+      await saveBorealisAuthToken(topic, AURORA_PLUS_API_KEY) // TODO delete
 
+      try {
+        // NOTE: Aurora/NEAR wallet doesn't queue transaction requests (instant result without receipt)
+        // So if user starts another request, reset the current request.
+        resetRequest()
         const tx = request.params[0]
         const provider = await getBorealisProvider(
           chainId as TEIP155Chain,
