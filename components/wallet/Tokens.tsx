@@ -105,7 +105,7 @@ const Tokens = () => {
       {visibleTokens.map((token, index) => {
         const isLast = index === visibleTokens.length - 1
 
-        return <TokenRow key={token.name} token={token} last={isLast} />
+        return <TokenRow key={index} token={token} last={isLast} />
       })}
 
       {!showAllTokens && hiddenTokens.length > 0 ? (
