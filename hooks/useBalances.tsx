@@ -79,17 +79,22 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
       try {
         const tokenBalancesArray = await Promise.all(
           Object.values(AURORA_CHAINS).map(async (chain) => {
-            const provider = new providers.JsonRpcBatchProvider(
-              EIP155_CHAINS[chain as TEIP155Chain].rpc
-            )
-            const tokens = await getTokenBalances(
-              address,
-              tokenList[chain as TEIP155Chain] ?? [],
-              provider,
-              EIP155_CHAINS[chain].nativeCurrency,
-              tokenPrices
-            )
-            return tokens
+            try {
+              const provider = new providers.JsonRpcBatchProvider(
+                EIP155_CHAINS[chain as TEIP155Chain].rpc
+              )
+              const tokens = await getTokenBalances(
+                address,
+                tokenList[chain as TEIP155Chain] ?? [],
+                provider,
+                EIP155_CHAINS[chain].nativeCurrency,
+                tokenPrices
+              )
+              return tokens
+            } catch (error) {
+              console.error(`Failed to query chain ${chain} balances`, error)
+              return []
+            }
           })
         )
         const chainTokenBalances: { [key in TEIP155Chain]?: Token[] } = {}

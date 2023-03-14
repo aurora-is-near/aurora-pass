@@ -6,18 +6,14 @@ export const getBalance = async (
   erc20Address: string,
   userAddress: string,
   provider: providers.JsonRpcProvider
-): Promise<BigNumber> => {
-  try {
-    const token = new Contract(
-      erc20Address,
-      ["function balanceOf(address owner) view returns (uint)"],
-      provider
-    )
-    return await token.balanceOf(userAddress)
-  } catch (error) {
-    console.error(error)
-    throw new Error(`Failed to get balance for token ${erc20Address}`)
-  }
+): Promise<BigNumber | null> => {
+  const token = new Contract(
+    erc20Address,
+    ["function balanceOf(address owner) view returns (uint)"],
+    provider
+  )
+  const balance = await token.balanceOf(userAddress)
+  return balance
 }
 
 export const getTokenBalances = async (
