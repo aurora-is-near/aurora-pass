@@ -1,5 +1,4 @@
 import { BigNumber, Contract, providers, utils } from "ethers"
-import coingeckoTokensMap from "../utils/coingeckoTokensMap"
 import { Token, TokenInfo } from "../types/custom"
 
 export const getBalance = async (
@@ -25,8 +24,7 @@ export const getTokenBalances = async (
     name: string
     symbol: string
     logoURI: string
-  },
-  tokenPrices: any
+  }
 ): Promise<Token[]> => {
   if (!utils.isAddress(userAddress)) return []
 
@@ -37,31 +35,21 @@ export const getTokenBalances = async (
     provider.getBalance(userAddress),
   ])
 
-  const ethBalance: Token = {
+  const nativeBalance: Token = {
     address: "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
     symbol: nativeCurrency.symbol,
     name: nativeCurrency.name,
     decimals: nativeCurrency.decimals,
     logoURI: nativeCurrency.logoURI,
     balance: balances[balances.length - 1],
-    price:
-      tokenPrices[
-        coingeckoTokensMap[
-          nativeCurrency.symbol as keyof typeof coingeckoTokensMap
-        ]
-      ]?.usd,
   }
 
   const tokenBalances = erc20Tokens.map((token, i) => ({
     ...token,
-    price:
-      tokenPrices[
-        coingeckoTokensMap[token.symbol as keyof typeof coingeckoTokensMap]
-      ]?.usd,
     balance: balances[i],
   }))
 
-  return [...tokenBalances, ethBalance].filter(
+  return [...tokenBalances, nativeBalance].filter(
     (token) => !token.balance.isZero()
   )
 }
