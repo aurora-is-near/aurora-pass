@@ -74,7 +74,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   }, [])
 
   const fetchTokenBalances = useCallback(() => {
-    if (!address || !tokenList) return
+    if (!address || !tokenList || !tokenPrices) return
     ;(async () => {
       try {
         const tokenBalancesArray = await Promise.all(
@@ -106,7 +106,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
         console.log(error)
       }
     })()
-  }, [address, tokenList])
+  }, [address, tokenList, tokenPrices])
 
   useEffect(() => {
     fetchTokenBalances()
