@@ -74,7 +74,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   }, [])
 
   const fetchTokenBalances = useCallback(() => {
-    if (!address || !tokenList || !tokenPrices) return
+    if (!address || !tokenList) return
     ;(async () => {
       try {
         const tokenBalancesArray = await Promise.all(
@@ -87,8 +87,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
                 address,
                 tokenList[chain as TEIP155Chain] ?? [],
                 provider,
-                EIP155_CHAINS[chain].nativeCurrency,
-                tokenPrices
+                EIP155_CHAINS[chain].nativeCurrency
               )
               return tokens
             } catch (error) {
@@ -106,7 +105,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
         console.log(error)
       }
     })()
-  }, [address, tokenList, tokenPrices])
+  }, [address, tokenList])
 
   useEffect(() => {
     fetchTokenBalances()
@@ -131,9 +130,18 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   }, [balancesByChain, tokenPrices])
 
   const balances = useMemo(() => {
-    // TODO: Improve when tokens are bridged to multiple silos.
-    return Object.values(balancesByChain ?? []).flat()
-  }, [balancesByChain])
+    if (!balancesByChain) return []
+    // TODO: Update after design decision for displaying tokens on multiple silos.
+    const balances = Object.values(balancesByChain).flat()
+    if (!tokenPrices) return balances
+    return balances.map((token) => ({
+      ...token,
+      price:
+        tokenPrices[
+          coingeckoTokensMap[token.symbol as keyof typeof coingeckoTokensMap]
+        ]?.usd,
+    }))
+  }, [balancesByChain, tokenPrices])
 
   return (
     <UseBalancesContext.Provider
