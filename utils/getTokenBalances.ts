@@ -5,7 +5,7 @@ export const getBalance = async (
   erc20Address: string,
   userAddress: string,
   provider: providers.JsonRpcProvider
-): Promise<BigNumber | null> => {
+): Promise<BigNumber> => {
   const token = new Contract(
     erc20Address,
     ["function balanceOf(address owner) view returns (uint)"],
