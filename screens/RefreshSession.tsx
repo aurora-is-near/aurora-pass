@@ -71,8 +71,7 @@ const RefreshSession = () => {
       if (!refreshToken) throw new Error("Failed to get refresh token.")
 
       // Sign in with refresh token
-      const { error } = await signIn(refreshToken)
-      if (error) throw new Error("Sign in failed.")
+      await signIn(refreshToken)
     } catch (error) {
       setLoading(false)
       console.log(error)

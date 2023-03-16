@@ -12,7 +12,7 @@ import { getRefreshTokenFromUrl } from "../utils/helpers"
 
 type UseAuthContextType = {
   user: User | null | false
-  signIn: any
+  signIn: (refreshToken: string) => Promise<void>
   signOut: () => Promise<{ error: ApiError | null }>
 }
 
@@ -30,10 +30,11 @@ export const UseAuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<UseAuthContextType["user"]>(null) // null = loading, false = not logged in
   const url = Linking.useURL()
 
-  const signIn = async (refreshToken: string) =>
+  const signIn = async (refreshToken: string) => {
     await supabase.auth.signIn({
       refreshToken,
     })
+  }
 
   useEffect(() => {
     ;(async () => {
