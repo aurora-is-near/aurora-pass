@@ -40,7 +40,6 @@ const ImportWallet = () => {
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <View style={styles.container}>
         <View style={styles.contentContainer}>
-          <Text style={styles.heading}>Import wallet</Text>
           <Text style={styles.paragraph}>Enter wallet recovery phrase</Text>
           <View style={styles.inputContainer}>
             <TextInput
@@ -74,13 +73,6 @@ const styles = StyleSheet.create({
   contentContainer: {
     width: "100%",
     alignItems: "center",
-  },
-  heading: {
-    ...FONTS["2xl"],
-    marginTop: SIZES.spacing.xl,
-    marginBottom: SIZES.spacing.md,
-    fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
   },
   paragraph: {
     ...FONTS.lg,

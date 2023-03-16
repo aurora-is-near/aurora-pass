@@ -2,6 +2,7 @@ import { Wallet, utils } from "ethers"
 import { AURORA_CHAINS, TEIP155Chain } from "./EIP155Data"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
+import * as Linking from "expo-linking"
 
 /**
  * Converts hex to utf8 string if it is valid bytes
@@ -42,6 +43,15 @@ export function getSignTypedDataParamsData(params: string[]) {
 
 export const capitalizeFirstLetter = (string: string) => {
   return string.charAt(0).toUpperCase() + string.slice(1)
+}
+
+export const getRefreshTokenFromUrl = (url: string) => {
+  const { queryParams } = Linking.parse(url.replace("#", "?"))
+  const refreshToken = queryParams?.refresh_token
+
+  if (!refreshToken || typeof refreshToken !== "string") return ""
+
+  return refreshToken
 }
 
 export const midTruncate = (string = "", maxLength = 16) => {

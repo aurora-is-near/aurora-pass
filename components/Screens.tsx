@@ -19,6 +19,10 @@ import { COLORS } from "../constants/theme"
 import EmailSent from "../screens/EmailSent"
 import ImportWallet from "../screens/ImportWallet"
 import Settings from "../screens/Settings"
+import useWallet from "../hooks/useWallet"
+import Splash from "../screens/Splash"
+import CreateWallet from "../screens/CreateWallet"
+import RefreshSession from "../screens/RefreshSession"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -26,6 +30,7 @@ type SessionRequestParams = {
 }
 
 export type RootStackParamList = {
+  Splash: undefined
   WalletCreated: undefined
   Notifications: undefined
   Login: undefined
@@ -36,8 +41,10 @@ export type RootStackParamList = {
   Connection: undefined
   SignModal: SessionRequestParams
   SendTransactionModal: SessionRequestParams
+  CreateWallet: undefined
   ImportWallet: undefined
   Settings: undefined
+  RefreshSession: undefined
 }
 
 export type MnemonicStackParamList = {
@@ -124,50 +131,80 @@ const ConnectionStackView = () => (
   </ConnectionStack.Navigator>
 )
 
-const Screens = () => {
-  const { user, unlocked } = useAuth()
+const Screens = ({ unlocked }: { unlocked: boolean }) => {
+  const { walletAddress } = useWallet()
+  const { user } = useAuth()
+
+  const loading = user === null && walletAddress === undefined
+  const newUser = user === false && walletAddress === null
+  const expiredSession = user === false && walletAddress
+  const noWallet = user && walletAddress === null
+  const ready = user && walletAddress
 
   return (
     <RootStack.Navigator>
-      {user && unlocked ? (
+      {!unlocked || loading ? (
         <RootStack.Screen
-          name="Wallet"
-          component={Wallet}
-          options={{ headerShown: false }}
+          name="Splash"
+          component={Splash}
+          options={{
+            headerShown: false,
+          }}
         />
-      ) : (
+      ) : newUser ? (
         <RootStack.Group screenOptions={{ headerShown: false }}>
           <RootStack.Screen name="Login" component={Login} />
           <RootStack.Screen name="EmailSent" component={EmailSent} />
         </RootStack.Group>
+      ) : noWallet ? (
+        <RootStack.Group screenOptions={{ headerShown: false }}>
+          <RootStack.Screen name="CreateWallet" component={CreateWallet} />
+          <RootStack.Screen
+            name="ImportWallet"
+            component={ImportWallet}
+            options={{ headerShown: true, title: "Import wallet" }}
+          />
+        </RootStack.Group>
+      ) : expiredSession ? (
+        <RootStack.Screen
+          name="RefreshSession"
+          component={RefreshSession}
+          options={{ headerShown: false }}
+        />
+      ) : ready ? (
+        <>
+          <RootStack.Group screenOptions={{ headerShown: false }}>
+            <RootStack.Screen name="Wallet" component={Wallet} />
+            <RootStack.Screen
+              name="SendTransactionModal"
+              component={SendTransactionModal}
+            />
+          </RootStack.Group>
+
+          <RootStack.Screen name="Settings" component={Settings} />
+
+          <RootStack.Group
+            screenOptions={{ presentation: "modal", headerShown: false }}
+          >
+            <RootStack.Screen
+              name="Connection"
+              component={ConnectionStackView}
+            />
+            <RootStack.Screen name="WalletCreated" component={WalletCreated} />
+            <RootStack.Screen name="Mnemonic" component={MnemonicStackView} />
+            <RootStack.Screen name="Notifications" component={Notifications} />
+            <RootStack.Screen name="SignModal" component={SignModal} />
+          </RootStack.Group>
+        </>
+      ) : (
+        <RootStack.Screen
+          name="Splash"
+          component={Splash}
+          options={{
+            headerShown: false,
+          }}
+        />
       )}
-      <RootStack.Group
-        screenOptions={{ presentation: "modal", headerShown: false }}
-      >
-        <RootStack.Screen name="WalletCreated" component={WalletCreated} />
-        <RootStack.Screen name="Notifications" component={Notifications} />
-        <RootStack.Screen name="SignModal" component={SignModal} />
-        <RootStack.Screen name="ImportWallet" component={ImportWallet} />
-      </RootStack.Group>
-      <RootStack.Screen name="Settings" component={Settings} />
-      <RootStack.Screen
-        name="SendTransactionModal"
-        component={SendTransactionModal}
-        options={{ headerShown: false }}
-      />
-      <RootStack.Screen
-        name="Connection"
-        component={ConnectionStackView}
-        options={{ presentation: "modal", headerShown: false }}
-      />
-      <RootStack.Screen
-        name="Mnemonic"
-        component={MnemonicStackView}
-        options={{
-          presentation: "modal",
-          headerShown: false,
-        }}
-      />
     </RootStack.Navigator>
   )
 }

@@ -59,7 +59,7 @@ const Login = () => {
 
       const link = Linking.createURL("")
 
-      const response = await fetch(`${AURORA_PLUS_API_URL}/sign-up`, {
+      const response = await fetch(`${AURORA_PLUS_API_URL}/ap/sign-up`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

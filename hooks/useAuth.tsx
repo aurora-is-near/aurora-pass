@@ -6,13 +6,13 @@ import {
   useState,
 } from "react"
 import { ApiError, Session, User } from "@supabase/gotrue-js"
-import * as LocalAuthentication from "expo-local-authentication"
 import * as Linking from "expo-linking"
 import supabase from "../utils/supabase"
+import { getRefreshTokenFromUrl } from "../utils/helpers"
 
 type UseAuthContextType = {
   user: User | null | false
-  unlocked: boolean
+  signIn: any
   signOut: () => Promise<{ error: ApiError | null }>
 }
 
@@ -27,32 +27,22 @@ export const useAuth = () => {
 }
 
 export const UseAuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null | false>(null) // null = loading, false = not logged in
-  const [unlocked, setUnlocked] = useState(false)
+  const [user, setUser] = useState<UseAuthContextType["user"]>(null) // null = loading, false = not logged in
   const url = Linking.useURL()
 
-  useEffect(() => {
-    ;(async () => {
-      if (!user) return
-      const { success } = await LocalAuthentication.authenticateAsync()
-      if (success) setUnlocked(true)
-    })()
-  }, [user])
+  const signIn = async (refreshToken: string) =>
+    await supabase.auth.signIn({
+      refreshToken,
+    })
 
   useEffect(() => {
     ;(async () => {
       if (!url) return
 
-      const parsedUrl = Linking.parse(url.replace("#", "?"))
-      const refreshToken = parsedUrl.queryParams?.refresh_token
+      const refreshToken = getRefreshTokenFromUrl(url)
+      if (!refreshToken) return
 
-      if (!refreshToken || typeof refreshToken !== "string") return
-
-      if (refreshToken) {
-        return supabase.auth.signIn({
-          refreshToken,
-        })
-      }
+      await signIn(refreshToken)
     })()
   }, [url])
 
@@ -80,7 +70,7 @@ export const UseAuthProvider = ({ children }: { children: ReactNode }) => {
   const signOut = async () => await supabase.auth.signOut()
 
   return (
-    <UseAuthContext.Provider value={{ user, unlocked, signOut }}>
+    <UseAuthContext.Provider value={{ user, signIn, signOut }}>
       {children}
     </UseAuthContext.Provider>
   )

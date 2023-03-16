@@ -1,5 +1,5 @@
-import { StyleSheet, ScrollView, Image, View, Alert } from "react-native"
-import { useEffect, useState } from "react"
+import { ScrollView, View } from "react-native"
+import { useEffect } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
@@ -15,26 +15,19 @@ import Transactions from "../components/wallet/Transactions"
 import TransactionsCount from "../components/wallet/TransactionsCount"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
+import { useAuth } from "../hooks/useAuth"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
 type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
 
 const Wallet = ({ route }: Props) => {
-  const [loading, setLoading] = useState(false)
-  const { walletAddress, createWallet } = useWallet()
+  const { deleteWallet } = useWallet()
+  const { signOut } = useAuth()
 
-  const handleCreateWallet = async () => {
-    try {
-      setLoading(true)
-
-      await createWallet()
-      setLoading(false)
-      navigate("WalletCreated")
-    } catch {
-      Alert.alert("Something went wrong.", "Wallet could not be created.")
-      setLoading(false)
-    }
+  const reset = async () => {
+    await deleteWallet()
+    await signOut()
   }
 
   useEffect(() => {
@@ -51,45 +44,6 @@ const Wallet = ({ route }: Props) => {
     })()
   }, [])
 
-  if (!walletAddress) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View />
-        <View style={{ alignItems: "center" }}>
-          <View style={styles.logoContainer}>
-            <Image
-              source={require("../assets/AuroraTriangleGradient.png")}
-              style={{
-                height: 52,
-                width: 52,
-                resizeMode: "contain",
-              }}
-            />
-          </View>
-        </View>
-        <View
-          style={{
-            width: "100%",
-          }}
-        >
-          <Button onPress={() => navigate("ImportWallet")}>
-            Import wallet
-          </Button>
-          <Button
-            loading={loading}
-            type="transparent"
-            onPress={handleCreateWallet}
-            style={{
-              marginTop: SIZES.spacing.md,
-            }}
-          >
-            Create new wallet
-          </Button>
-        </View>
-      </SafeAreaView>
-    )
-  }
-
   return (
     <SafeAreaView
       edges={["top", "left", "right"]}
@@ -105,6 +59,9 @@ const Wallet = ({ route }: Props) => {
           width: "100%",
         }}
       >
+        <Button onPress={deleteWallet}>delete wallet</Button>
+        <Button onPress={signOut}>sign out</Button>
+        <Button onPress={reset}>delete wallet & sign out</Button>
         <View
           style={{
             backgroundColor: COLORS.white,
@@ -124,22 +81,3 @@ const Wallet = ({ route }: Props) => {
 }
 
 export default Wallet
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.gray.light,
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: 50,
-  },
-  logoContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: "#013F2D",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-})
