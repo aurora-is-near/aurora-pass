@@ -20,6 +20,7 @@ import {
 import NetInfo from "@react-native-community/netinfo"
 import { Platform, AppState, AppStateStatus } from "react-native"
 import { useEffect, useRef, useState } from "react"
+import useStateRef from "./hooks/useStateRef"
 
 const queryClient = new QueryClient()
 
@@ -46,18 +47,6 @@ Notifications.setNotificationHandler({
   handleSuccess: () => console.log("success"),
   handleError: () => console.log("error"),
 })
-
-function useStateRef(initialValue: any) {
-  const [value, setValue] = useState(initialValue)
-
-  const ref = useRef(value)
-
-  useEffect(() => {
-    ref.current = value
-  }, [value])
-
-  return [value, setValue, ref]
-}
 
 const App = () => {
   const appState = useRef(AppState.currentState)
