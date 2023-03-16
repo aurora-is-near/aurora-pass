@@ -43,16 +43,17 @@ const CreateWallet = () => {
           width: "100%",
         }}
       >
-        <Button onPress={() => navigate("ImportWallet")}>Import wallet</Button>
+        <Button loading={loading} onPress={handleCreateWallet}>
+          Create new wallet
+        </Button>
         <Button
-          loading={loading}
           type="transparent"
-          onPress={handleCreateWallet}
+          onPress={() => navigate("ImportWallet")}
           style={{
             marginTop: SIZES.spacing.md,
           }}
         >
-          Create new wallet
+          Import wallet
         </Button>
       </View>
     </SafeAreaView>
