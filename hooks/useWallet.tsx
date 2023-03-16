@@ -68,7 +68,8 @@ const useWallet = () => {
 }
 
 export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
-  const [walletAddress, setWalletAddress] = useState<string | null>()
+  const [walletAddress, setWalletAddress] =
+    useState<UseWalletContextType["walletAddress"]>()
 
   useEffect(() => {
     ;(async () => {

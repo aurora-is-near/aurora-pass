@@ -37,7 +37,7 @@ const SettingsButton = ({
 )
 
 const Settings = () => {
-  const { user } = useAuth()
+  const { user, signOut } = useAuth()
 
   if (!user) return null
 
@@ -117,7 +117,7 @@ const Settings = () => {
         &copy; Aurora Labs. All Rights Reserved.
       </Text>
 
-      <Pressable style={styles.signOutButton}>
+      <Pressable onPress={signOut} style={styles.signOutButton}>
         <Text style={styles.signOutButtonText}>Sign out</Text>
       </Pressable>
     </ScrollView>

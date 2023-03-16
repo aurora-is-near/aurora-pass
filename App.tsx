@@ -10,6 +10,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context"
 import { UseWalletProvider } from "./hooks/useWallet"
 import { UseBalancesProvider } from "./hooks/useBalances"
 import * as Notifications from "expo-notifications"
+import * as LocalAuthentication from "expo-local-authentication"
 import {
   QueryClient,
   QueryClientProvider,
@@ -18,7 +19,7 @@ import {
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
 import { Platform, AppState, AppStateStatus } from "react-native"
-import { useEffect } from "react"
+import { useEffect, useRef, useState } from "react"
 
 const queryClient = new QueryClient()
 
@@ -46,9 +47,61 @@ Notifications.setNotificationHandler({
   handleError: () => console.log("error"),
 })
 
+function useStateRef(initialValue: any) {
+  const [value, setValue] = useState(initialValue)
+
+  const ref = useRef(value)
+
+  useEffect(() => {
+    ref.current = value
+  }, [value])
+
+  return [value, setValue, ref]
+}
+
 const App = () => {
+  const appState = useRef(AppState.currentState)
+  const [unlocked, setUnlocked, unlockedRef] = useStateRef(false)
+
+  const unlock = async () => {
+    if (unlockedRef.current) return
+
+    const { success } = await LocalAuthentication.authenticateAsync()
+    if (success) setUnlocked(true)
+  }
+
   useEffect(() => {
     const subscription = AppState.addEventListener("change", onAppStateChange)
+    return () => subscription.remove()
+  }, [])
+
+  useEffect(() => {
+    if (unlockedRef.current) return
+
+    unlock()
+  }, [])
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener(
+      "change",
+      async (nextAppState) => {
+        if (nextAppState === "background") {
+          // Lock the app when it goes to the background
+          setUnlocked(false)
+        }
+
+        if (
+          appState.current.match(/inactive|background/) &&
+          nextAppState === "active" &&
+          !unlockedRef.current
+        ) {
+          await unlock()
+        }
+
+        appState.current = nextAppState
+      }
+    )
+
     return () => subscription.remove()
   }, [])
 
@@ -60,7 +113,7 @@ const App = () => {
             <UseWalletProvider>
               <UseBalancesProvider>
                 <UseWalletConnectProvider>
-                  <Screens />
+                  <Screens unlocked={unlocked} />
                 </UseWalletConnectProvider>
               </UseBalancesProvider>
             </UseWalletProvider>
