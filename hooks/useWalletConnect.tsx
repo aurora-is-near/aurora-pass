@@ -21,6 +21,10 @@ import {
   unsupportedMethods,
 } from "../utils/EIP155RequestHelperUtil"
 import { isAllowedChain } from "../utils/helpers"
+import {
+  deleteAllBorealisAuthTokens,
+  deleteBorealisAuthToken,
+} from "../utils/borealisAuthTokens"
 
 type ClientState = Client | undefined
 
@@ -102,11 +106,13 @@ export const UseWalletConnectProvider = ({
         }
       })
     )
+    await deleteAllBorealisAuthTokens()
     updatePairings()
   }
 
   const deletePairing = async (topic: string) => {
     try {
+      await deleteBorealisAuthToken(topic)
       await client?.disconnectSession({
         topic,
         reason: getSdkError("USER_DISCONNECTED"),
@@ -203,9 +209,10 @@ export const UseWalletConnectProvider = ({
     if (!client) return
     client.on("session_proposal", onSessionProposal)
     client.on("session_request", onSessionRequest)
-    // TODO Listen to session_delete after upgrading web3Wallet fix (currently v1.1.1)
-    // https://github.com/WalletConnect/walletconnect-monorepo/blob/v2.0/packages/web3wallet/package.json
-    // client.on("session_delete", console.log(1111, "hello"))
+    client.on("session_delete", async (e) => {
+      setPairings((pairings) => pairings.filter((p) => p.topic !== e.topic))
+      await deleteBorealisAuthToken(e.topic)
+    })
   }, [client])
 
   return (

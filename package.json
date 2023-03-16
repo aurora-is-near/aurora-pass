@@ -22,9 +22,9 @@
     "@supabase/supabase-js": "^1.35.7",
     "@types/react": "~18.0.0",
     "@types/react-native": "~0.69.1",
-    "@walletconnect/react-native-compat": "2.3.3",
-    "@walletconnect/utils": "2.3.3",
-    "@walletconnect/web3wallet": "1.1.1",
+    "@walletconnect/react-native-compat": "2.4.7",
+    "@walletconnect/web3wallet": "1.4.0",
+    "@walletconnect/utils": "2.4.7",
     "date-fns": "^2.29.3",
     "ethers": "^5.7.2",
     "expo": "~46.0.16",
@@ -55,7 +55,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.12.9",
-    "@walletconnect/types": "2.3.3"
+    "@walletconnect/types": "2.4.7"
   },
   "private": true
 }

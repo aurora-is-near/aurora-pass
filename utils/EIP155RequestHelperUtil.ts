@@ -1,4 +1,3 @@
-import { AURORA_PLUS_API_KEY } from "@env"
 import {
   JsonRpcResult,
   formatJsonRpcError,
@@ -26,7 +25,7 @@ import { getBorealisProvider } from "./provider"
 import { WalletTransaction } from "../types/custom"
 import { getSignerWallet } from "../hooks/useWallet"
 
-type RequestResult = {
+export type RequestResult = {
   response: JsonRpcResult<string>
   result: { signature: string; tx?: WalletTransaction }
   error?: any
@@ -85,13 +84,8 @@ export async function approveEIP155Request(
 
     case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION: {
       if (!options?.tx) throw new Error("Wallet must parse tx request.")
-      if (!AURORA_CHAINS.includes(chainId))
+      if (!AURORA_CHAINS.includes(chainId as any))
         throw new Error("Only Aurora networks are compatible with Aurora Pass.")
-
-      // NOTE: use api key for testing until account based free tx available in infra.
-      if (!AURORA_PLUS_API_KEY)
-        throw new Error("Set AURORA_PLUS_API_KEY in .env")
-      await saveBorealisAuthToken(topic, AURORA_PLUS_API_KEY) // TODO delete
 
       // NOTE: If available, use the auth token of the connected dApp sponsoring tx fees.
       const provider = await getBorealisProvider(chainId as TEIP155Chain, topic)
@@ -110,6 +104,7 @@ export async function approveEIP155Request(
         if (
           !error?.body ||
           [
+            "ERR_NOT_ALLOWED",
             "Gas price too low",
             "intrinsic gas too low",
             "Internal Error",

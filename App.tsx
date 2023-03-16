@@ -8,6 +8,7 @@ import Screens from "./components/Screens"
 import { UseAuthProvider } from "./hooks/useAuth"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { UseWalletProvider } from "./hooks/useWallet"
+import { UseBalancesProvider } from "./hooks/useBalances"
 import * as Notifications from "expo-notifications"
 import * as LocalAuthentication from "expo-local-authentication"
 import {
@@ -110,9 +111,11 @@ const App = () => {
         <NavigationContainer ref={navigationRef}>
           <UseAuthProvider>
             <UseWalletProvider>
-              <UseWalletConnectProvider>
-                <Screens unlocked={unlocked} />
-              </UseWalletConnectProvider>
+              <UseBalancesProvider>
+                <UseWalletConnectProvider>
+                  <Screens unlocked={unlocked} />
+                </UseWalletConnectProvider>
+              </UseBalancesProvider>
             </UseWalletProvider>
           </UseAuthProvider>
         </NavigationContainer>

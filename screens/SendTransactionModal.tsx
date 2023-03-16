@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react"
 import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { BigNumber, ethers, providers } from "ethers"
+import { BigNumber, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { RootStackParamList } from "../components/Screens"
+import * as Linking from "expo-linking"
 import { LinearGradient } from "expo-linear-gradient"
+import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
 import {
@@ -14,6 +15,7 @@ import {
   saveTransaction,
 } from "../utils/helpers"
 import {
+  RequestResult,
   approveEIP155Request,
   rejectEIP155Request,
 } from "../utils/EIP155RequestHelperUtil"
@@ -32,6 +34,10 @@ import CheckIcon from "../assets/icons/CheckIcon"
 import { getBorealisProvider } from "../utils/provider"
 import { WalletTransaction } from "../types/custom"
 import useWallet from "../hooks/useWallet"
+import { TransactionDescription } from "ethers/lib/utils"
+import parseTxData from "../utils/parseTxData"
+import { AURORA_PLUS_API_KEY } from "@env"
+import { saveBorealisAuthToken } from "../utils/borealisAuthTokens"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -44,8 +50,20 @@ const SendTransactionModal = ({ route }: Props) => {
   const [errorDetails, setErrorDetails] = useState("")
   const [topupFreeTx, setTopUpFreeTx] = useState(false)
   const [transaction, setTransaction] = useState<WalletTransaction>()
+  const [parsedData, setParsedData] = useState<TransactionDescription>()
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
+
+  const resetRequest = useCallback(() => {
+    setShowDetails(false)
+    setCompleted(false)
+    setError(false)
+    setErrorMessage("")
+    setErrorDetails("")
+    setTopUpFreeTx(false)
+    setTransaction(undefined)
+    setParsedData(undefined)
+  }, [])
 
   // Ensure request and wallet are defined
   if (!requestEvent || !requestSession) {
@@ -63,25 +81,54 @@ const SendTransactionModal = ({ route }: Props) => {
   useEffect(() => {
     ;(async () => {
       console.log(requestSession, requestEvent)
+      // NOTE: use api key for testing until account based free tx available in infra.
+      if (!AURORA_PLUS_API_KEY)
+        throw new Error("Set AURORA_PLUS_API_KEY in .env")
+      await saveBorealisAuthToken(topic, AURORA_PLUS_API_KEY) // TODO delete
+
       try {
+        // NOTE: Aurora/NEAR wallet doesn't queue transaction requests (instant result without receipt)
+        // So if user starts another request, reset the current request.
+        resetRequest()
         const tx = request.params[0]
         const provider = await getBorealisProvider(
           chainId as TEIP155Chain,
           topic
         )
-        const queriedNonce = await provider.getTransactionCount(tx.from)
-        const localNonce = await getLatestNonce(
-          tx.from,
-          chainId as TEIP155Chain
-        )
+        const [queriedNonce, localNonce, gasPrice, _] = await Promise.all([
+          provider.getTransactionCount(tx.from),
+          getLatestNonce(tx.from, chainId as TEIP155Chain),
+          (async () => {
+            try {
+              if (chainId === "eip155:1313161556") {
+                // NOTE: innovation silo doesn't have free transactions so query gasPrice.
+                const gasPrice = await provider.getGasPrice()
+                return gasPrice
+              } else {
+                // NOTE: only free transactions available on Aurora (topup with apple/google pay)
+                return BigNumber.from(0)
+              }
+            } catch (error) {
+              console.log("Failed to query gasPrice", error)
+            }
+          })(),
+          (async () => {
+            try {
+              if (tx.data && tx.to) {
+                setParsedData(await parseTxData(tx, chainId as TEIP155Chain))
+              }
+            } catch (error) {
+              console.log("Parsed tx data not available:", error)
+            }
+          })(),
+        ])
         const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
         let transaction = {
           from: tx.from,
           to: tx.to,
           data: tx.data,
           value: BigNumber.from(tx.value ?? 0),
-          // NOTE: gasPrice = 0, only free transactions available (topup with apple/google pay)
-          gasPrice: BigNumber.from(0),
+          gasPrice,
           nonce,
           type: 0,
           chainId: EIP155_CHAINS[chainId as TEIP155Chain].chainId,
@@ -107,12 +154,12 @@ const SendTransactionModal = ({ route }: Props) => {
   const onApprove = useCallback(async () => {
     if (!walletAddress) return
     if (!requestEvent || !transaction) return
-    let response, result, error: any
+    let requestResult: RequestResult | undefined = undefined
     try {
-      ;({ response, result, error } = await approveEIP155Request(requestEvent, {
+      requestResult = await approveEIP155Request(requestEvent, {
         tx: transaction,
         walletAddress,
-      }))
+      })
     } catch (error: any) {
       console.error(error)
       if (error.message?.includes("Authentication needed")) {
@@ -141,6 +188,7 @@ const SendTransactionModal = ({ route }: Props) => {
       })
       return
     }
+    const { response, result, error } = requestResult
     let status = "succeded"
     if (error) {
       setError(true)
@@ -153,21 +201,23 @@ const SendTransactionModal = ({ route }: Props) => {
       chainId as TEIP155Chain,
       transaction.nonce + 1
     )
+    setTransaction(() => result.tx)
     await saveTransaction({
       hash: result.tx!.hash!,
       type: "dapp",
       status,
       date: new Date().toISOString(),
       tx: result.tx!,
+      parsedData,
       dappName: requestSession.peer.metadata.name,
       dappUrl: requestSession.peer.metadata.url,
       dappIcon: requestSession.peer.metadata.icons[0],
     })
+    setCompleted(true)
     await client?.respondSessionRequest({
       topic,
       response,
     })
-    setCompleted(true)
   }, [requestEvent, requestSession, topic, transaction, chainId])
 
   // Handle reject action
@@ -225,6 +275,24 @@ const SendTransactionModal = ({ route }: Props) => {
             Finish
           </Text>
         </Pressable>
+        {completed && transaction?.hash && (
+          <Pressable
+            onPress={() =>
+              Linking.openURL(
+                `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
+                  transaction?.hash
+                }`
+              )
+            }
+            style={styles.explorerLink}
+          >
+            <Text style={styles.explorerLinkText}>View on explorer</Text>
+            <OpenLinkIcon
+              color={COLORS.white}
+              style={styles.explorerLinkIcon}
+            />
+          </Pressable>
+        )}
       </View>
     )
   }
@@ -303,13 +371,24 @@ const SendTransactionModal = ({ route }: Props) => {
             <Pressable onPress={() => navigate("Wallet")} style={styles.button}>
               <Text style={styles.buttonText}>Done</Text>
             </Pressable>
-            <Pressable style={styles.explorerLink}>
-              <Text style={styles.explorerLinkText}>View on explorer</Text>
-              <OpenLinkIcon
-                color={COLORS.white}
-                style={styles.explorerLinkIcon}
-              />
-            </Pressable>
+            {transaction?.hash && (
+              <Pressable
+                onPress={() =>
+                  Linking.openURL(
+                    `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
+                      transaction.hash
+                    }`
+                  )
+                }
+                style={styles.explorerLink}
+              >
+                <Text style={styles.explorerLinkText}>View on explorer</Text>
+                <OpenLinkIcon
+                  color={COLORS.white}
+                  style={styles.explorerLinkIcon}
+                />
+              </Pressable>
+            )}
           </View>
         </View>
       </View>
@@ -318,11 +397,11 @@ const SendTransactionModal = ({ route }: Props) => {
 
   if (!transaction) return <></>
 
-  const amount = ethers.utils.formatUnits(transaction.value, 18)
-  const gasPrice = ethers.utils.formatUnits(transaction.gasPrice, 9)
-  const gasLimit = ethers.utils.formatUnits(transaction.gasLimit, 0)
+  const amount = utils.formatUnits(transaction.value, 18)
+  const gasPrice = utils.formatUnits(transaction.gasPrice, 9)
+  const gasLimit = utils.formatUnits(transaction.gasLimit, 0)
   const gasFee = transaction.gasPrice.mul(transaction.gasLimit)
-  const totalFee = ethers.utils.formatUnits(gasFee, 18)
+  const totalFee = utils.formatUnits(gasFee, 18)
 
   return (
     <SafeAreaView
@@ -351,10 +430,25 @@ const SendTransactionModal = ({ route }: Props) => {
           />
           <Text style={styles.heading}>Review transaction</Text>
           <View style={styles.detailsContainer}>
-            <TransactionInfo title="Value (ETH)">{amount}</TransactionInfo>
+            {!transaction.value.isZero() && (
+              <TransactionInfo
+                title={`Value (${
+                  EIP155_CHAINS[chainId as TEIP155Chain].nativeCurrency.symbol
+                })`}
+              >
+                {amount}
+              </TransactionInfo>
+            )}
             <TransactionInfo title="Recipient">
-              {midTruncate(transaction.to, 13)}
+              {transaction.to
+                ? midTruncate(transaction.to, 13)
+                : "Deploy contract"}
             </TransactionInfo>
+            {parsedData && (
+              <TransactionInfo title="Function">
+                {parsedData.name}
+              </TransactionInfo>
+            )}
 
             {!showDetails ? (
               <Pressable
@@ -382,6 +476,13 @@ const SendTransactionModal = ({ route }: Props) => {
                 <TransactionInfo title="Data">
                   {transaction.data}
                 </TransactionInfo>
+                {parsedData && (
+                  <TransactionInfo title="Parsed Data">
+                    {`${parsedData.signature} ${JSON.stringify(
+                      parsedData.args.map((arg) => arg.toString())
+                    )}`}
+                  </TransactionInfo>
+                )}
                 <TransactionInfo title="Chain">
                   {EIP155_CHAINS[chainId as TEIP155Chain]?.name}
                 </TransactionInfo>
