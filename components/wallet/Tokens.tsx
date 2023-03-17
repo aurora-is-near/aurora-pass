@@ -8,6 +8,7 @@ import { parseUnits } from "ethers/lib/utils"
 import TokenAmount from "../TokenAmount"
 import EthIcon from "../../assets/icons/EthIcon"
 import formatTokenPrice from "../../utils/formatTokenPrice"
+import ChevronUpIcon from "../../assets/icons/ChevronUpIcon"
 
 const TokenIcon = ({ token }: { token: Token }) =>
   token.symbol === "ETH" ? (
@@ -150,7 +151,34 @@ const Tokens = () => {
             {hiddenTokens.length} more...
           </Text>
         </Pressable>
-      ) : null}
+      ) : (
+        <Pressable
+          style={{
+            paddingTop: 10,
+            paddingBottom: 5,
+            marginTop: 5,
+            flexDirection: "row",
+            alignItems: "center",
+          }}
+          onPress={() => setShowAllTokens(false)}
+        >
+          <ChevronUpIcon
+            color={COLORS.gray.dark}
+            style={{
+              height: 14,
+              width: 14,
+            }}
+          />
+          <Text
+            style={{
+              ...FONTS.md,
+              marginLeft: SIZES.spacing.sm,
+            }}
+          >
+            Show less
+          </Text>
+        </Pressable>
+      )}
     </View>
   )
 }
