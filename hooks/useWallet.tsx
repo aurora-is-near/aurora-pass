@@ -109,6 +109,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
 
   const importWallet = async (mnemonic: string) => {
     await saveWallet(mnemonic)
+    await setItemAsync("backupDone", "true")
   }
 
   const createWallet = async () => {
@@ -120,6 +121,8 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     await deleteItemAsync("mnemonic")
     await deleteItemAsync("signers")
     await deleteItemAsync("privateKeys")
+    await deleteItemAsync("backupDone")
+    await deleteItemAsync("backupDismissed")
     setWalletAddress(null)
   }
 

@@ -19,7 +19,7 @@ import {
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
 import { Platform, AppState, AppStateStatus } from "react-native"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import useStateRef from "./hooks/useStateRef"
 
 const queryClient = new QueryClient()

@@ -26,7 +26,7 @@ const ImportWallet = () => {
       await importWallet(cleanedMnemonic)
 
       setLoading(false)
-      navigate("Wallet")
+      navigate("Wallet", { backupDone: true })
     } catch (error) {
       setLoading(false)
       Alert.alert(
