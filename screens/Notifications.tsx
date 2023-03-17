@@ -5,11 +5,12 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { requestNotificationsPermission } from "../utils/notifications"
 import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
+import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 
 const Notifications = () => {
   useEffect(() => {
     ;(async () => {
-      await setItemAsync("notificationsLastAsked", Date.now().toString())
+      await setItemAsync(NOTIFICATIONS_LAST_ASKED, Date.now().toString())
     })()
   }, [])
 

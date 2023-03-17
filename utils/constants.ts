@@ -1,0 +1,8 @@
+export const MNEMONIC = "mnemonic"
+export const PRIVATE_KEYS = "privateKeys"
+export const SIGNERS = "signers"
+export const BOREALIS_AUTH_TOKENS = "borealisAuthTokens"
+
+export const BACKUP_DONE = "backupDone"
+export const BACKUP_DISMISSED = "backupDismissed"
+export const NOTIFICATIONS_LAST_ASKED = "notificationsLastAsked"

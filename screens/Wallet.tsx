@@ -13,6 +13,7 @@ import Transactions from "../components/wallet/Transactions"
 import TransactionsCount from "../components/wallet/TransactionsCount"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
+import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -24,7 +25,7 @@ const Wallet = ({ route }: Props) => {
       const { granted, canAskAgain } = await allowsNotifications()
 
       if (!granted && canAskAgain) {
-        const lastAsked = await getItemAsync("notificationsLastAsked")
+        const lastAsked = await getItemAsync(NOTIFICATIONS_LAST_ASKED)
 
         if (Date.now() - Number(lastAsked) > ONE_DAY) {
           navigate("Notifications")

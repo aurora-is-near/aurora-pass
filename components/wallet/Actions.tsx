@@ -9,6 +9,7 @@ import XIcon from "../../assets/icons/XIcon"
 import useBalances from "../../hooks/useBalances"
 import Button from "../Button"
 import { useEffect, useState } from "react"
+import { BACKUP_DISMISSED, BACKUP_DONE } from "../../utils/constants"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -18,14 +19,14 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
   const [showBackupPrompt, setShowBackupPrompt] = useState(false)
 
   const dismissBackupPrompt = async () => {
-    await setItemAsync("backupDismissed", Date.now().toString())
+    await setItemAsync(BACKUP_DISMISSED, Date.now().toString())
     setShowBackupPrompt(false)
   }
 
   useEffect(() => {
     ;(async () => {
-      const backupDone = await getItemAsync("backupDone")
-      const backupDismissed = await getItemAsync("backupDismissed")
+      const backupDone = await getItemAsync(BACKUP_DONE)
+      const backupDismissed = await getItemAsync(BACKUP_DISMISSED)
 
       if (!!backupDone) return setShowBackupPrompt(false)
 

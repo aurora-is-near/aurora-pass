@@ -8,6 +8,13 @@ import {
 import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store"
 import { utils, Wallet } from "ethers"
 import * as LocalAuthentication from "expo-local-authentication"
+import {
+  BACKUP_DISMISSED,
+  BACKUP_DONE,
+  MNEMONIC,
+  PRIVATE_KEYS,
+  SIGNERS,
+} from "../utils/constants"
 
 type UseWalletContextType = {
   walletAddress: string | null | undefined
@@ -30,7 +37,7 @@ type SavedSigner = {
 export const getSignerWallet = async (address: string) => {
   const { success } = await LocalAuthentication.authenticateAsync()
   if (!success) throw new Error("Authentication needed")
-  const walletData = await getItemAsync("privateKeys")
+  const walletData = await getItemAsync(PRIVATE_KEYS)
   if (!walletData) return undefined
   const privateKey = JSON.parse(walletData)[utils.getAddress(address)]
   return new Wallet(privateKey)
@@ -50,7 +57,7 @@ export const getMnemonic = async ({
     const { success } = await LocalAuthentication.authenticateAsync()
     if (!success) throw new Error("Authentication needed")
   }
-  const mnemonic = await getItemAsync("mnemonic")
+  const mnemonic = await getItemAsync(MNEMONIC)
   if (!mnemonic) throw new Error("Mnemonic not found")
   return mnemonic
 }
@@ -73,7 +80,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     ;(async () => {
-      const signers = await getItemAsync("signers")
+      const signers = await getItemAsync(SIGNERS)
 
       if (signers) {
         const selectedSigner: SavedSigner = JSON.parse(signers)[0]
@@ -88,9 +95,9 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     const wallet = Wallet.fromMnemonic(mnemonic, path ?? DEFAULT_PATH)
 
     const walletAddress = utils.getAddress(wallet.address)
-    await setItemAsync("mnemonic", mnemonic)
+    await setItemAsync(MNEMONIC, mnemonic)
     await setItemAsync(
-      "signers",
+      SIGNERS,
       JSON.stringify([
         {
           address: walletAddress,
@@ -100,7 +107,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       ])
     )
     await setItemAsync(
-      "privateKeys",
+      PRIVATE_KEYS,
       JSON.stringify({ [walletAddress]: wallet.privateKey })
     )
 
@@ -109,7 +116,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
 
   const importWallet = async (mnemonic: string) => {
     await saveWallet(mnemonic)
-    await setItemAsync("backupDone", "true")
+    await setItemAsync(BACKUP_DONE, "true")
   }
 
   const createWallet = async () => {
@@ -118,11 +125,11 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const deleteWallet = async () => {
-    await deleteItemAsync("mnemonic")
-    await deleteItemAsync("signers")
-    await deleteItemAsync("privateKeys")
-    await deleteItemAsync("backupDone")
-    await deleteItemAsync("backupDismissed")
+    await deleteItemAsync(MNEMONIC)
+    await deleteItemAsync(SIGNERS)
+    await deleteItemAsync(PRIVATE_KEYS)
+    await deleteItemAsync(BACKUP_DONE)
+    await deleteItemAsync(BACKUP_DISMISSED)
     setWalletAddress(null)
   }
 

@@ -4,6 +4,7 @@ import { setItemAsync } from "expo-secure-store"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { getMnemonic } from "../../hooks/useWallet"
+import { BACKUP_DONE } from "../../utils/constants"
 
 const Test = () => {
   const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
@@ -37,7 +38,7 @@ const Test = () => {
   useEffect(() => {
     if (selectedWords.length !== 4) return
     ;(async () => {
-      await setItemAsync("backupDone", "true")
+      await setItemAsync(BACKUP_DONE, "true")
       navigate("MnemonicComplete")
     })()
   }, [selectedWords])
