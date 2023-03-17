@@ -4,7 +4,6 @@ import { getItemAsync, setItemAsync } from "expo-secure-store"
 import { navigate } from "../../utils/RootNavigation"
 import ArrowDownIcon from "../../assets/icons/ArrowDownIcon"
 import ArrowUpIcon from "../../assets/icons/ArrowUpIcon"
-import SwapIcon from "../../assets/icons/SwapIcon"
 import XIcon from "../../assets/icons/XIcon"
 import useBalances from "../../hooks/useBalances"
 import Button from "../Button"
@@ -62,7 +61,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
           size="sm"
           fontSize="md"
           type="secondary"
-          style={{ flex: 1, marginHorizontal: 10 }}
+          style={{ flex: 1, marginLeft: 10 }}
           disabled={noTokens}
           icon={
             <ArrowUpIcon
@@ -75,25 +74,6 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
           }
         >
           Send
-        </Button>
-        <Button
-          onPress={() => console.log("swap")}
-          size="sm"
-          fontSize="md"
-          type="secondary"
-          style={{ flex: 1 }}
-          disabled={noTokens}
-          icon={
-            <SwapIcon
-              color={COLORS.green.dark}
-              style={{
-                height: 12,
-                width: 16,
-              }}
-            />
-          }
-        >
-          Swap
         </Button>
       </View>
 
