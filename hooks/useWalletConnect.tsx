@@ -201,8 +201,7 @@ export const UseWalletConnectProvider = ({
         return
       }
 
-      case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION:
-      case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION: {
+      case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION: {
         const requestWallet = request.params[0].from
         if (utils.getAddress(requestWallet) !== walletAddress) {
           const response = unsupportedAccounts(requestEvent)
