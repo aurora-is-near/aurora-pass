@@ -5,8 +5,7 @@ import {
 } from "@json-rpc-tools/utils"
 import { SignClientTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
-import { providers, Wallet, utils } from "ethers"
-import { getItemAsync } from "expo-secure-store"
+import { utils } from "ethers"
 import {
   getSignParamsMessage,
   getSignTypedDataParamsData,

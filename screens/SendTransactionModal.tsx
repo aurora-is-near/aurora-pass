@@ -8,12 +8,9 @@ import { LinearGradient } from "expo-linear-gradient"
 import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
-import {
-  getLatestNonce,
-  midTruncate,
-  saveLatestNonce,
-  saveTransaction,
-} from "../utils/helpers"
+import { midTruncate } from "../utils/helpers"
+import { getLatestNonce, saveLatestNonce } from "../utils/localNonces"
+import { saveTransaction } from "../utils/localTransactions"
 import {
   RequestResult,
   approveEIP155Request,
