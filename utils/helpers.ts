@@ -94,12 +94,20 @@ export const saveLatestNonce = async (
   await AsyncStorage.setItem("@noncesByChainId", JSON.stringify(nonces))
 }
 
+export const deleteNonces = async () => {
+  await AsyncStorage.removeItem("@noncesByChainId")
+}
+
 export const saveTransaction = async (transaction: SavedTransaction) => {
   const transactions = JSON.parse(
     (await AsyncStorage.getItem("@transactions")) ?? "[]"
   )
   const allTransactions = [...transactions, transaction]
   await AsyncStorage.setItem("@transactions", JSON.stringify(allTransactions))
+}
+
+export const deleteTransactions = async () => {
+  await AsyncStorage.removeItem("@transactions")
 }
 
 export const getTransactions = async (): Promise<SavedTransaction[]> => {
