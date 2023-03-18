@@ -1,3 +1,4 @@
+import { useLayoutEffect, useState } from "react"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ConnectionStackParamList } from "../components/Screens"
 import { View, StyleSheet, Text } from "react-native"
@@ -13,10 +14,11 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
-const Proposal = ({ route }: Props) => {
+const Proposal = ({ route, navigation }: Props) => {
   const { walletAddress } = useWallet()
   const { client, updatePairings } = useWalletConnect()
   const { proposal } = route.params
+  const [swipeListenerReady, setSwipeListenerReady] = useState(false)
 
   const onApprove = async () => {
     if (!proposal || !client || !walletAddress) return
@@ -46,7 +48,6 @@ const Proposal = ({ route }: Props) => {
         namespaces,
       })
       updatePairings()
-
     } catch (error) {
       alert(error)
       console.log(error)
@@ -56,19 +57,29 @@ const Proposal = ({ route }: Props) => {
 
   const onReject = async () => {
     if (!proposal || !client) return
-
+    navigate("Wallet")
     try {
       const { id } = proposal
       await client.rejectSession({
         id,
         reason: getSdkError("USER_REJECTED_METHODS"),
       })
-
-      navigate("Wallet")
     } catch (error) {
       console.log(error)
     }
   }
+
+  // Reject request when user swipe away.
+  useLayoutEffect(() => {
+    const unsubscribe = navigation.addListener("transitionEnd", () => {
+      if (swipeListenerReady) {
+        onReject()
+      } else {
+        setSwipeListenerReady(true)
+      }
+    })
+    return unsubscribe
+  }, [navigation, swipeListenerReady, onReject])
 
   if (!proposal) return null
 
