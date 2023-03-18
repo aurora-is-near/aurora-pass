@@ -3,6 +3,7 @@ import { AURORA_CHAINS, TEIP155Chain } from "./EIP155Data"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
 import * as Linking from "expo-linking"
+import { NONCES_BY_CHAIN_ID, TRANSACTIONS } from "./constants"
 
 /**
  * Converts hex to utf8 string if it is valid bytes
@@ -75,7 +76,7 @@ export const getLatestNonce = async (
   chainId: TEIP155Chain
 ): Promise<number> => {
   const nonces = JSON.parse(
-    (await AsyncStorage.getItem("@noncesByChainId")) ?? "{}"
+    (await AsyncStorage.getItem(NONCES_BY_CHAIN_ID)) ?? "{}"
   )
   const nonce = nonces[address]?.[chainId] ?? 0
   return nonce
@@ -87,32 +88,32 @@ export const saveLatestNonce = async (
   nonce: number
 ) => {
   const nonces = JSON.parse(
-    (await AsyncStorage.getItem("@noncesByChainId")) ?? "{}"
+    (await AsyncStorage.getItem(NONCES_BY_CHAIN_ID)) ?? "{}"
   )
   if (!nonces[address]) nonces[address] = {}
   nonces[address][chainId] = nonce
-  await AsyncStorage.setItem("@noncesByChainId", JSON.stringify(nonces))
+  await AsyncStorage.setItem(NONCES_BY_CHAIN_ID, JSON.stringify(nonces))
 }
 
 export const deleteNonces = async () => {
-  await AsyncStorage.removeItem("@noncesByChainId")
+  await AsyncStorage.removeItem(NONCES_BY_CHAIN_ID)
 }
 
 export const saveTransaction = async (transaction: SavedTransaction) => {
   const transactions = JSON.parse(
-    (await AsyncStorage.getItem("@transactions")) ?? "[]"
+    (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
   )
   const allTransactions = [...transactions, transaction]
-  await AsyncStorage.setItem("@transactions", JSON.stringify(allTransactions))
+  await AsyncStorage.setItem(TRANSACTIONS, JSON.stringify(allTransactions))
 }
 
 export const deleteTransactions = async () => {
-  await AsyncStorage.removeItem("@transactions")
+  await AsyncStorage.removeItem(TRANSACTIONS)
 }
 
 export const getTransactions = async (): Promise<SavedTransaction[]> => {
   const transactions = JSON.parse(
-    (await AsyncStorage.getItem("@transactions")) ?? "[]"
+    (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
   )
   const exampleTransactions: SavedTransaction[] = [
     {
