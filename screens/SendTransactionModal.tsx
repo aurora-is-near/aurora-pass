@@ -42,6 +42,7 @@ const SendTransactionModal = ({ route }: Props) => {
   const { walletAddress } = useWallet()
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
+  const [sending, setSending] = useState(false)
   const [error, setError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [errorDetails, setErrorDetails] = useState("")
@@ -54,6 +55,7 @@ const SendTransactionModal = ({ route }: Props) => {
   const resetRequest = useCallback(() => {
     setShowDetails(false)
     setCompleted(false)
+    setSending(false)
     setError(false)
     setErrorMessage("")
     setErrorDetails("")
@@ -153,11 +155,13 @@ const SendTransactionModal = ({ route }: Props) => {
     if (!requestEvent || !transaction) return
     let requestResult: RequestResult | undefined = undefined
     try {
+      setSending(true)
       requestResult = await approveEIP155Request(requestEvent, {
         tx: transaction,
         walletAddress,
       })
     } catch (error: any) {
+      setSending(false)
       console.error(error)
       if (error.message?.includes("Authentication needed")) {
         throw error
@@ -198,6 +202,7 @@ const SendTransactionModal = ({ route }: Props) => {
       chainId as TEIP155Chain,
       transaction.nonce + 1
     )
+    // Update transaction containing hash.
     setTransaction(() => result.tx)
     await saveTransaction({
       hash: result.tx!.hash!,
@@ -211,6 +216,7 @@ const SendTransactionModal = ({ route }: Props) => {
       dappIcon: requestSession.peer.metadata.icons[0],
     })
     setCompleted(true)
+    setSending(false)
     await client?.respondSessionRequest({
       topic,
       response,
@@ -498,6 +504,7 @@ const SendTransactionModal = ({ route }: Props) => {
           <Button
             style={{ marginTop: SIZES.spacing.md }}
             onPress={onReject}
+            disabled={sending}
             type="transparent"
           >
             Reject transaction
