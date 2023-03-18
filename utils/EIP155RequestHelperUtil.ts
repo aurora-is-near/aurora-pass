@@ -48,7 +48,10 @@ export async function approveEIP155Request(
 
   if (!options?.walletAddress)
     throw new Error("Wallet must provide walletAddress.")
-  const wallet = await getSignerWallet(options.walletAddress)
+  const wallet = await getSignerWallet({
+    address: options.walletAddress,
+    skipAuth: true,
+  })
 
   if (!wallet) throw new Error("No wallet found")
   if (!isAllowedChain(params.chainId))

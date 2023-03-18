@@ -30,13 +30,23 @@ type SavedSigner = {
 }
 
 /**
- * Must only be used by EIP155RequestHelperUtil, Swap and Send screens for signing transactions.
- * @param address
+ * Must only be used by EIP155RequestHelperUtil, RefreshSession, Swap and Send screens
+ * for signing transactions and auth messages.
+ * @param address Signer address
+ * @param skipAuth Skip faceID: already required to unlock the app.
  * @returns A wallet to sign transactions.
  */
-export const getSignerWallet = async (address: string) => {
-  const { success } = await LocalAuthentication.authenticateAsync()
-  if (!success) throw new Error("Authentication needed")
+export const getSignerWallet = async ({
+  address,
+  skipAuth = false,
+}: {
+  address: string
+  skipAuth?: boolean
+}) => {
+  if (!skipAuth) {
+    const { success } = await LocalAuthentication.authenticateAsync()
+    if (!success) throw new Error("Authentication needed")
+  }
   const walletData = await getItemAsync(PRIVATE_KEYS)
   if (!walletData) return undefined
   const privateKey = JSON.parse(walletData)[utils.getAddress(address)]
