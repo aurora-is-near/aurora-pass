@@ -39,14 +39,14 @@ const Proposal = ({ route }: Props) => {
         events: ["accountsChanged", "chainChanged"],
       }
 
-      const session = await client.approveSession({
+      navigate("Wallet")
+      await client.approveSession({
         id,
         relayProtocol: relays[0].protocol,
         namespaces,
       })
-
       updatePairings()
-      navigate("Wallet")
+
     } catch (error) {
       alert(error)
       console.log(error)
