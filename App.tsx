@@ -101,7 +101,7 @@ const App = () => {
           <UseAuthProvider>
             <UseWalletProvider>
               <UseBalancesProvider>
-                <UseWalletConnectProvider>
+                <UseWalletConnectProvider unlocked={unlocked}>
                   <Screens unlocked={unlocked} />
                 </UseWalletConnectProvider>
               </UseBalancesProvider>
