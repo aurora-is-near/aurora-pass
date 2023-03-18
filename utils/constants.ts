@@ -6,3 +6,6 @@ export const BOREALIS_AUTH_TOKENS = "borealisAuthTokens"
 export const BACKUP_DONE = "backupDone"
 export const BACKUP_DISMISSED = "backupDismissed"
 export const NOTIFICATIONS_LAST_ASKED = "notificationsLastAsked"
+
+export const NONCES_BY_CHAIN_ID = "@noncesByChainId"
+export const TRANSACTIONS = "@transactions"
