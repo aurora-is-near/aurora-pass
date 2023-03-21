@@ -1,14 +1,30 @@
+import { useEffect, useState } from "react"
 import { View, StyleSheet, Text } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import QRCode from "react-native-qrcode-svg"
+import * as Clipboard from "expo-clipboard"
 import useWallet from "../hooks/useWallet"
 import Button from "../components/Button"
 import ShareIcon from "../assets/icons/ShareIcon"
+import CheckIcon from "../assets/icons/CheckIcon"
 
 const ReceiveModal = () => {
+  const [didCopy, setDidCopy] = useState(false)
   const { walletAddress: address } = useWallet()
 
+  useEffect(() => {
+    if (didCopy) {
+      const timeout = setTimeout(() => setDidCopy(false), 1000)
+      return () => clearTimeout(timeout)
+    }
+  }, [didCopy])
+
   if (!address) return null
+
+  const copyAddress = async () => {
+    await Clipboard.setStringAsync(address)
+    setDidCopy(true)
+  }
 
   const half1 = address.substring(0, address.length / 2)
   const half2 = address.substring(address.length / 2)
@@ -30,16 +46,26 @@ const ReceiveModal = () => {
       <Button
         onPress={() => console.log("share")}
         style={{ marginTop: SIZES.spacing.xl }}
-        icon={<ShareIcon color={COLORS.white} />}
+        icon={
+          <ShareIcon style={{ width: 18, height: 18 }} color={COLORS.white} />
+        }
       >
         Share
       </Button>
       <Button
         type="transparent"
-        onPress={() => console.log("copy")}
+        onPress={copyAddress}
         style={{ marginTop: SIZES.spacing.md }}
+        icon={
+          didCopy ? (
+            <CheckIcon
+              color={COLORS.green.auroraDark}
+              style={{ width: 18, height: 18 }}
+            />
+          ) : null
+        }
       >
-        Copy address
+        {didCopy ? "Copied" : "Copy address"}
       </Button>
     </View>
   )
