@@ -5,8 +5,7 @@ import {
 } from "@json-rpc-tools/utils"
 import { SignClientTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
-import { providers, Wallet, utils } from "ethers"
-import { getItemAsync } from "expo-secure-store"
+import { utils } from "ethers"
 import {
   getSignParamsMessage,
   getSignTypedDataParamsData,
@@ -48,7 +47,10 @@ export async function approveEIP155Request(
 
   if (!options?.walletAddress)
     throw new Error("Wallet must provide walletAddress.")
-  const wallet = await getSignerWallet(options.walletAddress)
+  const wallet = await getSignerWallet({
+    address: options.walletAddress,
+    skipAuth: true,
+  })
 
   if (!wallet) throw new Error("No wallet found")
   if (!isAllowedChain(params.chainId))
@@ -123,6 +125,7 @@ export async function approveEIP155Request(
       }
     }
 
+    /*
     case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION: {
       const tx = request.params[0]
       const signedTx = await wallet.signTransaction(tx)
@@ -132,6 +135,7 @@ export async function approveEIP155Request(
         result: { tx: { ...tx, hash }, signature: signedTx },
       }
     }
+    */
 
     default:
       throw new Error(getSdkError("INVALID_METHOD").message)

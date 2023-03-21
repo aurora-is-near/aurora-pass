@@ -38,7 +38,10 @@ const RefreshSession = () => {
       const { nonce } = await nonceRes.json()
       if (!nonce) throw new Error("Failed to get nonce.")
 
-      const wallet = await getSignerWallet(walletAddress)
+      const wallet = await getSignerWallet({
+        address: walletAddress,
+        skipAuth: true,
+      })
       if (!wallet) throw new Error("Failed to get wallet.")
 
       // Sign message

@@ -5,6 +5,7 @@ import {
   useContext,
   ReactNode,
 } from "react"
+import * as Linking from "expo-linking"
 import { getSdkError } from "@walletconnect/utils"
 import { SessionTypes, SignClientTypes } from "@walletconnect/types"
 import { Core } from "@walletconnect/core"
@@ -25,6 +26,7 @@ import {
   deleteAllBorealisAuthTokens,
   deleteBorealisAuthToken,
 } from "../utils/borealisAuthTokens"
+import { isValidUri } from "../utils/validation"
 
 type ClientState = Client | undefined
 
@@ -61,13 +63,22 @@ const useWalletConnect = () => {
 }
 
 export const UseWalletConnectProvider = ({
+  unlocked,
   children,
 }: {
+  unlocked: boolean
   children: ReactNode
 }) => {
   const { walletAddress } = useWallet()
   const [client, setClient] = useState<ClientState>()
   const [pairings, setPairings] = useState<SessionTypes.Struct[]>([])
+  const [pendingNavigate, setPendingNavigate] = useState<(() => void) | null>(
+    null
+  )
+  const [processedDeepLink, setProcessedDeepLink] = useState<string | null>(
+    null
+  )
+  const url = Linking.useURL()
 
   useEffect(() => {
     ;(async () => {
@@ -129,7 +140,11 @@ export const UseWalletConnectProvider = ({
 
   const onSessionProposal = (
     proposal: SignClientTypes.EventArguments["session_proposal"]
-  ) => navigate("Connection", { screen: "Proposal", params: { proposal } })
+  ) =>
+    setPendingNavigate(
+      () => () =>
+        navigate("Connection", { screen: "Proposal", params: { proposal } })
+    )
 
   const onSessionRequest = async (
     requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -160,7 +175,10 @@ export const UseWalletConnectProvider = ({
           return
         }
         await sendNotification()
-        return navigate("SignModal", { requestEvent, requestSession })
+        setPendingNavigate(
+          () => () => navigate("SignModal", { requestEvent, requestSession })
+        )
+        return
       }
 
       case EIP155_SIGNING_METHODS.ETH_SIGN:
@@ -177,11 +195,13 @@ export const UseWalletConnectProvider = ({
           return
         }
         await sendNotification()
-        return navigate("SignModal", { requestEvent, requestSession })
+        setPendingNavigate(
+          () => () => navigate("SignModal", { requestEvent, requestSession })
+        )
+        return
       }
 
-      case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION:
-      case EIP155_SIGNING_METHODS.ETH_SIGN_TRANSACTION: {
+      case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION: {
         const requestWallet = request.params[0].from
         if (utils.getAddress(requestWallet) !== walletAddress) {
           const response = unsupportedAccounts(requestEvent)
@@ -192,10 +212,14 @@ export const UseWalletConnectProvider = ({
           return
         }
         await sendNotification()
-        return navigate("SendTransactionModal", {
-          requestEvent,
-          requestSession,
-        })
+        setPendingNavigate(
+          () => () =>
+            navigate("SendTransactionModal", {
+              requestEvent,
+              requestSession,
+            })
+        )
+        return
       }
     }
     const response = unsupportedMethods(requestEvent)
@@ -214,6 +238,28 @@ export const UseWalletConnectProvider = ({
       await deleteBorealisAuthToken(e.topic)
     })
   }, [client])
+
+  // Connect wallet using Deep Linking.
+  useEffect(() => {
+    if (!url || !client) return
+    const { queryParams, path } = Linking.parse(url)
+    if (!queryParams || path !== "wc") return
+    const { symKey, uri } = queryParams as { symKey: string; uri: string }
+    if (!symKey || !uri) return
+    if (!isValidUri(uri)) return alert("Invalid URI.")
+    // Process WalletConnect DeepLink only once.
+    if (url === processedDeepLink) return
+    setProcessedDeepLink(url)
+    // Start pairing, prompt Proposal after app is unlocked.
+    client.core.pairing.pair({ uri: `${uri}&symKey=${symKey}` })
+  }, [url, client])
+
+  // Navigate to request screen once app is unlocked.
+  useEffect(() => {
+    if (!unlocked || !pendingNavigate) return
+    pendingNavigate()
+    setPendingNavigate(null)
+  }, [unlocked, pendingNavigate])
 
   return (
     <UseWalletConnectContext.Provider

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, utils } from "ethers"
@@ -8,12 +8,9 @@ import { LinearGradient } from "expo-linear-gradient"
 import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
-import {
-  getLatestNonce,
-  midTruncate,
-  saveLatestNonce,
-  saveTransaction,
-} from "../utils/helpers"
+import { midTruncate } from "../utils/helpers"
+import { getLatestNonce, saveLatestNonce } from "../utils/localNonces"
+import { saveTransaction } from "../utils/localTransactions"
 import {
   RequestResult,
   approveEIP155Request,
@@ -41,22 +38,25 @@ import { saveBorealisAuthToken } from "../utils/borealisAuthTokens"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
-const SendTransactionModal = ({ route }: Props) => {
+const SendTransactionModal = ({ route, navigation }: Props) => {
   const { walletAddress } = useWallet()
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
+  const [sending, setSending] = useState(false)
   const [error, setError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [errorDetails, setErrorDetails] = useState("")
   const [topupFreeTx, setTopUpFreeTx] = useState(false)
   const [transaction, setTransaction] = useState<WalletTransaction>()
   const [parsedData, setParsedData] = useState<TransactionDescription>()
+  const [swipeListenerReady, setSwipeListenerReady] = useState(false)
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
 
   const resetRequest = useCallback(() => {
     setShowDetails(false)
     setCompleted(false)
+    setSending(false)
     setError(false)
     setErrorMessage("")
     setErrorDetails("")
@@ -77,6 +77,22 @@ const SendTransactionModal = ({ route }: Props) => {
   // Get required request data
   const { topic, params } = requestEvent
   const { request, chainId } = params
+
+  // Reject request when user swipe away.
+  useLayoutEffect(() => {
+    const unsubscribe = navigation.addListener("transitionEnd", () => {
+      if (swipeListenerReady) {
+        const rejectResponse = rejectEIP155Request(requestEvent)
+        client?.respondSessionRequest({
+          topic,
+          response: rejectResponse,
+        })
+      } else {
+        setSwipeListenerReady(true)
+      }
+    })
+    return unsubscribe
+  }, [navigation, swipeListenerReady, client, requestEvent, topic])
 
   useEffect(() => {
     ;(async () => {
@@ -156,13 +172,16 @@ const SendTransactionModal = ({ route }: Props) => {
     if (!requestEvent || !transaction) return
     let requestResult: RequestResult | undefined = undefined
     try {
+      setSending(true)
       requestResult = await approveEIP155Request(requestEvent, {
         tx: transaction,
         walletAddress,
       })
     } catch (error: any) {
+      setSending(false)
       console.error(error)
       if (error.message?.includes("Authentication needed")) {
+        // FaceId failed to get signer.
         throw error
       }
       if (error.body?.includes("ERR_INCORRECT_NONCE")) {
@@ -201,6 +220,7 @@ const SendTransactionModal = ({ route }: Props) => {
       chainId as TEIP155Chain,
       transaction.nonce + 1
     )
+    // Update transaction containing hash.
     setTransaction(() => result.tx)
     await saveTransaction({
       hash: result.tx!.hash!,
@@ -214,6 +234,7 @@ const SendTransactionModal = ({ route }: Props) => {
       dappIcon: requestSession.peer.metadata.icons[0],
     })
     setCompleted(true)
+    setSending(false)
     await client?.respondSessionRequest({
       topic,
       response,
@@ -223,16 +244,15 @@ const SendTransactionModal = ({ route }: Props) => {
   // Handle reject action
   const onReject = useCallback(async () => {
     if (requestEvent) {
+      navigate("Wallet")
       try {
         const response = rejectEIP155Request(requestEvent)
         await client?.respondSessionRequest({
           topic,
           response,
         })
-        navigate("Wallet")
       } catch (error) {
         console.error(error)
-        navigate("Wallet")
       }
     }
   }, [requestEvent, topic])
@@ -501,6 +521,7 @@ const SendTransactionModal = ({ route }: Props) => {
           <Button
             style={{ marginTop: SIZES.spacing.md }}
             onPress={onReject}
+            disabled={sending}
             type="transparent"
           >
             Reject transaction

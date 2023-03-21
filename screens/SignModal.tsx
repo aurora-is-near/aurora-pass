@@ -16,13 +16,20 @@ import Icon from "../components/Icon"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ErrorIcon from "../assets/icons/ErrorIcon"
 import useWallet from "../hooks/useWallet"
+import { useCallback, useLayoutEffect, useMemo, useState } from "react"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
-const SignModal = ({ route }: Props) => {
+const SignModal = ({ route, navigation }: Props) => {
+  const [signing, setSigning] = useState(false)
+  const [swipeListenerReady, setSwipeListenerReady] = useState(false)
   const { walletAddress } = useWallet()
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
+
+  const resetRequest = useCallback(() => {
+    setSigning(false)
+  }, [])
 
   // Ensure request and wallet are defined
   if (!requestEvent || !requestSession) {
@@ -50,34 +57,63 @@ const SignModal = ({ route }: Props) => {
   const { topic, params } = requestEvent
   const { request } = params
 
+  // Reject request when user swipe away.
+  useLayoutEffect(() => {
+    const unsubscribe = navigation.addListener("transitionEnd", () => {
+      if (swipeListenerReady) {
+        const rejectResponse = rejectEIP155Request(requestEvent)
+        client?.respondSessionRequest({
+          topic,
+          response: rejectResponse,
+        })
+      } else {
+        setSwipeListenerReady(true)
+      }
+    })
+    return unsubscribe
+  }, [navigation, swipeListenerReady, client, requestEvent, topic])
+
   // Get message, convert it to UTF8 string if it is valid hex
-  const message = request.method.includes("eth_signTypedData")
-    ? JSON.stringify(getSignTypedDataParamsData(request.params), null, 2)
-    : getSignParamsMessage(request.params)
+  const message = useMemo(() => {
+    resetRequest()
+    const message = request.method.includes("eth_signTypedData")
+      ? JSON.stringify(getSignTypedDataParamsData(request.params), null, 2)
+      : getSignParamsMessage(request.params)
+    return message
+  }, [request, resetRequest])
 
   // Handle approve action (logic varies based on request method)
   async function onApprove() {
     if (!requestEvent) return
     if (!walletAddress) return
-    const { response } = await approveEIP155Request(requestEvent, {
-      walletAddress,
-    })
+    let response
+    try {
+      setSigning(true)
+      const result = await approveEIP155Request(requestEvent, {
+        walletAddress,
+      })
+      response = result.response
+    } catch (error) {
+      console.error(error)
+      response = rejectEIP155Request(requestEvent)
+    }
+    setSigning(false)
+    navigate("Wallet")
     await client?.respondSessionRequest({
       topic,
       response,
     })
-    navigate("Wallet")
   }
 
   // Handle reject action
   async function onReject() {
     if (!requestEvent) return
+    navigate("Wallet")
     const response = rejectEIP155Request(requestEvent)
     await client?.respondSessionRequest({
       topic,
       response,
     })
-    navigate("Wallet")
   }
 
   return (
@@ -108,6 +144,7 @@ const SignModal = ({ route }: Props) => {
         <Button
           style={{ marginTop: SIZES.spacing.md }}
           onPress={onReject}
+          disabled={signing}
           type="transparent"
         >
           Reject
