@@ -57,7 +57,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
           Receive
         </Button>
         <Button
-          onPress={() => console.log("send")}
+          onPress={() => navigate("SendModal")}
           size="sm"
           fontSize="md"
           type="secondary"

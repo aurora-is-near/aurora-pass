@@ -24,6 +24,7 @@ import Splash from "../screens/Splash"
 import CreateWallet from "../screens/CreateWallet"
 import RefreshSession from "../screens/RefreshSession"
 import ReceiveModal from "../screens/ReceiveModal"
+import SendModal from "../screens/SendModal"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -47,6 +48,7 @@ export type RootStackParamList = {
   Settings: undefined
   RefreshSession: undefined
   ReceiveModal: undefined
+  SendModal: undefined
 }
 
 export type MnemonicStackParamList = {
@@ -197,6 +199,7 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
             <RootStack.Screen name="Notifications" component={Notifications} />
             <RootStack.Screen name="SignModal" component={SignModal} />
             <RootStack.Screen name="ReceiveModal" component={ReceiveModal} />
+            <RootStack.Screen name="SendModal" component={SendModal} />
           </RootStack.Group>
         </>
       ) : (
