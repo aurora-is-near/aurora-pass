@@ -15,6 +15,9 @@ import {
   PRIVATE_KEYS,
   SIGNERS,
 } from "../utils/constants"
+import { AURORA_PLUS_API_URL } from "@env"
+import { useAuth } from "../hooks/useAuth"
+import { useQueryClient } from "react-query"
 
 type UseWalletContextType = {
   walletAddress: string | null | undefined
@@ -87,6 +90,8 @@ const useWallet = () => {
 export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const [walletAddress, setWalletAddress] =
     useState<UseWalletContextType["walletAddress"]>()
+  const { user } = useAuth()
+  const queryClient = useQueryClient()
 
   useEffect(() => {
     ;(async () => {
@@ -120,6 +125,28 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       PRIVATE_KEYS,
       JSON.stringify({ [walletAddress]: wallet.privateKey })
     )
+
+    if (!user) return setWalletAddress(walletAddress)
+
+    // Save wallet address to DB
+    const signedMessage = await wallet.signMessage(
+      `Add address to Aurora Pass. \n\nSecurity code: ${user.nonce}.`
+    )
+
+    await fetch(`${AURORA_PLUS_API_URL}/ap/add-address`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        signedMessage,
+        account: walletAddress,
+        userId: user.id,
+      }),
+    })
+
+    // Revalidate to get new nonce
+    await queryClient.invalidateQueries("user")
 
     setWalletAddress(walletAddress)
   }

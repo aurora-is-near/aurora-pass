@@ -9,12 +9,21 @@ import { ApiError, Session, User } from "@supabase/gotrue-js"
 import * as Linking from "expo-linking"
 import supabase from "../utils/supabase"
 import { getRefreshTokenFromUrl } from "../utils/helpers"
+import { useQuery } from "react-query"
 
 type UseAuthContextType = {
-  user: User | null | false
+  user: FinalUser | null | false
   signIn: (refreshToken: string) => Promise<void>
   signOut: () => Promise<{ error: ApiError | null }>
 }
+
+type FinalUser = {
+  id: string
+  email: string
+  nonce: string
+}
+
+type AuthUser = User | null | false
 
 export const UseAuthContext = createContext({} as UseAuthContextType)
 
@@ -26,8 +35,27 @@ export const useAuth = () => {
   return context
 }
 
+const getUserData = async (
+  user: AuthUser
+): Promise<FinalUser | null | false> => {
+  if (!user) return user
+
+  const { data, error } = await supabase
+    .from("users")
+    .select("id, email, nonce")
+    .eq("id", user.id)
+    .maybeSingle()
+
+  if (error) return false
+
+  return data || null
+}
+
 export const UseAuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<UseAuthContextType["user"]>(null) // null = loading, false = not logged in
+  const [user, setUser] = useState<AuthUser>(null) // null = loading, false = not logged in
+  const userQuery = useQuery(["user", user], () => getUserData(user))
+  const finalUser = !user ? user : userQuery.data ? userQuery.data : null
+
   const url = Linking.useURL()
 
   const signIn = async (refreshToken: string) => {
@@ -71,7 +99,7 @@ export const UseAuthProvider = ({ children }: { children: ReactNode }) => {
   const signOut = async () => await supabase.auth.signOut()
 
   return (
-    <UseAuthContext.Provider value={{ user, signIn, signOut }}>
+    <UseAuthContext.Provider value={{ user: finalUser, signIn, signOut }}>
       {children}
     </UseAuthContext.Provider>
   )
