@@ -1,16 +1,8 @@
 import { useState, useCallback } from "react"
 import { useFocusEffect } from "@react-navigation/native"
-import {
-  StyleSheet,
-  Image,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native"
+import { StyleSheet, Image, Pressable, Text, View } from "react-native"
 import { format } from "date-fns"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import SearchIcon from "../../assets/icons/SearchIcon"
 import ChevronRightIcon from "../../assets/icons/ChevronRightIcon"
 import { capitalizeFirstLetter } from "../../utils/helpers"
 import { getTransactions } from "../../utils/localTransactions"
@@ -19,6 +11,7 @@ import ArrowDownIcon from "../../assets/icons/ArrowDownIcon"
 import ArrowRightIcon from "../../assets/icons/ArrowRightIcon"
 import TokenAmount from "../TokenAmount"
 import { SavedTransaction } from "../../types/custom"
+import SearchInput from "../SearchInput"
 
 const Transactions = () => {
   const [searchValue, setSearchValue] = useState("")
@@ -36,22 +29,8 @@ const Transactions = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Recent transactions</Text>
-      <View style={styles.searchInput}>
-        <SearchIcon
-          color={COLORS.black}
-          style={{
-            height: 14,
-            width: 14,
-          }}
-        />
-        <TextInput
-          onChangeText={setSearchValue}
-          value={searchValue}
-          placeholder="Search..."
-          placeholderTextColor={COLORS.gray.dark}
-          style={styles.searchText}
-        />
-      </View>
+
+      <SearchInput onChangeText={setSearchValue} value={searchValue} />
 
       <View style={styles.transactionsContainer}>
         {transactions.map((transaction, index) => {
@@ -225,19 +204,6 @@ const styles = StyleSheet.create({
   heading: {
     ...FONTS.xl,
     fontWeight: FONTWEIGHTS.medium,
-  },
-  searchInput: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: SIZES.spacing.md,
-    backgroundColor: COLORS.gray.mid,
-    borderRadius: SIZES.radius.sm,
-    paddingHorizontal: SIZES.spacing.sm,
-  },
-  searchText: {
-    ...FONTS.md,
-    padding: SIZES.spacing.sm,
-    lineHeight: 0,
   },
   transactionsContainer: {
     marginTop: SIZES.spacing.sm,
