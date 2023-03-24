@@ -151,7 +151,7 @@ const Tokens = () => {
             {hiddenTokens.length} more...
           </Text>
         </Pressable>
-      ) : (
+      ) : showAllTokens ? (
         <Pressable
           style={{
             paddingTop: 10,
@@ -178,7 +178,7 @@ const Tokens = () => {
             Show less
           </Text>
         </Pressable>
-      )}
+      ) : null}
     </View>
   )
 }
