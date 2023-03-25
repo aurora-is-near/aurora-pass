@@ -9,16 +9,17 @@ import {
   LogBox,
   KeyboardAvoidingView,
   Platform,
+  Linking,
 } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { SendStackParamList } from "../../components/Screens"
 import { parseUnits } from "ethers/lib/utils"
-import { utils } from "ethers"
+import { Contract, providers, utils } from "ethers"
 import { navigate } from "../../utils/RootNavigation"
 import * as Clipboard from "expo-clipboard"
 
-import useWallet from "../../hooks/useWallet"
+import useWallet, { getSignerWallet } from "../../hooks/useWallet"
 import useBalances from "../../hooks/useBalances"
 
 import TokenAmount from "../../components/TokenAmount"
@@ -27,27 +28,36 @@ import Button from "../../components/Button"
 import ChevronDownIcon from "../../assets/icons/ChevronDownIcon"
 import ArrowUpIcon from "../../assets/icons/ArrowUpIcon"
 import QRCodeIcon from "../../assets/icons/QRCodeIcon"
+import { EIP155_CHAINS, TEIP155Chain } from "../../utils/EIP155Data"
+import { getLatestNonce, saveLatestNonce } from "../../utils/localNonces"
+import getGasPrice from "../../utils/getGasPrice"
+import transactionExecuted from "../../utils/checkTransactionExecuted"
+import OpenLinkIcon from "../../assets/icons/OpenLinkIcon"
+import { saveTransaction } from "../../utils/localTransactions"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 
 const SendToken = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params
-
-  const { walletAddress: address } = useWallet()
-  const { balances } = useBalances()
+  const { walletAddress } = useWallet()
+  if (!walletAddress || !token) return null
 
   const [amount, setAmount] = useState("")
   const [toAddress, setToAddress] = useState(initialToAddress || "")
+  const [topupFreeTx, setTopUpFreeTx] = useState(false)
+  const [txHash, setTxHash] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [isSending, setIsSending] = useState(false)
   const toInputRef = useRef<TextInput>(null)
   const focusInput = () => toInputRef.current && toInputRef.current.focus()
 
-  const tokenBalance = balances.find(
-    (t) => t.address === token.address
-  )?.balance
-
   const amountBigNumber = parseUnits(amount ? amount : "0", token.decimals)
   const isValid =
-    toAddress && !amountBigNumber.isZero() && amountBigNumber.lte(tokenBalance)
+    toAddress &&
+    // TODO uncomment (allow sending to the same address for testing)
+    // toAddress.toLowerCase() !== walletAddress.toLowerCase() &&
+    !amountBigNumber.isZero() &&
+    amountBigNumber.lte(token.balance)
 
   const pasteToAddress = async () => {
     try {
@@ -64,13 +74,90 @@ const SendToken = ({ route }: Props) => {
     if (!utils.isAddress(toAddress)) {
       Alert.alert("Invalid address")
     }
-
-    console.log("send")
+    const wallet = await getSignerWallet({
+      address: walletAddress,
+      skipAuth: true,
+    })
+    if (!wallet) throw new Error("No wallet found")
+    const provider = new providers.JsonRpcProvider(
+      // NOTE: use api key for testing until account based free tx available in infra.
+      // TODO delete AURORA_PLUS_API_KEY.
+      `${EIP155_CHAINS[token.chain as TEIP155Chain].rpc}/${
+        process.env.AURORA_PLUS_API_KEY
+      }`
+    )
+    const connectedWallet = wallet.connect(provider)
+    let nonce
+    try {
+      setIsSending(true)
+      const [queriedNonce, localNonce, gasPrice] = await Promise.all([
+        provider.getTransactionCount(walletAddress),
+        getLatestNonce(walletAddress, token.chain),
+        getGasPrice(token.chain, provider),
+      ])
+      nonce = localNonce > queriedNonce ? localNonce : queriedNonce
+      let tx
+      if (token.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE") {
+        tx = await connectedWallet?.sendTransaction({
+          to: toAddress,
+          value: amountBigNumber,
+          gasPrice,
+          nonce,
+          type: 0,
+          chainId: EIP155_CHAINS[token.chain].chainId,
+        })
+      } else {
+        const erc20 = new Contract(
+          token.address,
+          ["function transfer(address recipient, uint amount)"],
+          connectedWallet
+        )
+        tx = await erc20.transfer(toAddress, amountBigNumber, {
+          gasPrice,
+          nonce,
+          type: 0,
+        })
+      }
+      await saveLatestNonce(walletAddress, token.chain, nonce + 1)
+      await saveTransaction({
+        hash: tx.hash,
+        type: "send",
+        status: "succeded",
+        token,
+        date: new Date().toISOString(),
+        tx,
+        amount: amountBigNumber.toString(),
+      })
+      setTxHash(tx.hash)
+      setIsSending(false)
+    } catch (error: any) {
+      console.error(error)
+      setIsSending(false)
+      if (error.message?.includes("Authentication needed")) {
+        // FaceId failed to get signer.
+        throw error
+      }
+      if (nonce && error.body?.includes("ERR_INCORRECT_NONCE")) {
+        // NOTE: Decrement nonce in case it was wrongly bumped,
+        // the queried nonce will be used next time.
+        await saveLatestNonce(walletAddress, token.chain, nonce - 1)
+      }
+      if (error.body?.includes("Gas price too low")) {
+        // NOTE: sending tokens is not sponsored by a dApp, so this error should happen
+        // if we check that the user has enough free transactions remaining to make this send
+        // but api might not have synced.
+        setTopUpFreeTx(true)
+      }
+      {
+        setError("Failed to transfer tokens.")
+      }
+      if (nonce && transactionExecuted(error)) {
+        await saveLatestNonce(walletAddress, token.chain, nonce + 1)
+      }
+    }
   }
 
   const keyboardVerticalOffset = Platform.OS === "ios" ? 100 : 0
-
-  if (!address || !token) return null
 
   return (
     <KeyboardAvoidingView
@@ -178,10 +265,14 @@ const SendToken = ({ route }: Props) => {
             </Pressable>
           </View>
         </View>
+        <Text style={styles.inputLabel}>
+          Network : {EIP155_CHAINS[token.chain]?.name}
+        </Text>
       </View>
 
       <Button
-        disabled={!isValid}
+        disabled={!isValid || isSending || !!txHash}
+        loading={isSending}
         onPress={sendTokens}
         icon={
           <ArrowUpIcon color={COLORS.white} style={{ height: 14, width: 14 }} />
@@ -189,6 +280,19 @@ const SendToken = ({ route }: Props) => {
       >
         Send
       </Button>
+      {txHash && (
+        <Pressable
+          onPress={() =>
+            Linking.openURL(
+              `${EIP155_CHAINS[token.chain].explorer}/tx/${txHash}`
+            )
+          }
+          style={styles.explorerLink}
+        >
+          <Text style={styles.explorerLinkText}>View on explorer</Text>
+          <OpenLinkIcon color={COLORS.white} style={styles.explorerLinkIcon} />
+        </Pressable>
+      )}
     </KeyboardAvoidingView>
   )
 }
@@ -273,5 +377,24 @@ const styles = StyleSheet.create({
   tokenSelectorText: {
     ...FONTS.sm,
     marginLeft: 6,
+  },
+  explorerLink: {
+    paddingHorizontal: SIZES.spacing.lg,
+    paddingVertical: SIZES.spacing.md,
+    marginTop: SIZES.spacing.lg,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  explorerLinkText: {
+    ...FONTS.md,
+    fontWeight: FONTWEIGHTS.normal,
+    color: COLORS.gray.dark,
+  },
+  explorerLinkIcon: {
+    marginTop: 4,
+    marginLeft: 5,
+    height: 9,
+    width: 9,
   },
 })

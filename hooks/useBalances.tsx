@@ -87,7 +87,8 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
                 address,
                 tokenList[chain as TEIP155Chain] ?? [],
                 provider,
-                EIP155_CHAINS[chain].nativeCurrency
+                EIP155_CHAINS[chain].nativeCurrency,
+                chain
               )
               return tokens
             } catch (error) {

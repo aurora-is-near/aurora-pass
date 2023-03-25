@@ -23,6 +23,7 @@ import {
 import { getBorealisProvider } from "./provider"
 import { WalletTransaction } from "../types/custom"
 import { getSignerWallet } from "../hooks/useWallet"
+import transactionExecuted from "./checkTransactionExecuted"
 
 export type RequestResult = {
   response: JsonRpcResult<string>
@@ -102,19 +103,8 @@ export async function approveEIP155Request(
         }
       } catch (error: any) {
         console.error(error)
-        // NOTE: throw when tx not sent, return error and tx hash when sent.
-        if (
-          !error?.body ||
-          [
-            "ERR_NOT_ALLOWED",
-            "Gas price too low",
-            "intrinsic gas too low",
-            "Internal Error",
-            "ERR_INCORRECT_NONCE",
-            "Out Of Fund",
-          ].some((err) => error.body.includes(err))
-        ) {
-          // TODO: check error message of new infra.
+        // NOTE: throw when aurora tx not executed, return error and tx hash when executed.
+        if (!transactionExecuted(error)) {
           throw error
         }
         return {

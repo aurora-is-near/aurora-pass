@@ -35,6 +35,7 @@ import { TransactionDescription } from "ethers/lib/utils"
 import parseTxData from "../utils/parseTxData"
 import { AURORA_PLUS_API_KEY } from "@env"
 import { saveBorealisAuthToken } from "../utils/borealisAuthTokens"
+import getGasPrice from "../utils/getGasPrice"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -114,20 +115,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
         const [queriedNonce, localNonce, gasPrice, _] = await Promise.all([
           provider.getTransactionCount(tx.from),
           getLatestNonce(tx.from, chainId as TEIP155Chain),
-          (async () => {
-            try {
-              if (chainId === "eip155:1313161556") {
-                // NOTE: innovation silo doesn't have free transactions so query gasPrice.
-                const gasPrice = await provider.getGasPrice()
-                return gasPrice
-              } else {
-                // NOTE: only free transactions available on Aurora (topup with apple/google pay)
-                return BigNumber.from(0)
-              }
-            } catch (error) {
-              console.log("Failed to query gasPrice", error)
-            }
-          })(),
+          getGasPrice(chainId as TEIP155Chain, provider),
           (async () => {
             try {
               if (tx.data && tx.to) {
