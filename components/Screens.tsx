@@ -174,7 +174,8 @@ const SendStackView = () => (
       name="ReadAddress"
       component={ReadAddress}
       options={{
-        headerTitle: "Scan address",
+        presentation: "modal",
+        headerShown: false,
       }}
     />
   </SendStack.Navigator>
