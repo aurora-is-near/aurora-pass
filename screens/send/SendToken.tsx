@@ -257,7 +257,7 @@ const SendToken = ({ route }: Props) => {
                   })
                 }
               >
-                <View style={{ height: 26, width: 26 }}>
+                <View style={styles.iconContainer}>
                   <TokenIcon token={token} />
                 </View>
                 <Text style={styles.tokenSelectorText}>{token.symbol}</Text>
@@ -411,5 +411,11 @@ const styles = StyleSheet.create({
     marginLeft: 5,
     height: 9,
     width: 9,
+  },
+  iconContainer: {
+    height: 26,
+    width: 26,
+    borderRadius: SIZES.radius.full,
+    overflow: "hidden",
   },
 })
