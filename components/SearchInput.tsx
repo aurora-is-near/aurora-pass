@@ -1,4 +1,10 @@
-import { TextInput, View, StyleSheet } from "react-native"
+import { useRef } from "react"
+import {
+  TextInput,
+  View,
+  StyleSheet,
+  TouchableWithoutFeedback,
+} from "react-native"
 import SearchIcon from "../assets/icons/SearchIcon"
 import { COLORS, FONTS, SIZES } from "../constants/theme"
 
@@ -8,24 +14,32 @@ const SearchInput = ({
 }: {
   onChangeText: (value: string) => void
   value: string
-}) => (
-  <View style={styles.searchInput}>
-    <SearchIcon
-      color={COLORS.black}
-      style={{
-        height: 14,
-        width: 14,
-      }}
-    />
-    <TextInput
-      onChangeText={onChangeText}
-      value={value}
-      placeholder="Search..."
-      placeholderTextColor={COLORS.gray.dark}
-      style={styles.searchText}
-    />
-  </View>
-)
+}) => {
+  const inputRef = useRef<TextInput>(null)
+  const focusInput = () => inputRef.current && inputRef.current.focus()
+
+  return (
+    <TouchableWithoutFeedback onPress={focusInput} accessible={false}>
+      <View style={styles.searchInput}>
+        <SearchIcon
+          color={COLORS.black}
+          style={{
+            height: 14,
+            width: 14,
+          }}
+        />
+        <TextInput
+          onChangeText={onChangeText}
+          value={value}
+          placeholder="Search..."
+          placeholderTextColor={COLORS.gray.dark}
+          style={styles.searchText}
+          ref={inputRef}
+        />
+      </View>
+    </TouchableWithoutFeedback>
+  )
+}
 
 export default SearchInput
 

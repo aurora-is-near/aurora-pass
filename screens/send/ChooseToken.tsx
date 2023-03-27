@@ -1,5 +1,13 @@
 import { useState } from "react"
-import { View, StyleSheet, Text, ScrollView, Pressable } from "react-native"
+import {
+  View,
+  StyleSheet,
+  Text,
+  ScrollView,
+  Pressable,
+  TouchableWithoutFeedback,
+  Keyboard,
+} from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWallet from "../../hooks/useWallet"
 import useBalances from "../../hooks/useBalances"
@@ -34,49 +42,51 @@ const ChooseToken = ({ route }: Props) => {
     navigate("SendModal", { screen: "SendToken", params: { token, toAddress } })
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>Choose token</Text>
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <View style={styles.container}>
+        <Text style={styles.heading}>Choose token</Text>
 
-      <SearchInput onChangeText={setSearchValue} value={searchValue} />
+        <SearchInput onChangeText={setSearchValue} value={searchValue} />
 
-      <ScrollView
-        alwaysBounceVertical={false}
-        style={{
-          flexGrow: 0,
-          marginVertical: SIZES.spacing.lg,
-        }}
-      >
-        {filteredBalances.length > 0 ? (
-          filteredBalances.map((token, index) => (
-            <TokenRow
-              key={index}
-              token={token}
-              onPress={() => selectToken(token)}
-            />
-          ))
-        ) : (
-          <Text
-            style={{ textAlign: "center", paddingVertical: SIZES.spacing.lg }}
-          >
-            No tokens found.
-          </Text>
-        )}
-      </ScrollView>
-
-      <Pressable
-        style={styles.customButton}
-        onPress={() => navigate("SendModal", { screen: "CustomToken" })}
-      >
-        <PlusIcon
-          color={COLORS.black}
+        <ScrollView
+          alwaysBounceVertical={false}
           style={{
-            height: 14,
-            width: 14,
+            flexGrow: 0,
+            marginVertical: SIZES.spacing.lg,
           }}
-        />
-        <Text style={styles.customButtonText}>Add custom token</Text>
-      </Pressable>
-    </View>
+        >
+          {filteredBalances.length > 0 ? (
+            filteredBalances.map((token, index) => (
+              <TokenRow
+                key={index}
+                token={token}
+                onPress={() => selectToken(token)}
+              />
+            ))
+          ) : (
+            <Text
+              style={{ textAlign: "center", paddingVertical: SIZES.spacing.lg }}
+            >
+              No tokens found.
+            </Text>
+          )}
+        </ScrollView>
+
+        <Pressable
+          style={styles.customButton}
+          onPress={() => navigate("SendModal", { screen: "CustomToken" })}
+        >
+          <PlusIcon
+            color={COLORS.black}
+            style={{
+              height: 14,
+              width: 14,
+            }}
+          />
+          <Text style={styles.customButtonText}>Add custom token</Text>
+        </Pressable>
+      </View>
+    </TouchableWithoutFeedback>
   )
 }
 
