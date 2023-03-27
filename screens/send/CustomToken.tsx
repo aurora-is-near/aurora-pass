@@ -7,6 +7,8 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { utils } from "ethers"
@@ -36,34 +38,36 @@ const CustomToken = () => {
   const keyboardVerticalOffset = Platform.OS === "ios" ? 100 : 0
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior="padding"
-      keyboardVerticalOffset={keyboardVerticalOffset}
-    >
-      <Pressable onPress={focusInput} style={styles.inputContainer}>
-        <Text style={styles.inputLabel}>Token address</Text>
-        <TextInput
-          multiline={true}
-          autoCapitalize="none"
-          onChangeText={setAddress}
-          value={address}
-          style={styles.input}
-          ref={inputRef}
-        />
-        <Pressable style={styles.pasteButton} onPress={pasteAddress}>
-          <Text style={styles.pasteButtonText}>Paste</Text>
-        </Pressable>
-      </Pressable>
-
-      <Button
-        disabled={!address}
-        style={{ marginBottom: 50 }}
-        onPress={addToken}
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior="padding"
+        keyboardVerticalOffset={keyboardVerticalOffset}
       >
-        Add token
-      </Button>
-    </KeyboardAvoidingView>
+        <Pressable onPress={focusInput} style={styles.inputContainer}>
+          <Text style={styles.inputLabel}>Token address</Text>
+          <TextInput
+            multiline={true}
+            autoCapitalize="none"
+            onChangeText={setAddress}
+            value={address}
+            style={styles.input}
+            ref={inputRef}
+          />
+          <Pressable style={styles.pasteButton} onPress={pasteAddress}>
+            <Text style={styles.pasteButtonText}>Paste</Text>
+          </Pressable>
+        </Pressable>
+
+        <Button
+          disabled={!address}
+          style={{ marginBottom: 50 }}
+          onPress={addToken}
+        >
+          Add token
+        </Button>
+      </KeyboardAvoidingView>
+    </TouchableWithoutFeedback>
   )
 }
 

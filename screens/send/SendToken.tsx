@@ -10,6 +10,8 @@ import {
   KeyboardAvoidingView,
   Platform,
   Linking,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
@@ -160,140 +162,153 @@ const SendToken = ({ route }: Props) => {
   const keyboardVerticalOffset = Platform.OS === "ios" ? 100 : 0
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior="padding"
-      keyboardVerticalOffset={keyboardVerticalOffset}
-    >
-      <View style={{ width: "100%" }}>
-        <Text style={styles.heading}>Send assets</Text>
-
-        <Pressable
-          onPress={focusInput}
-          style={{ ...styles.inputContainer, marginTop: SIZES.spacing["2xl"] }}
-        >
-          <Text style={styles.inputLabel}>Send to</Text>
-          <TextInput
-            multiline={true}
-            autoCapitalize="none"
-            onChangeText={setToAddress}
-            value={toAddress}
-            style={styles.toInput}
-            ref={toInputRef}
-          />
-          <View style={styles.toInputButtons}>
-            <Pressable style={styles.toInputButton} onPress={pasteToAddress}>
-              <Text style={styles.pasteButtonText}>Paste</Text>
-            </Pressable>
-            <Pressable
-              style={styles.toInputButton}
-              onPress={() =>
-                navigate("SendModal", {
-                  screen: "ReadAddress",
-                  params: { token },
-                })
-              }
-            >
-              <QRCodeIcon
-                style={{ height: 16, width: 16 }}
-                color={COLORS.green.auroraDark}
-              />
-            </Pressable>
-          </View>
-        </Pressable>
-
-        <View style={styles.inputContainer}>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            <Text style={styles.inputLabel}>Amount</Text>
-            <Text style={styles.inputLabel}>
-              Balance:{" "}
-              <Text>
-                <TokenAmount
-                  amount={token.balance}
-                  decimals={token.decimals}
-                  digits={
-                    token.balance.lt(parseUnits("0.0001", token.decimals))
-                      ? 6
-                      : undefined
-                  }
-                />
-              </Text>
-            </Text>
-          </View>
-          <View
-            style={{
-              paddingTop: SIZES.spacing.xs,
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            <TextInput
-              keyboardType="numeric"
-              style={styles.amountInput}
-              onChangeText={(value) => setAmount(value.replace(/[^\d.,]/g, ""))}
-              value={amount}
-            />
-            <Pressable
-              style={styles.tokenSelector}
-              onPress={() =>
-                navigate("SendModal", {
-                  screen: "ChooseToken",
-                  params: { toAddress },
-                })
-              }
-            >
-              <View style={{ height: 26, width: 26 }}>
-                <TokenIcon token={token} />
-              </View>
-              <Text style={styles.tokenSelectorText}>{token.symbol}</Text>
-              <ChevronDownIcon
-                color={COLORS.black}
-                style={{
-                  height: 8,
-                  width: 8,
-                  marginLeft: 4,
-                  marginRight: 6,
-                }}
-              />
-            </Pressable>
-          </View>
-        </View>
-        <Text style={styles.inputLabel}>
-          Network : {EIP155_CHAINS[token.chain]?.name}
-        </Text>
-      </View>
-
-      <Button
-        disabled={!isValid || isSending || !!txHash}
-        loading={isSending}
-        onPress={sendTokens}
-        icon={
-          <ArrowUpIcon color={COLORS.white} style={{ height: 14, width: 14 }} />
-        }
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior="padding"
+        keyboardVerticalOffset={keyboardVerticalOffset}
       >
-        Send
-      </Button>
-      {txHash && (
-        <Pressable
-          onPress={() =>
-            Linking.openURL(
-              `${EIP155_CHAINS[token.chain].explorer}/tx/${txHash}`
-            )
+        <View style={{ width: "100%" }}>
+          <Text style={styles.heading}>Send assets</Text>
+
+          <Pressable
+            onPress={focusInput}
+            style={{
+              ...styles.inputContainer,
+              marginTop: SIZES.spacing["2xl"],
+            }}
+          >
+            <Text style={styles.inputLabel}>Send to</Text>
+            <TextInput
+              multiline={true}
+              autoCapitalize="none"
+              onChangeText={setToAddress}
+              value={toAddress}
+              style={styles.toInput}
+              ref={toInputRef}
+            />
+            <View style={styles.toInputButtons}>
+              <Pressable style={styles.toInputButton} onPress={pasteToAddress}>
+                <Text style={styles.pasteButtonText}>Paste</Text>
+              </Pressable>
+              <Pressable
+                style={styles.toInputButton}
+                onPress={() =>
+                  navigate("SendModal", {
+                    screen: "ReadAddress",
+                    params: { token },
+                  })
+                }
+              >
+                <QRCodeIcon
+                  style={{ height: 16, width: 16 }}
+                  color={COLORS.green.auroraDark}
+                />
+              </Pressable>
+            </View>
+          </Pressable>
+
+          <View style={styles.inputContainer}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <Text style={styles.inputLabel}>Amount</Text>
+              <Text style={styles.inputLabel}>
+                Balance:{" "}
+                <Text>
+                  <TokenAmount
+                    amount={token.balance}
+                    decimals={token.decimals}
+                    digits={
+                      token.balance.lt(parseUnits("0.0001", token.decimals))
+                        ? 6
+                        : undefined
+                    }
+                  />
+                </Text>
+              </Text>
+            </View>
+            <View
+              style={{
+                paddingTop: SIZES.spacing.xs,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <TextInput
+                keyboardType="numeric"
+                style={styles.amountInput}
+                onChangeText={(value) =>
+                  setAmount(value.replace(/[^\d.,]/g, ""))
+                }
+                value={amount}
+              />
+              <Pressable
+                style={styles.tokenSelector}
+                onPress={() =>
+                  navigate("SendModal", {
+                    screen: "ChooseToken",
+                    params: { toAddress },
+                  })
+                }
+              >
+                <View style={{ height: 26, width: 26 }}>
+                  <TokenIcon token={token} />
+                </View>
+                <Text style={styles.tokenSelectorText}>{token.symbol}</Text>
+                <ChevronDownIcon
+                  color={COLORS.black}
+                  style={{
+                    height: 8,
+                    width: 8,
+                    marginLeft: 4,
+                    marginRight: 6,
+                  }}
+                />
+              </Pressable>
+            </View>
+          </View>
+          <Text style={styles.inputLabel}>
+            Network : {EIP155_CHAINS[token.chain]?.name}
+          </Text>
+        </View>
+
+        <Button
+          disabled={!isValid || isSending || !!txHash}
+          loading={isSending}
+          onPress={sendTokens}
+          icon={
+            <ArrowUpIcon
+              color={COLORS.white}
+              style={{ height: 14, width: 14 }}
+            />
           }
-          style={styles.explorerLink}
         >
-          <Text style={styles.explorerLinkText}>View on explorer</Text>
-          <OpenLinkIcon color={COLORS.white} style={styles.explorerLinkIcon} />
-        </Pressable>
-      )}
-    </KeyboardAvoidingView>
+          Send
+        </Button>
+        {txHash && (
+          <Pressable
+            onPress={() =>
+              Linking.openURL(
+                `${EIP155_CHAINS[token.chain].explorer}/tx/${txHash}`
+              )
+            }
+            style={styles.explorerLink}
+          >
+            <Text style={styles.explorerLinkText}>View on explorer</Text>
+            <OpenLinkIcon
+              color={COLORS.white}
+              style={styles.explorerLinkIcon}
+            />
+          </Pressable>
+        )}
+      </KeyboardAvoidingView>
+    </TouchableWithoutFeedback>
   )
 }
 
