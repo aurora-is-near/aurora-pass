@@ -22,13 +22,10 @@ import { navigate } from "../../utils/RootNavigation"
 import * as Clipboard from "expo-clipboard"
 
 import useWallet, { getSignerWallet } from "../../hooks/useWallet"
-import useBalances from "../../hooks/useBalances"
 
 import TokenAmount from "../../components/TokenAmount"
 import TokenIcon from "../../components/TokenIcon"
-import Button from "../../components/Button"
 import ChevronDownIcon from "../../assets/icons/ChevronDownIcon"
-import ArrowUpIcon from "../../assets/icons/ArrowUpIcon"
 import QRCodeIcon from "../../assets/icons/QRCodeIcon"
 import { EIP155_CHAINS, TEIP155Chain } from "../../utils/EIP155Data"
 import { getLatestNonce, saveLatestNonce } from "../../utils/localNonces"
@@ -36,22 +33,25 @@ import getGasPrice from "../../utils/getGasPrice"
 import transactionExecuted from "../../utils/checkTransactionExecuted"
 import OpenLinkIcon from "../../assets/icons/OpenLinkIcon"
 import { saveTransaction } from "../../utils/localTransactions"
+import SwipeConfirm from "../../components/SwipeConfirm"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 
 const SendToken = ({ route }: Props) => {
-  const { token, toAddress: initialToAddress } = route.params
+  const {
+    token,
+    toAddress: initialToAddress = "0x2EB2128a3F062824638e7C23e9Ad6d9bbBB4B6bC",
+  } = route.params
   const { walletAddress } = useWallet()
-  if (!walletAddress || !token) return null
-
   const [amount, setAmount] = useState("")
   const [toAddress, setToAddress] = useState(initialToAddress || "")
   const [topupFreeTx, setTopUpFreeTx] = useState(false)
   const [txHash, setTxHash] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [isSending, setIsSending] = useState(false)
   const toInputRef = useRef<TextInput>(null)
   const focusInput = () => toInputRef.current && toInputRef.current.focus()
+
+  if (!walletAddress || !token) return null
 
   const amountBigNumber = parseUnits(amount ? amount : "0", token.decimals)
   const isValid =
@@ -91,7 +91,6 @@ const SendToken = ({ route }: Props) => {
     const connectedWallet = wallet.connect(provider)
     let nonce
     try {
-      setIsSending(true)
       const [queriedNonce, localNonce, gasPrice] = await Promise.all([
         provider.getTransactionCount(walletAddress),
         getLatestNonce(walletAddress, token.chain),
@@ -131,10 +130,8 @@ const SendToken = ({ route }: Props) => {
         amount: amountBigNumber.toString(),
       })
       setTxHash(tx.hash)
-      setIsSending(false)
     } catch (error: any) {
       console.error(error)
-      setIsSending(false)
       if (error.message?.includes("Authentication needed")) {
         // FaceId failed to get signer.
         throw error
@@ -157,6 +154,10 @@ const SendToken = ({ route }: Props) => {
         await saveLatestNonce(walletAddress, token.chain, nonce + 1)
       }
     }
+  }
+
+  const handleError = () => {
+    Alert.alert("Transaction failed.")
   }
 
   const keyboardVerticalOffset = Platform.OS === "ios" ? 100 : 0
@@ -278,19 +279,13 @@ const SendToken = ({ route }: Props) => {
           </Text>
         </View>
 
-        <Button
-          disabled={!isValid || isSending || !!txHash}
-          loading={isSending}
-          onPress={sendTokens}
-          icon={
-            <ArrowUpIcon
-              color={COLORS.white}
-              style={{ height: 14, width: 14 }}
-            />
-          }
-        >
-          Send
-        </Button>
+        <SwipeConfirm
+          disabled={!isValid || !!txHash}
+          prompt="Slide to send"
+          onComplete={sendTokens}
+          onError={handleError}
+        />
+
         {txHash && (
           <Pressable
             onPress={() =>

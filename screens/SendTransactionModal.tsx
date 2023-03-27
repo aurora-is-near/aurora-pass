@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
-import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Text,
+  Pressable,
+  Alert,
+} from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -17,10 +24,7 @@ import {
   rejectEIP155Request,
 } from "../utils/EIP155RequestHelperUtil"
 import { FONTS, COLORS, SIZES, FONTWEIGHTS } from "../constants/theme"
-import SwipeConfirm, {
-  BUTTON_WIDTH,
-  SLIDER_WIDTH,
-} from "../components/SwipeConfirm"
+import SwipeConfirm, { BUTTON_WIDTH } from "../components/SwipeConfirm"
 import useWalletConnect from "../hooks/useWalletConnect"
 import TransactionInfo from "../components/TransactionInfo"
 import Button from "../components/Button"
@@ -36,6 +40,7 @@ import parseTxData from "../utils/parseTxData"
 import { AURORA_PLUS_API_KEY } from "@env"
 import { saveBorealisAuthToken } from "../utils/borealisAuthTokens"
 import getGasPrice from "../utils/getGasPrice"
+import Spinner from "../components/Spinner"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -229,6 +234,8 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
     })
   }, [requestEvent, requestSession, topic, transaction, chainId])
 
+  const handleError = () => Alert.alert("Send failed.")
+
   // Handle reject action
   const onReject = useCallback(async () => {
     if (requestEvent) {
@@ -247,8 +254,8 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
 
   if (!transaction && !error) {
     return (
-      <View>
-        <Text>Loading</Text>
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+        <Spinner color={COLORS.gray.dark} />
       </View>
     )
   }
@@ -264,7 +271,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
             navigate("Wallet")
           }}
           style={{
-            width: SLIDER_WIDTH,
+            width: "100%",
             height: BUTTON_WIDTH,
             backgroundColor: COLORS.red,
             borderRadius: 9999,
@@ -315,7 +322,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
             setError(false)
           }}
           style={{
-            width: SLIDER_WIDTH,
+            width: "100%",
             height: BUTTON_WIDTH,
             backgroundColor: COLORS.black,
             borderRadius: 9999,
@@ -505,7 +512,11 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
         <View style={{ flex: 1 }} />
 
         <View style={styles.sliderContainer}>
-          <SwipeConfirm prompt="Slide to send" onComplete={onApprove} />
+          <SwipeConfirm
+            prompt="Slide to send"
+            onComplete={onApprove}
+            onError={handleError}
+          />
           <Button
             style={{ marginTop: SIZES.spacing.md }}
             onPress={onReject}
@@ -599,7 +610,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   button: {
-    width: SLIDER_WIDTH,
+    width: "100%",
     height: BUTTON_WIDTH,
     backgroundColor: COLORS.green.auroraDark,
     borderRadius: 9999,
