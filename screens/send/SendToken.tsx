@@ -38,10 +38,7 @@ import SwipeConfirm from "../../components/SwipeConfirm"
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 
 const SendToken = ({ route }: Props) => {
-  const {
-    token,
-    toAddress: initialToAddress = "0x2EB2128a3F062824638e7C23e9Ad6d9bbBB4B6bC",
-  } = route.params
+  const { token, toAddress: initialToAddress } = route.params
   const { walletAddress } = useWallet()
   const [amount, setAmount] = useState("")
   const [toAddress, setToAddress] = useState(initialToAddress || "")
@@ -162,6 +159,8 @@ const SendToken = ({ route }: Props) => {
 
   const keyboardVerticalOffset = Platform.OS === "ios" ? 100 : 0
 
+  const network = EIP155_CHAINS[token.chain]?.name
+
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <KeyboardAvoidingView
@@ -171,6 +170,14 @@ const SendToken = ({ route }: Props) => {
       >
         <View style={{ width: "100%" }}>
           <Text style={styles.heading}>Send assets</Text>
+
+          {network && (
+            <View style={styles.networkContainer}>
+              <Text style={styles.networkText}>
+                {EIP155_CHAINS[token.chain]?.name}
+              </Text>
+            </View>
+          )}
 
           <Pressable
             onPress={focusInput}
@@ -274,9 +281,6 @@ const SendToken = ({ route }: Props) => {
               </Pressable>
             </View>
           </View>
-          <Text style={styles.inputLabel}>
-            Network : {EIP155_CHAINS[token.chain]?.name}
-          </Text>
         </View>
 
         <SwipeConfirm
@@ -412,5 +416,17 @@ const styles = StyleSheet.create({
     width: 26,
     borderRadius: SIZES.radius.full,
     overflow: "hidden",
+  },
+  networkContainer: {
+    alignSelf: "center",
+    marginTop: SIZES.spacing.xs,
+    backgroundColor: COLORS.gray.mid,
+    borderRadius: SIZES.radius.xs,
+    paddingVertical: 4,
+    paddingHorizontal: 6,
+  },
+  networkText: {
+    ...FONTS.sm,
+    color: COLORS.gray.text,
   },
 })
