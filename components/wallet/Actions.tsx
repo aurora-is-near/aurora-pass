@@ -13,8 +13,8 @@ import { BACKUP_DISMISSED, BACKUP_DONE } from "../../utils/constants"
 const ONE_DAY = 60 * 60 * 24 * 1000
 
 const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
-  const { totalPortfolioValue } = useBalances()
-  const noTokens = totalPortfolioValue === 0
+  const { balances } = useBalances()
+  const noTokens = balances.length === 0
   const [showBackupPrompt, setShowBackupPrompt] = useState(false)
 
   const dismissBackupPrompt = async () => {
