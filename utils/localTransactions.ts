@@ -100,7 +100,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
       type: "dapp",
       status: "succeded",
       date: new Date().toISOString(),
-      tx: {} as WalletTransaction,
+      tx: { to: "0x5" } as WalletTransaction,
       dappName: "Web2 app name",
       dappUrl: "https://web2.com",
       dappIcon:

@@ -139,7 +139,9 @@ const Transactions = () => {
                     ) : (
                       <Text style={styles.transactionText}>
                         {transaction.dappName}:{" "}
-                        {transaction.parsedData?.name ?? "function call"}
+                        {transaction.parsedData?.name ?? transaction.tx.to
+                          ? "function call"
+                          : "deploy contract"}
                       </Text>
                     )}
                   </View>

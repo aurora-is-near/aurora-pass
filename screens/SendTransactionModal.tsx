@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { BigNumber, utils } from "ethers"
+import { BigNumber, constants, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
 import * as Linking from "expo-linking"
 import { LinearGradient } from "expo-linear-gradient"
@@ -29,17 +29,23 @@ import ChevronDownIcon from "../assets/icons/ChevronDownIcon"
 import OpenLinkIcon from "../assets/icons/OpenLinkIcon"
 import CheckIcon from "../assets/icons/CheckIcon"
 import { getBorealisProvider } from "../utils/provider"
-import { WalletTransaction } from "../types/custom"
+import { TokenInfo, WalletTransaction } from "../types/custom"
 import useWallet from "../hooks/useWallet"
 import { TransactionDescription } from "ethers/lib/utils"
-import parseTxData from "../utils/parseTxData"
+import parseTxData, {
+  ERC20_APPROVE_SIGHASH,
+  erc20ApproveInterface,
+} from "../utils/parseTxData"
 import { AURORA_PLUS_API_KEY } from "@env"
 import { saveBorealisAuthToken } from "../utils/borealisAuthTokens"
+import useBalances from "../hooks/useBalances"
+import SetApproveAmount from "../components/SetApproveAmount"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
 const SendTransactionModal = ({ route, navigation }: Props) => {
   const { walletAddress } = useWallet()
+  const { tokenLists } = useBalances()
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [sending, setSending] = useState(false)
@@ -257,6 +263,33 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
     }
   }, [requestEvent, topic])
 
+  const approvedToken = tokenLists?.[chainId as TEIP155Chain]?.find(
+    (t: TokenInfo) => t.address.toLowerCase() === transaction?.to?.toLowerCase()
+  )
+
+  // Edit transaction data with user input.
+  const onEditErc20Approve = useCallback(
+    async (approveAmount: string) => {
+      if (!parsedData || !transaction) return
+      const newData = erc20ApproveInterface.encodeFunctionData("approve", [
+        parsedData.args[0],
+        approveAmount
+          ? utils.parseUnits(approveAmount, approvedToken?.decimals ?? 0)
+          : constants.MaxUint256,
+      ])
+      setTransaction(
+        (transaction) => transaction && { ...transaction, data: newData }
+      )
+      setParsedData(
+        await parseTxData(
+          { to: transaction.to, data: newData },
+          chainId as TEIP155Chain
+        )
+      )
+    },
+    [parsedData, transaction, approvedToken]
+  )
+
   if (!transaction && !error) {
     return (
       <View>
@@ -436,6 +469,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
           padding: SIZES.spacing.xl,
         }}
         alwaysBounceVertical={false}
+        keyboardShouldPersistTaps="handled"
       >
         <View
           style={{
@@ -460,15 +494,21 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
               </TransactionInfo>
             )}
             <TransactionInfo title="Recipient">
-              {transaction.to
-                ? midTruncate(transaction.to, 13)
-                : "Deploy contract"}
+              {transaction.to ? midTruncate(transaction.to) : "Deploy contract"}
             </TransactionInfo>
-            {parsedData && (
+            {parsedData?.sighash === ERC20_APPROVE_SIGHASH ? (
+              <SetApproveAmount
+                spender={parsedData.args[0]}
+                amount={parsedData.args[1]}
+                tokenAddress={transaction.to}
+                tokenInfo={approvedToken}
+                onSubmit={onEditErc20Approve}
+              />
+            ) : parsedData ? (
               <TransactionInfo title="Function">
                 {parsedData.name}
               </TransactionInfo>
-            )}
+            ) : null}
 
             {!showDetails ? (
               <Pressable
@@ -498,7 +538,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
                 </TransactionInfo>
                 {parsedData && (
                   <TransactionInfo title="Parsed Data">
-                    {`${parsedData.signature} ${JSON.stringify(
+                    {`${parsedData.signature}\n${JSON.stringify(
                       parsedData.args.map((arg) => arg.toString())
                     )}`}
                   </TransactionInfo>
