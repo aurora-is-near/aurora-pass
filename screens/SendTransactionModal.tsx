@@ -245,7 +245,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
       topic,
       response,
     })
-  }, [requestEvent, requestSession, topic, transaction, chainId])
+  }, [requestEvent, requestSession, topic, transaction, chainId, parsedData])
 
   // Handle reject action
   const onReject = useCallback(async () => {
@@ -270,7 +270,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
   // Edit transaction data with user input.
   const onEditErc20Approve = useCallback(
     async (approveAmount: string) => {
-      if (!parsedData || !transaction) return
+      if (!parsedData) return
       const newData = erc20ApproveInterface.encodeFunctionData("approve", [
         parsedData.args[0],
         approveAmount
@@ -281,13 +281,12 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
         (transaction) => transaction && { ...transaction, data: newData }
       )
       setParsedData(
-        await parseTxData(
-          { to: transaction.to, data: newData },
-          chainId as TEIP155Chain
-        )
+        erc20ApproveInterface.parseTransaction({
+          data: newData,
+        })
       )
     },
-    [parsedData, transaction, approvedToken]
+    [parsedData, approvedToken]
   )
 
   if (!transaction && !error) {
