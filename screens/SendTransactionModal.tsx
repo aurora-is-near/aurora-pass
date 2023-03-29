@@ -532,9 +532,6 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
                 <TransactionInfo title="Nonce">
                   {transaction.nonce.toString()}
                 </TransactionInfo>
-                <TransactionInfo title="Data">
-                  {transaction.data}
-                </TransactionInfo>
                 {parsedData && (
                   <TransactionInfo title="Parsed Data">
                     {`${parsedData.signature}\n${JSON.stringify(
@@ -542,6 +539,9 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
                     )}`}
                   </TransactionInfo>
                 )}
+                <TransactionInfo title="Data">
+                  {transaction.data}
+                </TransactionInfo>
                 <TransactionInfo title="Chain">
                   {EIP155_CHAINS[chainId as TEIP155Chain]?.name}
                 </TransactionInfo>

@@ -15,6 +15,8 @@ import {
   PRIVATE_KEYS,
   SIGNERS,
 } from "../utils/constants"
+import { deleteNonces } from "../utils/localNonces"
+import { deleteTransactions } from "../utils/localTransactions"
 
 type UseWalletContextType = {
   walletAddress: string | null | undefined
@@ -138,6 +140,8 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     await deleteItemAsync(MNEMONIC)
     await deleteItemAsync(SIGNERS)
     await deleteItemAsync(PRIVATE_KEYS)
+    await deleteNonces()
+    await deleteTransactions()
     await deleteItemAsync(BACKUP_DONE)
     await deleteItemAsync(BACKUP_DISMISSED)
     setWalletAddress(null)
