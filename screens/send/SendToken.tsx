@@ -9,7 +9,6 @@ import {
   LogBox,
   KeyboardAvoidingView,
   Platform,
-  Linking,
   TouchableWithoutFeedback,
   Keyboard,
 } from "react-native"
@@ -31,26 +30,36 @@ import { EIP155_CHAINS, TEIP155Chain } from "../../utils/EIP155Data"
 import { getLatestNonce, saveLatestNonce } from "../../utils/localNonces"
 import getGasPrice from "../../utils/getGasPrice"
 import transactionExecuted from "../../utils/checkTransactionExecuted"
-import OpenLinkIcon from "../../assets/icons/OpenLinkIcon"
 import { saveTransaction } from "../../utils/localTransactions"
 import SwipeConfirm from "../../components/SwipeConfirm"
+import Success from "../../components/Success"
+import Failure from "../../components/Failure"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
+type ErrorType = "unknown" | "topUpFreeTx" | null
+
+const getBigNumberAmount = (amount: string, decimals: number) => {
+  try {
+    amount = amount.replace(/,/g, ".")
+    return parseUnits(amount, decimals)
+  } catch (error) {
+    return parseUnits("0", decimals)
+  }
+}
 
 const SendToken = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params
   const { walletAddress } = useWallet()
   const [amount, setAmount] = useState("")
   const [toAddress, setToAddress] = useState(initialToAddress || "")
-  const [topupFreeTx, setTopUpFreeTx] = useState(false)
   const [txHash, setTxHash] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ErrorType>(null)
   const toInputRef = useRef<TextInput>(null)
   const focusInput = () => toInputRef.current && toInputRef.current.focus()
 
   if (!walletAddress || !token) return null
 
-  const amountBigNumber = parseUnits(amount ? amount : "0", token.decimals)
+  const amountBigNumber = getBigNumberAmount(amount, token.decimals)
   const isValid =
     toAddress &&
     // TODO uncomment (allow sending to the same address for testing)
@@ -131,6 +140,7 @@ const SendToken = ({ route }: Props) => {
       console.error(error)
       if (error.message?.includes("Authentication needed")) {
         // FaceId failed to get signer.
+        Alert.alert("Authentication failed.")
         throw error
       }
       if (nonce && error.body?.includes("ERR_INCORRECT_NONCE")) {
@@ -142,24 +152,57 @@ const SendToken = ({ route }: Props) => {
         // NOTE: sending tokens is not sponsored by a dApp, so this error should happen
         // if we check that the user has enough free transactions remaining to make this send
         // but api might not have synced.
-        setTopUpFreeTx(true)
+        return setError("topUpFreeTx")
       }
-      {
-        setError("Failed to transfer tokens.")
-      }
+
+      setError("unknown")
+
       if (nonce && transactionExecuted(error)) {
         await saveLatestNonce(walletAddress, token.chain, nonce + 1)
       }
     }
   }
 
-  const handleError = () => {
-    Alert.alert("Transaction failed.")
-  }
-
   const keyboardVerticalOffset = Platform.OS === "ios" ? 100 : 0
 
   const network = EIP155_CHAINS[token.chain]?.name
+
+  if (error === "topUpFreeTx") {
+    return (
+      <Failure
+        heading="You are out of free transactions."
+        subHeading="Top up your transactions to continue."
+        onContinue={() => console.log("TODO: top up screen")}
+        onContinueText="Top up transactions"
+        onContinueAlt={() => navigate("Wallet")}
+        onContinueAltText="Go back to wallet"
+      />
+    )
+  }
+
+  if (error === "unknown") {
+    return (
+      <Failure
+        heading="Transaction failed."
+        subHeading="Something went wrong."
+        onContinue={() => setError(null)}
+        onContinueText="Try again"
+      />
+    )
+  }
+
+  if (txHash) {
+    const explorerLink = `${EIP155_CHAINS[token.chain].explorer}/tx/${txHash}`
+
+    return (
+      <Success
+        heading={`You just sent \n${amount} ${token.symbol}`}
+        subHeading="It should be with the recipient in about 3 seconds."
+        explorerLink={explorerLink}
+        onContinue={() => navigate("Wallet")}
+      />
+    )
+  }
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
@@ -173,9 +216,7 @@ const SendToken = ({ route }: Props) => {
 
           {network && (
             <View style={styles.networkContainer}>
-              <Text style={styles.networkText}>
-                {EIP155_CHAINS[token.chain]?.name}
-              </Text>
+              <Text style={styles.networkText}>{network}</Text>
             </View>
           )}
 
@@ -251,9 +292,15 @@ const SendToken = ({ route }: Props) => {
               <TextInput
                 keyboardType="numeric"
                 style={styles.amountInput}
-                onChangeText={(value) =>
-                  setAmount(value.replace(/[^\d.,]/g, ""))
-                }
+                onChangeText={(value) => {
+                  if (value === ".") {
+                    setAmount("0.")
+                  } else if (value === ",") {
+                    setAmount("0,")
+                  } else {
+                    setAmount(value.replace(/[^\d.,]/g, ""))
+                  }
+                }}
                 value={amount}
               />
               <Pressable
@@ -284,28 +331,10 @@ const SendToken = ({ route }: Props) => {
         </View>
 
         <SwipeConfirm
-          disabled={!isValid || !!txHash}
+          disabled={!isValid}
           prompt="Slide to send"
           onComplete={sendTokens}
-          onError={handleError}
         />
-
-        {txHash && (
-          <Pressable
-            onPress={() =>
-              Linking.openURL(
-                `${EIP155_CHAINS[token.chain].explorer}/tx/${txHash}`
-              )
-            }
-            style={styles.explorerLink}
-          >
-            <Text style={styles.explorerLinkText}>View on explorer</Text>
-            <OpenLinkIcon
-              color={COLORS.white}
-              style={styles.explorerLinkIcon}
-            />
-          </Pressable>
-        )}
       </KeyboardAvoidingView>
     </TouchableWithoutFeedback>
   )

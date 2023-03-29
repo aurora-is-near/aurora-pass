@@ -1,6 +1,6 @@
 export const COLORS = {
   black: "#000",
-  secondary: "rgba(0,0,0,0.5)",
+  secondary: "rgba(255,255,255,0.5)",
   white: "#fff",
   gray: {
     light: "#F3F6F6",

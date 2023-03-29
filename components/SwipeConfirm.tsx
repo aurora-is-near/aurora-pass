@@ -17,12 +17,10 @@ const SwipeConfirm = ({
   disabled,
   prompt,
   onComplete,
-  onError,
 }: {
   disabled?: boolean
   prompt: string
   onComplete: () => Promise<void>
-  onError: () => void
 }) => {
   const [width, setWidth] = useState(0)
   const [swiped, setSwiped] = useState(false)
@@ -52,10 +50,6 @@ const SwipeConfirm = ({
         } catch (error: any) {
           setSwiped(false)
           position.value = withTiming(0)
-          onError()
-          if (error.message?.includes("Authentication needed")) {
-            // TODO reset the swipe when user didn't authenticate.
-          }
         }
       })()
     }

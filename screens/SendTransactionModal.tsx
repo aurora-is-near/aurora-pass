@@ -198,7 +198,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
         topic,
         response: rejectResponse,
       })
-      return
+      throw error
     }
     const { response, result, error } = requestResult
     let status = "succeded"
@@ -233,8 +233,6 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
       response,
     })
   }, [requestEvent, requestSession, topic, transaction, chainId])
-
-  const handleError = () => Alert.alert("Send failed.")
 
   // Handle reject action
   const onReject = useCallback(async () => {
@@ -512,11 +510,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
         <View style={{ flex: 1 }} />
 
         <View style={styles.sliderContainer}>
-          <SwipeConfirm
-            prompt="Slide to send"
-            onComplete={onApprove}
-            onError={handleError}
-          />
+          <SwipeConfirm prompt="Slide to send" onComplete={onApprove} />
           <Button
             style={{ marginTop: SIZES.spacing.md }}
             onPress={onReject}
