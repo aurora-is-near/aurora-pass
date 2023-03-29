@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
-import { View, StyleSheet, Text } from "react-native"
+import { View, StyleSheet, Text, ScrollView } from "react-native"
 import { navigate } from "../utils/RootNavigation"
 import {
   getSignParamsMessage,
@@ -117,40 +117,52 @@ const SignModal = ({ route, navigation }: Props) => {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={{ width: "100%", alignItems: "center" }}>
-        <Icon
-          style={styles.icon}
-          url={requestSession.peer.metadata?.icons[0]}
-          iconSize={45}
-        />
-        <Text style={styles.heading}>{requestSession.peer.metadata.name}</Text>
-        <Text style={styles.paragraph}>{requestSession.peer.metadata.url}</Text>
-
-        <View style={styles.infoContainer}>
-          <Text style={{ ...FONTS.md, fontWeight: FONTWEIGHTS.medium }}>
-            Sign message
+    <ScrollView
+      contentContainerStyle={{
+        flexGrow: 1,
+        padding: SIZES.spacing.xl,
+      }}
+      alwaysBounceVertical={true}
+    >
+      <View style={styles.container}>
+        <View style={{ width: "100%", alignItems: "center" }}>
+          <Icon
+            style={styles.icon}
+            url={requestSession.peer.metadata?.icons[0]}
+            iconSize={45}
+          />
+          <Text style={styles.heading}>
+            {requestSession.peer.metadata.name}
+          </Text>
+          <Text style={styles.paragraph}>
+            {requestSession.peer.metadata.url}
           </Text>
 
-          <Text style={styles.keyText}>Message</Text>
-          <Text style={styles.valueText}>{message}</Text>
-          <Text style={styles.keyText}>Method</Text>
-          <Text style={styles.valueText}>{request.method}</Text>
+          <View style={styles.infoContainer}>
+            <Text style={{ ...FONTS.md, fontWeight: FONTWEIGHTS.medium }}>
+              Sign message
+            </Text>
+
+            <Text style={styles.keyText}>Message</Text>
+            <Text style={styles.valueText}>{message}</Text>
+            <Text style={styles.keyText}>Method</Text>
+            <Text style={styles.valueText}>{request.method}</Text>
+          </View>
+        </View>
+
+        <View style={{ width: "100%", marginTop: SIZES.spacing["2xl"] }}>
+          <Button onPress={onApprove}>Approve</Button>
+          <Button
+            style={{ marginTop: SIZES.spacing.md }}
+            onPress={onReject}
+            disabled={signing}
+            type="transparent"
+          >
+            Reject
+          </Button>
         </View>
       </View>
-
-      <View style={{ width: "100%" }}>
-        <Button onPress={onApprove}>Approve</Button>
-        <Button
-          style={{ marginTop: SIZES.spacing.md }}
-          onPress={onReject}
-          disabled={signing}
-          type="transparent"
-        >
-          Reject
-        </Button>
-      </View>
-    </View>
+    </ScrollView>
   )
 }
 
