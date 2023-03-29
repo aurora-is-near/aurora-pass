@@ -1,5 +1,6 @@
 import { BigNumber, Contract, providers, utils } from "ethers"
 import { Token, TokenInfo } from "../types/custom"
+import { TEIP155Chain } from "./EIP155Data"
 
 export const getBalance = async (
   erc20Address: string,
@@ -24,7 +25,8 @@ export const getTokenBalances = async (
     name: string
     symbol: string
     logoURI: string
-  }
+  },
+  chain: TEIP155Chain
 ): Promise<Token[]> => {
   if (!utils.isAddress(userAddress)) return []
 
@@ -42,11 +44,13 @@ export const getTokenBalances = async (
     decimals: nativeCurrency.decimals,
     logoURI: nativeCurrency.logoURI,
     balance: balances[balances.length - 1],
+    chain,
   }
 
   const tokenBalances = erc20Tokens.map((token, i) => ({
     ...token,
     balance: balances[i],
+    chain,
   }))
 
   return [...tokenBalances, nativeBalance].filter(
