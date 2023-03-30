@@ -15,16 +15,16 @@ import {
   PRIVATE_KEYS,
   SIGNERS,
 } from "../utils/constants"
-import { AURORA_PLUS_API_URL } from "@env"
 import { useAuth } from "../hooks/useAuth"
 import { useQueryClient } from "react-query"
 import { deleteNonces } from "../utils/localNonces"
 import { deleteTransactions } from "../utils/localTransactions"
+import saveAddress from "../utils/saveAddress"
 
 type UseWalletContextType = {
   walletAddress: string | null | undefined
-  createWallet: () => Promise<void>
-  importWallet: (mnemonic: string) => Promise<void>
+  createWallet: () => Promise<number>
+  importWallet: (mnemonic: string) => Promise<number>
   deleteWallet: () => Promise<void>
 }
 
@@ -108,7 +108,10 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     })()
   }, [])
 
-  const saveWallet = async (mnemonic: string, path?: string) => {
+  const saveWallet = async (
+    mnemonic: string,
+    path?: string
+  ): Promise<number> => {
     const wallet = Wallet.fromMnemonic(mnemonic, path ?? DEFAULT_PATH)
 
     const walletAddress = utils.getAddress(wallet.address)
@@ -128,39 +131,31 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       JSON.stringify({ [walletAddress]: wallet.privateKey })
     )
 
-    if (!user) return setWalletAddress(walletAddress)
+    if (!user) {
+      setWalletAddress(walletAddress)
+      return 200
+    }
 
-    // Save wallet address to DB
-    const signedMessage = await wallet.signMessage(
-      `Add address to Aurora Pass. \n\nSecurity code: ${user.nonce}.`
-    )
+    // Save address to DB
+    const status = await saveAddress(wallet, user.nonce, user.id)
 
-    await fetch(`${AURORA_PLUS_API_URL}/ap/add-address`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        signedMessage,
-        account: walletAddress,
-        userId: user.id,
-      }),
-    })
-
-    // Revalidate to get new nonce
+    // Revalidate to get new nonce and addresses
     await queryClient.invalidateQueries("user")
 
     setWalletAddress(walletAddress)
+
+    return status
   }
 
-  const importWallet = async (mnemonic: string) => {
-    await saveWallet(mnemonic)
+  const importWallet = async (mnemonic: string): Promise<number> => {
+    const status = await saveWallet(mnemonic)
     await setItemAsync(BACKUP_DONE, "true")
+    return status
   }
 
   const createWallet = async () => {
     const wallet = Wallet.createRandom()
-    await saveWallet(wallet.mnemonic.phrase)
+    return await saveWallet(wallet.mnemonic.phrase)
   }
 
   const deleteWallet = async () => {

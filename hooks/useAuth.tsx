@@ -22,6 +22,7 @@ type FinalUser = {
   id: string
   email: string
   nonce: string
+  accounts: { address: string }[]
 }
 
 type AuthUser = User | null | false
@@ -43,7 +44,15 @@ const getUserData = async (
 
   const { data, error } = await supabase
     .from("users")
-    .select("id, email, nonce")
+    .select(
+      `
+      id,
+      email,
+      nonce,
+      accounts(
+        address
+      )`
+    )
     .eq("id", user.id)
     .maybeSingle()
 

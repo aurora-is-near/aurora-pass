@@ -29,6 +29,7 @@ import ChooseToken from "../screens/send/ChooseToken"
 import CustomToken from "../screens/send/CustomToken"
 import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
+import LinkWallet from "../screens/LinkWallet"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -53,6 +54,7 @@ export type RootStackParamList = {
   RefreshSession: undefined
   ReceiveModal: undefined
   SendModal: undefined
+  LinkWallet: undefined
 }
 
 export type SendStackParamList = {
@@ -185,11 +187,18 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
   const { walletAddress } = useWallet()
   const { user } = useAuth()
 
+  const addressLinked = user
+    ? user.accounts?.some(
+        (a) => a.address.toLowerCase() === walletAddress?.toLowerCase()
+      )
+    : false
+
   const loading = user === null && walletAddress === undefined
   const newUser = user === false && walletAddress === null
   const expiredSession = user === false && walletAddress
   const noWallet = user && walletAddress === null
-  const ready = user && walletAddress
+  const unlinkedWallet = user && walletAddress && !addressLinked
+  const ready = user && walletAddress && addressLinked
 
   return (
     <RootStack.Navigator>
@@ -219,6 +228,12 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
         <RootStack.Screen
           name="RefreshSession"
           component={RefreshSession}
+          options={{ headerShown: false }}
+        />
+      ) : unlinkedWallet ? (
+        <RootStack.Screen
+          name="LinkWallet"
+          component={LinkWallet}
           options={{ headerShown: false }}
         />
       ) : ready ? (

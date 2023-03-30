@@ -42,7 +42,7 @@ const TransactionsCount = () => {
               height: 30,
               width: 30,
               borderWidth: 3,
-              borderColor: COLORS.yellow,
+              borderColor: COLORS.yellow.mid,
               borderRadius: 9999,
               alignItems: "center",
               justifyContent: "center",
@@ -50,7 +50,7 @@ const TransactionsCount = () => {
           >
             <Text
               style={{
-                color: COLORS.yellow,
+                color: COLORS.yellow.mid,
                 fontSize: 18,
                 lineHeight: 0,
                 fontWeight: "800",

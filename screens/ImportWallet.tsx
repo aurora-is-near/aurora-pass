@@ -23,10 +23,10 @@ const ImportWallet = () => {
       setLoading(true)
       const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, " ")
 
-      await importWallet(cleanedMnemonic)
+      const status = await importWallet(cleanedMnemonic)
 
       setLoading(false)
-      navigate("Wallet", { backupDone: true })
+      if (status === 200) navigate("Wallet", { backupDone: true })
     } catch (error) {
       setLoading(false)
       Alert.alert(
@@ -52,7 +52,7 @@ const ImportWallet = () => {
             />
           </View>
         </View>
-        <Button onPress={submit} loading={loading}>
+        <Button onPress={submit} disabled={loading} loading={loading}>
           Import
         </Button>
       </View>
