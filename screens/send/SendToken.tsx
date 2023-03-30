@@ -16,7 +16,7 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { SendStackParamList } from "../../components/Screens"
 import { parseUnits } from "ethers/lib/utils"
-import { Contract, providers, utils } from "ethers"
+import { BigNumber, providers, utils } from "ethers"
 import { navigate } from "../../utils/RootNavigation"
 import * as Clipboard from "expo-clipboard"
 
@@ -29,12 +29,12 @@ import QRCodeIcon from "../../assets/icons/QRCodeIcon"
 import { EIP155_CHAINS, TEIP155Chain } from "../../utils/EIP155Data"
 import { getLatestNonce, saveLatestNonce } from "../../utils/localNonces"
 import getGasPrice from "../../utils/getGasPrice"
-import transactionExecuted from "../../utils/checkTransactionExecuted"
 import { saveTransaction } from "../../utils/localTransactions"
 import SwipeConfirm from "../../components/SwipeConfirm"
 import Success from "../../components/Success"
 import Failure from "../../components/Failure"
 import getBigNumberAmount from "../../utils/getBigNumberAmount"
+import sendAuroraTransaction from "../../utils/sendAuroraTransaction"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -71,63 +71,64 @@ const SendToken = ({ route }: Props) => {
   }
 
   const sendTokens = async () => {
-    if (!utils.isAddress(toAddress)) {
-      Alert.alert("Invalid address")
-    }
-    const wallet = await getSignerWallet({
-      address: walletAddress,
-      skipAuth: true,
-    })
-    if (!wallet) throw new Error("No wallet found")
-    const provider = new providers.JsonRpcProvider(
-      // NOTE: use api key for testing until account based free tx available in infra.
-      // TODO delete AURORA_PLUS_API_KEY.
-      `${EIP155_CHAINS[token.chain as TEIP155Chain].rpc}/${
-        process.env.AURORA_PLUS_API_KEY
-      }`
-    )
-    const connectedWallet = wallet.connect(provider)
-    let nonce
+    let tx
+    let txResult
     try {
+      const wallet = await getSignerWallet({
+        address: walletAddress,
+        skipAuth: true,
+      })
+      if (!wallet) throw new Error("No wallet found")
+      const provider = new providers.JsonRpcProvider(
+        // NOTE: use api key for testing until account based free tx available in infra.
+        // TODO delete AURORA_PLUS_API_KEY.
+        `${EIP155_CHAINS[token.chain as TEIP155Chain].rpc}/${
+          process.env.AURORA_PLUS_API_KEY
+        }`
+      )
       const [queriedNonce, localNonce, gasPrice] = await Promise.all([
         provider.getTransactionCount(walletAddress),
         getLatestNonce(walletAddress, token.chain),
         getGasPrice(token.chain, provider),
       ])
-      nonce = localNonce > queriedNonce ? localNonce : queriedNonce
-      let tx
+      const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
       if (token.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE") {
-        tx = await connectedWallet?.sendTransaction({
+        tx = {
+          from: walletAddress,
           to: toAddress,
+          data: "",
           value: amountBigNumber,
+          gasLimit: BigNumber.from(21000),
           gasPrice,
           nonce,
           type: 0,
           chainId: EIP155_CHAINS[token.chain].chainId,
-        })
+        }
       } else {
-        const erc20 = new Contract(
-          token.address,
-          ["function transfer(address recipient, uint amount)"],
-          connectedWallet
-        )
-        tx = await erc20.transfer(toAddress, amountBigNumber, {
+        const erc20Interface = new utils.Interface([
+          "function transfer(address recipient, uint amount)",
+        ])
+        const data = erc20Interface.encodeFunctionData("transfer", [
+          toAddress,
+          amountBigNumber,
+        ])
+        tx = {
+          from: walletAddress,
+          to: token.address,
+          data,
+          value: BigNumber.from(0),
           gasPrice,
+          gasLimit: BigNumber.from(500000),
           nonce,
           type: 0,
-        })
+          chainId: EIP155_CHAINS[token.chain].chainId,
+        }
       }
-      await saveLatestNonce(walletAddress, token.chain, nonce + 1)
-      await saveTransaction({
-        hash: tx.hash,
-        type: "send",
-        status: "succeded",
-        token,
-        date: new Date().toISOString(),
+      txResult = await sendAuroraTransaction({
         tx,
-        amount: amountBigNumber.toString(),
+        provider,
+        wallet,
       })
-      setTxHash(tx.hash)
     } catch (error: any) {
       console.error(error)
       if (error.message?.includes("Authentication needed")) {
@@ -135,24 +136,37 @@ const SendToken = ({ route }: Props) => {
         Alert.alert("Authentication failed.")
         throw error
       }
-      if (nonce && error.body?.includes("ERR_INCORRECT_NONCE")) {
-        // NOTE: Decrement nonce in case it was wrongly bumped,
-        // the queried nonce will be used next time.
-        await saveLatestNonce(walletAddress, token.chain, nonce - 1)
+      if (error.body?.includes("ERR_INCORRECT_NONCE")) {
+        // NOTE: Reset local nonce, the queried nonce will be used next time.
+        await saveLatestNonce(walletAddress, token.chain, 0)
       }
       if (error.body?.includes("Gas price too low")) {
-        // NOTE: sending tokens is not sponsored by a dApp, so this error should happen
-        // if we check that the user has enough free transactions remaining to make this send
-        // but api might not have synced.
-        return setError("topUpFreeTx")
+        // NOTE: sending tokens is not sponsored by a dApp, so this error should not happen
+        // if we check that the user has enough free transactions remaining to make this send,
+        // but the free remaining transactions qty might not be exact.
+        setError("topUpFreeTx")
+      } else {
+        setError("unknown")
       }
-
-      setError("unknown")
-
-      if (nonce && transactionExecuted(error)) {
-        await saveLatestNonce(walletAddress, token.chain, nonce + 1)
-      }
+      throw error
     }
+    const { hash, error } = txResult
+    let status = "succeded"
+    if (error) {
+      setError("unknown")
+      status = "failed"
+    }
+    await saveLatestNonce(walletAddress, token.chain, tx.nonce + 1)
+    await saveTransaction({
+      hash,
+      type: "send",
+      status,
+      token,
+      date: new Date().toISOString(),
+      tx,
+      amount: amountBigNumber.toString(),
+    })
+    setTxHash(hash)
   }
 
   const keyboardVerticalOffset = Platform.OS === "ios" ? 100 : 0
@@ -173,12 +187,19 @@ const SendToken = ({ route }: Props) => {
   }
 
   if (error === "unknown") {
+    const explorerLink = txHash
+      ? `${EIP155_CHAINS[token.chain].explorer}/tx/${txHash}`
+      : undefined
     return (
       <Failure
         heading="Transaction failed."
         subHeading="Something went wrong."
-        onContinue={() => setError(null)}
+        onContinue={() => {
+          setError(null)
+          setTxHash(null)
+        }}
         onContinueText="Try again"
+        explorerLink={explorerLink}
       />
     )
   }
