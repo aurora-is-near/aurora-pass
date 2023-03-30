@@ -1,17 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  Text,
-  Pressable,
-  Alert,
-} from "react-native"
+import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, constants, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
-import * as Linking from "expo-linking"
-import { LinearGradient } from "expo-linear-gradient"
 import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
@@ -30,8 +21,6 @@ import TransactionInfo from "../components/TransactionInfo"
 import Button from "../components/Button"
 import Icon from "../components/Icon"
 import ChevronDownIcon from "../assets/icons/ChevronDownIcon"
-import OpenLinkIcon from "../assets/icons/OpenLinkIcon"
-import CheckIcon from "../assets/icons/CheckIcon"
 import { getBorealisProvider } from "../utils/provider"
 import { TokenInfo, WalletTransaction } from "../types/custom"
 import useWallet from "../hooks/useWallet"
@@ -47,6 +36,8 @@ import SetApproveAmount from "../components/SetApproveAmount"
 import getGasPrice from "../utils/getGasPrice"
 import Spinner from "../components/Spinner"
 import getBigNumberAmount from "../utils/getBignumberAmount"
+import Failure from "../components/Failure"
+import Success from "../components/Success"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -293,151 +284,43 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
 
   if (error) {
     return (
-      <View>
-        <Text>error</Text>
-        <Text>{errorMessage}</Text>
-        <Text>{errorDetails}</Text>
-        <Pressable
-          onPress={() => {
-            navigate("Wallet")
-          }}
-          style={{
-            width: "100%",
-            height: BUTTON_WIDTH,
-            backgroundColor: COLORS.red,
-            borderRadius: 9999,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Text
-            style={{
-              color: COLORS.white,
-              fontSize: 18,
-              fontWeight: "600",
-              textAlign: "center",
-            }}
-          >
-            Finish
-          </Text>
-        </Pressable>
-        {completed && transaction?.hash && (
-          <Pressable
-            onPress={() =>
-              Linking.openURL(
-                `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
-                  transaction?.hash
-                }`
-              )
-            }
-            style={styles.explorerLink}
-          >
-            <Text style={styles.explorerLinkText}>View on explorer</Text>
-            <OpenLinkIcon
-              color={COLORS.white}
-              style={styles.explorerLinkIcon}
-            />
-          </Pressable>
-        )}
-      </View>
+      <Failure
+        heading={errorMessage}
+        onContinue={() => navigate("Wallet")}
+        onContinueText="Go back to wallet"
+        explorerLink={
+          transaction &&
+          `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
+            transaction.hash
+          }`
+        }
+      />
     )
   }
 
   if (topupFreeTx) {
     return (
-      <View>
-        <Text>You're out of free transactions.</Text>
-        <Pressable
-          onPress={() => {
-            setTopUpFreeTx(false)
-            setError(false)
-          }}
-          style={{
-            width: "100%",
-            height: BUTTON_WIDTH,
-            backgroundColor: COLORS.black,
-            borderRadius: 9999,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Text
-            style={{
-              color: COLORS.white,
-              fontSize: 18,
-              fontWeight: "600",
-              textAlign: "center",
-            }}
-          >
-            Purchase
-          </Text>
-        </Pressable>
-      </View>
+      <Failure
+        heading="You are out of free transactions."
+        subHeading="Top up your transactions to continue."
+        onContinue={() => console.log("TODO: top up screen")}
+        onContinueText="Top up transactions"
+        onContinueAlt={() => navigate("Wallet")}
+        onContinueAltText="Go back to wallet"
+      />
     )
   }
 
   if (completed) {
     return (
-      <View style={styles.completedContainer}>
-        <LinearGradient
-          colors={[COLORS.green.mid, COLORS.green.dark]}
-          start={{
-            x: 0,
-            y: 0,
-          }}
-          end={{
-            x: 1,
-            y: 1,
-          }}
-          style={styles.completedGradient}
-        />
-        <View style={styles.completedInnerContainer}>
-          <View />
-          <View
-            style={{
-              alignItems: "center",
-              maxWidth: 220,
-            }}
-          >
-            <View style={styles.checkIconContainer}>
-              <CheckIcon
-                color={COLORS.green.mid}
-                style={{
-                  height: 44,
-                  width: 44,
-                }}
-              />
-            </View>
-            <Text style={styles.completedHeading}>Transaction succeded</Text>
-            <Text style={styles.completedParagraph}>
-              You may return to the app.
-            </Text>
-          </View>
-          <View>
-            <Pressable onPress={() => navigate("Wallet")} style={styles.button}>
-              <Text style={styles.buttonText}>Done</Text>
-            </Pressable>
-            {transaction?.hash && (
-              <Pressable
-                onPress={() =>
-                  Linking.openURL(
-                    `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
-                      transaction.hash
-                    }`
-                  )
-                }
-                style={styles.explorerLink}
-              >
-                <Text style={styles.explorerLinkText}>View on explorer</Text>
-                <OpenLinkIcon
-                  color={COLORS.white}
-                  style={styles.explorerLinkIcon}
-                />
-              </Pressable>
-            )}
-          </View>
-        </View>
-      </View>
+      <Success
+        heading="Transaction succeded"
+        subHeading="You may return to the app."
+        explorerLink={`${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
+          transaction?.hash
+        }`}
+        onContinue={() => navigate("Wallet")}
+      />
     )
   }
 
