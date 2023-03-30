@@ -6,9 +6,10 @@ import {
   View,
   Alert,
   Pressable,
+  SafeAreaView,
+  useWindowDimensions,
 } from "react-native"
-import { useEffect, useRef, useState } from "react"
-import { useAuth } from "../hooks/useAuth"
+import { useRef, useState } from "react"
 import * as Linking from "expo-linking"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
@@ -16,29 +17,41 @@ import AppleIcon from "../assets/icons/AppleIcon"
 import GoogleIcon from "../assets/icons/GoogleIcon"
 import { isValidEmail } from "../utils/validation"
 import useKeyboardVisible from "../hooks/useKeyboardVisible"
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated"
+import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
 import { navigate } from "../utils/RootNavigation"
 import { AURORA_PLUS_API_URL } from "@env"
 
 const Login = () => {
-  const { user } = useAuth()
   const [email, setEmail] = useState("")
   const [sending, setSending] = useState(false)
   const keyboardVisible = useKeyboardVisible()
+  const { height } = useWindowDimensions()
+  const smallScreen = height < 700
 
-  const paddingTop = useSharedValue(100)
+  const initialPaddingTop = smallScreen ? 25 : 75
+  const reducedPaddingTop = smallScreen ? 25 : 25
 
-  useEffect(() => {
-    paddingTop.value = keyboardVisible ? 0 : 100
-  }, [keyboardVisible])
-
-  const animatedPadding = useAnimatedStyle(
+  const animatedPaddingTop = useAnimatedStyle(
     () => ({
-      paddingTop: withTiming(paddingTop.value, { duration: 300 }),
+      paddingTop: withTiming(
+        keyboardVisible ? reducedPaddingTop : initialPaddingTop,
+        { duration: 300 }
+      ),
+    }),
+    [keyboardVisible]
+  )
+
+  const animtedLogoSize = useAnimatedStyle(
+    () => ({
+      transform: [
+        {
+          scale: withTiming(keyboardVisible ? 0.7 : 1, { duration: 300 }),
+        },
+        {
+          translateY: withTiming(keyboardVisible ? -20 : 0, { duration: 300 }),
+        },
+      ],
+      marginBottom: withTiming(keyboardVisible ? -40 : 0, { duration: 300 }),
     }),
     [keyboardVisible]
   )
@@ -89,88 +102,77 @@ const Login = () => {
   }
 
   return (
-    <Animated.View style={[styles.container, animatedPadding]}>
-      <View style={styles.logoContainer}>
-        <Image
-          source={require("../assets/AuroraTriangleGradient.png")}
+    <SafeAreaView>
+      <Animated.View style={[styles.container, animatedPaddingTop]}>
+        <Animated.View style={[styles.logoContainer, animtedLogoSize]}>
+          <Image
+            source={require("../assets/AuroraTriangleGradient.png")}
+            style={{
+              resizeMode: "contain",
+              height: 50,
+              width: 50,
+            }}
+          />
+        </Animated.View>
+
+        <Text style={styles.heading}>Get your pass to Aurora</Text>
+        <Text
           style={{
-            height: 52,
-            width: 52,
-            resizeMode: "contain",
+            ...FONTS.lg,
+            fontWeight: FONTWEIGHTS.light,
+            textAlign: "center",
+            maxWidth: 260,
+            marginTop: SIZES.spacing.sm,
           }}
-        />
-      </View>
-      {user === false && (
-        <>
-          <Text
-            style={{
-              ...FONTS.xl,
-              fontWeight: FONTWEIGHTS.medium,
-              marginTop: SIZES.spacing["2xl"],
-              textAlign: "center",
-            }}
-          >
-            Get your pass to Aurora
-          </Text>
-          <Text
-            style={{
-              ...FONTS.lg,
-              fontWeight: FONTWEIGHTS.light,
-              textAlign: "center",
-              maxWidth: 260,
-              marginTop: SIZES.spacing.sm,
-            }}
-          >
-            Lorem ipsum dolor sit amet, consectetuer adipiscing elit
-          </Text>
-          <Pressable onPress={focusInput} style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Email address</Text>
-            <TextInput
-              autoComplete="email"
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              autoCapitalize="none"
-              onChangeText={setEmail}
-              value={email}
-              style={styles.input}
-              ref={inputRef}
-            />
-          </Pressable>
-          <View
-            style={{
-              width: "100%",
-            }}
-          >
-            <Button onPress={sendMagicLink} loading={sending}>
-              Get started
-            </Button>
-            <View style={styles.dividerContainer}>
-              <View style={styles.divider} />
-              <Text style={styles.dividerText}>or</Text>
-            </View>
-            <Button
-              style={{
-                marginBottom: SIZES.spacing.md,
-              }}
-              type="black"
-              onPress={() => console.log("apple sign in")}
-              icon={
-                <AppleIcon style={styles.buttonIcon} color={COLORS.white} />
-              }
-            >
-              Sign in with Apple
-            </Button>
-            <Button
-              type="white"
-              onPress={() => console.log("google sign in")}
-              icon={<GoogleIcon style={styles.buttonIcon} />}
-            >
-              Sign in with Google
-            </Button>
+        >
+          Lorem ipsum dolor sit amet, consectetuer adipiscing elit
+        </Text>
+
+        <Pressable onPress={focusInput} style={styles.inputContainer}>
+          <Text style={styles.inputLabel}>Email address</Text>
+          <TextInput
+            autoComplete="email"
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            autoCapitalize="none"
+            onChangeText={setEmail}
+            value={email}
+            style={styles.input}
+            ref={inputRef}
+          />
+        </Pressable>
+        <View
+          style={{
+            width: "100%",
+          }}
+        >
+          <Button onPress={sendMagicLink} loading={sending}>
+            Get started
+          </Button>
+          <View style={styles.dividerContainer}>
+            <View style={styles.divider} />
+            <Text style={styles.dividerText}>or</Text>
           </View>
-        </>
-      )}
-    </Animated.View>
+          <Button
+            style={{
+              marginBottom: SIZES.spacing.md,
+            }}
+            type="black"
+            onPress={() => console.log("apple sign in")}
+            icon={<AppleIcon style={styles.buttonIcon} color={COLORS.white} />}
+          >
+            Sign in with Apple
+          </Button>
+          <Button
+            type="white"
+            onPress={() => console.log("google sign in")}
+            icon={<GoogleIcon style={styles.buttonIcon} />}
+          >
+            Sign in with Google
+          </Button>
+        </View>
+      </Animated.View>
+    </SafeAreaView>
   )
 }
 
@@ -178,12 +180,11 @@ export default Login
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: COLORS.gray.light,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: SIZES.spacing.xl,
-    paddingBottom: 50,
+    paddingBottom: 100,
   },
   logoContainer: {
     height: 110,
@@ -193,15 +194,22 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  heading: {
+    ...FONTS.xl,
+    fontWeight: FONTWEIGHTS.medium,
+    marginTop: SIZES.spacing["2xl"],
+    textAlign: "center",
+  },
   inputContainer: {
     backgroundColor: COLORS.white,
     borderRadius: SIZES.radius.lg,
     width: "100%",
     paddingHorizontal: SIZES.spacing.xl,
     paddingVertical: SIZES.spacing.lg,
-    marginTop: 60,
+    marginTop: SIZES.spacing.lg,
     marginBottom: SIZES.spacing.xl,
   },
+
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
