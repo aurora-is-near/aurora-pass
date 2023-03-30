@@ -8,7 +8,13 @@ type Props = {
   icon?: ReactNode
   size?: "sm" | "md"
   fontSize?: "sm" | "md" | "lg"
-  type?: "primary" | "secondary" | "black" | "white" | "transparent"
+  type?:
+    | "primary"
+    | "secondary"
+    | "black"
+    | "white"
+    | "transparent"
+    | "transparent-white"
   onPress: () => void
   loading?: boolean
   disabled?: boolean
@@ -26,7 +32,7 @@ const Button = ({
   loading,
   disabled,
 }: Props) => {
-  const textColor = ["primary", "black"].includes(type)
+  const textColor = ["primary", "black", "transparent-white"].includes(type)
     ? COLORS.white
     : COLORS.black
 
@@ -46,6 +52,7 @@ const Button = ({
           width: "100%",
         },
         type === "transparent" && { backgroundColor: "transparent" },
+        type === "transparent-white" && { backgroundColor: "transparent" },
         type === "primary" && { backgroundColor: COLORS.green.auroraDark },
         type === "secondary" && { backgroundColor: COLORS.gray.mid },
         type === "black" && { backgroundColor: COLORS.black },

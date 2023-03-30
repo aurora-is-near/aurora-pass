@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { getItemAsync, setItemAsync } from "expo-secure-store"
-import { navigate } from "../../utils/RootNavigation"
+import { navigate, navigationRef } from "../../utils/RootNavigation"
 import ArrowDownIcon from "../../assets/icons/ArrowDownIcon"
 import ArrowUpIcon from "../../assets/icons/ArrowUpIcon"
 import XIcon from "../../assets/icons/XIcon"
@@ -13,8 +13,8 @@ import { BACKUP_DISMISSED, BACKUP_DONE } from "../../utils/constants"
 const ONE_DAY = 60 * 60 * 24 * 1000
 
 const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
-  const { totalPortfolioValue } = useBalances()
-  const noTokens = totalPortfolioValue === 0
+  const { balances } = useBalances()
+  const noTokens = balances.length === 0
   const [showBackupPrompt, setShowBackupPrompt] = useState(false)
 
   const dismissBackupPrompt = async () => {
@@ -39,7 +39,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
     <View style={styles.container}>
       <View style={styles.buttonRow}>
         <Button
-          onPress={() => console.log("receive")}
+          onPress={() => navigate("ReceiveModal")}
           size="sm"
           fontSize="md"
           type="secondary"
@@ -57,7 +57,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
           Receive
         </Button>
         <Button
-          onPress={() => console.log("send")}
+          onPress={() => navigate("SendModal")}
           size="sm"
           fontSize="md"
           type="secondary"

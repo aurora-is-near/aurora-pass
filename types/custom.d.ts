@@ -1,4 +1,6 @@
 import { TransactionDescription } from "ethers/lib/utils"
+import { TEIP155Chain } from "../utils/EIP155Data"
+import { BigNumber } from "ethers"
 
 export type UserStatus =
   | "loading"
@@ -21,6 +23,7 @@ export type TokenInfo = {
 
 export type Token = TokenInfo & {
   balance: BigNumber
+  chain: TEIP155Chain
   price?: number
   custom?: boolean
 }
@@ -59,7 +62,6 @@ export type SavedTransaction = {
   // Send
   token?: TokenInfo
   amount?: string
-  decimals?: number
   // WC
   dappName?: string
   dappUrl?: string

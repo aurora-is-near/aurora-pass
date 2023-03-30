@@ -1,6 +1,6 @@
 export const COLORS = {
   black: "#000",
-  secondary: "rgba(0,0,0,0.5)",
+  secondary: "rgba(255,255,255,0.5)",
   white: "#fff",
   gray: {
     light: "#F3F6F6",
@@ -21,6 +21,7 @@ export const COLORS = {
 
 export const SIZES = {
   radius: {
+    xs: 4,
     sm: 8,
     md: 12,
     lg: 16,

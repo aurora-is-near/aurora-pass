@@ -18,9 +18,12 @@ import { getTokenBalances } from "../utils/getTokenBalances"
 const tokensUrl =
   "https://raw.githubusercontent.com/aurora-is-near/bridge-assets/master/assets/aurora.tokenlist.json"
 
+type TokenListsType = { [key in TEIP155Chain]?: TokenInfo[] } | null
+
 type UseBalancesContextType = {
   balances: Token[]
   totalPortfolioValue: number
+  tokenLists: TokenListsType
   refetch: () => void
 }
 
@@ -39,13 +42,11 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   const [balancesByChain, setBalancesByChain] = useState<
     { [key in TEIP155Chain]?: Token[] } | null
   >(null)
-  const [tokenList, setTokenList] = useState<
-    { [key in TEIP155Chain]?: TokenInfo[] } | null
-  >(null)
+  const [tokenLists, setTokenLists] = useState<TokenListsType>(null)
   const tokenPrices = useTokenPrices()
 
   useEffect(() => {
-    if (tokenList) return
+    if (tokenLists) return
     ;(async () => {
       const response = await fetch(tokensUrl)
       if (response.ok) {
@@ -65,7 +66,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
             (token: TokenInfo) => token.symbol === "AURORA"
           ),
         ]
-        setTokenList({
+        setTokenLists({
           "eip155:1313161554": auroraMainnetTokenList,
           "eip155:1313161556": innovationSiloTokenList,
         })
@@ -74,7 +75,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   }, [])
 
   const fetchTokenBalances = useCallback(() => {
-    if (!address || !tokenList) return
+    if (!address || !tokenLists) return
     ;(async () => {
       try {
         const tokenBalancesArray = await Promise.all(
@@ -85,9 +86,10 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
               )
               const tokens = await getTokenBalances(
                 address,
-                tokenList[chain as TEIP155Chain] ?? [],
+                tokenLists[chain as TEIP155Chain] ?? [],
                 provider,
-                EIP155_CHAINS[chain].nativeCurrency
+                EIP155_CHAINS[chain].nativeCurrency,
+                chain
               )
               return tokens
             } catch (error) {
@@ -105,11 +107,11 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
         console.log(error)
       }
     })()
-  }, [address, tokenList])
+  }, [address, tokenLists])
 
   useEffect(() => {
     fetchTokenBalances()
-  }, [address, tokenList])
+  }, [fetchTokenBalances])
 
   const totalPortfolioValue = useMemo(() => {
     if (!balancesByChain || !tokenPrices) return 0
@@ -148,6 +150,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
       value={{
         balances,
         totalPortfolioValue,
+        tokenLists,
         refetch: fetchTokenBalances,
       }}
     >

@@ -1,92 +1,10 @@
 import { useState } from "react"
 import { Pressable, Text, View } from "react-native"
-import { SvgCssUri } from "react-native-svg"
 import { COLORS, FONTS, SIZES } from "../../constants/theme"
 import useBalances from "../../hooks/useBalances"
-import { Token } from "../../types/custom"
-import { parseUnits } from "ethers/lib/utils"
-import TokenAmount from "../TokenAmount"
-import EthIcon from "../../assets/icons/EthIcon"
-import formatTokenPrice from "../../utils/formatTokenPrice"
 import ChevronUpIcon from "../../assets/icons/ChevronUpIcon"
-
-const TokenIcon = ({ token }: { token: Token }) =>
-  token.symbol === "ETH" ? (
-    <EthIcon
-      style={{
-        height: "100%",
-        width: "100%",
-      }}
-    />
-  ) : (
-    <SvgCssUri uri={token.logoURI} height="100%" width="100%" />
-  )
-
-const TokenRow = ({ token, last }: { token: Token; last: boolean }) => (
-  <View
-    style={{
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: last ? 0 : 8,
-    }}
-  >
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-      }}
-    >
-      <View
-        style={{
-          height: 32,
-          width: 32,
-          borderRadius: 9999,
-          backgroundColor: COLORS.gray.light,
-          overflow: "hidden",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <TokenIcon token={token} />
-      </View>
-      <Text
-        style={{
-          ...FONTS.md,
-          marginLeft: 8,
-        }}
-      >
-        {token.symbol}
-      </Text>
-    </View>
-    <View
-      style={{
-        alignItems: "flex-end",
-      }}
-    >
-      <Text style={FONTS.md}>
-        <TokenAmount
-          amount={token.balance}
-          decimals={token.decimals}
-          digits={
-            token.balance.lt(parseUnits("0.0001", token.decimals))
-              ? 6
-              : undefined
-          }
-        />
-      </Text>
-      <Text
-        style={{
-          ...FONTS.sm,
-          color: COLORS.gray.dark,
-          height: 18,
-        }}
-      >
-        {token ? formatTokenPrice(token) : ""}
-      </Text>
-    </View>
-  </View>
-)
+import TokenRow from "../TokenRow"
+import TokenIcon from "../TokenIcon"
 
 const Tokens = () => {
   const { balances } = useBalances()
@@ -130,7 +48,8 @@ const Tokens = () => {
                   backgroundColor: COLORS.gray.light,
                   alignItems: "center",
                   justifyContent: "center",
-                  borderRadius: 9999,
+                  borderRadius: SIZES.radius.full,
+                  overflow: "hidden",
                   height: 24,
                   width: 24,
                   borderColor: COLORS.white,
@@ -151,7 +70,7 @@ const Tokens = () => {
             {hiddenTokens.length} more...
           </Text>
         </Pressable>
-      ) : (
+      ) : showAllTokens ? (
         <Pressable
           style={{
             paddingTop: 10,
@@ -178,7 +97,7 @@ const Tokens = () => {
             Show less
           </Text>
         </Pressable>
-      )}
+      ) : null}
     </View>
   )
 }

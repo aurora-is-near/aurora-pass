@@ -10,6 +10,7 @@ import * as Linking from "expo-linking"
 import supabase from "../utils/supabase"
 import { getRefreshTokenFromUrl } from "../utils/helpers"
 import { useQuery } from "react-query"
+import { deleteNonces } from "../utils/localNonces"
 
 type UseAuthContextType = {
   user: FinalUser | null | false
@@ -96,7 +97,10 @@ export const UseAuthProvider = ({ children }: { children: ReactNode }) => {
     })()
   }, [])
 
-  const signOut = async () => await supabase.auth.signOut()
+  const signOut = async () => {
+    await deleteNonces() // Reset local nonces.
+    return await supabase.auth.signOut()
+  }
 
   return (
     <UseAuthContext.Provider value={{ user: finalUser, signIn, signOut }}>

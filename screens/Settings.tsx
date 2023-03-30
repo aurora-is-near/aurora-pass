@@ -11,6 +11,8 @@ import { useAuth } from "../hooks/useAuth"
 import ChevronRightIcon from "../assets/icons/ChevronRightIcon"
 import ProfileIcon from "../assets/icons/ProfileIcon"
 import appInfo from "../app.json"
+import useWalletConnect from "../hooks/useWalletConnect"
+import useWallet from "../hooks/useWallet"
 
 const SettingsButton = ({
   children,
@@ -38,6 +40,8 @@ const SettingsButton = ({
 
 const Settings = () => {
   const { user, signOut } = useAuth()
+  const { deleteAllPairings } = useWalletConnect()
+  const { deleteWallet } = useWallet()
 
   if (!user) return null
 
@@ -72,7 +76,13 @@ const Settings = () => {
         >
           Back up wallet
         </SettingsButton>
-        <SettingsButton onPress={() => console.log("restore wallet")}>
+        <SettingsButton
+          onPress={() => {
+            // TODO add confirmation screen.
+            deleteAllPairings()
+            deleteWallet()
+          }}
+        >
           Restore wallet
         </SettingsButton>
       </View>

@@ -23,6 +23,12 @@ import useWallet from "../hooks/useWallet"
 import Splash from "../screens/Splash"
 import CreateWallet from "../screens/CreateWallet"
 import RefreshSession from "../screens/RefreshSession"
+import ReceiveModal from "../screens/ReceiveModal"
+import SendToken from "../screens/send/SendToken"
+import ChooseToken from "../screens/send/ChooseToken"
+import CustomToken from "../screens/send/CustomToken"
+import { Token } from "../types/custom"
+import ReadAddress from "../screens/send/ReadAddress"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -45,6 +51,15 @@ export type RootStackParamList = {
   ImportWallet: undefined
   Settings: undefined
   RefreshSession: undefined
+  ReceiveModal: undefined
+  SendModal: undefined
+}
+
+export type SendStackParamList = {
+  ChooseToken: { toAddress?: string }
+  SendToken: { token: Token; toAddress?: string }
+  CustomToken: undefined
+  ReadAddress: { token: Token }
 }
 
 export type MnemonicStackParamList = {
@@ -62,6 +77,7 @@ export type ConnectionStackParamList = {
 const RootStack = createNativeStackNavigator<RootStackParamList>()
 const MnemonicStack = createNativeStackNavigator<MnemonicStackParamList>()
 const ConnectionStack = createNativeStackNavigator<ConnectionStackParamList>()
+const SendStack = createNativeStackNavigator<SendStackParamList>()
 
 const MnemonicStackView = () => (
   <MnemonicStack.Navigator
@@ -131,6 +147,40 @@ const ConnectionStackView = () => (
   </ConnectionStack.Navigator>
 )
 
+const SendStackView = () => (
+  <SendStack.Navigator>
+    <SendStack.Screen
+      name="ChooseToken"
+      component={ChooseToken}
+      options={{ headerShown: false }}
+    />
+    <SendStack.Screen
+      name="SendToken"
+      component={SendToken}
+      options={{ headerShown: false }}
+    />
+    <SendStack.Screen
+      name="CustomToken"
+      component={CustomToken}
+      options={{
+        headerTitle: "Add custom token",
+        headerShadowVisible: false,
+        headerStyle: {
+          backgroundColor: COLORS.gray.light,
+        },
+      }}
+    />
+    <SendStack.Screen
+      name="ReadAddress"
+      component={ReadAddress}
+      options={{
+        presentation: "modal",
+        headerShown: false,
+      }}
+    />
+  </SendStack.Navigator>
+)
+
 const Screens = ({ unlocked }: { unlocked: boolean }) => {
   const { walletAddress } = useWallet()
   const { user } = useAuth()
@@ -194,6 +244,8 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
             <RootStack.Screen name="Mnemonic" component={MnemonicStackView} />
             <RootStack.Screen name="Notifications" component={Notifications} />
             <RootStack.Screen name="SignModal" component={SignModal} />
+            <RootStack.Screen name="ReceiveModal" component={ReceiveModal} />
+            <RootStack.Screen name="SendModal" component={SendStackView} />
           </RootStack.Group>
         </>
       ) : (

@@ -55,12 +55,12 @@ export const getRefreshTokenFromUrl = (url: string) => {
   return refreshToken
 }
 
-export const midTruncate = (string = "", maxLength = 16) => {
+export const midTruncate = (string = "", maxLength = 12) => {
   if (!string) return string
   if (string.length <= maxLength) return string
 
   var charsToShow = maxLength - 3,
-    frontChars = Math.ceil(charsToShow / 2),
+    frontChars = Math.ceil(charsToShow / 2) + 1,
     backChars = Math.floor(charsToShow / 2)
 
   return `${string.slice(0, frontChars)}…${string.slice(-backChars)}`
