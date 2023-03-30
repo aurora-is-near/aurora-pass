@@ -9,6 +9,7 @@ import { ApiError, Session, User } from "@supabase/gotrue-js"
 import * as Linking from "expo-linking"
 import supabase from "../utils/supabase"
 import { getRefreshTokenFromUrl } from "../utils/helpers"
+import { deleteNonces } from "../utils/localNonces"
 
 type UseAuthContextType = {
   user: User | null | false
@@ -68,7 +69,10 @@ export const UseAuthProvider = ({ children }: { children: ReactNode }) => {
     })()
   }, [])
 
-  const signOut = async () => await supabase.auth.signOut()
+  const signOut = async () => {
+    await deleteNonces() // Reset local nonces.
+    return await supabase.auth.signOut()
+  }
 
   return (
     <UseAuthContext.Provider value={{ user, signIn, signOut }}>

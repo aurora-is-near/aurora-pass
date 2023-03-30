@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native"
+import { Linking, StyleSheet, Text, View } from "react-native"
 import XIcon from "../assets/icons/XIcon"
 import Button from "./Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
@@ -10,6 +10,7 @@ const Failure = ({
   onContinueText,
   onContinueAlt,
   onContinueAltText,
+  explorerLink,
 }: {
   heading: string
   subHeading?: string
@@ -17,6 +18,7 @@ const Failure = ({
   onContinueText: string
   onContinueAlt?: () => void
   onContinueAltText?: string
+  explorerLink?: string
 }) => (
   <View style={styles.container}>
     <View />
@@ -36,6 +38,15 @@ const Failure = ({
           onPress={onContinueAlt}
         >
           {onContinueAltText}
+        </Button>
+      )}
+      {explorerLink && (
+        <Button
+          style={{ marginTop: SIZES.spacing.md }}
+          type="transparent-white"
+          onPress={() => Linking.openURL(explorerLink)}
+        >
+          View on explorer
         </Button>
       )}
     </View>

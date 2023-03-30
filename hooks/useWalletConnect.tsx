@@ -32,8 +32,8 @@ type ClientState = Client | undefined
 
 type UseWalletConnectContextType = {
   pairings: SessionTypes.Struct[]
-  deletePairing: (topic: string) => void
-  deleteAllPairings: () => void
+  deletePairing: (topic: string) => Promise<void>
+  deleteAllPairings: () => Promise<void>
   updatePairings: () => void
   client: ClientState
 }

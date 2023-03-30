@@ -1,17 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  Text,
-  Pressable,
-  Alert,
-} from "react-native"
+import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { BigNumber, utils } from "ethers"
+import { BigNumber, constants, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
-import * as Linking from "expo-linking"
-import { LinearGradient } from "expo-linear-gradient"
 import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
@@ -30,22 +21,29 @@ import TransactionInfo from "../components/TransactionInfo"
 import Button from "../components/Button"
 import Icon from "../components/Icon"
 import ChevronDownIcon from "../assets/icons/ChevronDownIcon"
-import OpenLinkIcon from "../assets/icons/OpenLinkIcon"
-import CheckIcon from "../assets/icons/CheckIcon"
 import { getBorealisProvider } from "../utils/provider"
-import { WalletTransaction } from "../types/custom"
+import { TokenInfo, WalletTransaction } from "../types/custom"
 import useWallet from "../hooks/useWallet"
 import { TransactionDescription } from "ethers/lib/utils"
-import parseTxData from "../utils/parseTxData"
+import parseTxData, {
+  ERC20_APPROVE_SIGHASH,
+  erc20ApproveInterface,
+} from "../utils/parseTxData"
 import { AURORA_PLUS_API_KEY } from "@env"
 import { saveBorealisAuthToken } from "../utils/borealisAuthTokens"
+import useBalances from "../hooks/useBalances"
+import SetApproveAmount from "../components/SetApproveAmount"
 import getGasPrice from "../utils/getGasPrice"
 import Spinner from "../components/Spinner"
+import getBigNumberAmount from "../utils/getBignumberAmount"
+import Failure from "../components/Failure"
+import Success from "../components/Success"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
 const SendTransactionModal = ({ route, navigation }: Props) => {
   const { walletAddress } = useWallet()
+  const { tokenLists } = useBalances()
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [sending, setSending] = useState(false)
@@ -232,7 +230,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
       topic,
       response,
     })
-  }, [requestEvent, requestSession, topic, transaction, chainId])
+  }, [requestEvent, requestSession, topic, transaction, chainId, parsedData])
 
   // Handle reject action
   const onReject = useCallback(async () => {
@@ -250,6 +248,32 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
     }
   }, [requestEvent, topic])
 
+  const approvedToken = tokenLists?.[chainId as TEIP155Chain]?.find(
+    (t: TokenInfo) => t.address.toLowerCase() === transaction?.to?.toLowerCase()
+  )
+
+  // Edit transaction data with user input.
+  const onEditErc20Approve = useCallback(
+    async (approveAmount: string) => {
+      if (!parsedData) return
+      const newData = erc20ApproveInterface.encodeFunctionData("approve", [
+        parsedData.args[0],
+        approveAmount
+          ? getBigNumberAmount(approveAmount, approvedToken?.decimals ?? 0)
+          : constants.MaxUint256,
+      ])
+      setTransaction(
+        (transaction) => transaction && { ...transaction, data: newData }
+      )
+      setParsedData(
+        erc20ApproveInterface.parseTransaction({
+          data: newData,
+        })
+      )
+    },
+    [parsedData, approvedToken]
+  )
+
   if (!transaction && !error) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
@@ -260,151 +284,43 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
 
   if (error) {
     return (
-      <View>
-        <Text>error</Text>
-        <Text>{errorMessage}</Text>
-        <Text>{errorDetails}</Text>
-        <Pressable
-          onPress={() => {
-            navigate("Wallet")
-          }}
-          style={{
-            width: "100%",
-            height: BUTTON_WIDTH,
-            backgroundColor: COLORS.red,
-            borderRadius: 9999,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Text
-            style={{
-              color: COLORS.white,
-              fontSize: 18,
-              fontWeight: "600",
-              textAlign: "center",
-            }}
-          >
-            Finish
-          </Text>
-        </Pressable>
-        {completed && transaction?.hash && (
-          <Pressable
-            onPress={() =>
-              Linking.openURL(
-                `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
-                  transaction?.hash
-                }`
-              )
-            }
-            style={styles.explorerLink}
-          >
-            <Text style={styles.explorerLinkText}>View on explorer</Text>
-            <OpenLinkIcon
-              color={COLORS.white}
-              style={styles.explorerLinkIcon}
-            />
-          </Pressable>
-        )}
-      </View>
+      <Failure
+        heading={errorMessage}
+        onContinue={() => navigate("Wallet")}
+        onContinueText="Go back to wallet"
+        explorerLink={
+          transaction &&
+          `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
+            transaction.hash
+          }`
+        }
+      />
     )
   }
 
   if (topupFreeTx) {
     return (
-      <View>
-        <Text>You're out of free transactions.</Text>
-        <Pressable
-          onPress={() => {
-            setTopUpFreeTx(false)
-            setError(false)
-          }}
-          style={{
-            width: "100%",
-            height: BUTTON_WIDTH,
-            backgroundColor: COLORS.black,
-            borderRadius: 9999,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Text
-            style={{
-              color: COLORS.white,
-              fontSize: 18,
-              fontWeight: "600",
-              textAlign: "center",
-            }}
-          >
-            Purchase
-          </Text>
-        </Pressable>
-      </View>
+      <Failure
+        heading="You are out of free transactions."
+        subHeading="Top up your transactions to continue."
+        onContinue={() => console.log("TODO: top up screen")}
+        onContinueText="Top up transactions"
+        onContinueAlt={() => navigate("Wallet")}
+        onContinueAltText="Go back to wallet"
+      />
     )
   }
 
   if (completed) {
     return (
-      <View style={styles.completedContainer}>
-        <LinearGradient
-          colors={[COLORS.green.mid, COLORS.green.dark]}
-          start={{
-            x: 0,
-            y: 0,
-          }}
-          end={{
-            x: 1,
-            y: 1,
-          }}
-          style={styles.completedGradient}
-        />
-        <View style={styles.completedInnerContainer}>
-          <View />
-          <View
-            style={{
-              alignItems: "center",
-              maxWidth: 220,
-            }}
-          >
-            <View style={styles.checkIconContainer}>
-              <CheckIcon
-                color={COLORS.green.mid}
-                style={{
-                  height: 44,
-                  width: 44,
-                }}
-              />
-            </View>
-            <Text style={styles.completedHeading}>Transaction succeded</Text>
-            <Text style={styles.completedParagraph}>
-              You may return to the app.
-            </Text>
-          </View>
-          <View>
-            <Pressable onPress={() => navigate("Wallet")} style={styles.button}>
-              <Text style={styles.buttonText}>Done</Text>
-            </Pressable>
-            {transaction?.hash && (
-              <Pressable
-                onPress={() =>
-                  Linking.openURL(
-                    `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
-                      transaction.hash
-                    }`
-                  )
-                }
-                style={styles.explorerLink}
-              >
-                <Text style={styles.explorerLinkText}>View on explorer</Text>
-                <OpenLinkIcon
-                  color={COLORS.white}
-                  style={styles.explorerLinkIcon}
-                />
-              </Pressable>
-            )}
-          </View>
-        </View>
-      </View>
+      <Success
+        heading="Transaction succeded"
+        subHeading="You may return to the app."
+        explorerLink={`${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
+          transaction?.hash
+        }`}
+        onContinue={() => navigate("Wallet")}
+      />
     )
   }
 
@@ -429,6 +345,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
           padding: SIZES.spacing.xl,
         }}
         alwaysBounceVertical={false}
+        keyboardShouldPersistTaps="handled"
       >
         <View
           style={{
@@ -453,15 +370,21 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
               </TransactionInfo>
             )}
             <TransactionInfo title="Recipient">
-              {transaction.to
-                ? midTruncate(transaction.to, 13)
-                : "Deploy contract"}
+              {transaction.to ? midTruncate(transaction.to) : "Deploy contract"}
             </TransactionInfo>
-            {parsedData && (
+            {parsedData?.sighash === ERC20_APPROVE_SIGHASH ? (
+              <SetApproveAmount
+                spender={parsedData.args[0]}
+                amount={parsedData.args[1]}
+                tokenAddress={transaction.to}
+                tokenInfo={approvedToken}
+                onSubmit={onEditErc20Approve}
+              />
+            ) : parsedData ? (
               <TransactionInfo title="Function">
                 {parsedData.name}
               </TransactionInfo>
-            )}
+            ) : null}
 
             {!showDetails ? (
               <Pressable
@@ -486,16 +409,16 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
                 <TransactionInfo title="Nonce">
                   {transaction.nonce.toString()}
                 </TransactionInfo>
-                <TransactionInfo title="Data">
-                  {transaction.data}
-                </TransactionInfo>
                 {parsedData && (
                   <TransactionInfo title="Parsed Data">
-                    {`${parsedData.signature} ${JSON.stringify(
+                    {`${parsedData.signature}\n${JSON.stringify(
                       parsedData.args.map((arg) => arg.toString())
                     )}`}
                   </TransactionInfo>
                 )}
+                <TransactionInfo title="Data">
+                  {transaction.data}
+                </TransactionInfo>
                 <TransactionInfo title="Chain">
                   {EIP155_CHAINS[chainId as TEIP155Chain]?.name}
                 </TransactionInfo>

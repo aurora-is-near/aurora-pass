@@ -26,7 +26,7 @@ const TransactionInfo = ({
     >
       {title}
     </Text>
-    <Text style={{ ...FONTS["3xl"], fontWeight: FONTWEIGHTS.normal }}>
+    <Text style={{ ...FONTS["2xl"], fontWeight: FONTWEIGHTS.normal }}>
       {children}
     </Text>
   </View>

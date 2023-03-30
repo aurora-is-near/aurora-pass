@@ -29,31 +29,29 @@ export const getTokenBalances = async (
   chain: TEIP155Chain
 ): Promise<Token[]> => {
   if (!utils.isAddress(userAddress)) return []
-
-  const balances = await Promise.all([
-    ...erc20Tokens.map((token) =>
-      getBalance(token.address, userAddress, provider)
-    ),
-    provider.getBalance(userAddress),
-  ])
-
-  const nativeBalance: Token = {
+  let balances: Token[] = []
+  const batchSize = 99
+  for (let i = 0; i < erc20Tokens.length; ) {
+    const tokens: Token[] = await Promise.all([
+      ...erc20Tokens.slice(i, i + batchSize).map(async (token) => {
+        const balance = await getBalance(token.address, userAddress, provider)
+        return { ...token, balance, chain }
+      }),
+    ])
+    balances.push(...tokens)
+    i += batchSize
+  }
+  const nativeBalance = await provider.getBalance(userAddress)
+  const nativeToken = {
     address: "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
     symbol: nativeCurrency.symbol,
     name: nativeCurrency.name,
     decimals: nativeCurrency.decimals,
     logoURI: nativeCurrency.logoURI,
-    balance: balances[balances.length - 1],
+    balance: nativeBalance,
     chain,
   }
+  balances.push(nativeToken)
 
-  const tokenBalances = erc20Tokens.map((token, i) => ({
-    ...token,
-    balance: balances[i],
-    chain,
-  }))
-
-  return [...tokenBalances, nativeBalance].filter(
-    (token) => !token.balance.isZero()
-  )
+  return balances.filter((token) => !token.balance.isZero())
 }
