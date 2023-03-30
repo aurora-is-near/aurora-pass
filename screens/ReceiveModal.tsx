@@ -31,42 +31,49 @@ const ReceiveModal = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Receive</Text>
-      <Text style={styles.paragraph}>This is your unique account address.</Text>
-      <Text style={styles.paragraph}>
-        Share it with someone to receive tokens.
-      </Text>
-      <View style={styles.codeContainer}>
-        <QRCode value={address} size={220} />
-        <View style={styles.addressContainer}>
-          <Text style={styles.paragraph}>{half1}</Text>
-          <Text style={styles.paragraph}>{half2}</Text>
+      <View style={{ width: "100%" }}>
+        <Text style={styles.heading}>Receive</Text>
+        <Text style={styles.paragraph}>
+          This is your unique account address.
+        </Text>
+        <Text style={styles.paragraph}>
+          Share it with someone to receive tokens.
+        </Text>
+        <View style={styles.codeContainer}>
+          <QRCode value={address} size={180} />
+          <View style={styles.addressContainer}>
+            <Text style={styles.paragraph}>{half1}</Text>
+            <Text style={styles.paragraph}>{half2}</Text>
+          </View>
         </View>
       </View>
-      <Button
-        onPress={() => console.log("share")}
-        style={{ marginTop: SIZES.spacing.xl }}
-        icon={
-          <ShareIcon style={{ width: 18, height: 18 }} color={COLORS.white} />
-        }
-      >
-        Share
-      </Button>
-      <Button
-        type="transparent"
-        onPress={copyAddress}
-        style={{ marginTop: SIZES.spacing.md }}
-        icon={
-          didCopy ? (
-            <CheckIcon
-              color={COLORS.green.auroraDark}
-              style={{ width: 18, height: 18 }}
-            />
-          ) : null
-        }
-      >
-        {didCopy ? "Copied" : "Copy address"}
-      </Button>
+
+      <View style={{ width: "100%" }}>
+        <Button
+          onPress={() => console.log("share")}
+          style={{ marginTop: SIZES.spacing.xl }}
+          icon={
+            <ShareIcon style={{ width: 18, height: 18 }} color={COLORS.white} />
+          }
+        >
+          Share
+        </Button>
+        <Button
+          type="transparent"
+          onPress={copyAddress}
+          style={{ marginTop: SIZES.spacing.md }}
+          icon={
+            didCopy ? (
+              <CheckIcon
+                color={COLORS.green.auroraDark}
+                style={{ width: 18, height: 18 }}
+              />
+            ) : null
+          }
+        >
+          {didCopy ? "Copied" : "Copy address"}
+        </Button>
+      </View>
     </View>
   )
 }
@@ -77,6 +84,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: "center",
+    justifyContent: "space-between",
     backgroundColor: COLORS.gray.light,
     paddingHorizontal: SIZES.spacing.xl,
     paddingVertical: 25,
@@ -99,11 +107,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: SIZES.radius.xl,
-    paddingTop: 60,
-    paddingBottom: 40,
-    marginTop: 40,
+    paddingTop: 40,
+    paddingBottom: SIZES.spacing["2xl"],
+    marginTop: SIZES.spacing["2xl"],
   },
   addressContainer: {
-    marginTop: 40,
+    marginTop: SIZES.spacing["2xl"],
   },
 })
