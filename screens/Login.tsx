@@ -8,6 +8,8 @@ import {
   Pressable,
   SafeAreaView,
   useWindowDimensions,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from "react-native"
 import { useRef, useState } from "react"
 import * as Linking from "expo-linking"
@@ -103,75 +105,79 @@ const Login = () => {
 
   return (
     <SafeAreaView>
-      <Animated.View style={[styles.container, animatedPaddingTop]}>
-        <Animated.View style={[styles.logoContainer, animtedLogoSize]}>
-          <Image
-            source={require("../assets/AuroraTriangleGradient.png")}
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <Animated.View style={[styles.container, animatedPaddingTop]}>
+          <Animated.View style={[styles.logoContainer, animtedLogoSize]}>
+            <Image
+              source={require("../assets/AuroraTriangleGradient.png")}
+              style={{
+                resizeMode: "contain",
+                height: 50,
+                width: 50,
+              }}
+            />
+          </Animated.View>
+
+          <Text style={styles.heading}>Get your pass to Aurora</Text>
+          <Text
             style={{
-              resizeMode: "contain",
-              height: 50,
-              width: 50,
+              ...FONTS.lg,
+              fontWeight: FONTWEIGHTS.light,
+              textAlign: "center",
+              maxWidth: 260,
+              marginTop: SIZES.spacing.sm,
             }}
-          />
-        </Animated.View>
+          >
+            Lorem ipsum dolor sit amet, consectetuer adipiscing elit
+          </Text>
 
-        <Text style={styles.heading}>Get your pass to Aurora</Text>
-        <Text
-          style={{
-            ...FONTS.lg,
-            fontWeight: FONTWEIGHTS.light,
-            textAlign: "center",
-            maxWidth: 260,
-            marginTop: SIZES.spacing.sm,
-          }}
-        >
-          Lorem ipsum dolor sit amet, consectetuer adipiscing elit
-        </Text>
-
-        <Pressable onPress={focusInput} style={styles.inputContainer}>
-          <Text style={styles.inputLabel}>Email address</Text>
-          <TextInput
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-            autoCapitalize="none"
-            onChangeText={setEmail}
-            value={email}
-            style={styles.input}
-            ref={inputRef}
-          />
-        </Pressable>
-        <View
-          style={{
-            width: "100%",
-          }}
-        >
-          <Button onPress={sendMagicLink} loading={sending}>
-            Get started
-          </Button>
-          <View style={styles.dividerContainer}>
-            <View style={styles.divider} />
-            <Text style={styles.dividerText}>or</Text>
+          <Pressable onPress={focusInput} style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Email address</Text>
+            <TextInput
+              autoComplete="email"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              autoCapitalize="none"
+              onChangeText={setEmail}
+              value={email}
+              style={styles.input}
+              ref={inputRef}
+            />
+          </Pressable>
+          <View
+            style={{
+              width: "100%",
+            }}
+          >
+            <Button onPress={sendMagicLink} loading={sending}>
+              Get started
+            </Button>
+            <View style={styles.dividerContainer}>
+              <View style={styles.divider} />
+              <Text style={styles.dividerText}>or</Text>
+            </View>
+            <Button
+              style={{
+                marginBottom: SIZES.spacing.md,
+              }}
+              type="black"
+              onPress={() => console.log("apple sign in")}
+              icon={
+                <AppleIcon style={styles.buttonIcon} color={COLORS.white} />
+              }
+            >
+              Sign in with Apple
+            </Button>
+            <Button
+              type="white"
+              onPress={() => console.log("google sign in")}
+              icon={<GoogleIcon style={styles.buttonIcon} />}
+            >
+              Sign in with Google
+            </Button>
           </View>
-          <Button
-            style={{
-              marginBottom: SIZES.spacing.md,
-            }}
-            type="black"
-            onPress={() => console.log("apple sign in")}
-            icon={<AppleIcon style={styles.buttonIcon} color={COLORS.white} />}
-          >
-            Sign in with Apple
-          </Button>
-          <Button
-            type="white"
-            onPress={() => console.log("google sign in")}
-            icon={<GoogleIcon style={styles.buttonIcon} />}
-          >
-            Sign in with Google
-          </Button>
-        </View>
-      </Animated.View>
+        </Animated.View>
+      </TouchableWithoutFeedback>
     </SafeAreaView>
   )
 }
