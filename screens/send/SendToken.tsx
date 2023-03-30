@@ -34,7 +34,7 @@ import { saveTransaction } from "../../utils/localTransactions"
 import SwipeConfirm from "../../components/SwipeConfirm"
 import Success from "../../components/Success"
 import Failure from "../../components/Failure"
-import getBigNumberAmount from "../../utils/getBignumberAmount"
+import getBigNumberAmount from "../../utils/getBigNumberAmount"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null

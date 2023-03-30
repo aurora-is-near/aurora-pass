@@ -35,7 +35,7 @@ import useBalances from "../hooks/useBalances"
 import SetApproveAmount from "../components/SetApproveAmount"
 import getGasPrice from "../utils/getGasPrice"
 import Spinner from "../components/Spinner"
-import getBigNumberAmount from "../utils/getBignumberAmount"
+import getBigNumberAmount from "../utils/getBigNumberAmount"
 import Failure from "../components/Failure"
 import Success from "../components/Success"
 
