@@ -125,7 +125,7 @@ const Proposal = ({ route, navigation }: Props) => {
         </View>
       </View>
 
-      <View style={{ width: "100%" }}>
+      <View style={{ width: "100%", marginTop: SIZES.spacing.lg }}>
         <Button onPress={onApprove}>Approve</Button>
         <Button
           style={{ marginTop: SIZES.spacing.md }}

@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
-import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Text,
+  Pressable,
+  Alert,
+} from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, constants, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -17,10 +24,7 @@ import {
   rejectEIP155Request,
 } from "../utils/EIP155RequestHelperUtil"
 import { FONTS, COLORS, SIZES, FONTWEIGHTS } from "../constants/theme"
-import SwipeConfirm, {
-  BUTTON_WIDTH,
-  SLIDER_WIDTH,
-} from "../components/SwipeConfirm"
+import SwipeConfirm, { BUTTON_WIDTH } from "../components/SwipeConfirm"
 import useWalletConnect from "../hooks/useWalletConnect"
 import TransactionInfo from "../components/TransactionInfo"
 import Button from "../components/Button"
@@ -40,6 +44,8 @@ import { AURORA_PLUS_API_KEY } from "@env"
 import { saveBorealisAuthToken } from "../utils/borealisAuthTokens"
 import useBalances from "../hooks/useBalances"
 import SetApproveAmount from "../components/SetApproveAmount"
+import getGasPrice from "../utils/getGasPrice"
+import Spinner from "../components/Spinner"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -120,20 +126,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
         const [queriedNonce, localNonce, gasPrice, _] = await Promise.all([
           provider.getTransactionCount(tx.from),
           getLatestNonce(tx.from, chainId as TEIP155Chain),
-          (async () => {
-            try {
-              if (chainId === "eip155:1313161556") {
-                // NOTE: innovation silo doesn't have free transactions so query gasPrice.
-                const gasPrice = await provider.getGasPrice()
-                return gasPrice
-              } else {
-                // NOTE: only free transactions available on Aurora (topup with apple/google pay)
-                return BigNumber.from(0)
-              }
-            } catch (error) {
-              console.log("Failed to query gasPrice", error)
-            }
-          })(),
+          getGasPrice(chainId as TEIP155Chain, provider),
           (async () => {
             try {
               if (tx.data && tx.to) {
@@ -211,7 +204,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
         topic,
         response: rejectResponse,
       })
-      return
+      throw error
     }
     const { response, result, error } = requestResult
     let status = "succeded"
@@ -291,8 +284,8 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
 
   if (!transaction && !error) {
     return (
-      <View>
-        <Text>Loading</Text>
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+        <Spinner color={COLORS.gray.dark} />
       </View>
     )
   }
@@ -308,7 +301,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
             navigate("Wallet")
           }}
           style={{
-            width: SLIDER_WIDTH,
+            width: "100%",
             height: BUTTON_WIDTH,
             backgroundColor: COLORS.red,
             borderRadius: 9999,
@@ -359,7 +352,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
             setError(false)
           }}
           style={{
-            width: SLIDER_WIDTH,
+            width: "100%",
             height: BUTTON_WIDTH,
             backgroundColor: COLORS.black,
             borderRadius: 9999,
@@ -650,7 +643,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   button: {
-    width: SLIDER_WIDTH,
+    width: "100%",
     height: BUTTON_WIDTH,
     backgroundColor: COLORS.green.auroraDark,
     borderRadius: 9999,

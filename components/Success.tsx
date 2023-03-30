@@ -1,0 +1,104 @@
+import { LinearGradient } from "expo-linear-gradient"
+import { Linking, StyleSheet, Text, View } from "react-native"
+import CheckIcon from "../assets/icons/CheckIcon"
+import Button from "../components/Button"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+
+const Success = ({
+  heading,
+  subHeading,
+  explorerLink,
+  onContinue,
+}: {
+  heading: string
+  subHeading?: string
+  explorerLink?: string
+  onContinue: () => void
+}) => (
+  <View style={styles.container}>
+    <LinearGradient
+      style={styles.background}
+      colors={[COLORS.green.mid, COLORS.green.dark]}
+      start={{
+        x: 0,
+        y: 0,
+      }}
+      end={{
+        x: 1,
+        y: 1,
+      }}
+    />
+    <View style={styles.innerContainer}>
+      <View />
+      <View style={styles.contentContainer}>
+        <View style={styles.iconContainer}>
+          <CheckIcon color={COLORS.green.mid} style={styles.icon} />
+        </View>
+        <Text style={styles.heading}>{heading}</Text>
+        {subHeading && <Text style={styles.subHeading}>{subHeading}</Text>}
+      </View>
+      <View style={{ width: "100%" }}>
+        <Button onPress={onContinue}>Done</Button>
+        {explorerLink && (
+          <Button
+            style={{ marginTop: SIZES.spacing.md }}
+            type="transparent-white"
+            onPress={() => Linking.openURL(explorerLink)}
+          >
+            View on explorer
+          </Button>
+        )}
+      </View>
+    </View>
+  </View>
+)
+
+export default Success
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    position: "relative",
+  },
+  innerContainer: {
+    flex: 1,
+    alignItems: "center",
+    paddingHorizontal: SIZES.spacing.xl,
+    paddingVertical: 50,
+    justifyContent: "space-between",
+  },
+  background: {
+    position: "absolute",
+    width: "100%",
+    height: "100%",
+  },
+  contentContainer: {
+    alignItems: "center",
+    maxWidth: 250,
+  },
+  iconContainer: {
+    backgroundColor: COLORS.green.aurora,
+    height: 140,
+    width: 140,
+    borderRadius: 9999,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  icon: {
+    height: 44,
+    width: 44,
+  },
+  heading: {
+    ...FONTS["2xl"],
+    fontWeight: FONTWEIGHTS.medium,
+    color: COLORS.white,
+    textAlign: "center",
+    marginTop: SIZES.spacing["2xl"],
+  },
+  subHeading: {
+    ...FONTS.lg,
+    textAlign: "center",
+    color: COLORS.secondary,
+    marginTop: SIZES.spacing.md,
+  },
+})
