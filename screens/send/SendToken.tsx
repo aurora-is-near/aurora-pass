@@ -34,18 +34,10 @@ import { saveTransaction } from "../../utils/localTransactions"
 import SwipeConfirm from "../../components/SwipeConfirm"
 import Success from "../../components/Success"
 import Failure from "../../components/Failure"
+import getBigNumberAmount from "../../utils/getBignumberAmount"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
-
-const getBigNumberAmount = (amount: string, decimals: number) => {
-  try {
-    amount = amount.replace(/,/g, ".")
-    return parseUnits(amount, decimals)
-  } catch (error) {
-    return parseUnits("0", decimals)
-  }
-}
 
 const SendToken = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params

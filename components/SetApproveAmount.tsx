@@ -42,7 +42,15 @@ const SetApproveAmount = ({
         } ${tokenInfo?.symbol ?? `${midTruncate(tokenAddress)} tokens`}`}
       </Text>
       <TextInput
-        onChangeText={setApproveAmount}
+        onChangeText={(value) => {
+          if (value === ".") {
+            setApproveAmount("0.")
+          } else if (value === ",") {
+            setApproveAmount("0,")
+          } else {
+            setApproveAmount(value.replace(/[^\d.,]/g, ""))
+          }
+        }}
         value={approveAmount}
         placeholder="unlimited"
         placeholderTextColor={COLORS.gray.mid}

@@ -46,6 +46,7 @@ import useBalances from "../hooks/useBalances"
 import SetApproveAmount from "../components/SetApproveAmount"
 import getGasPrice from "../utils/getGasPrice"
 import Spinner from "../components/Spinner"
+import getBigNumberAmount from "../utils/getBignumberAmount"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
 
@@ -267,7 +268,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
       const newData = erc20ApproveInterface.encodeFunctionData("approve", [
         parsedData.args[0],
         approveAmount
-          ? utils.parseUnits(approveAmount, approvedToken?.decimals ?? 0)
+          ? getBigNumberAmount(approveAmount, approvedToken?.decimals ?? 0)
           : constants.MaxUint256,
       ])
       setTransaction(
