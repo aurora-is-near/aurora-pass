@@ -36,12 +36,14 @@ import Failure from "../../components/Failure"
 import getBigNumberAmount from "../../utils/getBigNumberAmount"
 import PullTab from "../../components/PullTab"
 import sendAuroraTransaction from "../../utils/sendAuroraTransaction"
+import { useAuth } from "../../hooks/useAuth"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
 
 const SendToken = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params
+  const { user } = useAuth()
   const { walletAddress } = useWallet()
   const [amount, setAmount] = useState("")
   const [toAddress, setToAddress] = useState(initialToAddress || "")
@@ -80,12 +82,13 @@ const SendToken = ({ route }: Props) => {
         skipAuth: true,
       })
       if (!wallet) throw new Error("No wallet found")
+      if (!user || !user.api_token) {
+        Alert.alert("Email address not registered on A+.")
+        throw new Error("Email address not registered on A+.")
+      }
       const provider = new providers.JsonRpcProvider(
         // NOTE: use api key for testing until account based free tx available in infra.
-        // TODO delete AURORA_PLUS_API_KEY.
-        `${EIP155_CHAINS[token.chain as TEIP155Chain].rpc}/${
-          process.env.AURORA_PLUS_API_KEY
-        }`
+        `${EIP155_CHAINS[token.chain as TEIP155Chain].rpc}/${user.api_token}`
       )
       const [queriedNonce, localNonce, gasPrice] = await Promise.all([
         provider.getTransactionCount(walletAddress),

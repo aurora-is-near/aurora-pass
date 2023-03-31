@@ -36,7 +36,6 @@ import parseTxData, {
   ERC20_APPROVE_SIGHASH,
   erc20ApproveInterface,
 } from "../utils/parseTxData"
-import { AURORA_PLUS_API_KEY } from "@env"
 import { saveBorealisAuthToken } from "../utils/borealisAuthTokens"
 import useBalances from "../hooks/useBalances"
 import SetApproveAmount from "../components/SetApproveAmount"
@@ -45,10 +44,12 @@ import Spinner from "../components/Spinner"
 import getBigNumberAmount from "../utils/getBigNumberAmount"
 import Failure from "../components/Failure"
 import Success from "../components/Success"
+import { useAuth } from "../hooks/useAuth"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
 const SendTransaction = ({ route, navigation }: Props) => {
+  const { user } = useAuth()
   const { walletAddress } = useWallet()
   const { tokenLists } = useBalances()
   const [showDetails, setShowDetails] = useState(false)
@@ -109,9 +110,11 @@ const SendTransaction = ({ route, navigation }: Props) => {
     ;(async () => {
       console.log(requestSession, requestEvent)
       // NOTE: use api key for testing until account based free tx available in infra.
-      if (!AURORA_PLUS_API_KEY)
-        throw new Error("Set AURORA_PLUS_API_KEY in .env")
-      await saveBorealisAuthToken(topic, AURORA_PLUS_API_KEY) // TODO delete
+      if (!user || !user.api_token) {
+        Alert.alert("Email address not registered on A+.")
+        throw new Error("Email address not registered on A+.")
+      }
+      await saveBorealisAuthToken(topic, user.api_token) // TODO delete
 
       try {
         // NOTE: Aurora/NEAR wallet doesn't queue transaction requests (instant result without receipt)

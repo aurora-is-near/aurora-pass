@@ -21,6 +21,7 @@ type UseAuthContextType = {
 type FinalUser = {
   id: string
   email: string
+  api_token: null | string
   nonce: string
   accounts: { address: string }[]
 }
@@ -48,6 +49,7 @@ const getUserData = async (
       `
       id,
       email,
+      api_token,
       nonce,
       accounts(
         address
