@@ -46,9 +46,9 @@ import getBigNumberAmount from "../utils/getBigNumberAmount"
 import Failure from "../components/Failure"
 import Success from "../components/Success"
 
-type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
+type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
-const SendTransactionModal = ({ route, navigation }: Props) => {
+const SendTransaction = ({ route, navigation }: Props) => {
   const { walletAddress } = useWallet()
   const { tokenLists } = useBalances()
   const [showDetails, setShowDetails] = useState(false)
@@ -454,7 +454,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
   )
 }
 
-export default SendTransactionModal
+export default SendTransaction
 
 const styles = StyleSheet.create({
   container: {
