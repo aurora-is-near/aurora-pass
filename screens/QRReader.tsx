@@ -3,6 +3,7 @@ import { View, StyleSheet, Image, Pressable, Text } from "react-native"
 import { BarCodeScanner } from "expo-barcode-scanner"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import * as Clipboard from "expo-clipboard"
+import PullTab from "../components/PullTab"
 
 const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
   <View
@@ -52,6 +53,7 @@ const QRReader = ({
       )}
 
       <View style={styles.backgroundContainer}>
+        <PullTab light={true} />
         <ShadedView />
         <View>
           <ShadedView />

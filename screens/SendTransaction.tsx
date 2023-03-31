@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
-import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Text,
+  Pressable,
+  Alert,
+} from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, constants, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -39,9 +46,9 @@ import getBigNumberAmount from "../utils/getBigNumberAmount"
 import Failure from "../components/Failure"
 import Success from "../components/Success"
 
-type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
+type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
-const SendTransactionModal = ({ route, navigation }: Props) => {
+const SendTransaction = ({ route, navigation }: Props) => {
   const { walletAddress } = useWallet()
   const { tokenLists } = useBalances()
   const [showDetails, setShowDetails] = useState(false)
@@ -173,16 +180,12 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
       console.error(error)
       if (error.message?.includes("Authentication needed")) {
         // FaceId failed to get signer.
+        Alert.alert("Authentication failed.")
         throw error
       }
       if (error.body?.includes("ERR_INCORRECT_NONCE")) {
-        // NOTE: Decrement nonce in case it was wrongly bumped,
-        // the queried nonce will be used next time.
-        await saveLatestNonce(
-          transaction.from,
-          chainId as TEIP155Chain,
-          transaction.nonce - 1
-        )
+        // NOTE: Reset local nonce, the queried nonce will be used next time.
+        await saveLatestNonce(transaction.from, chainId as TEIP155Chain, 0)
       }
       if (error.body?.includes("Gas price too low")) {
         setTopUpFreeTx(true)
@@ -283,17 +286,17 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
   }
 
   if (error) {
+    const explorerLink = transaction?.hash
+      ? `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
+          transaction.hash
+        }`
+      : undefined
     return (
       <Failure
         heading={errorMessage}
         onContinue={() => navigate("Wallet")}
         onContinueText="Go back to wallet"
-        explorerLink={
-          transaction &&
-          `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
-            transaction.hash
-          }`
-        }
+        explorerLink={explorerLink}
       />
     )
   }
@@ -312,13 +315,16 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
   }
 
   if (completed) {
+    const explorerLink = transaction?.hash
+      ? `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
+          transaction.hash
+        }`
+      : undefined
     return (
       <Success
         heading="Transaction succeded"
         subHeading="You may return to the app."
-        explorerLink={`${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
-          transaction?.hash
-        }`}
+        explorerLink={explorerLink}
         onContinue={() => navigate("Wallet")}
       />
     )
@@ -448,7 +454,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
   )
 }
 
-export default SendTransactionModal
+export default SendTransaction
 
 const styles = StyleSheet.create({
   container: {
