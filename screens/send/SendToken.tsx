@@ -35,6 +35,7 @@ import SwipeConfirm from "../../components/SwipeConfirm"
 import Success from "../../components/Success"
 import Failure from "../../components/Failure"
 import getBigNumberAmount from "../../utils/getBigNumberAmount"
+import PullTab from "../../components/PullTab"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -203,6 +204,7 @@ const SendToken = ({ route }: Props) => {
         behavior="padding"
         keyboardVerticalOffset={keyboardVerticalOffset}
       >
+        <PullTab />
         <View style={{ width: "100%" }}>
           <Text style={styles.heading}>Send assets</Text>
 
@@ -343,6 +345,7 @@ LogBox.ignoreLogs([
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    position: "relative",
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: COLORS.gray.light,

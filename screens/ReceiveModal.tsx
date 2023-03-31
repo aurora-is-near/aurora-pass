@@ -7,6 +7,7 @@ import useWallet from "../hooks/useWallet"
 import Button from "../components/Button"
 import ShareIcon from "../assets/icons/ShareIcon"
 import CheckIcon from "../assets/icons/CheckIcon"
+import PullTab from "../components/PullTab"
 
 const ReceiveModal = () => {
   const [didCopy, setDidCopy] = useState(false)
@@ -31,6 +32,7 @@ const ReceiveModal = () => {
 
   return (
     <View style={styles.container}>
+      <PullTab />
       <View style={{ width: "100%" }}>
         <Text style={styles.heading}>Receive</Text>
         <Text style={styles.paragraph}>
@@ -83,6 +85,7 @@ export default ReceiveModal
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    position: "relative",
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: COLORS.gray.light,

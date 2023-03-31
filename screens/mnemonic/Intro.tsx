@@ -3,9 +3,11 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { navigate } from "../../utils/RootNavigation"
 import Button from "../../components/Button"
 import FileIcon from "../../assets/icons/FileIcon"
+import { SafeAreaView } from "react-native-safe-area-context"
 
 const Intro = () => (
-  <View style={styles.container}>
+  <SafeAreaView style={styles.container}>
+    <View />
     <View style={{ alignItems: "center" }}>
       <View style={styles.logoContainer}>
         <FileIcon
@@ -23,7 +25,7 @@ const Intro = () => (
       </Text>
     </View>
     <Button onPress={() => navigate("MnemonicPhrase")}>Ready</Button>
-  </View>
+  </SafeAreaView>
 )
 
 export default Intro
@@ -35,8 +37,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: SIZES.spacing.xl,
-    paddingTop: 100,
-    paddingBottom: 50,
+    paddingBottom: 25,
   },
   logoContainer: {
     height: 110,
