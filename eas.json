@@ -16,7 +16,7 @@
         "SUPABASE_URL": "https://udfyravuraplahxidnaf.supabase.co",
         "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkZnlyYXZ1cmFwbGFoeGlkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE2NDk5MTA2MzIsImV4cCI6MTk2NTQ4NjYzMn0.T4ZDUBqhOY-RpmI3aZ4OZq8ybTFM-DpsfWuVNzPyEdE",
         "APP_ENV": "mainnet",
-        "WALLETCONNECT_PROJECT_ID": "aa3d29afd840cb7657d4e8258859de78",
+        "WALLETCONNECT_PROJECT_ID": "97759fb422ac761dea95179fffbf541c",
         "AURORA_PLUS_API_URL": "https://aurora.plus/api"
       }
     },
@@ -29,7 +29,7 @@
         "SUPABASE_URL": "https://udfyravuraplahxidnaf.supabase.co",
         "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkZnlyYXZ1cmFwbGFoeGlkbmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE2NDk5MTA2MzIsImV4cCI6MTk2NTQ4NjYzMn0.T4ZDUBqhOY-RpmI3aZ4OZq8ybTFM-DpsfWuVNzPyEdE",
         "APP_ENV": "mainnet",
-        "WALLETCONNECT_PROJECT_ID": "aa3d29afd840cb7657d4e8258859de78",
+        "WALLETCONNECT_PROJECT_ID": "97759fb422ac761dea95179fffbf541c",
         "AURORA_PLUS_API_URL": "https://aurora.plus/api"
       }
     }
