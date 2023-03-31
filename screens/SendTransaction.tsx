@@ -109,14 +109,15 @@ const SendTransaction = ({ route, navigation }: Props) => {
   useEffect(() => {
     ;(async () => {
       console.log(requestSession, requestEvent)
-      // NOTE: use api key for testing until account based free tx available in infra.
-      if (!user || !user.api_token) {
-        Alert.alert("Email address not registered on A+.")
-        throw new Error("Email address not registered on A+.")
-      }
-      await saveBorealisAuthToken(topic, user.api_token) // TODO delete
-
       try {
+        // NOTE: use api key for testing until account based free tx available in infra.
+        if ((!user || !user.api_token) && chainId !== "eip155:1313161556") {
+          Alert.alert("Email address not registered on A+.")
+          throw new Error("Email address not registered on A+.")
+        }
+        if (user && user.api_token)
+          await saveBorealisAuthToken(topic, user.api_token) // TODO delete
+
         // NOTE: Aurora/NEAR wallet doesn't queue transaction requests (instant result without receipt)
         // So if user starts another request, reset the current request.
         resetRequest()
@@ -163,6 +164,11 @@ const SendTransaction = ({ route, navigation }: Props) => {
         setErrorMessage(
           `Failed to parse transaction request from ${requestSession.peer.metadata.name}`
         )
+        const rejectResponse = rejectEIP155Request(requestEvent)
+        await client?.respondSessionRequest({
+          topic,
+          response: rejectResponse,
+        })
       }
     })()
   }, [request])

@@ -82,13 +82,15 @@ const SendToken = ({ route }: Props) => {
         skipAuth: true,
       })
       if (!wallet) throw new Error("No wallet found")
-      if (!user || !user.api_token) {
+      // NOTE: use api key for testing until account based free tx available in infra.
+      if ((!user || !user.api_token) && token.chain !== "eip155:1313161556") {
         Alert.alert("Email address not registered on A+.")
         throw new Error("Email address not registered on A+.")
       }
       const provider = new providers.JsonRpcProvider(
-        // NOTE: use api key for testing until account based free tx available in infra.
-        `${EIP155_CHAINS[token.chain as TEIP155Chain].rpc}/${user.api_token}`
+        `${EIP155_CHAINS[token.chain as TEIP155Chain].rpc}${
+          user && user.api_token ? `/${user.api_token}` : ""
+        }`
       )
       const [queriedNonce, localNonce, gasPrice] = await Promise.all([
         provider.getTransactionCount(walletAddress),
