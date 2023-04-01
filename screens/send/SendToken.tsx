@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import {
   View,
   StyleSheet,
@@ -37,6 +37,7 @@ import getBigNumberAmount from "../../utils/getBigNumberAmount"
 import PullTab from "../../components/PullTab"
 import sendAuroraTransaction from "../../utils/sendAuroraTransaction"
 import { useAuth } from "../../hooks/useAuth"
+import useBalances from "../../hooks/useBalances"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -45,6 +46,7 @@ const SendToken = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params
   const { user } = useAuth()
   const { walletAddress } = useWallet()
+  const { refetch } = useBalances()
   const [amount, setAmount] = useState("")
   const [toAddress, setToAddress] = useState(initialToAddress || "")
   const [txHash, setTxHash] = useState<string | null>(null)
@@ -73,7 +75,7 @@ const SendToken = ({ route }: Props) => {
     }
   }
 
-  const sendTokens = async () => {
+  const sendTokens = useCallback(async () => {
     let tx
     let txResult
     try {
@@ -173,7 +175,8 @@ const SendToken = ({ route }: Props) => {
       amount: amountBigNumber.toString(),
     })
     setTxHash(hash)
-  }
+    await refetch()
+  }, [walletAddress, token, amountBigNumber, toAddress, user, refetch])
 
   const keyboardVerticalOffset = Platform.OS === "ios" ? 100 : 0
 

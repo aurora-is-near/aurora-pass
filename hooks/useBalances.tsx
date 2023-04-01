@@ -24,7 +24,7 @@ type UseBalancesContextType = {
   balances: Token[]
   totalPortfolioValue: number
   tokenLists: TokenListsType
-  refetch: () => void
+  refetch: () => Promise<void>
 }
 
 const UseBalancesContext = createContext({} as UseBalancesContextType)
@@ -74,39 +74,37 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
     })()
   }, [])
 
-  const fetchTokenBalances = useCallback(() => {
+  const fetchTokenBalances = useCallback(async () => {
     if (!address || !tokenLists) return
-    ;(async () => {
-      try {
-        const tokenBalancesArray = await Promise.all(
-          Object.values(AURORA_CHAINS).map(async (chain) => {
-            try {
-              const provider = new providers.JsonRpcBatchProvider(
-                EIP155_CHAINS[chain as TEIP155Chain].rpc
-              )
-              const tokens = await getTokenBalances(
-                address,
-                tokenLists[chain as TEIP155Chain] ?? [],
-                provider,
-                EIP155_CHAINS[chain].nativeCurrency,
-                chain
-              )
-              return tokens
-            } catch (error) {
-              console.error(`Failed to query chain ${chain} balances`, error)
-              return []
-            }
-          })
-        )
-        const chainTokenBalances: { [key in TEIP155Chain]?: Token[] } = {}
-        Object.values(AURORA_CHAINS).forEach((chainId, i) => {
-          chainTokenBalances[chainId as TEIP155Chain] = tokenBalancesArray[i]
+    try {
+      const tokenBalancesArray = await Promise.all(
+        Object.values(AURORA_CHAINS).map(async (chain) => {
+          try {
+            const provider = new providers.JsonRpcBatchProvider(
+              EIP155_CHAINS[chain as TEIP155Chain].rpc
+            )
+            const tokens = await getTokenBalances(
+              address,
+              tokenLists[chain as TEIP155Chain] ?? [],
+              provider,
+              EIP155_CHAINS[chain].nativeCurrency,
+              chain
+            )
+            return tokens
+          } catch (error) {
+            console.error(`Failed to query chain ${chain} balances`, error)
+            return []
+          }
         })
-        setBalancesByChain(chainTokenBalances)
-      } catch (error) {
-        console.log(error)
-      }
-    })()
+      )
+      const chainTokenBalances: { [key in TEIP155Chain]?: Token[] } = {}
+      Object.values(AURORA_CHAINS).forEach((chainId, i) => {
+        chainTokenBalances[chainId as TEIP155Chain] = tokenBalancesArray[i]
+      })
+      setBalancesByChain(chainTokenBalances)
+    } catch (error) {
+      console.log(error)
+    }
   }, [address, tokenLists])
 
   useEffect(() => {
