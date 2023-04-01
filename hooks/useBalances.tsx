@@ -107,10 +107,6 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [address, tokenLists])
 
-  useEffect(() => {
-    fetchTokenBalances()
-  }, [fetchTokenBalances])
-
   const totalPortfolioValue = useMemo(() => {
     if (!balancesByChain || !tokenPrices) return 0
     return Object.values(balancesByChain)
