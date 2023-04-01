@@ -10,6 +10,7 @@ import {
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, constants, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
@@ -158,16 +159,17 @@ const SendTransaction = ({ route, navigation }: Props) => {
           gasLimit = BigNumber.from(tx.gas ?? tx.gasLimit)
         }
         setTransaction({ ...transaction, gasLimit })
-      } catch (error) {
+      } catch (error: any) {
         console.error(error)
         setError(true)
         setErrorMessage(
           `Failed to parse transaction request from ${requestSession.peer.metadata.name}`
         )
-        const rejectResponse = rejectEIP155Request(requestEvent)
+        const errorDetails = error.body ?? error.message ?? error.toString()
+        setErrorDetails(errorDetails)
         await client?.respondSessionRequest({
           topic,
-          response: rejectResponse,
+          response: formatJsonRpcError(requestEvent.id, errorDetails),
         })
       }
     })()
@@ -196,17 +198,17 @@ const SendTransaction = ({ route, navigation }: Props) => {
         // NOTE: Reset local nonce, the queried nonce will be used next time.
         await saveLatestNonce(transaction.from, chainId as TEIP155Chain, 0)
       }
+      const errorDetails = error.body ?? error.message ?? error.toString()
       if (error.body?.includes("Gas price too low")) {
         setTopUpFreeTx(true)
       } else {
         setError(true)
         setErrorMessage("Error sending transaction.")
-        setErrorDetails(error.body ?? error.message ?? error.toString())
+        setErrorDetails(errorDetails)
       }
-      const rejectResponse = rejectEIP155Request(requestEvent)
       await client?.respondSessionRequest({
         topic,
-        response: rejectResponse,
+        response: formatJsonRpcError(requestEvent.id, errorDetails),
       })
       throw error
     }
