@@ -52,7 +52,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 const SendTransaction = ({ route, navigation }: Props) => {
   const { user } = useAuth()
   const { walletAddress } = useWallet()
-  const { tokenLists } = useBalances()
+  const { tokenLists, refetch } = useBalances()
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [sending, setSending] = useState(false)
@@ -244,7 +244,17 @@ const SendTransaction = ({ route, navigation }: Props) => {
       topic,
       response,
     })
-  }, [requestEvent, requestSession, topic, transaction, chainId, parsedData])
+    await refetch()
+  }, [
+    requestEvent,
+    requestSession,
+    topic,
+    transaction,
+    chainId,
+    parsedData,
+    walletAddress,
+    refetch,
+  ])
 
   // Handle reject action
   const onReject = useCallback(async () => {
