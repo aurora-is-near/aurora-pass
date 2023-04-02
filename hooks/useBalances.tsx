@@ -18,6 +18,7 @@ import {
   AuroraChain,
   EIP155_CHAINS,
   TEIP155Chain,
+  TESTNET_CHAINS,
 } from "../utils/EIP155Data"
 import { getTokenBalances } from "../utils/getTokenBalances"
 
@@ -120,6 +121,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
     if (!balancesByChain || !tokenPrices) return 0
     return Object.values(balancesByChain)
       .flat()
+      .filter((token) => !TESTNET_CHAINS.includes(token.chain))
       .reduce((total, token) => {
         const price: number | undefined =
           tokenPrices[
@@ -141,10 +143,11 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
     if (!tokenPrices) return balances
     return balances.map((token) => ({
       ...token,
-      price:
-        tokenPrices[
-          coingeckoTokensMap[token.symbol as keyof typeof coingeckoTokensMap]
-        ]?.usd,
+      price: TESTNET_CHAINS.includes(token.chain)
+        ? 0
+        : tokenPrices[
+            coingeckoTokensMap[token.symbol as keyof typeof coingeckoTokensMap]
+          ]?.usd,
     }))
   }, [balancesByChain, tokenPrices])
 

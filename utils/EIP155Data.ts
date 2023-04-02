@@ -98,6 +98,7 @@ export const AURORA_CHAINS: AuroraChain[] = [
   "eip155:1313161555",
   "eip155:1313161556",
 ]
+export const TESTNET_CHAINS = Object.keys(EIP155_TEST_CHAINS)
 
 /**
  * Methods
