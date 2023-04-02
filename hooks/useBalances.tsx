@@ -4,19 +4,26 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
 } from "react"
+import { useQuery } from "react-query"
+import { AURORA_PLUS_API_URL } from "@env"
 import { Token, TokenInfo } from "../types/custom"
 import coingeckoTokensMap from "../utils/coingeckoTokensMap"
 import useTokenPrices from "./useTokenPrices"
 import useWallet from "./useWallet"
-import { AURORA_CHAINS, EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
+import {
+  AURORA_CHAINS,
+  AuroraChain,
+  EIP155_CHAINS,
+  TEIP155Chain,
+} from "../utils/EIP155Data"
 import { getTokenBalances } from "../utils/getTokenBalances"
 
-const tokensUrl =
+const auroraTokenListUrl =
   "https://raw.githubusercontent.com/aurora-is-near/bridge-assets/master/assets/aurora.tokenlist.json"
+const silosTokenListUrl = `${AURORA_PLUS_API_URL}/ap/silo-tokens`
 
 type TokenListsType = { [key in TEIP155Chain]?: TokenInfo[] } | null
 
@@ -42,50 +49,52 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   const [balancesByChain, setBalancesByChain] = useState<
     { [key in TEIP155Chain]?: Token[] } | null
   >(null)
-  const [tokenLists, setTokenLists] = useState<TokenListsType>(null)
   const tokenPrices = useTokenPrices()
-
-  useEffect(() => {
-    if (tokenLists) return
-    ;(async () => {
-      const response = await fetch(tokensUrl)
-      if (response.ok) {
-        const { tokens } = await response.json()
-        const auroraMainnetTokenList = tokens.filter(
-          (token: TokenInfo) => token.symbol !== "ETH"
-        )
-        const innovationSiloTokenList = [
-          {
-            address: "0x191Fe8de59E4470F35612b669b97DA5C9d308197",
-            symbol: "POODL",
-            name: "POODL",
-            decimals: 18,
-            logoURI: "https://auroracloud.dev/static/tokens/POODLE.svg",
-          },
-          auroraMainnetTokenList.find(
-            (token: TokenInfo) => token.symbol === "AURORA"
-          ),
-        ]
-        setTokenLists({
-          "eip155:1313161554": auroraMainnetTokenList,
-          "eip155:1313161556": innovationSiloTokenList,
-        })
-      }
-    })()
-  }, [])
+  const { data: auroraMainnetTokenList } = useQuery(
+    "auroraMainnetTokenList",
+    async (): Promise<TokenInfo[]> => {
+      const auroraTokenListResponse = await fetch(auroraTokenListUrl)
+      if (!auroraTokenListResponse.ok) return []
+      const { tokens } = await auroraTokenListResponse.json()
+      const auroraMainnetTokenList = tokens.filter(
+        (token: TokenInfo) => token.symbol !== "ETH"
+      )
+      return auroraMainnetTokenList
+    }
+  )
+  const { data: silosTokenList } = useQuery(
+    "silosTokenList",
+    async (): Promise<TokenListsType> => {
+      const silosTokenListResponse = await fetch(silosTokenListUrl)
+      // console.log(silosTokenListResponse)
+      if (!silosTokenListResponse.ok) return {}
+      const silosTokenList = await silosTokenListResponse.json()
+      return silosTokenList
+    }
+  )
+  const tokenLists = useMemo(() => {
+    if (!auroraMainnetTokenList || !silosTokenList) return null
+    return {
+      ...silosTokenList,
+      "eip155:1313161554": [
+        ...auroraMainnetTokenList,
+        ...(silosTokenList["eip155:1313161554"] ?? []),
+      ],
+    }
+  }, [auroraMainnetTokenList, silosTokenList])
 
   const fetchTokenBalances = useCallback(async () => {
     if (!address || !tokenLists) return
     try {
       const tokenBalancesArray = await Promise.all(
-        Object.values(AURORA_CHAINS).map(async (chain) => {
+        AURORA_CHAINS.map(async (chain) => {
           try {
             const provider = new providers.JsonRpcBatchProvider(
-              EIP155_CHAINS[chain as TEIP155Chain].rpc
+              EIP155_CHAINS[chain].rpc
             )
             const tokens = await getTokenBalances(
               address,
-              tokenLists[chain as TEIP155Chain] ?? [],
+              tokenLists[chain] ?? [],
               provider,
               EIP155_CHAINS[chain].nativeCurrency,
               chain
@@ -97,9 +106,9 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
           }
         })
       )
-      const chainTokenBalances: { [key in TEIP155Chain]?: Token[] } = {}
-      Object.values(AURORA_CHAINS).forEach((chainId, i) => {
-        chainTokenBalances[chainId as TEIP155Chain] = tokenBalancesArray[i]
+      const chainTokenBalances: { [key in AuroraChain]?: Token[] } = {}
+      AURORA_CHAINS.forEach((chainId, i) => {
+        chainTokenBalances[chainId] = tokenBalancesArray[i]
       })
       setBalancesByChain(chainTokenBalances)
     } catch (error) {
