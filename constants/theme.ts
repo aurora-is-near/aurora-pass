@@ -16,7 +16,11 @@ export const COLORS = {
     dark: "#012A1F",
   },
   red: "#EB5A5A",
-  yellow: "#FFD370",
+  yellow: {
+    background: "#FFE2A1",
+    mid: "#FFD370",
+    dark: "#7A5600",
+  },
 } as const
 
 export const SIZES = {

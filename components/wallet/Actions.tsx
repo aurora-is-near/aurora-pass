@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.radius.sm,
     padding: SIZES.spacing.lg,
     marginTop: SIZES.spacing.md,
-    backgroundColor: "#FFE2A1",
+    backgroundColor: COLORS.yellow.background,
   },
   dismissBackupButton: {
     position: "absolute",

@@ -81,6 +81,7 @@ const Settings = () => {
             // TODO add confirmation screen.
             deleteAllPairings()
             deleteWallet()
+            signOut()
           }}
         >
           Restore wallet

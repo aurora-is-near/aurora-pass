@@ -43,7 +43,11 @@ const CreateWallet = () => {
           width: "100%",
         }}
       >
-        <Button loading={loading} onPress={handleCreateWallet}>
+        <Button
+          disabled={loading}
+          loading={loading}
+          onPress={handleCreateWallet}
+        >
           Create new wallet
         </Button>
         <Button
