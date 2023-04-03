@@ -34,6 +34,9 @@ eas build -p android --profile production
 eas build -p ios --profile production
 ```
 
+Note that whenever we build for production the version number will be incremented
+automatically in the `app.json` file. This change should be comitted.
+
 ### Local builds
 
 For local development we will generally want to use `yarn start` but sometimes
