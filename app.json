@@ -33,7 +33,10 @@
         "foregroundImage": "",
         "backgroundColor": "#FFFFFF"
       },
-      "permissions": ["CAMERA"]
+      "permissions": [
+        "CAMERA"
+      ],
+      "versionCode": 2
     },
     "web": {
       "favicon": ""
