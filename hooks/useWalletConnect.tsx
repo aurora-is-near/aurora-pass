@@ -214,7 +214,7 @@ export const UseWalletConnectProvider = ({
         await sendNotification()
         setPendingNavigate(
           () => () =>
-            navigate("SendTransactionModal", {
+            navigate("SendTransaction", {
               requestEvent,
               requestSession,
             })

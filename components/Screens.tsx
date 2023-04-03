@@ -13,7 +13,7 @@ import Intro from "../screens/mnemonic/Intro"
 import Phrase from "../screens/mnemonic/Phrase"
 import Test from "../screens/mnemonic/Test"
 import Complete from "../screens/mnemonic/Complete"
-import SendTransactionModal from "../screens/SendTransactionModal"
+import SendTransaction from "../screens/SendTransaction"
 import Notifications from "../screens/Notifications"
 import { COLORS } from "../constants/theme"
 import EmailSent from "../screens/EmailSent"
@@ -29,6 +29,7 @@ import ChooseToken from "../screens/send/ChooseToken"
 import CustomToken from "../screens/send/CustomToken"
 import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
+import LinkWallet from "../screens/LinkWallet"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -46,13 +47,14 @@ export type RootStackParamList = {
   Mnemonic: undefined
   Connection: undefined
   SignModal: SessionRequestParams
-  SendTransactionModal: SessionRequestParams
+  SendTransaction: SessionRequestParams
   CreateWallet: undefined
   ImportWallet: undefined
   Settings: undefined
   RefreshSession: undefined
   ReceiveModal: undefined
   SendModal: undefined
+  LinkWallet: undefined
 }
 
 export type SendStackParamList = {
@@ -148,21 +150,18 @@ const ConnectionStackView = () => (
 )
 
 const SendStackView = () => (
-  <SendStack.Navigator>
-    <SendStack.Screen
-      name="ChooseToken"
-      component={ChooseToken}
-      options={{ headerShown: false }}
-    />
-    <SendStack.Screen
-      name="SendToken"
-      component={SendToken}
-      options={{ headerShown: false }}
-    />
+  <SendStack.Navigator
+    screenOptions={{
+      headerShown: false,
+    }}
+  >
+    <SendStack.Screen name="ChooseToken" component={ChooseToken} />
+    <SendStack.Screen name="SendToken" component={SendToken} />
     <SendStack.Screen
       name="CustomToken"
       component={CustomToken}
       options={{
+        headerShown: true,
         headerTitle: "Add custom token",
         headerShadowVisible: false,
         headerStyle: {
@@ -175,7 +174,6 @@ const SendStackView = () => (
       component={ReadAddress}
       options={{
         presentation: "modal",
-        headerShown: false,
       }}
     />
   </SendStack.Navigator>
@@ -185,11 +183,18 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
   const { walletAddress } = useWallet()
   const { user } = useAuth()
 
+  const addressLinked = user
+    ? user.accounts?.some(
+        (a) => a.address.toLowerCase() === walletAddress?.toLowerCase()
+      )
+    : false
+
   const loading = user === null && walletAddress === undefined
   const newUser = user === false && walletAddress === null
   const expiredSession = user === false && walletAddress
   const noWallet = user && walletAddress === null
-  const ready = user && walletAddress
+  const unlinkedWallet = user && walletAddress && !addressLinked
+  const ready = user && walletAddress && addressLinked
 
   return (
     <RootStack.Navigator>
@@ -207,8 +212,14 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
           <RootStack.Screen name="EmailSent" component={EmailSent} />
         </RootStack.Group>
       ) : noWallet ? (
-        <RootStack.Group screenOptions={{ headerShown: false }}>
-          <RootStack.Screen name="CreateWallet" component={CreateWallet} />
+        <RootStack.Group>
+          <RootStack.Screen
+            name="CreateWallet"
+            component={CreateWallet}
+            options={{
+              headerShown: false,
+            }}
+          />
           <RootStack.Screen
             name="ImportWallet"
             component={ImportWallet}
@@ -221,13 +232,19 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
           component={RefreshSession}
           options={{ headerShown: false }}
         />
+      ) : unlinkedWallet ? (
+        <RootStack.Screen
+          name="LinkWallet"
+          component={LinkWallet}
+          options={{ headerShown: false }}
+        />
       ) : ready ? (
         <>
           <RootStack.Group screenOptions={{ headerShown: false }}>
             <RootStack.Screen name="Wallet" component={Wallet} />
             <RootStack.Screen
-              name="SendTransactionModal"
-              component={SendTransactionModal}
+              name="SendTransaction"
+              component={SendTransaction}
             />
           </RootStack.Group>
 

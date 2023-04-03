@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import {
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native"
 import { setItemAsync } from "expo-secure-store"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
@@ -61,64 +68,69 @@ const Test = () => {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>Confirm your recovery phrase</Text>
-      <Text style={styles.paragraph}>
-        To be sure you wrote down your recovery phrase correctly, please select
-        the correct words in the fields below.
-      </Text>
-      <View style={styles.mnemonicBox}>
-        {mnemonicIndexes.map((key, index) => {
-          const active = selectedWords.length === index
+    <SafeAreaView style={{ flex: 1 }}>
+      <ScrollView
+        alwaysBounceVertical={false}
+        contentContainerStyle={styles.container}
+      >
+        <Text style={styles.heading}>Confirm your recovery phrase</Text>
+        <Text style={styles.paragraph}>
+          To be sure you wrote down your recovery phrase correctly, please
+          select the correct words in the fields below.
+        </Text>
+        <View style={styles.mnemonicBox}>
+          {mnemonicIndexes.map((key, index) => {
+            const active = selectedWords.length === index
 
-          return (
-            <View key={key} style={styles.mnemonicPhraseContainer}>
-              <View
-                style={[
-                  styles.mnemonicPhrase,
-                  { borderColor: active ? COLORS.gray.text : "transparent" },
-                ]}
-              >
-                <Text style={styles.mnemonicNumber}>{key + 1}</Text>
-                <Text style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.medium }}>
-                  {selectedWords[index]}
-                </Text>
+            return (
+              <View key={key} style={styles.mnemonicPhraseContainer}>
+                <View
+                  style={[
+                    styles.mnemonicPhrase,
+                    { borderColor: active ? COLORS.gray.text : "transparent" },
+                  ]}
+                >
+                  <Text style={styles.mnemonicNumber}>{key + 1}</Text>
+                  <Text style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.medium }}>
+                    {selectedWords[index]}
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    width: SIZES.spacing.xl,
+                  }}
+                />
               </View>
-              <View
-                style={{
-                  width: SIZES.spacing.xl,
-                }}
-              />
-            </View>
-          )
-        })}
-      </View>
-      <View style={styles.mnemonicButtonContainer}>
-        {shuffledMnemonic.map((word) => {
-          const disabled = selectedWords.includes(word)
+            )
+          })}
+        </View>
+        <View style={styles.mnemonicButtonContainer}>
+          {shuffledMnemonic.map((word) => {
+            const disabled = selectedWords.includes(word)
 
-          return (
-            <Pressable
-              key={word}
-              style={[styles.mnemonicButton, { opacity: disabled ? 0.5 : 1 }]}
-              onPress={() => handleWordSelect(word)}
-              disabled={disabled}
-            >
-              <Text
-                style={{
-                  ...FONTS.md,
-                  paddingHorizontal: 15,
-                  paddingVertical: 10,
-                  color: COLORS.white,
-                }}
+            return (
+              <Pressable
+                key={word}
+                style={[styles.mnemonicButton, { opacity: disabled ? 0.5 : 1 }]}
+                onPress={() => handleWordSelect(word)}
+                disabled={disabled}
               >
-                {word}
-              </Text>
-            </Pressable>
-          )
-        })}
-      </View>
-    </View>
+                <Text
+                  style={{
+                    ...FONTS.md,
+                    paddingHorizontal: 15,
+                    paddingVertical: 10,
+                    color: COLORS.white,
+                  }}
+                >
+                  {word}
+                </Text>
+              </Pressable>
+            )
+          })}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   )
 }
 
@@ -126,11 +138,11 @@ export default Test
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     backgroundColor: COLORS.gray.light,
     alignItems: "center",
     paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: 50,
+    paddingBottom: 25,
   },
   heading: {
     ...FONTS.xl,

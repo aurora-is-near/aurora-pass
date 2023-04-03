@@ -1,8 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
-import { View, StyleSheet, ScrollView, Text, Pressable } from "react-native"
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Text,
+  Pressable,
+  Alert,
+} from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, constants, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
@@ -29,7 +37,6 @@ import parseTxData, {
   ERC20_APPROVE_SIGHASH,
   erc20ApproveInterface,
 } from "../utils/parseTxData"
-import { AURORA_PLUS_API_KEY } from "@env"
 import { saveBorealisAuthToken } from "../utils/borealisAuthTokens"
 import useBalances from "../hooks/useBalances"
 import SetApproveAmount from "../components/SetApproveAmount"
@@ -38,12 +45,14 @@ import Spinner from "../components/Spinner"
 import getBigNumberAmount from "../utils/getBigNumberAmount"
 import Failure from "../components/Failure"
 import Success from "../components/Success"
+import { useAuth } from "../hooks/useAuth"
 
-type Props = NativeStackScreenProps<RootStackParamList, "SendTransactionModal">
+type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
-const SendTransactionModal = ({ route, navigation }: Props) => {
+const SendTransaction = ({ route, navigation }: Props) => {
+  const { user } = useAuth()
   const { walletAddress } = useWallet()
-  const { tokenLists } = useBalances()
+  const { tokenLists, refetch } = useBalances()
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [sending, setSending] = useState(false)
@@ -101,12 +110,15 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
   useEffect(() => {
     ;(async () => {
       console.log(requestSession, requestEvent)
-      // NOTE: use api key for testing until account based free tx available in infra.
-      if (!AURORA_PLUS_API_KEY)
-        throw new Error("Set AURORA_PLUS_API_KEY in .env")
-      await saveBorealisAuthToken(topic, AURORA_PLUS_API_KEY) // TODO delete
-
       try {
+        // NOTE: use api key for testing until account based free tx available in infra.
+        if ((!user || !user.api_token) && chainId !== "eip155:1313161556") {
+          Alert.alert("Email address not registered on A+.")
+          throw new Error("Email address not registered on A+.")
+        }
+        if (user && user.api_token)
+          await saveBorealisAuthToken(topic, user.api_token) // TODO delete
+
         // NOTE: Aurora/NEAR wallet doesn't queue transaction requests (instant result without receipt)
         // So if user starts another request, reset the current request.
         resetRequest()
@@ -147,12 +159,18 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
           gasLimit = BigNumber.from(tx.gas ?? tx.gasLimit)
         }
         setTransaction({ ...transaction, gasLimit })
-      } catch (error) {
+      } catch (error: any) {
         console.error(error)
         setError(true)
         setErrorMessage(
           `Failed to parse transaction request from ${requestSession.peer.metadata.name}`
         )
+        const errorDetails = error.body ?? error.message ?? error.toString()
+        setErrorDetails(errorDetails)
+        await client?.respondSessionRequest({
+          topic,
+          response: formatJsonRpcError(requestEvent.id, errorDetails),
+        })
       }
     })()
   }, [request])
@@ -173,28 +191,24 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
       console.error(error)
       if (error.message?.includes("Authentication needed")) {
         // FaceId failed to get signer.
+        Alert.alert("Authentication failed.")
         throw error
       }
       if (error.body?.includes("ERR_INCORRECT_NONCE")) {
-        // NOTE: Decrement nonce in case it was wrongly bumped,
-        // the queried nonce will be used next time.
-        await saveLatestNonce(
-          transaction.from,
-          chainId as TEIP155Chain,
-          transaction.nonce - 1
-        )
+        // NOTE: Reset local nonce, the queried nonce will be used next time.
+        await saveLatestNonce(transaction.from, chainId as TEIP155Chain, 0)
       }
+      const errorDetails = error.body ?? error.message ?? error.toString()
       if (error.body?.includes("Gas price too low")) {
         setTopUpFreeTx(true)
       } else {
         setError(true)
         setErrorMessage("Error sending transaction.")
-        setErrorDetails(error.body ?? error.message ?? error.toString())
+        setErrorDetails(errorDetails)
       }
-      const rejectResponse = rejectEIP155Request(requestEvent)
       await client?.respondSessionRequest({
         topic,
-        response: rejectResponse,
+        response: formatJsonRpcError(requestEvent.id, errorDetails),
       })
       throw error
     }
@@ -230,7 +244,17 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
       topic,
       response,
     })
-  }, [requestEvent, requestSession, topic, transaction, chainId, parsedData])
+    await refetch()
+  }, [
+    requestEvent,
+    requestSession,
+    topic,
+    transaction,
+    chainId,
+    parsedData,
+    walletAddress,
+    refetch,
+  ])
 
   // Handle reject action
   const onReject = useCallback(async () => {
@@ -283,17 +307,17 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
   }
 
   if (error) {
+    const explorerLink = transaction?.hash
+      ? `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
+          transaction.hash
+        }`
+      : undefined
     return (
       <Failure
         heading={errorMessage}
         onContinue={() => navigate("Wallet")}
         onContinueText="Go back to wallet"
-        explorerLink={
-          transaction &&
-          `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
-            transaction.hash
-          }`
-        }
+        explorerLink={explorerLink}
       />
     )
   }
@@ -312,13 +336,16 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
   }
 
   if (completed) {
+    const explorerLink = transaction?.hash
+      ? `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
+          transaction.hash
+        }`
+      : undefined
     return (
       <Success
         heading="Transaction succeded"
         subHeading="You may return to the app."
-        explorerLink={`${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
-          transaction?.hash
-        }`}
+        explorerLink={explorerLink}
         onContinue={() => navigate("Wallet")}
       />
     )
@@ -448,7 +475,7 @@ const SendTransactionModal = ({ route, navigation }: Props) => {
   )
 }
 
-export default SendTransactionModal
+export default SendTransaction
 
 const styles = StyleSheet.create({
   container: {

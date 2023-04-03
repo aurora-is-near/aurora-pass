@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { getItemAsync, setItemAsync } from "expo-secure-store"
-import { navigate, navigationRef } from "../../utils/RootNavigation"
+import { navigate } from "../../utils/RootNavigation"
 import ArrowDownIcon from "../../assets/icons/ArrowDownIcon"
 import ArrowUpIcon from "../../assets/icons/ArrowUpIcon"
 import XIcon from "../../assets/icons/XIcon"
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.radius.sm,
     padding: SIZES.spacing.lg,
     marginTop: SIZES.spacing.md,
-    backgroundColor: "#FFE2A1",
+    backgroundColor: COLORS.yellow.background,
   },
   dismissBackupButton: {
     position: "absolute",

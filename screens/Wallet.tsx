@@ -14,12 +14,14 @@ import TransactionsCount from "../components/wallet/TransactionsCount"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
+import useBalances from "../hooks/useBalances"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
 type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
 
 const Wallet = ({ route }: Props) => {
+  const { refetch } = useBalances()
   useEffect(() => {
     ;(async () => {
       const { granted, canAskAgain } = await allowsNotifications()
@@ -31,6 +33,7 @@ const Wallet = ({ route }: Props) => {
           navigate("Notifications")
         }
       }
+      await refetch()
     })()
   }, [])
 

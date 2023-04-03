@@ -18,6 +18,7 @@ import { navigate } from "../../utils/RootNavigation"
 import { Token } from "../../types/custom"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { SendStackParamList } from "../../components/Screens"
+import PullTab from "../../components/PullTab"
 
 type Props = NativeStackScreenProps<SendStackParamList, "ChooseToken">
 
@@ -44,6 +45,7 @@ const ChooseToken = ({ route }: Props) => {
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <View style={styles.container}>
+        <PullTab />
         <Text style={styles.heading}>Choose token</Text>
 
         <SearchInput onChangeText={setSearchValue} value={searchValue} />
@@ -95,11 +97,11 @@ export default ChooseToken
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    position: "relative",
     backgroundColor: COLORS.gray.light,
     paddingHorizontal: SIZES.spacing.xl,
     paddingTop: 25,
     paddingBottom: 50,
-    justifyContent: "flex-start",
   },
   heading: {
     ...FONTS.lg,

@@ -5,7 +5,6 @@ import {
 } from "@json-rpc-tools/utils"
 import { SignClientTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
-import { utils } from "ethers"
 import {
   getSignParamsMessage,
   getSignTypedDataParamsData,
@@ -23,7 +22,7 @@ import {
 import { getBorealisProvider } from "./provider"
 import { WalletTransaction } from "../types/custom"
 import { getSignerWallet } from "../hooks/useWallet"
-import transactionExecuted from "./checkTransactionExecuted"
+import sendAuroraTransaction from "./sendAuroraTransaction"
 
 export type RequestResult = {
   response: JsonRpcResult<string>
@@ -92,26 +91,15 @@ export async function approveEIP155Request(
 
       // NOTE: If available, use the auth token of the connected dApp sponsoring tx fees.
       const provider = await getBorealisProvider(chainId as TEIP155Chain, topic)
-      const connectedWallet = wallet.connect(provider)
-      const signedTx = await connectedWallet.signTransaction(options.tx)
-      const hash = utils.keccak256(signedTx)
-      try {
-        await provider.sendTransaction(signedTx)
-        return {
-          response: formatJsonRpcResult(id, hash),
-          result: { tx: { ...options.tx, hash }, signature: signedTx },
-        }
-      } catch (error: any) {
-        console.error(error)
-        // NOTE: throw when aurora tx not executed, return error and tx hash when executed.
-        if (!transactionExecuted(error)) {
-          throw error
-        }
-        return {
-          response: formatJsonRpcResult(id, hash),
-          result: { tx: { ...options.tx, hash }, signature: signedTx },
-          error,
-        }
+      const { hash, signedTx, error } = await sendAuroraTransaction({
+        tx: options.tx,
+        provider,
+        wallet,
+      })
+      return {
+        response: formatJsonRpcResult(id, hash),
+        result: { tx: { ...options.tx, hash }, signature: signedTx },
+        error,
       }
     }
 
