@@ -127,10 +127,6 @@ const Settings = () => {
       >
         &copy; Aurora Labs. All Rights Reserved.
       </Text>
-
-      <Pressable onPress={signOut} style={styles.signOutButton}>
-        <Text style={styles.signOutButtonText}>Sign out</Text>
-      </Pressable>
     </ScrollView>
   )
 }

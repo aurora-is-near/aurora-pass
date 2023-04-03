@@ -7,11 +7,13 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { useAuth } from "../hooks/useAuth"
 import useWallet, { getSignerWallet } from "../hooks/useWallet"
 import saveAddress from "../utils/saveAddress"
+import useWalletConnect from "../hooks/useWalletConnect"
 
 const LinkWallet = () => {
   const [loading, setLoading] = useState(false)
   const { user, signOut } = useAuth()
-  const { walletAddress: address } = useWallet()
+  const { walletAddress: address, deleteWallet } = useWallet()
+  const { deleteAllPairings } = useWalletConnect()
   const queryClient = useQueryClient()
 
   if (!address || !user) return null
@@ -62,7 +64,10 @@ const LinkWallet = () => {
         <Button
           type="transparent"
           style={{ marginTop: SIZES.spacing.sm }}
-          onPress={signOut}
+          onPress={() => {
+            deleteAllPairings(), deleteWallet()
+            signOut()
+          }}
         >
           Log out
         </Button>
