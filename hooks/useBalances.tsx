@@ -67,7 +67,6 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
     "silosTokenList",
     async (): Promise<TokenListsType> => {
       const silosTokenListResponse = await fetch(silosTokenListUrl)
-      // console.log(silosTokenListResponse)
       if (!silosTokenListResponse.ok) return {}
       const silosTokenList = await silosTokenListResponse.json()
       return silosTokenList
