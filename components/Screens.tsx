@@ -181,7 +181,7 @@ const SendStackView = () => (
 
 const Screens = ({ unlocked }: { unlocked: boolean }) => {
   const { walletAddress } = useWallet()
-  const { user } = useAuth()
+  const { user, isFetching } = useAuth()
 
   const addressLinked = user
     ? user.accounts?.some(
@@ -189,7 +189,9 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
       )
     : false
 
-  const loading = user === null && walletAddress === undefined
+  const loading =
+    (user === null && walletAddress === undefined) ||
+    (user && !addressLinked && isFetching)
   const newUser = user === false && walletAddress === null
   const expiredSession = user === false && walletAddress
   const noWallet = user && walletAddress === null

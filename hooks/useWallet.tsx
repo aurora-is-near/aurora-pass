@@ -140,7 +140,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     const status = await saveAddress(wallet, user.nonce, user.id)
 
     // Revalidate to get new nonce and addresses
-    await queryClient.invalidateQueries("user")
+    // await queryClient.invalidateQueries("user")
 
     setWalletAddress(walletAddress)
 

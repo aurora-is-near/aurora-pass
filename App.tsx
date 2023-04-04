@@ -21,6 +21,7 @@ import NetInfo from "@react-native-community/netinfo"
 import { Platform, AppState, AppStateStatus } from "react-native"
 import { useEffect, useRef } from "react"
 import useStateRef from "./hooks/useStateRef"
+import { StatusBar } from "expo-status-bar"
 
 const queryClient = new QueryClient()
 
@@ -102,6 +103,7 @@ const App = () => {
             <UseWalletProvider>
               <UseBalancesProvider>
                 <UseWalletConnectProvider unlocked={unlocked}>
+                  <StatusBar style="dark" />
                   <Screens unlocked={unlocked} />
                 </UseWalletConnectProvider>
               </UseBalancesProvider>

@@ -9,13 +9,17 @@ import { ApiError, Session, User } from "@supabase/gotrue-js"
 import * as Linking from "expo-linking"
 import supabase from "../utils/supabase"
 import { getRefreshTokenFromUrl } from "../utils/helpers"
-import { useQuery } from "react-query"
+import { QueryObserverResult, RefetchOptions, useQuery } from "react-query"
 import { deleteNonces } from "../utils/localNonces"
 
 type UseAuthContextType = {
   user: FinalUser | null | false
   signIn: (refreshToken: string) => Promise<void>
   signOut: () => Promise<{ error: ApiError | null }>
+  refetchUser: (
+    arg0?: RefetchOptions
+  ) => Promise<QueryObserverResult<false | FinalUser | null, unknown>>
+  isFetching: boolean
 }
 
 type FinalUser = {
@@ -114,7 +118,15 @@ export const UseAuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   return (
-    <UseAuthContext.Provider value={{ user: finalUser, signIn, signOut }}>
+    <UseAuthContext.Provider
+      value={{
+        user: finalUser,
+        signIn,
+        signOut,
+        refetchUser: userQuery.refetch,
+        isFetching: userQuery.isFetching,
+      }}
+    >
       {children}
     </UseAuthContext.Provider>
   )

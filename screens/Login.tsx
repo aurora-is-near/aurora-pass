@@ -104,7 +104,7 @@ const Login = () => {
   }
 
   return (
-    <SafeAreaView>
+    <SafeAreaView style={{ backgroundColor: COLORS.gray.light }}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <Animated.View style={[styles.container, animatedPaddingTop]}>
           <Animated.View style={[styles.logoContainer, animtedLogoSize]}>

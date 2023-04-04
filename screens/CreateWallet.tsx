@@ -5,8 +5,10 @@ import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
 import { COLORS, SIZES } from "../constants/theme"
+import { useAuth } from "../hooks/useAuth"
 
 const CreateWallet = () => {
+  const { refetchUser } = useAuth()
   const [loading, setLoading] = useState(false)
   const { createWallet } = useWallet()
 
@@ -15,6 +17,7 @@ const CreateWallet = () => {
       setLoading(true)
 
       await createWallet()
+      await refetchUser()
       setLoading(false)
       navigate("WalletCreated")
     } catch {
