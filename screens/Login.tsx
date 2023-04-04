@@ -149,7 +149,11 @@ const Login = () => {
               width: "100%",
             }}
           >
-            <Button onPress={sendMagicLink} loading={sending}>
+            <Button
+              onPress={sendMagicLink}
+              disabled={sending}
+              loading={sending}
+            >
               Get started
             </Button>
             <View style={styles.dividerContainer}>

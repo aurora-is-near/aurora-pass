@@ -1,4 +1,5 @@
 import {
+  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -13,6 +14,9 @@ import ProfileIcon from "../assets/icons/ProfileIcon"
 import appInfo from "../app.json"
 import useWalletConnect from "../hooks/useWalletConnect"
 import useWallet from "../hooks/useWallet"
+import { navigate } from "../utils/RootNavigation"
+import { getItemAsync } from "expo-secure-store"
+import { BACKUP_DONE } from "../utils/constants"
 
 const SettingsButton = ({
   children,
@@ -47,6 +51,39 @@ const Settings = () => {
 
   const version = appInfo.expo.version
 
+  const resetWallet = async () => {
+    const backupDone = await getItemAsync(BACKUP_DONE)
+
+    if (!backupDone) {
+      return Alert.alert(
+        "Wallet not backed up!",
+        "You must back up your wallet before resetting it.",
+        [
+          { text: "Backup wallet", onPress: () => navigate("Mnemonic") },
+          {
+            text: "Cancel",
+            style: "cancel",
+          },
+        ]
+      )
+    }
+
+    Alert.alert("Are you sure?", "Your Aurora Pass will be completely reset.", [
+      {
+        text: "Continue",
+        onPress: () => {
+          deleteAllPairings()
+          deleteWallet()
+          signOut()
+        },
+      },
+      {
+        text: "Cancel",
+        style: "cancel",
+      },
+    ])
+  }
+
   return (
     <ScrollView
       contentContainerStyle={styles.container}
@@ -70,22 +107,10 @@ const Settings = () => {
       </View>
 
       <View style={[styles.buttonContainer, { marginTop: SIZES.spacing.md }]}>
-        <SettingsButton
-          onPress={() => console.log("back up wallet")}
-          showBorder
-        >
+        <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
           Back up wallet
         </SettingsButton>
-        <SettingsButton
-          onPress={() => {
-            // TODO add confirmation screen.
-            deleteAllPairings()
-            deleteWallet()
-            signOut()
-          }}
-        >
-          Restore wallet
-        </SettingsButton>
+        <SettingsButton onPress={resetWallet}>Reset wallet</SettingsButton>
       </View>
 
       <Text style={styles.subheading}>Find out more</Text>
