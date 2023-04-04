@@ -123,6 +123,9 @@ const SendTransaction = ({ route, navigation }: Props) => {
         // So if user starts another request, reset the current request.
         resetRequest()
         const tx = request.params[0]
+        if (tx.from.toLowerCase() !== walletAddress?.toLowerCase()) {
+          throw new Error("Invalid request: wrong wallet address.")
+        }
         const provider = await getBorealisProvider(
           chainId as TEIP155Chain,
           topic

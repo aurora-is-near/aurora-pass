@@ -10,14 +10,11 @@ import { getSdkError } from "@walletconnect/utils"
 import { SessionTypes, SignClientTypes } from "@walletconnect/types"
 import { Core } from "@walletconnect/core"
 import Client from "@walletconnect/web3wallet"
-import { utils } from "ethers"
 import * as Notifications from "expo-notifications"
 import { WALLETCONNECT_PROJECT_ID } from "@env"
 import { navigate } from "../utils/RootNavigation"
 import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
-import useWallet from "./useWallet"
 import {
-  unsupportedAccounts,
   unsupportedChains,
   unsupportedMethods,
 } from "../utils/EIP155RequestHelperUtil"
@@ -69,7 +66,6 @@ export const UseWalletConnectProvider = ({
   unlocked: boolean
   children: ReactNode
 }) => {
-  const { walletAddress } = useWallet()
   const [client, setClient] = useState<ClientState>()
   const [pairings, setPairings] = useState<SessionTypes.Struct[]>([])
   const [pendingNavigate, setPendingNavigate] = useState<(() => void) | null>(
@@ -164,36 +160,11 @@ export const UseWalletConnectProvider = ({
       return
     }
     switch (request.method) {
-      case EIP155_SIGNING_METHODS.PERSONAL_SIGN: {
-        const requestWallet = request.params[1]
-        if (utils.getAddress(requestWallet) !== walletAddress) {
-          const response = unsupportedAccounts(requestEvent)
-          await client?.respondSessionRequest({
-            topic,
-            response,
-          })
-          return
-        }
-        await sendNotification()
-        setPendingNavigate(
-          () => () => navigate("SignModal", { requestEvent, requestSession })
-        )
-        return
-      }
-
+      case EIP155_SIGNING_METHODS.PERSONAL_SIGN:
       case EIP155_SIGNING_METHODS.ETH_SIGN:
       case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA:
       case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V3:
       case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V4: {
-        const requestWallet = request.params[0]
-        if (utils.getAddress(requestWallet) !== walletAddress) {
-          const response = unsupportedAccounts(requestEvent)
-          await client?.respondSessionRequest({
-            topic,
-            response,
-          })
-          return
-        }
         await sendNotification()
         setPendingNavigate(
           () => () => navigate("SignModal", { requestEvent, requestSession })
@@ -202,15 +173,6 @@ export const UseWalletConnectProvider = ({
       }
 
       case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION: {
-        const requestWallet = request.params[0].from
-        if (utils.getAddress(requestWallet) !== walletAddress) {
-          const response = unsupportedAccounts(requestEvent)
-          await client?.respondSessionRequest({
-            topic,
-            response,
-          })
-          return
-        }
         await sendNotification()
         setPendingNavigate(
           () => () =>
