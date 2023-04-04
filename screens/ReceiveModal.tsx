@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { View, StyleSheet, Text, Share, Alert } from "react-native"
+import { View, StyleSheet, Text, Share } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import QRCode from "react-native-qrcode-svg"
 import * as Clipboard from "expo-clipboard"
