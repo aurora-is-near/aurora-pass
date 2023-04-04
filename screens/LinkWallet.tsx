@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { Alert, StyleSheet, Text, View } from "react-native"
-import { useQueryClient } from "react-query"
 import AlertIcon from "../assets/icons/AlertIcon"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
@@ -11,10 +10,9 @@ import useWalletConnect from "../hooks/useWalletConnect"
 
 const LinkWallet = () => {
   const [loading, setLoading] = useState(false)
-  const { user, signOut } = useAuth()
+  const { user, signOut, refetchUser } = useAuth()
   const { walletAddress: address, deleteWallet } = useWallet()
   const { deleteAllPairings } = useWalletConnect()
-  const queryClient = useQueryClient()
 
   if (!address || !user) return null
 
@@ -31,7 +29,7 @@ const LinkWallet = () => {
 
       const status = await saveAddress(wallet, user.nonce, user.id)
 
-      await queryClient.invalidateQueries("user")
+      await refetchUser()
 
       if (status !== 200) throw "Error saving address."
 

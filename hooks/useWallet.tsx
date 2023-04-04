@@ -171,10 +171,6 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     setWalletAddress(null)
   }
 
-  useEffect(() => {
-    deleteWallet()
-  }, [])
-
   return (
     <UseWalletContext.Provider
       value={{
