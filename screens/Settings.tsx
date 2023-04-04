@@ -69,20 +69,24 @@ const Settings = () => {
       )
     }
 
-    Alert.alert("Are you sure?", "Your Aurora Pass will be completely reset.", [
-      {
-        text: "Continue",
-        onPress: () => {
-          deleteAllPairings()
-          deleteWallet()
-          signOut()
+    Alert.alert(
+      "Are you sure you want to reset your wallet?",
+      "Your Aurora Pass will be completely reset.",
+      [
+        {
+          text: "Continue",
+          onPress: () => {
+            deleteAllPairings()
+            deleteWallet()
+            signOut()
+          },
         },
-      },
-      {
-        text: "Cancel",
-        style: "cancel",
-      },
-    ])
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+      ]
+    )
   }
 
   return (
