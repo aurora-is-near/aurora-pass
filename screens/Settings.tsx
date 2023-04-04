@@ -17,6 +17,7 @@ import useWallet from "../hooks/useWallet"
 import { navigate } from "../utils/RootNavigation"
 import { getItemAsync } from "expo-secure-store"
 import { BACKUP_DONE } from "../utils/constants"
+import * as Linking from "expo-linking"
 
 const SettingsButton = ({
   children,
@@ -115,10 +116,13 @@ const Settings = () => {
 
       <Text style={styles.subheading}>Find out more</Text>
       <View style={[styles.buttonContainer, { marginTop: SIZES.spacing.md }]}>
-        <SettingsButton onPress={() => console.log("about aurora")} showBorder>
+        <SettingsButton
+          onPress={() => Linking.openURL("https://aurora.dev/")}
+          showBorder
+        >
           About Aurora
         </SettingsButton>
-        <SettingsButton onPress={() => console.log("aurora+")}>
+        <SettingsButton onPress={() => Linking.openURL("https://aurora.plus/")}>
           Aurora+
         </SettingsButton>
       </View>
