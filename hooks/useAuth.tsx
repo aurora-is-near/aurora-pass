@@ -19,7 +19,6 @@ type UseAuthContextType = {
   refetchUser: (
     arg0?: RefetchOptions
   ) => Promise<QueryObserverResult<false | FinalUser | null, unknown>>
-  isFetching: boolean
 }
 
 type FinalUser = {
@@ -124,7 +123,6 @@ export const UseAuthProvider = ({ children }: { children: ReactNode }) => {
         signIn,
         signOut,
         refetchUser: userQuery.refetch,
-        isFetching: userQuery.isFetching,
       }}
     >
       {children}
