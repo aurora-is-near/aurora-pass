@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { View, StyleSheet, Text } from "react-native"
+import { View, StyleSheet, Text, Share } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import QRCode from "react-native-qrcode-svg"
 import * as Clipboard from "expo-clipboard"
@@ -22,13 +22,18 @@ const ReceiveModal = () => {
 
   if (!address) return null
 
+  const half1 = address.substring(0, address.length / 2)
+  const half2 = address.substring(address.length / 2)
+
   const copyAddress = async () => {
     await Clipboard.setStringAsync(address)
     setDidCopy(true)
   }
 
-  const half1 = address.substring(0, address.length / 2)
-  const half2 = address.substring(address.length / 2)
+  const shareAddress = async () =>
+    Share.share({
+      message: address,
+    })
 
   return (
     <View style={styles.container}>
@@ -52,7 +57,7 @@ const ReceiveModal = () => {
 
       <View style={{ width: "100%" }}>
         <Button
-          onPress={() => console.log("share")}
+          onPress={shareAddress}
           style={{ marginTop: SIZES.spacing.xl }}
           icon={
             <ShareIcon style={{ width: 18, height: 18 }} color={COLORS.white} />
