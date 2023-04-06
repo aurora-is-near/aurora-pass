@@ -1,6 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient"
-import { Linking, StyleSheet, Text, View } from "react-native"
+import { Linking, Share, StyleSheet, Text, View } from "react-native"
 import CheckIcon from "../assets/icons/CheckIcon"
+import ShareIcon from "../assets/icons/ShareIcon"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 
@@ -14,44 +15,69 @@ const Success = ({
   subHeading?: string
   explorerLink?: string
   onContinue: () => void
-}) => (
-  <View style={styles.container}>
-    <LinearGradient
-      style={styles.background}
-      colors={[COLORS.green.mid, COLORS.green.dark]}
-      start={{
-        x: 0,
-        y: 0,
-      }}
-      end={{
-        x: 1,
-        y: 1,
-      }}
-    />
-    <View style={styles.innerContainer}>
-      <View />
-      <View style={styles.contentContainer}>
-        <View style={styles.iconContainer}>
-          <CheckIcon color={COLORS.green.mid} style={styles.icon} />
+}) => {
+  const shareAddress = async () => {
+    if (!explorerLink) return
+
+    await Share.share({
+      message: explorerLink,
+    })
+  }
+
+  return (
+    <View style={styles.container}>
+      <LinearGradient
+        style={styles.background}
+        colors={[COLORS.green.mid, COLORS.green.dark]}
+        start={{
+          x: 0,
+          y: 0,
+        }}
+        end={{
+          x: 1,
+          y: 1,
+        }}
+      />
+      <View style={styles.innerContainer}>
+        <View />
+        <View style={styles.contentContainer}>
+          <View style={styles.iconContainer}>
+            <CheckIcon color={COLORS.green.mid} style={styles.icon} />
+          </View>
+          <Text style={styles.heading}>{heading}</Text>
+          {subHeading && <Text style={styles.subHeading}>{subHeading}</Text>}
+          {explorerLink && (
+            <Button
+              onPress={shareAddress}
+              type="transparent-white"
+              style={{ marginTop: SIZES.spacing.xl }}
+              icon={
+                <ShareIcon
+                  style={{ width: 18, height: 18 }}
+                  color={COLORS.white}
+                />
+              }
+            >
+              Share explorer link
+            </Button>
+          )}
         </View>
-        <Text style={styles.heading}>{heading}</Text>
-        {subHeading && <Text style={styles.subHeading}>{subHeading}</Text>}
-      </View>
-      <View style={{ width: "100%" }}>
-        <Button onPress={onContinue}>Done</Button>
-        {explorerLink && (
-          <Button
-            style={{ marginTop: SIZES.spacing.md }}
-            type="transparent-white"
-            onPress={() => Linking.openURL(explorerLink)}
-          >
-            View on explorer
-          </Button>
-        )}
+        <View style={{ width: "100%" }}>
+          <Button onPress={onContinue}>Done</Button>
+          {explorerLink && (
+            <Button
+              style={{ marginTop: SIZES.spacing.md }}
+              type="transparent-white"
+              onPress={() => Linking.openURL(explorerLink)}
+            >
+              View on explorer
+            </Button>
+          )}
+        </View>
       </View>
     </View>
-  </View>
-)
+  )
+}
 
 export default Success
 

@@ -346,7 +346,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
       : undefined
     return (
       <Success
-        heading="Transaction succeded"
+        heading="Transaction succeeded"
         subHeading="You may return to the app."
         explorerLink={explorerLink}
         onContinue={() => navigate("Wallet")}
