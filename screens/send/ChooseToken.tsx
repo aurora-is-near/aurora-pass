@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     position: "relative",
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
     paddingTop: 25,
     paddingBottom: 50,
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     marginBottom: SIZES.xs,
   },
   customButton: {
-    backgroundColor: COLORS.gray.mid,
+    backgroundColor: COLORS.gray[500],
     borderRadius: SIZES.lg,
     justifyContent: "center",
     alignItems: "center",

@@ -48,7 +48,7 @@ const Apps = () => {
               paddingVertical: 6,
               paddingHorizontal: 8,
               borderRadius: SIZES.sm,
-              backgroundColor: COLORS.gray.mid,
+              backgroundColor: COLORS.gray[500],
             }}
             onPress={() => navigate("Connection", { screen: "WalletConnect" })}
           >
@@ -115,7 +115,7 @@ const Apps = () => {
                 style={{
                   ...FONTS.sm,
                   fontWeight: FONTWEIGHTS.medium,
-                  color: COLORS.red,
+                  color: COLORS.red[400],
                   opacity: pairing.acknowledged ? 0 : 1,
                 }}
               >

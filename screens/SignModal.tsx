@@ -50,7 +50,7 @@ const SignModal = ({ route, navigation }: Props) => {
         <View style={{ alignItems: "center" }}>
           <View style={styles.errorIconContainer}>
             <ErrorIcon
-              color={COLORS.gray.dark}
+              color={COLORS.gray[600]}
               style={{
                 height: 52,
                 width: 52,
@@ -147,7 +147,7 @@ const SignModal = ({ route, navigation }: Props) => {
   if (!message && !error) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <Spinner color={COLORS.gray.dark} />
+        <Spinner color={COLORS.gray[600]} />
       </View>
     )
   }
@@ -166,7 +166,7 @@ const SignModal = ({ route, navigation }: Props) => {
     <SafeAreaView
       style={{
         flex: 1,
-        backgroundColor: COLORS.gray.light,
+        backgroundColor: COLORS.gray[400],
       }}
     >
       <ScrollView
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
     paddingVertical: 50,
   },
@@ -254,12 +254,12 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
     marginTop: SIZES.md,
-    color: COLORS.gray.text,
+    color: COLORS.gray[700],
   },
   keyText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
     marginTop: 15,
   },
   valueText: { ...FONTS.md, marginTop: 3 },
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     height: 110,
     width: 110,
     borderRadius: SIZES["2xl"],
-    backgroundColor: COLORS.gray.mid,
+    backgroundColor: COLORS.gray[500],
     alignItems: "center",
     justifyContent: "center",
   },

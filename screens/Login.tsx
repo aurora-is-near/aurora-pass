@@ -104,7 +104,7 @@ const Login = () => {
   }
 
   return (
-    <SafeAreaView style={{ backgroundColor: COLORS.gray.light }}>
+    <SafeAreaView style={{ backgroundColor: COLORS.gray[400] }}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <Animated.View style={[styles.container, animatedPaddingTop]}>
           <Animated.View style={animatedLogoSize}>
@@ -183,7 +183,7 @@ export default Login
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: SIZES.xl,
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
     marginBottom: SIZES.xs,
   },
   input: {
@@ -224,8 +224,8 @@ const styles = StyleSheet.create({
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.semibold,
     textTransform: "uppercase",
-    color: COLORS.gray.dark,
-    backgroundColor: COLORS.gray.light,
+    color: COLORS.gray[600],
+    backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
   },
   divider: {
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     right: 0,
     height: 1,
     top: "50%",
-    backgroundColor: "#D8D8D8",
+    backgroundColor: COLORS.transparent[100],
   },
   buttonIcon: {
     height: 18,

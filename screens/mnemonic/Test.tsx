@@ -87,7 +87,7 @@ const Test = () => {
                 <View
                   style={[
                     styles.mnemonicPhrase,
-                    { borderColor: active ? COLORS.gray.text : "transparent" },
+                    { borderColor: active ? COLORS.gray[700] : "transparent" },
                   ]}
                 >
                   <Text style={styles.mnemonicNumber}>{key + 1}</Text>
@@ -139,7 +139,7 @@ export default Test
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
     paddingHorizontal: SIZES.xl,
     paddingBottom: 25,
@@ -154,12 +154,12 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
     marginTop: SIZES.sm,
-    color: COLORS.gray.text,
+    color: COLORS.gray[700],
   },
   mnemonicBox: {
     width: "100%",
     marginTop: SIZES.xl,
-    backgroundColor: COLORS.gray.mid,
+    backgroundColor: COLORS.gray[500],
     borderRadius: SIZES.lg,
     padding: SIZES.xl,
     paddingBottom: SIZES.xl - SIZES.md,
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   mnemonicNumber: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
     width: 30,
   },
   mnemonicButtonContainer: {

@@ -112,7 +112,7 @@ const Phrase = () => {
             <View style={styles.copyIcon}>
               {didCopy ? (
                 <CheckIcon
-                  color={COLORS.gray.dark}
+                  color={COLORS.gray[600]}
                   style={{
                     height: 18,
                     width: 18,
@@ -120,7 +120,7 @@ const Phrase = () => {
                 />
               ) : (
                 <CopyIcon
-                  color={COLORS.gray.dark}
+                  color={COLORS.gray[600]}
                   style={{
                     height: 28,
                     width: 28,
@@ -175,7 +175,7 @@ export default Phrase
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
@@ -191,10 +191,10 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
     marginTop: SIZES.sm,
-    color: COLORS.gray.text,
+    color: COLORS.gray[700],
   },
   infoContainer: {
-    backgroundColor: "#FFE2A1",
+    backgroundColor: COLORS.yellow[400],
     width: "100%",
     borderRadius: SIZES.lg,
     paddingVertical: SIZES.sm,
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   mnemonicBox: {
     width: "100%",
     marginTop: SIZES.md,
-    backgroundColor: COLORS.gray.mid,
+    backgroundColor: COLORS.gray[500],
     borderRadius: SIZES.lg,
     padding: SIZES.xl,
     flexDirection: "row",
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   mnemonicNumber: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
     width: 30,
   },
   copyButton: {
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
   copyText: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
     marginLeft: SIZES.sm,
   },
   checkBoxButton: {

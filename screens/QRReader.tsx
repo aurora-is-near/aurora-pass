@@ -9,7 +9,7 @@ const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
   <View
     style={{
       flex,
-      backgroundColor: "rgba(0,0,0,0.2)",
+      backgroundColor: COLORS.transparent[200],
     }}
   />
 )
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     position: "relative",
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
   },
   backgroundContainer: {
     position: "absolute",

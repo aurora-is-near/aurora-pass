@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
     paddingTop: 25,
   },
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
     marginBottom: SIZES.xs,
   },
   input: {

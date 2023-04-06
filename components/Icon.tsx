@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Image, View, ViewStyle } from "react-native"
 import { SvgUri } from "react-native-svg"
+import { COLORS } from "../constants/theme"
 
 const Icon = ({
   url,
@@ -25,7 +26,7 @@ const Icon = ({
   return (
     <View
       style={{
-        backgroundColor: "#fff",
+        backgroundColor: COLORS.white,
         justifyContent: "center",
         alignItems: "center",
         overflow: "hidden",

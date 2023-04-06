@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
     paddingVertical: 50,
   },
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
-    color: COLORS.gray.text,
+    color: COLORS.gray[700],
     maxWidth: 250,
   },
 })

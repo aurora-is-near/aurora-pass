@@ -104,7 +104,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
             style={{
               ...FONTS.sm,
               marginTop: SIZES.xs,
-              color: "#62563D",
+              color: COLORS.transparent[600],
             }}
           >
             Record your recovery phrase so you can restore your wallet in the
@@ -129,7 +129,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
               type="secondary"
               size="sm"
               fontSize="sm"
-              style={{ backgroundColor: "#D6C695", marginLeft: 10 }}
+              style={{ backgroundColor: "rgba(0,0,0,0.2)", marginLeft: 10 }}
               onPress={() => console.log("learn more")}
             >
               Learn more
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
-    backgroundColor: COLORS.gray.mid,
+    backgroundColor: COLORS.gray[500],
     borderRadius: SIZES.sm,
     paddingHorizontal: 15,
     paddingVertical: 7,
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.sm,
     padding: SIZES.lg,
     marginTop: SIZES.md,
-    backgroundColor: COLORS.yellow.background,
+    backgroundColor: COLORS.yellow[400],
   },
   dismissBackupButton: {
     position: "absolute",

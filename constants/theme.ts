@@ -1,12 +1,22 @@
 export const COLORS = {
   black: "#000",
-  secondary: "rgba(255,255,255,0.5)",
   white: "#fff",
+  transparent: {
+    100: "rgba(0,0,0,0.1)",
+    200: "rgba(0,0,0,0.2)",
+    300: "rgba(0,0,0,0.3)",
+    400: "rgba(0,0,0,0.4)",
+    500: "rgba(0,0,0,0.5)",
+    600: "rgba(0,0,0,0.6)",
+    700: "rgba(0,0,0,0.7)",
+    800: "rgba(0,0,0,0.8)",
+    900: "rgba(0,0,0,0.9)",
+  },
   gray: {
-    light: "#F3F6F6",
-    mid: "#E2E9E9",
-    dark: "#7F7F7F",
-    text: "#585858",
+    400: "#F3F6F6",
+    500: "#E2E9E9",
+    600: "#7F7F7F",
+    700: "#585858",
   },
   green: {
     aurora: "#5DEB5A",
@@ -15,11 +25,14 @@ export const COLORS = {
     mid: "#025442",
     dark: "#012A1F",
   },
-  red: "#EB5A5A",
+  red: {
+    400: "#EB5A5A",
+    500: "#F63D3D",
+  },
   yellow: {
-    background: "#FFE2A1",
-    mid: "#FFD370",
-    dark: "#7A5600",
+    400: "#FFE2A1",
+    500: "#FFD370",
+    600: "#7A5600",
   },
 } as const
 

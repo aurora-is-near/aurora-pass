@@ -144,7 +144,7 @@ export default Proposal
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
     paddingVertical: 50,
     justifyContent: "space-between",
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
     marginTop: SIZES.md,
-    color: COLORS.gray.text,
+    color: COLORS.gray[700],
   },
   infoContainer: {
     width: "100%",
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   keyText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
     marginTop: 15,
   },
   valueText: { ...FONTS.md, marginTop: 3 },

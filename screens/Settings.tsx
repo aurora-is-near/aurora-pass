@@ -32,12 +32,12 @@ const SettingsButton = ({
     onPress={onPress}
     style={[
       styles.button,
-      showBorder && { borderBottomWidth: 1, borderColor: COLORS.gray.mid },
+      showBorder && { borderBottomWidth: 1, borderColor: COLORS.gray[500] },
     ]}
   >
     <Text style={styles.buttonText}>{children}</Text>
     <ChevronRightIcon
-      color={COLORS.gray.dark}
+      color={COLORS.gray[600]}
       style={{ width: SIZES.md, height: SIZES.md }}
     />
   </Pressable>
@@ -145,7 +145,7 @@ const Settings = () => {
       <Text
         style={{
           ...FONTS.sm,
-          color: COLORS.gray.dark,
+          color: COLORS.gray[600],
           marginTop: SIZES.xs,
           fontWeight: FONTWEIGHTS.normal,
         }}
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     alignItems: "center",
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
     paddingTop: 40,
     paddingBottom: 60,
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     width: "100%",
     marginTop: SIZES["2xl"],
     paddingLeft: SIZES.md,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
   },
 })
 

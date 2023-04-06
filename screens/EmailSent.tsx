@@ -69,7 +69,7 @@ const EmailSent = ({ route }: Props) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: SIZES.xl,
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -6,
     right: -6,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     height: 28,
     width: 28,
     padding: 4,
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   logoCircle: {
     height: "100%",
     width: "100%",
-    backgroundColor: "#F63D3D",
+    backgroundColor: COLORS.red[500],
     borderRadius: 9999,
   },
 })

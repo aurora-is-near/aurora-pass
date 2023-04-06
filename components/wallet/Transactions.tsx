@@ -146,7 +146,7 @@ const Transactions = () => {
                         transaction.type === "receive" ||
                         transaction.toToken?.symbol === "AURORA"
                           ? COLORS.green.light
-                          : COLORS.gray.mid,
+                          : COLORS.gray[500],
                     }}
                   >
                     <Text style={styles.transactionAmountText}>
@@ -179,7 +179,7 @@ const Transactions = () => {
                     </Text>
                   </View>
                   <ChevronRightIcon
-                    color={COLORS.gray.dark}
+                    color={COLORS.gray[600]}
                     style={{
                       marginLeft: SIZES.sm,
                       height: 12,
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingVertical: SIZES.md,
-    borderColor: COLORS.gray.mid,
+    borderColor: COLORS.gray[500],
   },
   transactionIconContainer: {
     backgroundColor: COLORS.white,
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
     lineHeight: 0,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
   },
   transactionAmountContainer: {
     borderRadius: SIZES.sm,

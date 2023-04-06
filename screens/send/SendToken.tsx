@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     position: "relative",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
     paddingTop: 25,
     marginBottom: 50,
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
     marginBottom: SIZES.xs,
   },
   toInput: {
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
   },
   tokenSelector: {
     overflow: "hidden",
-    backgroundColor: COLORS.gray.mid,
+    backgroundColor: COLORS.gray[500],
     borderRadius: SIZES.full,
     padding: 3,
     flexShrink: 0,
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
   explorerLinkText: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
   },
   explorerLinkIcon: {
     marginTop: 4,
@@ -473,13 +473,13 @@ const styles = StyleSheet.create({
   networkContainer: {
     alignSelf: "center",
     marginTop: SIZES.xs,
-    backgroundColor: COLORS.gray.mid,
+    backgroundColor: COLORS.gray[500],
     borderRadius: SIZES.xs,
     paddingVertical: 4,
     paddingHorizontal: 6,
   },
   networkText: {
     ...FONTS.sm,
-    color: COLORS.gray.text,
+    color: COLORS.gray[700],
   },
 })

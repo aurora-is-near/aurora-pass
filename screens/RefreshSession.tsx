@@ -101,7 +101,7 @@ export default RefreshSession
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,

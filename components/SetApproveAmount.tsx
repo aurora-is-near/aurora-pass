@@ -24,7 +24,7 @@ const SetApproveAmount = ({
     <View
       style={{
         padding: SIZES.lg,
-        borderBottomColor: COLORS.gray.light,
+        borderBottomColor: COLORS.gray[400],
         borderBottomWidth: 1,
       }}
     >
@@ -32,7 +32,7 @@ const SetApproveAmount = ({
         style={{
           ...FONTS.md,
           fontWeight: FONTWEIGHTS.normal,
-          color: COLORS.gray.dark,
+          color: COLORS.gray[600],
         }}
       >
         {`Spending cap for ${midTruncate(spender)}: ${
@@ -53,7 +53,7 @@ const SetApproveAmount = ({
         }}
         value={approveAmount}
         placeholder="unlimited"
-        placeholderTextColor={COLORS.gray.mid}
+        placeholderTextColor={COLORS.gray[500]}
         style={styles.approveText}
         keyboardType="numeric"
       />

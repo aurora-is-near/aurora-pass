@@ -304,7 +304,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   if (!transaction && !error) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <Spinner color={COLORS.gray.dark} />
+        <Spinner color={COLORS.gray[600]} />
       </View>
     )
   }
@@ -366,7 +366,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     <SafeAreaView
       style={{
         flex: 1,
-        backgroundColor: COLORS.gray.light,
+        backgroundColor: COLORS.gray[400],
       }}
     >
       <ScrollView
@@ -483,7 +483,7 @@ export default SendTransaction
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
   },
   icon: {
     height: 96,

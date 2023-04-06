@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     maxWidth: 250,
   },
   iconContainer: {
-    backgroundColor: COLORS.red,
+    backgroundColor: COLORS.red[400],
     height: 140,
     width: 140,
     borderRadius: 9999,

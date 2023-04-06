@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     position: "relative",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
     paddingVertical: 25,
   },
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
-    color: COLORS.gray.text,
+    color: COLORS.gray[700],
   },
   codeContainer: {
     backgroundColor: COLORS.white,
