@@ -104,7 +104,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
             style={{
               ...FONTS.sm,
               marginTop: SIZES.xs,
-              color: COLORS.transparent[600],
+              color: COLORS.transparentBlack(600),
             }}
           >
             Record your recovery phrase so you can restore your wallet in the
@@ -129,7 +129,10 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
               type="secondary"
               size="sm"
               fontSize="sm"
-              style={{ backgroundColor: "rgba(0,0,0,0.2)", marginLeft: 10 }}
+              style={{
+                backgroundColor: COLORS.transparentBlack(200),
+                marginLeft: 10,
+              }}
               onPress={() => console.log("learn more")}
             >
               Learn more

@@ -9,7 +9,7 @@ const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
   <View
     style={{
       flex,
-      backgroundColor: COLORS.transparent[200],
+      backgroundColor: COLORS.transparentBlack(200),
     }}
   />
 )

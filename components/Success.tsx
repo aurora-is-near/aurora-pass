@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   subHeading: {
     ...FONTS.lg,
     textAlign: "center",
-    color: "rgba(255,255,255,0.5)",
+    color: COLORS.transparentWhite(500),
     marginTop: SIZES.md,
   },
 })

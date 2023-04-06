@@ -1,19 +1,14 @@
+type TransparentValue = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900
+
 export const COLORS = {
   black: "#000",
   white: "#fff",
   aurora: "#5DEB5A",
   auroraDark: "#1BC917",
-  transparent: {
-    100: "rgba(0,0,0,0.1)",
-    200: "rgba(0,0,0,0.2)",
-    300: "rgba(0,0,0,0.3)",
-    400: "rgba(0,0,0,0.4)",
-    500: "rgba(0,0,0,0.5)",
-    600: "rgba(0,0,0,0.6)",
-    700: "rgba(0,0,0,0.7)",
-    800: "rgba(0,0,0,0.8)",
-    900: "rgba(0,0,0,0.9)",
-  },
+  transparentWhite: (opacity: TransparentValue) =>
+    `rgba(255, 255, 255, ${opacity / 1000})`,
+  transparentBlack: (opacity: TransparentValue) =>
+    `rgba(0, 0, 0, ${opacity / 1000})`,
   gray: {
     400: "#F3F6F6",
     500: "#E2E9E9",

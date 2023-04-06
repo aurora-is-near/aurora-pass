@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     right: 0,
     height: 1,
     top: "50%",
-    backgroundColor: COLORS.transparent[100],
+    backgroundColor: COLORS.transparentBlack(100),
   },
   buttonIcon: {
     height: 18,
