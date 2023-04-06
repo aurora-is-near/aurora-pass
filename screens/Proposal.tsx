@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
-    paddingVertical: 50,
+    paddingVertical: SIZES["4xl"],
     justifyContent: "space-between",
   },
   icon: {

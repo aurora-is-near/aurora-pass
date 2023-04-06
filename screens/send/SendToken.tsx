@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
     paddingTop: 25,
-    marginBottom: 50,
+    marginBottom: SIZES["4xl"],
   },
   heading: {
     ...FONTS.lg,

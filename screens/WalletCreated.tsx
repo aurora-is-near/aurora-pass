@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
-    paddingVertical: 50,
+    paddingVertical: SIZES["4xl"],
   },
   heading: {
     ...FONTS["2xl"],

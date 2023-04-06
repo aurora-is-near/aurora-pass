@@ -61,7 +61,7 @@ const CustomToken = () => {
 
         <Button
           disabled={!address}
-          style={{ marginBottom: 50 }}
+          style={{ marginBottom: SIZES["4xl"] }}
           onPress={addToken}
         >
           Add token

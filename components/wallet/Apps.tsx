@@ -139,7 +139,7 @@ const Apps = () => {
           <Button
             onPress={() => navigate("Connection", { screen: "WalletConnect" })}
             style={{
-              marginTop: 40,
+              marginTop: SIZES["4xl"],
             }}
             icon={
               <QRCodeIcon

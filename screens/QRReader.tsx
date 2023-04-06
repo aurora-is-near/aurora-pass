@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     position: "absolute",
-    bottom: 50,
+    bottom: SIZES["4xl"],
     left: 0,
     right: 0,
     flexDirection: "row",

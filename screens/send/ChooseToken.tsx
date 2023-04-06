@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
     paddingTop: 25,
-    paddingBottom: 50,
+    paddingBottom: SIZES["4xl"],
   },
   heading: {
     ...FONTS.lg,

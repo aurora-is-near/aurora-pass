@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: SIZES.xl,
     paddingTop: 100,
-    paddingBottom: 50,
+    paddingBottom: SIZES["4xl"],
   },
   logoDecoration: {
     position: "absolute",

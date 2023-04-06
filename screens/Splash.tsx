@@ -20,6 +20,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
     position: "relative",
-    paddingVertical: 50,
+    paddingVertical: SIZES["4xl"],
   },
 })

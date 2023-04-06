@@ -131,7 +131,7 @@ const Settings = () => {
         </SettingsButton>
       </View>
 
-      <Logo size={40} style={{ marginTop: 40 }} />
+      <Logo size={40} style={{ marginTop: SIZES["4xl"] }} />
 
       <Text
         style={{
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: COLORS.gray[400],
     paddingHorizontal: SIZES.xl,
-    paddingTop: 40,
+    paddingTop: SIZES["4xl"],
     paddingBottom: 60,
   },
   iconContainer: {

@@ -531,14 +531,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: SIZES.xl,
-    paddingVertical: 50,
+    paddingVertical: SIZES["4xl"],
   },
   completedHeading: {
     ...FONTS["2xl"],
     fontWeight: FONTWEIGHTS.normal,
     color: COLORS.white,
     textAlign: "center",
-    marginTop: 40,
+    marginTop: SIZES["4xl"],
   },
   completedParagraph: {
     ...FONTS.sm,

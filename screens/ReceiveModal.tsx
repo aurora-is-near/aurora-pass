@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: SIZES.xl,
-    paddingTop: 40,
+    paddingTop: SIZES["4xl"],
     paddingBottom: SIZES["2xl"],
     marginTop: SIZES["2xl"],
   },

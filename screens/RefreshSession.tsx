@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
-    paddingVertical: 50,
+    paddingVertical: SIZES["4xl"],
   },
   textContainer: {
     flex: 1,

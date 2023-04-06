@@ -39,6 +39,8 @@ export const SIZES = {
   lg: 16,
   xl: 20,
   "2xl": 30,
+  "3xl": 40,
+  "4xl": 50,
   full: 9999,
 } as const
 
