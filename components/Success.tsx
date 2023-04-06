@@ -28,7 +28,7 @@ const Success = ({
     <View style={styles.container}>
       <LinearGradient
         style={styles.background}
-        colors={[COLORS.green.mid, COLORS.green.dark]}
+        colors={[COLORS.green[500], COLORS.green[700]]}
         start={{
           x: 0,
           y: 0,
@@ -42,7 +42,7 @@ const Success = ({
         <View />
         <View style={styles.contentContainer}>
           <View style={styles.iconContainer}>
-            <CheckIcon color={COLORS.green.mid} style={styles.icon} />
+            <CheckIcon color={COLORS.green[500]} style={styles.icon} />
           </View>
           <Text style={styles.heading}>{heading}</Text>
           {subHeading && <Text style={styles.subHeading}>{subHeading}</Text>}
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     maxWidth: 250,
   },
   iconContainer: {
-    backgroundColor: COLORS.green.aurora,
+    backgroundColor: COLORS.aurora,
     height: 140,
     width: 140,
     borderRadius: 9999,

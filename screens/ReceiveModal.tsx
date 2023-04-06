@@ -72,7 +72,7 @@ const ReceiveModal = () => {
           icon={
             didCopy ? (
               <CheckIcon
-                color={COLORS.green.auroraDark}
+                color={COLORS.auroraDark}
                 style={{ width: 18, height: 18 }}
               />
             ) : null

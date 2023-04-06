@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
   button: {
     width: "100%",
     height: BUTTON_WIDTH,
-    backgroundColor: COLORS.green.auroraDark,
+    backgroundColor: COLORS.auroraDark,
     borderRadius: 9999,
     justifyContent: "center",
     alignItems: "center",

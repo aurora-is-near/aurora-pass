@@ -33,7 +33,7 @@ const TransactionsCount = () => {
             width={3}
             rotation={0}
             fill={percentage}
-            tintColor={COLORS.green.auroraDark}
+            tintColor={COLORS.auroraDark}
             backgroundColor={COLORS.gray[500]}
           />
         ) : (
@@ -84,7 +84,7 @@ const TransactionsCount = () => {
         style={{
           backgroundColor: hasFreeTransactions
             ? COLORS.gray[500]
-            : COLORS.green.auroraDark,
+            : COLORS.auroraDark,
           borderRadius: SIZES.sm,
           paddingHorizontal: 15,
           paddingVertical: 7,

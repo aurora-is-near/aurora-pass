@@ -1,5 +1,6 @@
 import { cloneElement } from "react"
 import { View, Image, ViewStyle } from "react-native"
+import { COLORS } from "../constants/theme"
 
 const Logo = ({
   size = 110,
@@ -16,7 +17,7 @@ const Logo = ({
       justifyContent: "center",
       height: size,
       width: size,
-      backgroundColor: "#013F2D",
+      backgroundColor: COLORS.green[600],
       borderRadius: size / 4,
       ...style,
     }}

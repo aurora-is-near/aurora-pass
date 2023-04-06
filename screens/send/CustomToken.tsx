@@ -112,6 +112,6 @@ const styles = StyleSheet.create({
   pasteButtonText: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.green.auroraDark,
+    color: COLORS.auroraDark,
   },
 })

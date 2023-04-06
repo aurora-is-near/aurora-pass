@@ -274,7 +274,7 @@ const SendToken = ({ route }: Props) => {
               >
                 <QRCodeIcon
                   style={{ height: 16, width: 16 }}
-                  color={COLORS.green.auroraDark}
+                  color={COLORS.auroraDark}
                 />
               </Pressable>
             </View>
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   pasteButtonText: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.green.auroraDark,
+    color: COLORS.auroraDark,
   },
   amountInput: {
     flex: 1,

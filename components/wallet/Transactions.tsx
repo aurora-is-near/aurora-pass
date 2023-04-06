@@ -145,7 +145,7 @@ const Transactions = () => {
                       backgroundColor:
                         transaction.type === "receive" ||
                         transaction.toToken?.symbol === "AURORA"
-                          ? COLORS.green.light
+                          ? COLORS.green[400]
                           : COLORS.gray[500],
                     }}
                   >
@@ -252,6 +252,6 @@ const styles = StyleSheet.create({
   transactionAmountText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.green.dark,
+    color: COLORS.green[700],
   },
 })

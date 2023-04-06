@@ -46,7 +46,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
           style={{ flex: 1 }}
           icon={
             <ArrowDownIcon
-              color={COLORS.green.dark}
+              color={COLORS.green[700]}
               style={{
                 height: 12,
                 width: 10,
@@ -65,7 +65,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
           disabled={noTokens}
           icon={
             <ArrowUpIcon
-              color={COLORS.green.dark}
+              color={COLORS.green[700]}
               style={{
                 height: 12,
                 width: 10,
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   buttonText: {
     ...FONTS.md,
     marginLeft: 10,
-    color: COLORS.green.dark,
+    color: COLORS.green[700],
   },
   backupPromptContainer: {
     position: "relative",

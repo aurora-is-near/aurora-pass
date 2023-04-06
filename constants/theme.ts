@@ -1,6 +1,8 @@
 export const COLORS = {
   black: "#000",
   white: "#fff",
+  aurora: "#5DEB5A",
+  auroraDark: "#1BC917",
   transparent: {
     100: "rgba(0,0,0,0.1)",
     200: "rgba(0,0,0,0.2)",
@@ -19,11 +21,10 @@ export const COLORS = {
     700: "#585858",
   },
   green: {
-    aurora: "#5DEB5A",
-    auroraDark: "#1BC917",
-    light: "#D2F5C6",
-    mid: "#025442",
-    dark: "#012A1F",
+    400: "#D2F5C6",
+    500: "#025442",
+    600: "#013F2D",
+    700: "#012A1F",
   },
   red: {
     400: "#EB5A5A",

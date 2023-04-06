@@ -194,6 +194,6 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.full,
     marginTop: SIZES.sm,
     marginLeft: SIZES.sm,
-    backgroundColor: COLORS.green.auroraDark,
+    backgroundColor: COLORS.auroraDark,
   },
 })

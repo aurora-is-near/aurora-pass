@@ -163,7 +163,7 @@ const Apps = () => {
             <Text
               style={{
                 ...FONTS.md,
-                color: COLORS.green.dark,
+                color: COLORS.green[700],
               }}
             >
               Explore ecosystem
