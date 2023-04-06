@@ -66,7 +66,9 @@ const SwipeConfirm = ({
     <View
       style={[
         styles.container,
-        { backgroundColor: swiped ? COLORS.green.auroraDark : COLORS.gray.mid },
+        {
+          backgroundColor: swiped ? COLORS.auroraDark : COLORS.gray[500],
+        },
         disabled && { opacity: 0.5 },
       ]}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
@@ -107,7 +109,7 @@ const styles = StyleSheet.create({
     left: 0,
     width: BUTTON_WIDTH,
     height: BUTTON_WIDTH,
-    backgroundColor: COLORS.green.auroraDark,
+    backgroundColor: COLORS.auroraDark,
     borderRadius: 9999,
     alignItems: "flex-end",
   },

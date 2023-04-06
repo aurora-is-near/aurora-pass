@@ -28,7 +28,7 @@ const Success = ({
     <View style={styles.container}>
       <LinearGradient
         style={styles.background}
-        colors={[COLORS.green.mid, COLORS.green.dark]}
+        colors={[COLORS.green[500], COLORS.green[700]]}
         start={{
           x: 0,
           y: 0,
@@ -42,7 +42,7 @@ const Success = ({
         <View />
         <View style={styles.contentContainer}>
           <View style={styles.iconContainer}>
-            <CheckIcon color={COLORS.green.mid} style={styles.icon} />
+            <CheckIcon color={COLORS.green[500]} style={styles.icon} />
           </View>
           <Text style={styles.heading}>{heading}</Text>
           {subHeading && <Text style={styles.subHeading}>{subHeading}</Text>}
@@ -50,7 +50,7 @@ const Success = ({
             <Button
               onPress={shareAddress}
               type="transparent-white"
-              style={{ marginTop: SIZES.spacing.xl }}
+              style={{ marginTop: SIZES.xl }}
               icon={
                 <ShareIcon
                   style={{ width: 18, height: 18 }}
@@ -66,7 +66,7 @@ const Success = ({
           <Button onPress={onContinue}>Done</Button>
           {explorerLink && (
             <Button
-              style={{ marginTop: SIZES.spacing.md }}
+              style={{ marginTop: SIZES.md }}
               type="transparent-white"
               onPress={() => Linking.openURL(explorerLink)}
             >
@@ -89,8 +89,8 @@ const styles = StyleSheet.create({
   innerContainer: {
     flex: 1,
     alignItems: "center",
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: 50,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES["4xl"],
     justifyContent: "space-between",
   },
   background: {
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     maxWidth: 250,
   },
   iconContainer: {
-    backgroundColor: COLORS.green.aurora,
+    backgroundColor: COLORS.aurora,
     height: 140,
     width: 140,
     borderRadius: 9999,
@@ -119,12 +119,12 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.medium,
     color: COLORS.white,
     textAlign: "center",
-    marginTop: SIZES.spacing["2xl"],
+    marginTop: SIZES["2xl"],
   },
   subHeading: {
     ...FONTS.lg,
     textAlign: "center",
-    color: COLORS.secondary,
-    marginTop: SIZES.spacing.md,
+    color: COLORS.transparentWhite(500),
+    marginTop: SIZES.md,
   },
 })

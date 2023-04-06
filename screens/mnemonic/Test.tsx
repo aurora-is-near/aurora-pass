@@ -87,7 +87,7 @@ const Test = () => {
                 <View
                   style={[
                     styles.mnemonicPhrase,
-                    { borderColor: active ? COLORS.gray.text : "transparent" },
+                    { borderColor: active ? COLORS.gray[700] : "transparent" },
                   ]}
                 >
                   <Text style={styles.mnemonicNumber}>{key + 1}</Text>
@@ -97,7 +97,7 @@ const Test = () => {
                 </View>
                 <View
                   style={{
-                    width: SIZES.spacing.xl,
+                    width: SIZES.xl,
                   }}
                 />
               </View>
@@ -139,9 +139,9 @@ export default Test
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingBottom: 25,
   },
   heading: {
@@ -153,47 +153,47 @@ const styles = StyleSheet.create({
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
-    marginTop: SIZES.spacing.sm,
-    color: COLORS.gray.text,
+    marginTop: SIZES.sm,
+    color: COLORS.gray[700],
   },
   mnemonicBox: {
     width: "100%",
-    marginTop: SIZES.spacing.xl,
-    backgroundColor: COLORS.gray.mid,
-    borderRadius: SIZES.radius.lg,
-    padding: SIZES.spacing.xl,
-    paddingBottom: SIZES.spacing.xl - SIZES.spacing.md,
+    marginTop: SIZES.xl,
+    backgroundColor: COLORS.gray[500],
+    borderRadius: SIZES.lg,
+    padding: SIZES.xl,
+    paddingBottom: SIZES.xl - SIZES.md,
     flexDirection: "row",
     flexWrap: "wrap",
   },
   mnemonicPhraseContainer: {
     width: "50%",
     flexDirection: "row",
-    marginBottom: SIZES.spacing.md,
+    marginBottom: SIZES.md,
   },
   mnemonicPhrase: {
     flex: 1,
     flexDirection: "row",
-    padding: SIZES.spacing.sm,
+    padding: SIZES.sm,
     borderWidth: 2,
-    borderRadius: SIZES.radius.sm,
+    borderRadius: SIZES.sm,
   },
   mnemonicNumber: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
     width: 30,
   },
   mnemonicButtonContainer: {
-    marginTop: SIZES.spacing.xl,
+    marginTop: SIZES.xl,
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
   },
   mnemonicButton: {
-    borderRadius: SIZES.radius.full,
-    marginTop: SIZES.spacing.sm,
-    marginLeft: SIZES.spacing.sm,
-    backgroundColor: COLORS.green.auroraDark,
+    borderRadius: SIZES.full,
+    marginTop: SIZES.sm,
+    marginLeft: SIZES.sm,
+    backgroundColor: COLORS.auroraDark,
   },
 })

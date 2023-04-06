@@ -9,7 +9,7 @@ const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
   <View
     style={{
       flex,
-      backgroundColor: "rgba(0,0,0,0.2)",
+      backgroundColor: COLORS.transparentBlack(200),
     }}
   />
 )
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     position: "relative",
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
   },
   backgroundContainer: {
     position: "absolute",
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     position: "absolute",
-    bottom: 50,
+    bottom: SIZES["4xl"],
     left: 0,
     right: 0,
     flexDirection: "row",
@@ -105,8 +105,8 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: COLORS.white,
     borderRadius: 9999,
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: SIZES.spacing.sm,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.sm,
   },
   buttonText: {
     ...FONTS.sm,

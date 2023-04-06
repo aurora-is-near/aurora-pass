@@ -21,8 +21,8 @@ const Apps = () => {
   return (
     <View
       style={{
-        marginTop: 30,
-        paddingHorizontal: SIZES.spacing.lg,
+        marginTop: SIZES["2xl"],
+        paddingHorizontal: SIZES.lg,
       }}
     >
       <View
@@ -46,9 +46,9 @@ const Apps = () => {
               justifyContent: "center",
               flexDirection: "row",
               paddingVertical: 6,
-              paddingHorizontal: 8,
-              borderRadius: SIZES.radius.sm,
-              backgroundColor: COLORS.gray.mid,
+              paddingHorizontal: SIZES.sm,
+              borderRadius: SIZES.sm,
+              backgroundColor: COLORS.gray[500],
             }}
             onPress={() => navigate("Connection", { screen: "WalletConnect" })}
           >
@@ -75,9 +75,9 @@ const Apps = () => {
       <ScrollView
         horizontal={true}
         style={{
-          marginTop: SIZES.spacing.lg,
-          marginHorizontal: -SIZES.spacing.lg,
-          paddingLeft: SIZES.spacing.lg,
+          marginTop: SIZES.lg,
+          marginHorizontal: -SIZES.lg,
+          paddingLeft: SIZES.lg,
         }}
       >
         {renderPairings.map((pairing, index) => {
@@ -115,7 +115,7 @@ const Apps = () => {
                 style={{
                   ...FONTS.sm,
                   fontWeight: FONTWEIGHTS.medium,
-                  color: COLORS.red,
+                  color: COLORS.red[400],
                   opacity: pairing.acknowledged ? 0 : 1,
                 }}
               >
@@ -139,7 +139,7 @@ const Apps = () => {
           <Button
             onPress={() => navigate("Connection", { screen: "WalletConnect" })}
             style={{
-              marginTop: 40,
+              marginTop: SIZES["4xl"],
             }}
             icon={
               <QRCodeIcon
@@ -155,15 +155,15 @@ const Apps = () => {
           </Button>
           <Pressable
             style={{
-              padding: SIZES.spacing.sm,
-              marginTop: SIZES.spacing.lg,
+              padding: SIZES.sm,
+              marginTop: SIZES.lg,
             }}
             onPress={() => Linking.openURL("https://aurora.dev/ecosystem")}
           >
             <Text
               style={{
                 ...FONTS.md,
-                color: COLORS.green.dark,
+                color: COLORS.green[700],
               }}
             >
               Explore ecosystem

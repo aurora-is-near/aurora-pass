@@ -65,7 +65,7 @@ export default Balance
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: SIZES.spacing.lg,
+    paddingHorizontal: SIZES.lg,
     flexDirection: "row",
     justifyContent: "space-between",
   },
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
   button: {
-    padding: SIZES.spacing.sm,
+    padding: SIZES.sm,
     position: "relative",
   },
   notificationCircleContainer: {

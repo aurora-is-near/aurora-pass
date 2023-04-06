@@ -82,7 +82,7 @@ const Transactions = () => {
                 </View>
                 <View
                   style={{
-                    marginLeft: SIZES.spacing.sm,
+                    marginLeft: SIZES.sm,
                   }}
                 >
                   <View
@@ -99,7 +99,7 @@ const Transactions = () => {
                         <ArrowRightIcon
                           color={COLORS.black}
                           style={{
-                            marginHorizontal: SIZES.spacing.xs,
+                            marginHorizontal: SIZES.xs,
                             height: 8,
                             width: 8,
                           }}
@@ -145,8 +145,8 @@ const Transactions = () => {
                       backgroundColor:
                         transaction.type === "receive" ||
                         transaction.toToken?.symbol === "AURORA"
-                          ? COLORS.green.light
-                          : COLORS.gray.mid,
+                          ? COLORS.green[400]
+                          : COLORS.gray[500],
                     }}
                   >
                     <Text style={styles.transactionAmountText}>
@@ -179,9 +179,9 @@ const Transactions = () => {
                     </Text>
                   </View>
                   <ChevronRightIcon
-                    color={COLORS.gray.dark}
+                    color={COLORS.gray[600]}
                     style={{
-                      marginLeft: SIZES.spacing.sm,
+                      marginLeft: SIZES.sm,
                       height: 12,
                       width: 12,
                     }}
@@ -200,28 +200,28 @@ export default Transactions
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: SIZES.spacing["2xl"],
-    paddingBottom: SIZES.spacing.lg,
-    paddingHorizontal: SIZES.spacing.lg,
+    marginTop: SIZES["2xl"],
+    paddingBottom: SIZES.lg,
+    paddingHorizontal: SIZES.lg,
   },
   heading: {
     ...FONTS.xl,
     fontWeight: FONTWEIGHTS.medium,
   },
   transactionsContainer: {
-    marginTop: SIZES.spacing.sm,
-    paddingBottom: SIZES.spacing.md,
+    marginTop: SIZES.sm,
+    paddingBottom: SIZES.md,
   },
   transactionRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: SIZES.spacing.md,
-    borderColor: COLORS.gray.mid,
+    paddingVertical: SIZES.md,
+    borderColor: COLORS.gray[500],
   },
   transactionIconContainer: {
     backgroundColor: COLORS.white,
-    borderRadius: SIZES.radius.sm,
+    borderRadius: SIZES.sm,
     height: 36,
     width: 36,
     alignItems: "center",
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   },
   transactionIcon: {
     backgroundColor: COLORS.black,
-    borderRadius: SIZES.radius.sm,
+    borderRadius: SIZES.sm,
     height: 36,
     width: 36,
     resizeMode: "contain",
@@ -242,16 +242,16 @@ const styles = StyleSheet.create({
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
     lineHeight: 0,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
   },
   transactionAmountContainer: {
-    borderRadius: SIZES.radius.sm,
-    paddingHorizontal: SIZES.spacing.sm,
-    paddingVertical: SIZES.spacing.xs,
+    borderRadius: SIZES.sm,
+    paddingHorizontal: SIZES.sm,
+    paddingVertical: SIZES.xs,
   },
   transactionAmountText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.green.dark,
+    color: COLORS.green[700],
   },
 })

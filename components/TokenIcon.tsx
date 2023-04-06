@@ -16,7 +16,7 @@ const TokenIcon = ({ token }: { token: Token }) =>
       uri={token.logoURI}
       height="100%"
       width="100%"
-      style={{ backgroundColor: COLORS.gray.mid }}
+      style={{ backgroundColor: COLORS.gray[500] }}
     />
   )
 

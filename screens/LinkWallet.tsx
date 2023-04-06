@@ -46,7 +46,7 @@ const LinkWallet = () => {
 
       <View style={{ alignItems: "center" }}>
         <View style={styles.iconContainer}>
-          <AlertIcon color={COLORS.yellow.dark} style={styles.icon} />
+          <AlertIcon color={COLORS.yellow[600]} style={styles.icon} />
         </View>
         <Text style={styles.heading}>
           Your wallet address is linked to another account.
@@ -61,7 +61,7 @@ const LinkWallet = () => {
         </Button>
         <Button
           type="transparent"
-          style={{ marginTop: SIZES.spacing.sm }}
+          style={{ marginTop: SIZES.sm }}
           onPress={() => {
             deleteAllPairings(), deleteWallet()
             signOut()
@@ -79,18 +79,18 @@ export default LinkWallet
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingTop: 100,
-    paddingBottom: 50,
+    paddingBottom: SIZES["4xl"],
   },
   iconContainer: {
     height: 110,
     width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: COLORS.yellow.mid,
+    borderRadius: SIZES["2xl"],
+    backgroundColor: COLORS.yellow[500],
     alignItems: "center",
     justifyContent: "center",
   },
@@ -100,8 +100,8 @@ const styles = StyleSheet.create({
   },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES.spacing.xl,
-    marginBottom: SIZES.spacing.md,
+    marginTop: SIZES.xl,
+    marginBottom: SIZES.md,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
   },
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
-    color: COLORS.gray.text,
+    color: COLORS.gray[700],
     maxWidth: 250,
   },
 })

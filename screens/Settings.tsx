@@ -1,6 +1,5 @@
 import {
   Alert,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -18,6 +17,7 @@ import { navigate } from "../utils/RootNavigation"
 import { getItemAsync } from "expo-secure-store"
 import { BACKUP_DONE } from "../utils/constants"
 import * as Linking from "expo-linking"
+import Logo from "../components/Logo"
 
 const SettingsButton = ({
   children,
@@ -32,13 +32,13 @@ const SettingsButton = ({
     onPress={onPress}
     style={[
       styles.button,
-      showBorder && { borderBottomWidth: 1, borderColor: COLORS.gray.mid },
+      showBorder && { borderBottomWidth: 1, borderColor: COLORS.gray[500] },
     ]}
   >
     <Text style={styles.buttonText}>{children}</Text>
     <ChevronRightIcon
-      color={COLORS.gray.dark}
-      style={{ width: SIZES.spacing.md, height: SIZES.spacing.md }}
+      color={COLORS.gray[600]}
+      style={{ width: SIZES.md, height: SIZES.md }}
     />
   </Pressable>
 )
@@ -111,7 +111,7 @@ const Settings = () => {
         </SettingsButton>
       </View>
 
-      <View style={[styles.buttonContainer, { marginTop: SIZES.spacing.md }]}>
+      <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
         <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
           Back up wallet
         </SettingsButton>
@@ -119,7 +119,7 @@ const Settings = () => {
       </View>
 
       <Text style={styles.subheading}>Find out more</Text>
-      <View style={[styles.buttonContainer, { marginTop: SIZES.spacing.md }]}>
+      <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
         <SettingsButton
           onPress={() => Linking.openURL("https://aurora.dev/")}
           showBorder
@@ -131,20 +131,12 @@ const Settings = () => {
         </SettingsButton>
       </View>
 
-      <View style={styles.logoContainer}>
-        <Image
-          source={require("../assets/AuroraTriangleGradient.png")}
-          style={{
-            height: 19,
-            width: 19,
-            resizeMode: "contain",
-          }}
-        />
-      </View>
+      <Logo size={40} style={{ marginTop: SIZES["4xl"] }} />
+
       <Text
         style={{
           ...FONTS.sm,
-          marginTop: SIZES.spacing.lg,
+          marginTop: SIZES.lg,
           fontWeight: FONTWEIGHTS.normal,
         }}
       >
@@ -153,8 +145,8 @@ const Settings = () => {
       <Text
         style={{
           ...FONTS.sm,
-          color: COLORS.gray.dark,
-          marginTop: SIZES.spacing.xs,
+          color: COLORS.gray[600],
+          marginTop: SIZES.xs,
           fontWeight: FONTWEIGHTS.normal,
         }}
       >
@@ -168,33 +160,33 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     alignItems: "center",
-    backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingTop: 40,
+    backgroundColor: COLORS.gray[400],
+    paddingHorizontal: SIZES.xl,
+    paddingTop: SIZES["4xl"],
     paddingBottom: 60,
   },
   iconContainer: {
     height: 80,
     width: 80,
-    borderRadius: SIZES.radius.full,
+    borderRadius: SIZES.full,
     backgroundColor: COLORS.white,
-    padding: SIZES.spacing.sm,
+    padding: SIZES.sm,
     alignItems: "center",
     justifyContent: "center",
   },
   emailText: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
-    marginTop: SIZES.spacing.xl,
+    marginTop: SIZES.xl,
   },
   buttonContainer: {
-    borderRadius: SIZES.radius.lg,
+    borderRadius: SIZES.lg,
     overflow: "hidden",
     width: "100%",
   },
   button: {
     backgroundColor: COLORS.white,
-    padding: SIZES.spacing.lg,
+    padding: SIZES.lg,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -204,29 +196,9 @@ const styles = StyleSheet.create({
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
     width: "100%",
-    marginTop: SIZES.spacing["2xl"],
-    paddingLeft: SIZES.spacing.md,
-    color: COLORS.gray.dark,
-  },
-  logoContainer: {
-    marginTop: 40,
-    height: 40,
-    width: 40,
-    borderRadius: 10,
-    backgroundColor: "#013F2D",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  signOutButton: {
-    marginTop: SIZES.spacing.lg,
-    backgroundColor: COLORS.white,
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: SIZES.spacing.md,
-    borderRadius: SIZES.radius.full,
-  },
-  signOutButtonText: {
-    ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.medium,
+    marginTop: SIZES["2xl"],
+    paddingLeft: SIZES.md,
+    color: COLORS.gray[600],
   },
 })
 

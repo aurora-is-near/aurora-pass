@@ -46,7 +46,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
           style={{ flex: 1 }}
           icon={
             <ArrowDownIcon
-              color={COLORS.green.dark}
+              color={COLORS.green[700]}
               style={{
                 height: 12,
                 width: 10,
@@ -65,7 +65,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
           disabled={noTokens}
           icon={
             <ArrowUpIcon
-              color={COLORS.green.dark}
+              color={COLORS.green[700]}
               style={{
                 height: 12,
                 width: 10,
@@ -103,8 +103,8 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
           <Text
             style={{
               ...FONTS.sm,
-              marginTop: SIZES.spacing.xs,
-              color: "#62563D",
+              marginTop: SIZES.xs,
+              color: COLORS.transparentBlack(600),
             }}
           >
             Record your recovery phrase so you can restore your wallet in the
@@ -129,7 +129,10 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
               type="secondary"
               size="sm"
               fontSize="sm"
-              style={{ backgroundColor: "#D6C695", marginLeft: 10 }}
+              style={{
+                backgroundColor: COLORS.transparentBlack(200),
+                marginLeft: 10,
+              }}
               onPress={() => console.log("learn more")}
             >
               Learn more
@@ -145,7 +148,7 @@ export default Actions
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: SIZES.spacing.lg,
+    paddingHorizontal: SIZES.lg,
     marginTop: 14,
   },
   buttonRow: {
@@ -154,8 +157,8 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
-    backgroundColor: COLORS.gray.mid,
-    borderRadius: SIZES.radius.sm,
+    backgroundColor: COLORS.gray[500],
+    borderRadius: SIZES.sm,
     paddingHorizontal: 15,
     paddingVertical: 7,
     flexDirection: "row",
@@ -165,21 +168,21 @@ const styles = StyleSheet.create({
   buttonText: {
     ...FONTS.md,
     marginLeft: 10,
-    color: COLORS.green.dark,
+    color: COLORS.green[700],
   },
   backupPromptContainer: {
     position: "relative",
-    borderRadius: SIZES.radius.sm,
-    padding: SIZES.spacing.lg,
-    marginTop: SIZES.spacing.md,
-    backgroundColor: COLORS.yellow.background,
+    borderRadius: SIZES.sm,
+    padding: SIZES.lg,
+    marginTop: SIZES.md,
+    backgroundColor: COLORS.yellow[400],
   },
   dismissBackupButton: {
     position: "absolute",
     justifyContent: "center",
     alignItems: "center",
-    padding: 8,
-    top: 4,
-    right: 4,
+    padding: SIZES.sm,
+    top: SIZES.xs,
+    right: SIZES.xs,
   },
 })

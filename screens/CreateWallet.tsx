@@ -1,10 +1,11 @@
-import { StyleSheet, Image, View, Alert } from "react-native"
+import { StyleSheet, View, Alert } from "react-native"
 import { useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
 import { COLORS, SIZES } from "../constants/theme"
+import Logo from "../components/Logo"
 
 const CreateWallet = () => {
   const [loading, setLoading] = useState(false)
@@ -26,18 +27,7 @@ const CreateWallet = () => {
   return (
     <SafeAreaView style={styles.container}>
       <View />
-      <View style={{ alignItems: "center" }}>
-        <View style={styles.logoContainer}>
-          <Image
-            source={require("../assets/AuroraTriangleGradient.png")}
-            style={{
-              height: 52,
-              width: 52,
-              resizeMode: "contain",
-            }}
-          />
-        </View>
-      </View>
+      <Logo />
       <View
         style={{
           width: "100%",
@@ -54,7 +44,7 @@ const CreateWallet = () => {
           type="transparent"
           onPress={() => navigate("ImportWallet")}
           style={{
-            marginTop: SIZES.spacing.md,
+            marginTop: SIZES.md,
           }}
         >
           Import wallet
@@ -69,18 +59,10 @@ export default CreateWallet
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: 50,
-  },
-  logoContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: "#013F2D",
-    alignItems: "center",
-    justifyContent: "center",
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES["4xl"],
   },
 })

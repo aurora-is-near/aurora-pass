@@ -304,7 +304,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   if (!transaction && !error) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <Spinner color={COLORS.gray.dark} />
+        <Spinner color={COLORS.gray[600]} />
       </View>
     )
   }
@@ -366,20 +366,20 @@ const SendTransaction = ({ route, navigation }: Props) => {
     <SafeAreaView
       style={{
         flex: 1,
-        backgroundColor: COLORS.gray.light,
+        backgroundColor: COLORS.gray[400],
       }}
     >
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          padding: SIZES.spacing.xl,
+          padding: SIZES.xl,
         }}
         alwaysBounceVertical={false}
         keyboardShouldPersistTaps="handled"
       >
         <View
           style={{
-            paddingTop: SIZES.spacing.xl,
+            paddingTop: SIZES.xl,
             alignItems: "center",
           }}
         >
@@ -419,7 +419,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
             {!showDetails ? (
               <Pressable
                 style={{
-                  padding: SIZES.spacing.lg,
+                  padding: SIZES.lg,
                   flexDirection: "row",
                   alignItems: "center",
                 }}
@@ -465,7 +465,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         <View style={styles.sliderContainer}>
           <SwipeConfirm prompt="Slide to send" onComplete={onApprove} />
           <Button
-            style={{ marginTop: SIZES.spacing.md }}
+            style={{ marginTop: SIZES.md }}
             onPress={onReject}
             disabled={sending}
             type="transparent"
@@ -483,25 +483,25 @@ export default SendTransaction
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
   },
   icon: {
     height: 96,
     width: 96,
-    borderRadius: SIZES.radius["2xl"],
+    borderRadius: SIZES["2xl"],
   },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES.spacing.xl,
+    marginTop: SIZES.xl,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
     maxWidth: 250,
   },
   detailsContainer: {
     width: "100%",
-    marginTop: SIZES.spacing["2xl"],
+    marginTop: SIZES["2xl"],
     backgroundColor: COLORS.white,
-    borderRadius: SIZES.radius.md,
+    borderRadius: SIZES.md,
   },
   viewDetailsButtonText: {
     ...FONTS.md,
@@ -514,7 +514,7 @@ const styles = StyleSheet.create({
     width: 11,
   },
   sliderContainer: {
-    marginTop: SIZES.spacing["2xl"],
+    marginTop: SIZES["2xl"],
     alignItems: "center",
   },
   completedContainer: {
@@ -530,36 +530,28 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: 50,
-  },
-  checkIconContainer: {
-    backgroundColor: COLORS.green.aurora,
-    height: 140,
-    width: 140,
-    borderRadius: 9999,
-    justifyContent: "center",
-    alignItems: "center",
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES["4xl"],
   },
   completedHeading: {
     ...FONTS["2xl"],
     fontWeight: FONTWEIGHTS.normal,
     color: COLORS.white,
     textAlign: "center",
-    marginTop: 40,
+    marginTop: SIZES["4xl"],
   },
   completedParagraph: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
     color: COLORS.white,
     opacity: 0.5,
-    marginTop: SIZES.spacing.lg,
+    marginTop: SIZES.lg,
     textAlign: "center",
   },
   button: {
     width: "100%",
     height: BUTTON_WIDTH,
-    backgroundColor: COLORS.green.auroraDark,
+    backgroundColor: COLORS.auroraDark,
     borderRadius: 9999,
     justifyContent: "center",
     alignItems: "center",
@@ -571,9 +563,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   explorerLink: {
-    paddingHorizontal: SIZES.spacing.lg,
-    paddingVertical: SIZES.spacing.md,
-    marginTop: SIZES.spacing.lg,
+    paddingHorizontal: SIZES.lg,
+    paddingVertical: SIZES.md,
+    marginTop: SIZES.lg,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

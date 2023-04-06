@@ -1,4 +1,4 @@
-import { Alert, Image, StyleSheet, Text, View } from "react-native"
+import { Alert, StyleSheet, Text, View } from "react-native"
 import * as WebBrowser from "expo-web-browser"
 import * as Linking from "expo-linking"
 import { getRefreshTokenFromUrl } from "../utils/helpers"
@@ -9,6 +9,7 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useState } from "react"
+import Logo from "../components/Logo"
 
 const RefreshSession = () => {
   const [loading, setLoading] = useState(false)
@@ -85,16 +86,7 @@ const RefreshSession = () => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.textContainer}>
-        <View style={styles.logoContainer}>
-          <Image
-            source={require("../assets/AuroraTriangleGradient.png")}
-            style={{
-              height: 55,
-              width: 55,
-              resizeMode: "contain",
-            }}
-          />
-        </View>
+        <Logo />
         <Text style={styles.heading}>You have been signed out.</Text>
       </View>
       <Button loading={loading} disabled={loading} onPress={refreshSession}>
@@ -109,28 +101,20 @@ export default RefreshSession
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: 50,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES["4xl"],
   },
   textContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
   },
-  logoContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: "#013F2D",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES.spacing.xl,
+    marginTop: SIZES.xl,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
   },

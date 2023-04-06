@@ -42,19 +42,19 @@ const Button = ({
         styles.button,
         disabled && { opacity: 0.5 },
         size === "sm" && {
-          borderRadius: SIZES.radius.sm,
-          paddingVertical: SIZES.spacing.sm,
-          paddingHorizontal: SIZES.spacing.md,
+          borderRadius: SIZES.sm,
+          paddingVertical: SIZES.sm,
+          paddingHorizontal: SIZES.md,
         },
         size === "md" && {
-          borderRadius: SIZES.radius.lg,
-          padding: SIZES.spacing.xl,
+          borderRadius: SIZES.lg,
+          padding: SIZES.xl,
           width: "100%",
         },
         type === "transparent" && { backgroundColor: "transparent" },
         type === "transparent-white" && { backgroundColor: "transparent" },
-        type === "primary" && { backgroundColor: COLORS.green.auroraDark },
-        type === "secondary" && { backgroundColor: COLORS.gray.mid },
+        type === "primary" && { backgroundColor: COLORS.auroraDark },
+        type === "secondary" && { backgroundColor: COLORS.gray[500] },
         type === "black" && { backgroundColor: COLORS.black },
         type === "white" && { backgroundColor: COLORS.white },
         style,
@@ -68,7 +68,7 @@ const Button = ({
           style={[
             FONTS[fontSize as keyof typeof FONTS],
             { fontWeight: FONTWEIGHTS.normal, color: textColor },
-            icon ? { marginLeft: SIZES.spacing.sm } : null,
+            icon ? { marginLeft: SIZES.sm } : null,
           ]}
         >
           {children}
