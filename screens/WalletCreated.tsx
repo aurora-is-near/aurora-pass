@@ -27,7 +27,7 @@ const WalletCreated = () => {
         <Button onPress={() => navigate("Wallet")}>Continue</Button>
         <Button
           type="transparent"
-          style={{ marginTop: SIZES.spacing.sm }}
+          style={{ marginTop: SIZES.sm }}
           onPress={() => navigate("Mnemonic")}
         >
           Back up Recovery Phrase
@@ -45,13 +45,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingVertical: 50,
   },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES.spacing.xl,
-    marginBottom: SIZES.spacing.md,
+    marginTop: SIZES.xl,
+    marginBottom: SIZES.md,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
   },

@@ -50,7 +50,7 @@ const Success = ({
             <Button
               onPress={shareAddress}
               type="transparent-white"
-              style={{ marginTop: SIZES.spacing.xl }}
+              style={{ marginTop: SIZES.xl }}
               icon={
                 <ShareIcon
                   style={{ width: 18, height: 18 }}
@@ -66,7 +66,7 @@ const Success = ({
           <Button onPress={onContinue}>Done</Button>
           {explorerLink && (
             <Button
-              style={{ marginTop: SIZES.spacing.md }}
+              style={{ marginTop: SIZES.md }}
               type="transparent-white"
               onPress={() => Linking.openURL(explorerLink)}
             >
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   innerContainer: {
     flex: 1,
     alignItems: "center",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingVertical: 50,
     justifyContent: "space-between",
   },
@@ -119,12 +119,12 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.medium,
     color: COLORS.white,
     textAlign: "center",
-    marginTop: SIZES.spacing["2xl"],
+    marginTop: SIZES["2xl"],
   },
   subHeading: {
     ...FONTS.lg,
     textAlign: "center",
     color: COLORS.secondary,
-    marginTop: SIZES.spacing.md,
+    marginTop: SIZES.md,
   },
 })

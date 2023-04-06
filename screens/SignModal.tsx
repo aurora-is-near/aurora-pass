@@ -172,7 +172,7 @@ const SignModal = ({ route, navigation }: Props) => {
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          padding: SIZES.spacing.xl,
+          padding: SIZES.xl,
         }}
         alwaysBounceVertical={true}
       >
@@ -202,10 +202,10 @@ const SignModal = ({ route, navigation }: Props) => {
             </View>
           </View>
 
-          <View style={{ width: "100%", marginTop: SIZES.spacing["2xl"] }}>
+          <View style={{ width: "100%", marginTop: SIZES["2xl"] }}>
             <Button onPress={onApprove}>Approve</Button>
             <Button
-              style={{ marginTop: SIZES.spacing.md }}
+              style={{ marginTop: SIZES.md }}
               onPress={onReject}
               disabled={signing}
               type="transparent"
@@ -227,25 +227,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingVertical: 50,
   },
   icon: {
     height: 96,
     width: 96,
-    borderRadius: SIZES.radius["2xl"],
+    borderRadius: SIZES["2xl"],
   },
   infoContainer: {
     width: "100%",
     backgroundColor: COLORS.white,
-    borderRadius: SIZES.radius.lg,
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: SIZES.spacing.lg,
-    marginTop: SIZES.spacing["2xl"],
+    borderRadius: SIZES.lg,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.lg,
+    marginTop: SIZES["2xl"],
   },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES.spacing.xl,
+    marginTop: SIZES.xl,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
   },
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
-    marginTop: SIZES.spacing.md,
+    marginTop: SIZES.md,
     color: COLORS.gray.text,
   },
   keyText: {
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   errorIconContainer: {
     height: 110,
     width: 110,
-    borderRadius: SIZES.radius["2xl"],
+    borderRadius: SIZES["2xl"],
     backgroundColor: COLORS.gray.mid,
     alignItems: "center",
     justifyContent: "center",

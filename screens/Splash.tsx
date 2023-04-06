@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray.light,
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     position: "relative",
     paddingVertical: 50,
   },

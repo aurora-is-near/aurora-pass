@@ -47,14 +47,14 @@ const styles = StyleSheet.create({
   searchInput: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: SIZES.spacing.md,
+    marginTop: SIZES.md,
     backgroundColor: COLORS.gray.mid,
-    borderRadius: SIZES.radius.sm,
-    paddingHorizontal: SIZES.spacing.sm,
+    borderRadius: SIZES.sm,
+    paddingHorizontal: SIZES.sm,
   },
   searchText: {
     ...FONTS.md,
-    padding: SIZES.spacing.sm,
+    padding: SIZES.sm,
     lineHeight: 0,
   },
 })

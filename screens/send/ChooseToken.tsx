@@ -54,7 +54,7 @@ const ChooseToken = ({ route }: Props) => {
           alwaysBounceVertical={false}
           style={{
             flexGrow: 0,
-            marginVertical: SIZES.spacing.lg,
+            marginVertical: SIZES.lg,
           }}
         >
           {filteredBalances.length > 0 ? (
@@ -66,9 +66,7 @@ const ChooseToken = ({ route }: Props) => {
               />
             ))
           ) : (
-            <Text
-              style={{ textAlign: "center", paddingVertical: SIZES.spacing.lg }}
-            >
+            <Text style={{ textAlign: "center", paddingVertical: SIZES.lg }}>
               No tokens found.
             </Text>
           )}
@@ -99,7 +97,7 @@ const styles = StyleSheet.create({
     flex: 1,
     position: "relative",
     backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingTop: 25,
     paddingBottom: 50,
   },
@@ -107,19 +105,19 @@ const styles = StyleSheet.create({
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
-    marginBottom: SIZES.spacing.xs,
+    marginBottom: SIZES.xs,
   },
   customButton: {
     backgroundColor: COLORS.gray.mid,
-    borderRadius: SIZES.radius.lg,
+    borderRadius: SIZES.lg,
     justifyContent: "center",
     alignItems: "center",
     flexDirection: "row",
-    padding: SIZES.spacing.lg,
+    padding: SIZES.lg,
   },
   customButtonText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
-    marginLeft: SIZES.spacing.sm,
+    marginLeft: SIZES.sm,
   },
 })

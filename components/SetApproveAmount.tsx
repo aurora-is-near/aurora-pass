@@ -23,7 +23,7 @@ const SetApproveAmount = ({
   return (
     <View
       style={{
-        padding: SIZES.spacing.lg,
+        padding: SIZES.lg,
         borderBottomColor: COLORS.gray.light,
         borderBottomWidth: 1,
       }}
@@ -75,9 +75,9 @@ const styles = StyleSheet.create({
   approveText: {
     flex: 1,
     ...FONTS["2xl"],
-    paddingRight: SIZES.spacing.md,
+    paddingRight: SIZES.md,
     fontWeight: FONTWEIGHTS.normal,
     color: COLORS.black,
-    marginVertical: SIZES.spacing.md,
+    marginVertical: SIZES.md,
   },
 })

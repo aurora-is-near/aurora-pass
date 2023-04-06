@@ -61,7 +61,7 @@ const LinkWallet = () => {
         </Button>
         <Button
           type="transparent"
-          style={{ marginTop: SIZES.spacing.sm }}
+          style={{ marginTop: SIZES.sm }}
           onPress={() => {
             deleteAllPairings(), deleteWallet()
             signOut()
@@ -82,14 +82,14 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray.light,
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingTop: 100,
     paddingBottom: 50,
   },
   iconContainer: {
     height: 110,
     width: 110,
-    borderRadius: SIZES.radius["2xl"],
+    borderRadius: SIZES["2xl"],
     backgroundColor: COLORS.yellow.mid,
     alignItems: "center",
     justifyContent: "center",
@@ -100,8 +100,8 @@ const styles = StyleSheet.create({
   },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES.spacing.xl,
-    marginBottom: SIZES.spacing.md,
+    marginTop: SIZES.xl,
+    marginBottom: SIZES.md,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
   },

@@ -42,13 +42,13 @@ const Button = ({
         styles.button,
         disabled && { opacity: 0.5 },
         size === "sm" && {
-          borderRadius: SIZES.radius.sm,
-          paddingVertical: SIZES.spacing.sm,
-          paddingHorizontal: SIZES.spacing.md,
+          borderRadius: SIZES.sm,
+          paddingVertical: SIZES.sm,
+          paddingHorizontal: SIZES.md,
         },
         size === "md" && {
-          borderRadius: SIZES.radius.lg,
-          padding: SIZES.spacing.xl,
+          borderRadius: SIZES.lg,
+          padding: SIZES.xl,
           width: "100%",
         },
         type === "transparent" && { backgroundColor: "transparent" },
@@ -68,7 +68,7 @@ const Button = ({
           style={[
             FONTS[fontSize as keyof typeof FONTS],
             { fontWeight: FONTWEIGHTS.normal, color: textColor },
-            icon ? { marginLeft: SIZES.spacing.sm } : null,
+            icon ? { marginLeft: SIZES.sm } : null,
           ]}
         >
           {children}

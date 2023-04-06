@@ -58,7 +58,7 @@ const ReceiveModal = () => {
       <View style={{ width: "100%" }}>
         <Button
           onPress={shareAddress}
-          style={{ marginTop: SIZES.spacing.xl }}
+          style={{ marginTop: SIZES.xl }}
           icon={
             <ShareIcon style={{ width: 18, height: 18 }} color={COLORS.white} />
           }
@@ -68,7 +68,7 @@ const ReceiveModal = () => {
         <Button
           type="transparent"
           onPress={copyAddress}
-          style={{ marginTop: SIZES.spacing.md }}
+          style={{ marginTop: SIZES.md }}
           icon={
             didCopy ? (
               <CheckIcon
@@ -94,14 +94,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingVertical: 25,
   },
   heading: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
-    marginBottom: SIZES.spacing.xs,
+    marginBottom: SIZES.xs,
   },
   paragraph: {
     ...FONTS.sm,
@@ -114,12 +114,12 @@ const styles = StyleSheet.create({
     width: "100%",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: SIZES.radius.xl,
+    borderRadius: SIZES.xl,
     paddingTop: 40,
-    paddingBottom: SIZES.spacing["2xl"],
-    marginTop: SIZES.spacing["2xl"],
+    paddingBottom: SIZES["2xl"],
+    marginTop: SIZES["2xl"],
   },
   addressContainer: {
-    marginTop: SIZES.spacing["2xl"],
+    marginTop: SIZES["2xl"],
   },
 })

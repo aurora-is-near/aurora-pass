@@ -247,7 +247,7 @@ const SendToken = ({ route }: Props) => {
             onPress={focusInput}
             style={{
               ...styles.inputContainer,
-              marginTop: SIZES.spacing["2xl"],
+              marginTop: SIZES["2xl"],
             }}
           >
             <Text style={styles.inputLabel}>Send to</Text>
@@ -306,7 +306,7 @@ const SendToken = ({ route }: Props) => {
             </View>
             <View
               style={{
-                paddingTop: SIZES.spacing.xs,
+                paddingTop: SIZES.xs,
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingTop: 25,
     marginBottom: 50,
   },
@@ -386,22 +386,22 @@ const styles = StyleSheet.create({
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
-    marginBottom: SIZES.spacing.xs,
+    marginBottom: SIZES.xs,
   },
   inputContainer: {
     position: "relative",
     backgroundColor: COLORS.white,
-    borderRadius: SIZES.radius.lg,
+    borderRadius: SIZES.lg,
     width: "100%",
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: SIZES.spacing.lg,
-    marginBottom: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.lg,
+    marginBottom: SIZES.xl,
   },
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
     color: COLORS.gray.dark,
-    marginBottom: SIZES.spacing.xs,
+    marginBottom: SIZES.xs,
   },
   toInput: {
     ...FONTS.lg,
@@ -410,14 +410,14 @@ const styles = StyleSheet.create({
   },
   toInputButtons: {
     position: "absolute",
-    top: SIZES.spacing.sm,
-    right: SIZES.spacing.sm,
+    top: SIZES.sm,
+    right: SIZES.sm,
     flexDirection: "row",
     alignItems: "center",
   },
   toInputButton: {
-    paddingVertical: SIZES.spacing.sm,
-    paddingHorizontal: SIZES.spacing.md,
+    paddingVertical: SIZES.sm,
+    paddingHorizontal: SIZES.md,
   },
   pasteButtonText: {
     ...FONTS.md,
@@ -427,14 +427,14 @@ const styles = StyleSheet.create({
   amountInput: {
     flex: 1,
     ...FONTS["3xl"],
-    paddingRight: SIZES.spacing.md,
+    paddingRight: SIZES.md,
     fontWeight: FONTWEIGHTS.normal,
     color: COLORS.black,
   },
   tokenSelector: {
     overflow: "hidden",
     backgroundColor: COLORS.gray.mid,
-    borderRadius: SIZES.radius.full,
+    borderRadius: SIZES.full,
     padding: 3,
     flexShrink: 0,
     flexDirection: "row",
@@ -446,9 +446,9 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
   explorerLink: {
-    paddingHorizontal: SIZES.spacing.lg,
-    paddingVertical: SIZES.spacing.md,
-    marginTop: SIZES.spacing.lg,
+    paddingHorizontal: SIZES.lg,
+    paddingVertical: SIZES.md,
+    marginTop: SIZES.lg,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -467,14 +467,14 @@ const styles = StyleSheet.create({
   iconContainer: {
     height: 26,
     width: 26,
-    borderRadius: SIZES.radius.full,
+    borderRadius: SIZES.full,
     overflow: "hidden",
   },
   networkContainer: {
     alignSelf: "center",
-    marginTop: SIZES.spacing.xs,
+    marginTop: SIZES.xs,
     backgroundColor: COLORS.gray.mid,
-    borderRadius: SIZES.radius.xs,
+    borderRadius: SIZES.xs,
     paddingVertical: 4,
     paddingHorizontal: 6,
   },

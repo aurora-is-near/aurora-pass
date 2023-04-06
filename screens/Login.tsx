@@ -118,7 +118,7 @@ const Login = () => {
               fontWeight: FONTWEIGHTS.light,
               textAlign: "center",
               maxWidth: 260,
-              marginTop: SIZES.spacing.sm,
+              marginTop: SIZES.sm,
             }}
           >
             Lorem ipsum dolor sit amet, consectetuer adipiscing elit
@@ -155,7 +155,7 @@ const Login = () => {
             </View>
             <Button
               style={{
-                marginBottom: SIZES.spacing.md,
+                marginBottom: SIZES.md,
               }}
               type="black"
               onPress={() => console.log("apple sign in")}
@@ -186,29 +186,29 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray.light,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingBottom: 100,
   },
   heading: {
     ...FONTS.xl,
     fontWeight: FONTWEIGHTS.medium,
-    marginTop: SIZES.spacing["2xl"],
+    marginTop: SIZES["2xl"],
     textAlign: "center",
   },
   inputContainer: {
     backgroundColor: COLORS.white,
-    borderRadius: SIZES.radius.lg,
+    borderRadius: SIZES.lg,
     width: "100%",
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: SIZES.spacing.lg,
-    marginTop: SIZES.spacing.lg,
-    marginBottom: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.lg,
+    marginTop: SIZES.lg,
+    marginBottom: SIZES.xl,
   },
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
     color: COLORS.gray.dark,
-    marginBottom: SIZES.spacing.xs,
+    marginBottom: SIZES.xs,
   },
   input: {
     ...FONTS.lg,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   dividerContainer: {
     position: "relative",
     alignItems: "center",
-    marginVertical: SIZES.spacing["2xl"],
+    marginVertical: SIZES["2xl"],
   },
   dividerText: {
     ...FONTS.sm,
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     color: COLORS.gray.dark,
     backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
   },
   divider: {
     position: "absolute",

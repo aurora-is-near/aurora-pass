@@ -44,7 +44,7 @@ const CreateWallet = () => {
           type="transparent"
           onPress={() => navigate("ImportWallet")}
           style={{
-            marginTop: SIZES.spacing.md,
+            marginTop: SIZES.md,
           }}
         >
           Import wallet
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray.light,
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingVertical: 50,
   },
 })

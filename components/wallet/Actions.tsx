@@ -103,7 +103,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
           <Text
             style={{
               ...FONTS.sm,
-              marginTop: SIZES.spacing.xs,
+              marginTop: SIZES.xs,
               color: "#62563D",
             }}
           >
@@ -145,7 +145,7 @@ export default Actions
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: SIZES.spacing.lg,
+    paddingHorizontal: SIZES.lg,
     marginTop: 14,
   },
   buttonRow: {
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     backgroundColor: COLORS.gray.mid,
-    borderRadius: SIZES.radius.sm,
+    borderRadius: SIZES.sm,
     paddingHorizontal: 15,
     paddingVertical: 7,
     flexDirection: "row",
@@ -169,9 +169,9 @@ const styles = StyleSheet.create({
   },
   backupPromptContainer: {
     position: "relative",
-    borderRadius: SIZES.radius.sm,
-    padding: SIZES.spacing.lg,
-    marginTop: SIZES.spacing.md,
+    borderRadius: SIZES.sm,
+    padding: SIZES.lg,
+    marginTop: SIZES.md,
     backgroundColor: COLORS.yellow.background,
   },
   dismissBackupButton: {

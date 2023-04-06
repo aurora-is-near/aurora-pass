@@ -13,7 +13,7 @@ const TransactionsCount = () => {
   return (
     <View
       style={{
-        padding: SIZES.spacing.lg,
+        padding: SIZES.lg,
         borderTopColor: COLORS.gray.mid,
         borderTopWidth: 1,
         flexDirection: "row",
@@ -85,7 +85,7 @@ const TransactionsCount = () => {
           backgroundColor: hasFreeTransactions
             ? COLORS.gray.mid
             : COLORS.green.auroraDark,
-          borderRadius: SIZES.radius.sm,
+          borderRadius: SIZES.sm,
           paddingHorizontal: 15,
           paddingVertical: 7,
           flexDirection: "row",

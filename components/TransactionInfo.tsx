@@ -12,7 +12,7 @@ const TransactionInfo = ({
 }) => (
   <View
     style={{
-      padding: SIZES.spacing.lg,
+      padding: SIZES.lg,
       borderBottomColor: COLORS.gray.light,
       borderBottomWidth: hideBorder ? 0 : 1,
     }}

@@ -38,7 +38,7 @@ const SettingsButton = ({
     <Text style={styles.buttonText}>{children}</Text>
     <ChevronRightIcon
       color={COLORS.gray.dark}
-      style={{ width: SIZES.spacing.md, height: SIZES.spacing.md }}
+      style={{ width: SIZES.md, height: SIZES.md }}
     />
   </Pressable>
 )
@@ -111,7 +111,7 @@ const Settings = () => {
         </SettingsButton>
       </View>
 
-      <View style={[styles.buttonContainer, { marginTop: SIZES.spacing.md }]}>
+      <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
         <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
           Back up wallet
         </SettingsButton>
@@ -119,7 +119,7 @@ const Settings = () => {
       </View>
 
       <Text style={styles.subheading}>Find out more</Text>
-      <View style={[styles.buttonContainer, { marginTop: SIZES.spacing.md }]}>
+      <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
         <SettingsButton
           onPress={() => Linking.openURL("https://aurora.dev/")}
           showBorder
@@ -136,7 +136,7 @@ const Settings = () => {
       <Text
         style={{
           ...FONTS.sm,
-          marginTop: SIZES.spacing.lg,
+          marginTop: SIZES.lg,
           fontWeight: FONTWEIGHTS.normal,
         }}
       >
@@ -146,7 +146,7 @@ const Settings = () => {
         style={{
           ...FONTS.sm,
           color: COLORS.gray.dark,
-          marginTop: SIZES.spacing.xs,
+          marginTop: SIZES.xs,
           fontWeight: FONTWEIGHTS.normal,
         }}
       >
@@ -161,32 +161,32 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: "center",
     backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingTop: 40,
     paddingBottom: 60,
   },
   iconContainer: {
     height: 80,
     width: 80,
-    borderRadius: SIZES.radius.full,
+    borderRadius: SIZES.full,
     backgroundColor: COLORS.white,
-    padding: SIZES.spacing.sm,
+    padding: SIZES.sm,
     alignItems: "center",
     justifyContent: "center",
   },
   emailText: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
-    marginTop: SIZES.spacing.xl,
+    marginTop: SIZES.xl,
   },
   buttonContainer: {
-    borderRadius: SIZES.radius.lg,
+    borderRadius: SIZES.lg,
     overflow: "hidden",
     width: "100%",
   },
   button: {
     backgroundColor: COLORS.white,
-    padding: SIZES.spacing.lg,
+    padding: SIZES.lg,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -196,8 +196,8 @@ const styles = StyleSheet.create({
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
     width: "100%",
-    marginTop: SIZES.spacing["2xl"],
-    paddingLeft: SIZES.spacing.md,
+    marginTop: SIZES["2xl"],
+    paddingLeft: SIZES.md,
     color: COLORS.gray.dark,
   },
 })

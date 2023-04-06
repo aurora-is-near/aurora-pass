@@ -97,7 +97,7 @@ const Test = () => {
                 </View>
                 <View
                   style={{
-                    width: SIZES.spacing.xl,
+                    width: SIZES.xl,
                   }}
                 />
               </View>
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     backgroundColor: COLORS.gray.light,
     alignItems: "center",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingBottom: 25,
   },
   heading: {
@@ -153,30 +153,30 @@ const styles = StyleSheet.create({
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
-    marginTop: SIZES.spacing.sm,
+    marginTop: SIZES.sm,
     color: COLORS.gray.text,
   },
   mnemonicBox: {
     width: "100%",
-    marginTop: SIZES.spacing.xl,
+    marginTop: SIZES.xl,
     backgroundColor: COLORS.gray.mid,
-    borderRadius: SIZES.radius.lg,
-    padding: SIZES.spacing.xl,
-    paddingBottom: SIZES.spacing.xl - SIZES.spacing.md,
+    borderRadius: SIZES.lg,
+    padding: SIZES.xl,
+    paddingBottom: SIZES.xl - SIZES.md,
     flexDirection: "row",
     flexWrap: "wrap",
   },
   mnemonicPhraseContainer: {
     width: "50%",
     flexDirection: "row",
-    marginBottom: SIZES.spacing.md,
+    marginBottom: SIZES.md,
   },
   mnemonicPhrase: {
     flex: 1,
     flexDirection: "row",
-    padding: SIZES.spacing.sm,
+    padding: SIZES.sm,
     borderWidth: 2,
-    borderRadius: SIZES.radius.sm,
+    borderRadius: SIZES.sm,
   },
   mnemonicNumber: {
     ...FONTS.lg,
@@ -185,15 +185,15 @@ const styles = StyleSheet.create({
     width: 30,
   },
   mnemonicButtonContainer: {
-    marginTop: SIZES.spacing.xl,
+    marginTop: SIZES.xl,
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
   },
   mnemonicButton: {
-    borderRadius: SIZES.radius.full,
-    marginTop: SIZES.spacing.sm,
-    marginLeft: SIZES.spacing.sm,
+    borderRadius: SIZES.full,
+    marginTop: SIZES.sm,
+    marginLeft: SIZES.sm,
     backgroundColor: COLORS.green.auroraDark,
   },
 })

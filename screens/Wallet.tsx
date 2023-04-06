@@ -55,7 +55,7 @@ const Wallet = ({ route }: Props) => {
         <View
           style={{
             backgroundColor: COLORS.white,
-            paddingTop: SIZES.spacing.lg,
+            paddingTop: SIZES.lg,
           }}
         >
           <Balance />

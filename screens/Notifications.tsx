@@ -37,7 +37,7 @@ const Notifications = () => {
           style={{
             ...FONTS.xl,
             fontWeight: FONTWEIGHTS.medium,
-            marginTop: SIZES.spacing["2xl"],
+            marginTop: SIZES["2xl"],
             textAlign: "center",
           }}
         >
@@ -49,7 +49,7 @@ const Notifications = () => {
             fontWeight: FONTWEIGHTS.light,
             textAlign: "center",
             maxWidth: 260,
-            marginTop: SIZES.spacing.sm,
+            marginTop: SIZES.sm,
           }}
         >
           Aurora Pass will notify you when a new request is received
@@ -63,7 +63,7 @@ const Notifications = () => {
         <Button onPress={handleAllow}>Allow notifications</Button>
         <Button
           type="transparent"
-          style={{ marginTop: SIZES.spacing.sm }}
+          style={{ marginTop: SIZES.sm }}
           onPress={() => navigate("Wallet")}
         >
           Maybe later
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray.light,
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingTop: 100,
     paddingBottom: 50,
   },

@@ -22,7 +22,7 @@ const Apps = () => {
     <View
       style={{
         marginTop: 30,
-        paddingHorizontal: SIZES.spacing.lg,
+        paddingHorizontal: SIZES.lg,
       }}
     >
       <View
@@ -47,7 +47,7 @@ const Apps = () => {
               flexDirection: "row",
               paddingVertical: 6,
               paddingHorizontal: 8,
-              borderRadius: SIZES.radius.sm,
+              borderRadius: SIZES.sm,
               backgroundColor: COLORS.gray.mid,
             }}
             onPress={() => navigate("Connection", { screen: "WalletConnect" })}
@@ -75,9 +75,9 @@ const Apps = () => {
       <ScrollView
         horizontal={true}
         style={{
-          marginTop: SIZES.spacing.lg,
-          marginHorizontal: -SIZES.spacing.lg,
-          paddingLeft: SIZES.spacing.lg,
+          marginTop: SIZES.lg,
+          marginHorizontal: -SIZES.lg,
+          paddingLeft: SIZES.lg,
         }}
       >
         {renderPairings.map((pairing, index) => {
@@ -155,8 +155,8 @@ const Apps = () => {
           </Button>
           <Pressable
             style={{
-              padding: SIZES.spacing.sm,
-              marginTop: SIZES.spacing.lg,
+              padding: SIZES.sm,
+              marginTop: SIZES.lg,
             }}
             onPress={() => Linking.openURL("https://aurora.dev/ecosystem")}
           >

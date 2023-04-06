@@ -29,7 +29,7 @@ const EmailSent = ({ route }: Props) => {
         style={{
           ...FONTS.xl,
           fontWeight: FONTWEIGHTS.medium,
-          marginTop: SIZES.spacing["2xl"],
+          marginTop: SIZES["2xl"],
           textAlign: "center",
         }}
       >
@@ -41,7 +41,7 @@ const EmailSent = ({ route }: Props) => {
           fontWeight: FONTWEIGHTS.light,
           textAlign: "center",
           maxWidth: 260,
-          marginTop: SIZES.spacing.sm,
+          marginTop: SIZES.sm,
         }}
       >
         Follow the link sent to {email.toLowerCase()}.
@@ -49,8 +49,8 @@ const EmailSent = ({ route }: Props) => {
       <Pressable
         onPress={() => navigate("Login")}
         style={{
-          marginTop: SIZES.spacing["2xl"],
-          padding: SIZES.spacing.md,
+          marginTop: SIZES["2xl"],
+          padding: SIZES.md,
         }}
       >
         <Text
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray.light,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingTop: 100,
     paddingBottom: 50,
   },

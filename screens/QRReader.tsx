@@ -105,8 +105,8 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: COLORS.white,
     borderRadius: 9999,
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: SIZES.spacing.sm,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.sm,
   },
   buttonText: {
     ...FONTS.sm,

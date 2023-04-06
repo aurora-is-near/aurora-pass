@@ -17,7 +17,7 @@ const Tokens = () => {
   return (
     <View
       style={{
-        padding: SIZES.spacing.lg,
+        padding: SIZES.lg,
         justifyContent: "space-between",
       }}
     >
@@ -48,7 +48,7 @@ const Tokens = () => {
                   backgroundColor: COLORS.gray.light,
                   alignItems: "center",
                   justifyContent: "center",
-                  borderRadius: SIZES.radius.full,
+                  borderRadius: SIZES.full,
                   overflow: "hidden",
                   height: 24,
                   width: 24,
@@ -91,7 +91,7 @@ const Tokens = () => {
           <Text
             style={{
               ...FONTS.md,
-              marginLeft: SIZES.spacing.sm,
+              marginLeft: SIZES.sm,
             }}
           >
             Show less
