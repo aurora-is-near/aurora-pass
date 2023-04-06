@@ -1,6 +1,5 @@
 import {
   Alert,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -18,6 +17,7 @@ import { navigate } from "../utils/RootNavigation"
 import { getItemAsync } from "expo-secure-store"
 import { BACKUP_DONE } from "../utils/constants"
 import * as Linking from "expo-linking"
+import Logo from "../components/Logo"
 
 const SettingsButton = ({
   children,
@@ -131,16 +131,8 @@ const Settings = () => {
         </SettingsButton>
       </View>
 
-      <View style={styles.logoContainer}>
-        <Image
-          source={require("../assets/AuroraTriangleGradient.png")}
-          style={{
-            height: 19,
-            width: 19,
-            resizeMode: "contain",
-          }}
-        />
-      </View>
+      <Logo size={40} style={{ marginTop: 40 }} />
+
       <Text
         style={{
           ...FONTS.sm,
@@ -207,26 +199,6 @@ const styles = StyleSheet.create({
     marginTop: SIZES.spacing["2xl"],
     paddingLeft: SIZES.spacing.md,
     color: COLORS.gray.dark,
-  },
-  logoContainer: {
-    marginTop: 40,
-    height: 40,
-    width: 40,
-    borderRadius: 10,
-    backgroundColor: "#013F2D",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  signOutButton: {
-    marginTop: SIZES.spacing.lg,
-    backgroundColor: COLORS.white,
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: SIZES.spacing.md,
-    borderRadius: SIZES.radius.full,
-  },
-  signOutButtonText: {
-    ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.medium,
   },
 })
 

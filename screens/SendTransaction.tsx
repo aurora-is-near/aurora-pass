@@ -533,14 +533,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SIZES.spacing.xl,
     paddingVertical: 50,
   },
-  checkIconContainer: {
-    backgroundColor: COLORS.green.aurora,
-    height: 140,
-    width: 140,
-    borderRadius: 9999,
-    justifyContent: "center",
-    alignItems: "center",
-  },
   completedHeading: {
     ...FONTS["2xl"],
     fontWeight: FONTWEIGHTS.normal,

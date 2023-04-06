@@ -1,11 +1,12 @@
 import { setItemAsync } from "expo-secure-store"
 import { useEffect } from "react"
-import { StyleSheet, Text, View, Image } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { requestNotificationsPermission } from "../utils/notifications"
 import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
+import Logo from "../components/Logo"
 
 const Notifications = () => {
   useEffect(() => {
@@ -27,16 +28,7 @@ const Notifications = () => {
             position: "relative",
           }}
         >
-          <View style={styles.logoContainer}>
-            <Image
-              source={require("../assets/AuroraTriangleGradient.png")}
-              style={{
-                height: 52,
-                width: 52,
-                resizeMode: "contain",
-              }}
-            />
-          </View>
+          <Logo />
           <View style={styles.logoDecoration}>
             <View style={styles.logoCircle} />
           </View>
@@ -94,14 +86,6 @@ const styles = StyleSheet.create({
     paddingBottom: 50,
   },
   textContainer: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  logoContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: "#013F2D",
     alignItems: "center",
     justifyContent: "center",
   },

@@ -1,8 +1,9 @@
-import { Image, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import useWallet from "../hooks/useWallet"
 import Button from "../components/Button"
+import Logo from "../components/Logo"
 
 const WalletCreated = () => {
   const { walletAddress: address } = useWallet()
@@ -16,16 +17,7 @@ const WalletCreated = () => {
     <View style={styles.container}>
       <View />
       <View style={{ alignItems: "center" }}>
-        <View style={styles.logoContainer}>
-          <Image
-            source={require("../assets/AuroraTriangleGradient.png")}
-            style={{
-              height: 52,
-              width: 52,
-              resizeMode: "contain",
-            }}
-          />
-        </View>
+        <Logo />
         <Text style={styles.heading}>Wallet created!</Text>
         <Text style={styles.paragraph}>{half1}</Text>
         <Text style={styles.paragraph}>{half2}</Text>
@@ -55,14 +47,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray.light,
     paddingHorizontal: SIZES.spacing.xl,
     paddingVertical: 50,
-  },
-  logoContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: "#013F2D",
-    alignItems: "center",
-    justifyContent: "center",
   },
   heading: {
     ...FONTS["2xl"],

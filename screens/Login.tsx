@@ -1,5 +1,4 @@
 import {
-  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -22,6 +21,7 @@ import useKeyboardVisible from "../hooks/useKeyboardVisible"
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
 import { navigate } from "../utils/RootNavigation"
 import { AURORA_PLUS_API_URL } from "@env"
+import Logo from "../components/Logo"
 
 const Login = () => {
   const [email, setEmail] = useState("")
@@ -43,7 +43,7 @@ const Login = () => {
     [keyboardVisible]
   )
 
-  const animtedLogoSize = useAnimatedStyle(
+  const animatedLogoSize = useAnimatedStyle(
     () => ({
       transform: [
         {
@@ -107,15 +107,8 @@ const Login = () => {
     <SafeAreaView style={{ backgroundColor: COLORS.gray.light }}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <Animated.View style={[styles.container, animatedPaddingTop]}>
-          <Animated.View style={[styles.logoContainer, animtedLogoSize]}>
-            <Image
-              source={require("../assets/AuroraTriangleGradient.png")}
-              style={{
-                resizeMode: "contain",
-                height: 50,
-                width: 50,
-              }}
-            />
+          <Animated.View style={animatedLogoSize}>
+            <Logo />
           </Animated.View>
 
           <Text style={styles.heading}>Get your pass to Aurora</Text>
@@ -196,14 +189,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SIZES.spacing.xl,
     paddingBottom: 100,
   },
-  logoContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: "#013F2D",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   heading: {
     ...FONTS.xl,
     fontWeight: FONTWEIGHTS.medium,
@@ -219,7 +204,6 @@ const styles = StyleSheet.create({
     marginTop: SIZES.spacing.lg,
     marginBottom: SIZES.spacing.xl,
   },
-
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,

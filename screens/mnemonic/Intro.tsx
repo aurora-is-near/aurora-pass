@@ -4,20 +4,15 @@ import { navigate } from "../../utils/RootNavigation"
 import Button from "../../components/Button"
 import FileIcon from "../../assets/icons/FileIcon"
 import { SafeAreaView } from "react-native-safe-area-context"
+import Logo from "../../components/Logo"
 
 const Intro = () => (
   <SafeAreaView style={styles.container}>
     <View />
     <View style={{ alignItems: "center" }}>
-      <View style={styles.logoContainer}>
-        <FileIcon
-          color={COLORS.gray.dark}
-          style={{
-            height: 52,
-            width: 52,
-          }}
-        />
-      </View>
+      <Logo>
+        <FileIcon color={COLORS.white} />
+      </Logo>
       <Text style={styles.heading}>Recovery phrase backup</Text>
       <Text style={styles.paragraph}>
         Find a safe and private place. Get a pen and some paper to write down
@@ -38,14 +33,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: SIZES.spacing.xl,
     paddingBottom: 25,
-  },
-  logoContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: COLORS.gray.mid,
-    alignItems: "center",
-    justifyContent: "center",
   },
   heading: {
     ...FONTS.xl,

@@ -4,6 +4,7 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { Text, View, StyleSheet, Pressable } from "react-native"
 import { RootStackParamList } from "../components/Screens"
 import EmailIcon from "../assets/icons/EmailIcon"
+import Logo from "../components/Logo"
 
 type Props = NativeStackScreenProps<RootStackParamList, "EmailSent">
 
@@ -17,15 +18,9 @@ const EmailSent = ({ route }: Props) => {
           position: "relative",
         }}
       >
-        <View style={styles.logoContainer}>
-          <EmailIcon
-            color={COLORS.white}
-            style={{
-              height: 52,
-              width: 52,
-            }}
-          />
-        </View>
+        <Logo>
+          <EmailIcon color={COLORS.white} />
+        </Logo>
         <View style={styles.logoDecoration}>
           <View style={styles.logoCircle} />
         </View>
@@ -80,14 +75,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SIZES.spacing.xl,
     paddingTop: 100,
     paddingBottom: 50,
-  },
-  logoContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: "#013F2D",
-    alignItems: "center",
-    justifyContent: "center",
   },
   logoDecoration: {
     position: "absolute",
