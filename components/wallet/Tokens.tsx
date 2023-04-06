@@ -32,7 +32,7 @@ const Tokens = () => {
           style={{
             flexDirection: "row",
             alignItems: "center",
-            paddingTop: 8,
+            paddingTop: SIZES.sm,
           }}
           onPress={() => setShowAllTokens(true)}
         >

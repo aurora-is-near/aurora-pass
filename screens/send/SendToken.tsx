@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     marginTop: SIZES.xs,
     backgroundColor: COLORS.gray[500],
     borderRadius: SIZES.xs,
-    paddingVertical: 4,
+    paddingVertical: SIZES.xs,
     paddingHorizontal: 6,
   },
   networkText: {

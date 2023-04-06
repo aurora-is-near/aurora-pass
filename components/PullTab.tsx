@@ -8,7 +8,7 @@ const PullTab = ({ light }: { light?: boolean }) => (
       alignSelf: "center",
       alignItems: "center",
       width: "100%",
-      top: 8,
+      top: SIZES.sm,
     }}
   >
     <View

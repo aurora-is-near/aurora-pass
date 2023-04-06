@@ -181,8 +181,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     justifyContent: "center",
     alignItems: "center",
-    padding: 8,
-    top: 4,
-    right: 4,
+    padding: SIZES.sm,
+    top: SIZES.xs,
+    right: SIZES.xs,
   },
 })

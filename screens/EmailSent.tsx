@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray[400],
     height: 28,
     width: 28,
-    padding: 4,
+    padding: SIZES.xs,
     borderRadius: 9999,
   },
   logoCircle: {

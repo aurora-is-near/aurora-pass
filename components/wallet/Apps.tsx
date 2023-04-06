@@ -21,7 +21,7 @@ const Apps = () => {
   return (
     <View
       style={{
-        marginTop: 30,
+        marginTop: SIZES["2xl"],
         paddingHorizontal: SIZES.lg,
       }}
     >
@@ -46,7 +46,7 @@ const Apps = () => {
               justifyContent: "center",
               flexDirection: "row",
               paddingVertical: 6,
-              paddingHorizontal: 8,
+              paddingHorizontal: SIZES.sm,
               borderRadius: SIZES.sm,
               backgroundColor: COLORS.gray[500],
             }}
