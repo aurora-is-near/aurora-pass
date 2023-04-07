@@ -5,7 +5,7 @@
     "slug": "aurora-pass-app",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "",
+    "icon": "./assets/app-icons/main.png",
     "userInterfaceStyle": "light",
     "splash": {
       "image": "",
@@ -24,7 +24,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "",
+        "backgroundImage": "./assets/app-icons/ic_launcher_background.png",
+        "foregroundImage": "./assets/app-icons/ic_launcher_foreground.png",
         "backgroundColor": "#FFFFFF"
       }
     },
