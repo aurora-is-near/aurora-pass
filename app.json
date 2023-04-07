@@ -29,9 +29,6 @@
         "backgroundColor": "#FFFFFF"
       }
     },
-    "web": {
-      "favicon": ""
-    },
     "plugins": [
       [
         "expo-notifications",
