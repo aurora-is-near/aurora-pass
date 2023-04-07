@@ -26,15 +26,15 @@
       "adaptiveIcon": {
         "backgroundImage": "./assets/app-icons/ic_launcher_background.png",
         "foregroundImage": "./assets/app-icons/ic_launcher_foreground.png",
-        "backgroundColor": "#FFFFFF"
+        "backgroundColor": "#212F3F"
       }
     },
     "plugins": [
       [
         "expo-notifications",
         {
-          "icon": "",
-          "color": "#ffffff"
+          "icon": "./assets/app-icons/notification.png",
+          "color": "#212F3F"
         }
       ]
     ]
