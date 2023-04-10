@@ -247,7 +247,7 @@ const SendToken = ({ route }: Props) => {
             onPress={focusInput}
             style={{
               ...styles.inputContainer,
-              marginTop: SIZES.spacing["2xl"],
+              marginTop: SIZES["2xl"],
             }}
           >
             <Text style={styles.inputLabel}>Send to</Text>
@@ -274,7 +274,7 @@ const SendToken = ({ route }: Props) => {
               >
                 <QRCodeIcon
                   style={{ height: 16, width: 16 }}
-                  color={COLORS.green.auroraDark}
+                  color={COLORS.auroraDark}
                 />
               </Pressable>
             </View>
@@ -306,7 +306,7 @@ const SendToken = ({ route }: Props) => {
             </View>
             <View
               style={{
-                paddingTop: SIZES.spacing.xs,
+                paddingTop: SIZES.xs,
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -377,31 +377,31 @@ const styles = StyleSheet.create({
     position: "relative",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
+    backgroundColor: COLORS.gray[400],
+    paddingHorizontal: SIZES.xl,
     paddingTop: 25,
-    marginBottom: 50,
+    marginBottom: SIZES["4xl"],
   },
   heading: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
-    marginBottom: SIZES.spacing.xs,
+    marginBottom: SIZES.xs,
   },
   inputContainer: {
     position: "relative",
     backgroundColor: COLORS.white,
-    borderRadius: SIZES.radius.lg,
+    borderRadius: SIZES.lg,
     width: "100%",
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: SIZES.spacing.lg,
-    marginBottom: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.lg,
+    marginBottom: SIZES.xl,
   },
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray.dark,
-    marginBottom: SIZES.spacing.xs,
+    color: COLORS.gray[600],
+    marginBottom: SIZES.xs,
   },
   toInput: {
     ...FONTS.lg,
@@ -410,31 +410,31 @@ const styles = StyleSheet.create({
   },
   toInputButtons: {
     position: "absolute",
-    top: SIZES.spacing.sm,
-    right: SIZES.spacing.sm,
+    top: SIZES.sm,
+    right: SIZES.sm,
     flexDirection: "row",
     alignItems: "center",
   },
   toInputButton: {
-    paddingVertical: SIZES.spacing.sm,
-    paddingHorizontal: SIZES.spacing.md,
+    paddingVertical: SIZES.sm,
+    paddingHorizontal: SIZES.md,
   },
   pasteButtonText: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.green.auroraDark,
+    color: COLORS.auroraDark,
   },
   amountInput: {
     flex: 1,
     ...FONTS["3xl"],
-    paddingRight: SIZES.spacing.md,
+    paddingRight: SIZES.md,
     fontWeight: FONTWEIGHTS.normal,
     color: COLORS.black,
   },
   tokenSelector: {
     overflow: "hidden",
-    backgroundColor: COLORS.gray.mid,
-    borderRadius: SIZES.radius.full,
+    backgroundColor: COLORS.gray[500],
+    borderRadius: SIZES.full,
     padding: 3,
     flexShrink: 0,
     flexDirection: "row",
@@ -446,9 +446,9 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
   explorerLink: {
-    paddingHorizontal: SIZES.spacing.lg,
-    paddingVertical: SIZES.spacing.md,
-    marginTop: SIZES.spacing.lg,
+    paddingHorizontal: SIZES.lg,
+    paddingVertical: SIZES.md,
+    marginTop: SIZES.lg,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
   explorerLinkText: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
   },
   explorerLinkIcon: {
     marginTop: 4,
@@ -467,19 +467,19 @@ const styles = StyleSheet.create({
   iconContainer: {
     height: 26,
     width: 26,
-    borderRadius: SIZES.radius.full,
+    borderRadius: SIZES.full,
     overflow: "hidden",
   },
   networkContainer: {
     alignSelf: "center",
-    marginTop: SIZES.spacing.xs,
-    backgroundColor: COLORS.gray.mid,
-    borderRadius: SIZES.radius.xs,
-    paddingVertical: 4,
+    marginTop: SIZES.xs,
+    backgroundColor: COLORS.gray[500],
+    borderRadius: SIZES.xs,
+    paddingVertical: SIZES.xs,
     paddingHorizontal: 6,
   },
   networkText: {
     ...FONTS.sm,
-    color: COLORS.gray.text,
+    color: COLORS.gray[700],
   },
 })

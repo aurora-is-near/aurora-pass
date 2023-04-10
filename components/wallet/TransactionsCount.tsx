@@ -13,8 +13,8 @@ const TransactionsCount = () => {
   return (
     <View
       style={{
-        padding: SIZES.spacing.lg,
-        borderTopColor: COLORS.gray.mid,
+        padding: SIZES.lg,
+        borderTopColor: COLORS.gray[500],
         borderTopWidth: 1,
         flexDirection: "row",
         alignItems: "center",
@@ -33,8 +33,8 @@ const TransactionsCount = () => {
             width={3}
             rotation={0}
             fill={percentage}
-            tintColor={COLORS.green.auroraDark}
-            backgroundColor={COLORS.gray.mid}
+            tintColor={COLORS.auroraDark}
+            backgroundColor={COLORS.gray[500]}
           />
         ) : (
           <View
@@ -42,7 +42,7 @@ const TransactionsCount = () => {
               height: 30,
               width: 30,
               borderWidth: 3,
-              borderColor: COLORS.yellow.mid,
+              borderColor: COLORS.yellow[500],
               borderRadius: 9999,
               alignItems: "center",
               justifyContent: "center",
@@ -50,7 +50,7 @@ const TransactionsCount = () => {
           >
             <Text
               style={{
-                color: COLORS.yellow.mid,
+                color: COLORS.yellow[500],
                 fontSize: 18,
                 lineHeight: 0,
                 fontWeight: "800",
@@ -72,7 +72,7 @@ const TransactionsCount = () => {
           <Text
             style={{
               ...FONTS.sm,
-              color: COLORS.gray.dark,
+              color: COLORS.gray[600],
               lineHeight: 0,
             }}
           >
@@ -83,9 +83,9 @@ const TransactionsCount = () => {
       <Pressable
         style={{
           backgroundColor: hasFreeTransactions
-            ? COLORS.gray.mid
-            : COLORS.green.auroraDark,
-          borderRadius: SIZES.radius.sm,
+            ? COLORS.gray[500]
+            : COLORS.auroraDark,
+          borderRadius: SIZES.sm,
           paddingHorizontal: 15,
           paddingVertical: 7,
           flexDirection: "row",

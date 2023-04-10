@@ -17,7 +17,7 @@ const Tokens = () => {
   return (
     <View
       style={{
-        padding: SIZES.spacing.lg,
+        padding: SIZES.lg,
         justifyContent: "space-between",
       }}
     >
@@ -32,7 +32,7 @@ const Tokens = () => {
           style={{
             flexDirection: "row",
             alignItems: "center",
-            paddingTop: 8,
+            paddingTop: SIZES.sm,
           }}
           onPress={() => setShowAllTokens(true)}
         >
@@ -45,10 +45,10 @@ const Tokens = () => {
               <View
                 key={token.symbol}
                 style={{
-                  backgroundColor: COLORS.gray.light,
+                  backgroundColor: COLORS.gray[400],
                   alignItems: "center",
                   justifyContent: "center",
-                  borderRadius: SIZES.radius.full,
+                  borderRadius: SIZES.full,
                   overflow: "hidden",
                   height: 24,
                   width: 24,
@@ -82,7 +82,7 @@ const Tokens = () => {
           onPress={() => setShowAllTokens(false)}
         >
           <ChevronUpIcon
-            color={COLORS.gray.dark}
+            color={COLORS.gray[600]}
             style={{
               height: 14,
               width: 14,
@@ -91,7 +91,7 @@ const Tokens = () => {
           <Text
             style={{
               ...FONTS.md,
-              marginLeft: SIZES.spacing.sm,
+              marginLeft: SIZES.sm,
             }}
           >
             Show less

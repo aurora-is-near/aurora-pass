@@ -15,6 +15,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import useBalances from "../hooks/useBalances"
+import Success from "../components/Success"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -48,14 +49,14 @@ const Wallet = ({ route }: Props) => {
       <ScrollView
         alwaysBounceVertical={false}
         style={{
-          backgroundColor: COLORS.gray.light,
+          backgroundColor: COLORS.gray[400],
           width: "100%",
         }}
       >
         <View
           style={{
             backgroundColor: COLORS.white,
-            paddingTop: SIZES.spacing.lg,
+            paddingTop: SIZES.lg,
           }}
         >
           <Balance />

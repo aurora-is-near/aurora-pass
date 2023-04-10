@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { View, StyleSheet, Text } from "react-native"
+import { View, StyleSheet, Text, Share } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import QRCode from "react-native-qrcode-svg"
 import * as Clipboard from "expo-clipboard"
@@ -22,13 +22,18 @@ const ReceiveModal = () => {
 
   if (!address) return null
 
+  const half1 = address.substring(0, address.length / 2)
+  const half2 = address.substring(address.length / 2)
+
   const copyAddress = async () => {
     await Clipboard.setStringAsync(address)
     setDidCopy(true)
   }
 
-  const half1 = address.substring(0, address.length / 2)
-  const half2 = address.substring(address.length / 2)
+  const shareAddress = async () =>
+    Share.share({
+      message: address,
+    })
 
   return (
     <View style={styles.container}>
@@ -52,8 +57,8 @@ const ReceiveModal = () => {
 
       <View style={{ width: "100%" }}>
         <Button
-          onPress={() => console.log("share")}
-          style={{ marginTop: SIZES.spacing.xl }}
+          onPress={shareAddress}
+          style={{ marginTop: SIZES.xl }}
           icon={
             <ShareIcon style={{ width: 18, height: 18 }} color={COLORS.white} />
           }
@@ -63,11 +68,11 @@ const ReceiveModal = () => {
         <Button
           type="transparent"
           onPress={copyAddress}
-          style={{ marginTop: SIZES.spacing.md }}
+          style={{ marginTop: SIZES.md }}
           icon={
             didCopy ? (
               <CheckIcon
-                color={COLORS.green.auroraDark}
+                color={COLORS.auroraDark}
                 style={{ width: 18, height: 18 }}
               />
             ) : null
@@ -88,33 +93,33 @@ const styles = StyleSheet.create({
     position: "relative",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
+    backgroundColor: COLORS.gray[400],
+    paddingHorizontal: SIZES.xl,
     paddingVertical: 25,
   },
   heading: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
-    marginBottom: SIZES.spacing.xs,
+    marginBottom: SIZES.xs,
   },
   paragraph: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
-    color: COLORS.gray.text,
+    color: COLORS.gray[700],
   },
   codeContainer: {
     backgroundColor: COLORS.white,
     width: "100%",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: SIZES.radius.xl,
-    paddingTop: 40,
-    paddingBottom: SIZES.spacing["2xl"],
-    marginTop: SIZES.spacing["2xl"],
+    borderRadius: SIZES.xl,
+    paddingTop: SIZES["4xl"],
+    paddingBottom: SIZES["2xl"],
+    marginTop: SIZES["2xl"],
   },
   addressContainer: {
-    marginTop: SIZES.spacing["2xl"],
+    marginTop: SIZES["2xl"],
   },
 })

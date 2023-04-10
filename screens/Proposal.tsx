@@ -125,10 +125,10 @@ const Proposal = ({ route, navigation }: Props) => {
         </View>
       </View>
 
-      <View style={{ width: "100%", marginTop: SIZES.spacing.lg }}>
+      <View style={{ width: "100%", marginTop: SIZES.lg }}>
         <Button onPress={onApprove}>Approve</Button>
         <Button
-          style={{ marginTop: SIZES.spacing.md }}
+          style={{ marginTop: SIZES.md }}
           onPress={onReject}
           type="transparent"
         >
@@ -144,19 +144,19 @@ export default Proposal
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: 50,
+    backgroundColor: COLORS.gray[400],
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES["4xl"],
     justifyContent: "space-between",
   },
   icon: {
     height: 96,
     width: 96,
-    borderRadius: SIZES.radius["2xl"],
+    borderRadius: SIZES["2xl"],
   },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES.spacing.xl,
+    marginTop: SIZES.xl,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
   },
@@ -164,21 +164,21 @@ const styles = StyleSheet.create({
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
-    marginTop: SIZES.spacing.md,
-    color: COLORS.gray.text,
+    marginTop: SIZES.md,
+    color: COLORS.gray[700],
   },
   infoContainer: {
     width: "100%",
     backgroundColor: COLORS.white,
-    borderRadius: SIZES.radius.lg,
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: SIZES.spacing.lg,
-    marginTop: SIZES.spacing["2xl"],
+    borderRadius: SIZES.lg,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.lg,
+    marginTop: SIZES["2xl"],
   },
   keyText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
     marginTop: 15,
   },
   valueText: { ...FONTS.md, marginTop: 3 },

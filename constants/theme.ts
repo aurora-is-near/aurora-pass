@@ -1,46 +1,47 @@
+type TransparentValue = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900
+
 export const COLORS = {
   black: "#000",
-  secondary: "rgba(255,255,255,0.5)",
   white: "#fff",
+  aurora: "#5DEB5A",
+  auroraDark: "#1BC917",
+  transparentWhite: (opacity: TransparentValue) =>
+    `rgba(255, 255, 255, ${opacity / 1000})`,
+  transparentBlack: (opacity: TransparentValue) =>
+    `rgba(0, 0, 0, ${opacity / 1000})`,
   gray: {
-    light: "#F3F6F6",
-    mid: "#E2E9E9",
-    dark: "#7F7F7F",
-    text: "#585858",
+    400: "#F3F6F6",
+    500: "#E2E9E9",
+    600: "#7F7F7F",
+    700: "#585858",
   },
   green: {
-    aurora: "#5DEB5A",
-    auroraDark: "#1BC917",
-    light: "#D2F5C6",
-    mid: "#025442",
-    dark: "#012A1F",
+    400: "#D2F5C6",
+    500: "#025442",
+    600: "#013F2D",
+    700: "#012A1F",
   },
-  red: "#EB5A5A",
+  red: {
+    400: "#EB5A5A",
+    500: "#F63D3D",
+  },
   yellow: {
-    background: "#FFE2A1",
-    mid: "#FFD370",
-    dark: "#7A5600",
+    400: "#FFE2A1",
+    500: "#FFD370",
+    600: "#7A5600",
   },
 } as const
 
 export const SIZES = {
-  radius: {
-    xs: 4,
-    sm: 8,
-    md: 12,
-    lg: 16,
-    xl: 20,
-    "2xl": 28,
-    full: 9999,
-  },
-  spacing: {
-    xs: 4,
-    sm: 8,
-    md: 12,
-    lg: 16,
-    xl: 20,
-    "2xl": 30,
-  },
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  "2xl": 30,
+  "3xl": 40,
+  "4xl": 50,
+  full: 9999,
 } as const
 
 export const FONTS = {

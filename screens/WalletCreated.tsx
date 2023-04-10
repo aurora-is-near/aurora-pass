@@ -1,8 +1,9 @@
-import { Image, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import useWallet from "../hooks/useWallet"
 import Button from "../components/Button"
+import Logo from "../components/Logo"
 
 const WalletCreated = () => {
   const { walletAddress: address } = useWallet()
@@ -16,16 +17,7 @@ const WalletCreated = () => {
     <View style={styles.container}>
       <View />
       <View style={{ alignItems: "center" }}>
-        <View style={styles.logoContainer}>
-          <Image
-            source={require("../assets/AuroraTriangleGradient.png")}
-            style={{
-              height: 52,
-              width: 52,
-              resizeMode: "contain",
-            }}
-          />
-        </View>
+        <Logo />
         <Text style={styles.heading}>Wallet created!</Text>
         <Text style={styles.paragraph}>{half1}</Text>
         <Text style={styles.paragraph}>{half2}</Text>
@@ -35,7 +27,7 @@ const WalletCreated = () => {
         <Button onPress={() => navigate("Wallet")}>Continue</Button>
         <Button
           type="transparent"
-          style={{ marginTop: SIZES.spacing.sm }}
+          style={{ marginTop: SIZES.sm }}
           onPress={() => navigate("Mnemonic")}
         >
           Back up Recovery Phrase
@@ -52,22 +44,14 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: 50,
-  },
-  logoContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: "#013F2D",
-    alignItems: "center",
-    justifyContent: "center",
+    backgroundColor: COLORS.gray[400],
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES["4xl"],
   },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES.spacing.xl,
-    marginBottom: SIZES.spacing.md,
+    marginTop: SIZES.xl,
+    marginBottom: SIZES.md,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
   },
@@ -75,7 +59,7 @@ const styles = StyleSheet.create({
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
-    color: COLORS.gray.text,
+    color: COLORS.gray[700],
     maxWidth: 250,
   },
 })

@@ -1,5 +1,5 @@
 import { View } from "react-native"
-import { SIZES } from "../constants/theme"
+import { COLORS, SIZES } from "../constants/theme"
 
 const PullTab = ({ light }: { light?: boolean }) => (
   <View
@@ -8,14 +8,16 @@ const PullTab = ({ light }: { light?: boolean }) => (
       alignSelf: "center",
       alignItems: "center",
       width: "100%",
-      top: 8,
+      top: SIZES.sm,
     }}
   >
     <View
       style={{
         width: 36,
-        backgroundColor: light ? "rgba(255,255,255,0.3)" : "rgba(0,0,0,0.2)",
-        borderRadius: SIZES.radius.full,
+        backgroundColor: light
+          ? COLORS.transparentWhite(100)
+          : COLORS.transparentBlack(200),
+        borderRadius: SIZES.full,
         height: 5,
       }}
     />

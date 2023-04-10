@@ -16,7 +16,6 @@ import {
   SIGNERS,
 } from "../utils/constants"
 import { useAuth } from "../hooks/useAuth"
-import { useQueryClient } from "react-query"
 import { deleteNonces } from "../utils/localNonces"
 import { deleteTransactions } from "../utils/localTransactions"
 import saveAddress from "../utils/saveAddress"
@@ -26,6 +25,7 @@ type UseWalletContextType = {
   createWallet: () => Promise<number>
   importWallet: (mnemonic: string) => Promise<number>
   deleteWallet: () => Promise<void>
+  creatingWallet: boolean
 }
 
 type SavedSigner = {
@@ -90,10 +90,10 @@ const useWallet = () => {
 }
 
 export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
+  const [creatingWallet, setCreatingWallet] = useState(false)
   const [walletAddress, setWalletAddress] =
     useState<UseWalletContextType["walletAddress"]>()
-  const { user } = useAuth()
-  const queryClient = useQueryClient()
+  const { user, refetchUser } = useAuth()
 
   useEffect(() => {
     ;(async () => {
@@ -112,6 +112,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     mnemonic: string,
     path?: string
   ): Promise<number> => {
+    setCreatingWallet(true)
     const wallet = Wallet.fromMnemonic(mnemonic, path ?? DEFAULT_PATH)
 
     const walletAddress = utils.getAddress(wallet.address)
@@ -140,9 +141,10 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     const status = await saveAddress(wallet, user.nonce, user.id)
 
     // Revalidate to get new nonce and addresses
-    await queryClient.invalidateQueries("user")
+    await refetchUser()
 
     setWalletAddress(walletAddress)
+    setCreatingWallet(false)
 
     return status
   }
@@ -176,6 +178,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
         createWallet,
         importWallet,
         deleteWallet,
+        creatingWallet,
       }}
     >
       {children}

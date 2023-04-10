@@ -87,7 +87,7 @@ const MnemonicStackView = () => (
       headerTitle: "Backup Phrase",
       headerShadowVisible: false,
       headerStyle: {
-        backgroundColor: COLORS.gray.light,
+        backgroundColor: COLORS.gray[400],
       },
     }}
   >
@@ -165,7 +165,7 @@ const SendStackView = () => (
         headerTitle: "Add custom token",
         headerShadowVisible: false,
         headerStyle: {
-          backgroundColor: COLORS.gray.light,
+          backgroundColor: COLORS.gray[400],
         },
       }}
     />
@@ -180,7 +180,7 @@ const SendStackView = () => (
 )
 
 const Screens = ({ unlocked }: { unlocked: boolean }) => {
-  const { walletAddress } = useWallet()
+  const { walletAddress, creatingWallet } = useWallet()
   const { user } = useAuth()
 
   const addressLinked = user
@@ -192,7 +192,7 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
   const loading = user === null && walletAddress === undefined
   const newUser = user === false && walletAddress === null
   const expiredSession = user === false && walletAddress
-  const noWallet = user && walletAddress === null
+  const noWallet = (user && walletAddress === null) || creatingWallet
   const unlinkedWallet = user && walletAddress && !addressLinked
   const ready = user && walletAddress && addressLinked
 

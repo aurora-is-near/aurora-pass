@@ -1,21 +1,13 @@
-import { Image, StyleSheet, View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { COLORS, SIZES } from "../constants/theme"
-import { SafeAreaView } from "react-native-safe-area-context"
+import Logo from "../components/Logo"
 
 const Splash = () => (
-  <SafeAreaView style={styles.container}>
-    <View style={styles.logoContainer}>
-      <Image
-        source={require("../assets/AuroraTriangleGradient.png")}
-        style={{
-          height: 55,
-          width: 55,
-          resizeMode: "contain",
-        }}
-      />
-    </View>
+  <View style={styles.container}>
     <View />
-  </SafeAreaView>
+    <Logo />
+    <View />
+  </View>
 )
 
 export default Splash
@@ -23,21 +15,11 @@ export default Splash
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     position: "relative",
-    paddingVertical: 50,
-  },
-  logoContainer: {
-    position: "absolute",
-    top: "50%",
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: "#013F2D",
-    alignItems: "center",
-    justifyContent: "center",
+    paddingVertical: SIZES["4xl"],
   },
 })

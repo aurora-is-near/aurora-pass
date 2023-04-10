@@ -1,11 +1,12 @@
 import { setItemAsync } from "expo-secure-store"
 import { useEffect } from "react"
-import { StyleSheet, Text, View, Image } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { requestNotificationsPermission } from "../utils/notifications"
 import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
+import Logo from "../components/Logo"
 
 const Notifications = () => {
   useEffect(() => {
@@ -27,16 +28,7 @@ const Notifications = () => {
             position: "relative",
           }}
         >
-          <View style={styles.logoContainer}>
-            <Image
-              source={require("../assets/AuroraTriangleGradient.png")}
-              style={{
-                height: 52,
-                width: 52,
-                resizeMode: "contain",
-              }}
-            />
-          </View>
+          <Logo />
           <View style={styles.logoDecoration}>
             <View style={styles.logoCircle} />
           </View>
@@ -45,7 +37,7 @@ const Notifications = () => {
           style={{
             ...FONTS.xl,
             fontWeight: FONTWEIGHTS.medium,
-            marginTop: SIZES.spacing["2xl"],
+            marginTop: SIZES["2xl"],
             textAlign: "center",
           }}
         >
@@ -57,7 +49,7 @@ const Notifications = () => {
             fontWeight: FONTWEIGHTS.light,
             textAlign: "center",
             maxWidth: 260,
-            marginTop: SIZES.spacing.sm,
+            marginTop: SIZES.sm,
           }}
         >
           Aurora Pass will notify you when a new request is received
@@ -71,7 +63,7 @@ const Notifications = () => {
         <Button onPress={handleAllow}>Allow notifications</Button>
         <Button
           type="transparent"
-          style={{ marginTop: SIZES.spacing.sm }}
+          style={{ marginTop: SIZES.sm }}
           onPress={() => navigate("Wallet")}
         >
           Maybe later
@@ -86,22 +78,14 @@ export default Notifications
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingTop: 100,
-    paddingBottom: 50,
+    paddingBottom: SIZES["4xl"],
   },
   textContainer: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  logoContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: "#013F2D",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -109,16 +93,16 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -6,
     right: -6,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     height: 28,
     width: 28,
-    padding: 4,
+    padding: SIZES.xs,
     borderRadius: 9999,
   },
   logoCircle: {
     height: "100%",
     width: "100%",
-    backgroundColor: "#F63D3D",
+    backgroundColor: COLORS.red[500],
     borderRadius: 9999,
   },
 })

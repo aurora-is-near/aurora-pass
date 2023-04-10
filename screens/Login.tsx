@@ -1,5 +1,4 @@
 import {
-  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -22,6 +21,7 @@ import useKeyboardVisible from "../hooks/useKeyboardVisible"
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
 import { navigate } from "../utils/RootNavigation"
 import { AURORA_PLUS_API_URL } from "@env"
+import Logo from "../components/Logo"
 
 const Login = () => {
   const [email, setEmail] = useState("")
@@ -43,7 +43,7 @@ const Login = () => {
     [keyboardVisible]
   )
 
-  const animtedLogoSize = useAnimatedStyle(
+  const animatedLogoSize = useAnimatedStyle(
     () => ({
       transform: [
         {
@@ -104,18 +104,11 @@ const Login = () => {
   }
 
   return (
-    <SafeAreaView>
+    <SafeAreaView style={{ backgroundColor: COLORS.gray[400] }}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <Animated.View style={[styles.container, animatedPaddingTop]}>
-          <Animated.View style={[styles.logoContainer, animtedLogoSize]}>
-            <Image
-              source={require("../assets/AuroraTriangleGradient.png")}
-              style={{
-                resizeMode: "contain",
-                height: 50,
-                width: 50,
-              }}
-            />
+          <Animated.View style={animatedLogoSize}>
+            <Logo />
           </Animated.View>
 
           <Text style={styles.heading}>Get your pass to Aurora</Text>
@@ -125,7 +118,7 @@ const Login = () => {
               fontWeight: FONTWEIGHTS.light,
               textAlign: "center",
               maxWidth: 260,
-              marginTop: SIZES.spacing.sm,
+              marginTop: SIZES.sm,
             }}
           >
             Lorem ipsum dolor sit amet, consectetuer adipiscing elit
@@ -149,7 +142,11 @@ const Login = () => {
               width: "100%",
             }}
           >
-            <Button onPress={sendMagicLink} loading={sending}>
+            <Button
+              onPress={sendMagicLink}
+              disabled={sending}
+              loading={sending}
+            >
               Get started
             </Button>
             <View style={styles.dividerContainer}>
@@ -158,7 +155,7 @@ const Login = () => {
             </View>
             <Button
               style={{
-                marginBottom: SIZES.spacing.md,
+                marginBottom: SIZES.md,
               }}
               type="black"
               onPress={() => console.log("apple sign in")}
@@ -186,41 +183,32 @@ export default Login
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingBottom: 100,
-  },
-  logoContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: "#013F2D",
-    alignItems: "center",
-    justifyContent: "center",
   },
   heading: {
     ...FONTS.xl,
     fontWeight: FONTWEIGHTS.medium,
-    marginTop: SIZES.spacing["2xl"],
+    marginTop: SIZES["2xl"],
     textAlign: "center",
   },
   inputContainer: {
     backgroundColor: COLORS.white,
-    borderRadius: SIZES.radius.lg,
+    borderRadius: SIZES.lg,
     width: "100%",
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: SIZES.spacing.lg,
-    marginTop: SIZES.spacing.lg,
-    marginBottom: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.lg,
+    marginTop: SIZES.lg,
+    marginBottom: SIZES.xl,
   },
-
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray.dark,
-    marginBottom: SIZES.spacing.xs,
+    color: COLORS.gray[600],
+    marginBottom: SIZES.xs,
   },
   input: {
     ...FONTS.lg,
@@ -230,15 +218,15 @@ const styles = StyleSheet.create({
   dividerContainer: {
     position: "relative",
     alignItems: "center",
-    marginVertical: SIZES.spacing["2xl"],
+    marginVertical: SIZES["2xl"],
   },
   dividerText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.semibold,
     textTransform: "uppercase",
-    color: COLORS.gray.dark,
-    backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
+    color: COLORS.gray[600],
+    backgroundColor: COLORS.gray[400],
+    paddingHorizontal: SIZES.xl,
   },
   divider: {
     position: "absolute",
@@ -246,7 +234,7 @@ const styles = StyleSheet.create({
     right: 0,
     height: 1,
     top: "50%",
-    backgroundColor: "#D8D8D8",
+    backgroundColor: COLORS.transparentBlack(100),
   },
   buttonIcon: {
     height: 18,

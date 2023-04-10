@@ -33,7 +33,7 @@ const Failure = ({
       <Button onPress={onContinue}>{onContinueText}</Button>
       {onContinueAlt && onContinueAltText && (
         <Button
-          style={{ marginTop: SIZES.spacing.md }}
+          style={{ marginTop: SIZES.md }}
           type="transparent"
           onPress={onContinueAlt}
         >
@@ -42,7 +42,7 @@ const Failure = ({
       )}
       {explorerLink && (
         <Button
-          style={{ marginTop: SIZES.spacing.md }}
+          style={{ marginTop: SIZES.md }}
           type="transparent-white"
           onPress={() => Linking.openURL(explorerLink)}
         >
@@ -59,8 +59,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: "center",
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: 50,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES["4xl"],
     justifyContent: "space-between",
   },
   contentContainer: {
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     maxWidth: 250,
   },
   iconContainer: {
-    backgroundColor: COLORS.red,
+    backgroundColor: COLORS.red[400],
     height: 140,
     width: 140,
     borderRadius: 9999,
@@ -83,11 +83,11 @@ const styles = StyleSheet.create({
     ...FONTS["2xl"],
     fontWeight: FONTWEIGHTS.medium,
     textAlign: "center",
-    marginTop: SIZES.spacing["2xl"],
+    marginTop: SIZES["2xl"],
   },
   subHeading: {
     ...FONTS.lg,
     textAlign: "center",
-    marginTop: SIZES.spacing.sm,
+    marginTop: SIZES.sm,
   },
 })

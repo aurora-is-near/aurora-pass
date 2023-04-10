@@ -4,6 +4,7 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { Text, View, StyleSheet, Pressable } from "react-native"
 import { RootStackParamList } from "../components/Screens"
 import EmailIcon from "../assets/icons/EmailIcon"
+import Logo from "../components/Logo"
 
 type Props = NativeStackScreenProps<RootStackParamList, "EmailSent">
 
@@ -17,15 +18,9 @@ const EmailSent = ({ route }: Props) => {
           position: "relative",
         }}
       >
-        <View style={styles.logoContainer}>
-          <EmailIcon
-            color={COLORS.white}
-            style={{
-              height: 52,
-              width: 52,
-            }}
-          />
-        </View>
+        <Logo>
+          <EmailIcon color={COLORS.white} />
+        </Logo>
         <View style={styles.logoDecoration}>
           <View style={styles.logoCircle} />
         </View>
@@ -34,7 +29,7 @@ const EmailSent = ({ route }: Props) => {
         style={{
           ...FONTS.xl,
           fontWeight: FONTWEIGHTS.medium,
-          marginTop: SIZES.spacing["2xl"],
+          marginTop: SIZES["2xl"],
           textAlign: "center",
         }}
       >
@@ -46,7 +41,7 @@ const EmailSent = ({ route }: Props) => {
           fontWeight: FONTWEIGHTS.light,
           textAlign: "center",
           maxWidth: 260,
-          marginTop: SIZES.spacing.sm,
+          marginTop: SIZES.sm,
         }}
       >
         Follow the link sent to {email.toLowerCase()}.
@@ -54,8 +49,8 @@ const EmailSent = ({ route }: Props) => {
       <Pressable
         onPress={() => navigate("Login")}
         style={{
-          marginTop: SIZES.spacing["2xl"],
-          padding: SIZES.spacing.md,
+          marginTop: SIZES["2xl"],
+          padding: SIZES.md,
         }}
       >
         <Text
@@ -74,35 +69,27 @@ const EmailSent = ({ route }: Props) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
     paddingTop: 100,
-    paddingBottom: 50,
-  },
-  logoContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: "#013F2D",
-    alignItems: "center",
-    justifyContent: "center",
+    paddingBottom: SIZES["4xl"],
   },
   logoDecoration: {
     position: "absolute",
     top: -6,
     right: -6,
-    backgroundColor: COLORS.gray.light,
+    backgroundColor: COLORS.gray[400],
     height: 28,
     width: 28,
-    padding: 4,
+    padding: SIZES.xs,
     borderRadius: 9999,
   },
   logoCircle: {
     height: "100%",
     width: "100%",
-    backgroundColor: "#F63D3D",
+    backgroundColor: COLORS.red[500],
     borderRadius: 9999,
   },
 })

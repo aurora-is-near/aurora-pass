@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useState } from "react"
+import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { View, StyleSheet, Text, ScrollView } from "react-native"
@@ -18,18 +19,27 @@ import Icon from "../components/Icon"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ErrorIcon from "../assets/icons/ErrorIcon"
 import useWallet from "../hooks/useWallet"
+import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
+import Spinner from "../components/Spinner"
+import Failure from "../components/Failure"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
 const SignModal = ({ route, navigation }: Props) => {
   const [signing, setSigning] = useState(false)
   const [swipeListenerReady, setSwipeListenerReady] = useState(false)
+  const [error, setError] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("")
+  const [message, setMessage] = useState<string>()
   const { walletAddress } = useWallet()
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
 
   const resetRequest = useCallback(() => {
     setSigning(false)
+    setMessage(undefined)
+    setErrorMessage("")
+    setError(false)
   }, [])
 
   // Ensure request and wallet are defined
@@ -40,7 +50,7 @@ const SignModal = ({ route, navigation }: Props) => {
         <View style={{ alignItems: "center" }}>
           <View style={styles.errorIconContainer}>
             <ErrorIcon
-              color={COLORS.gray.dark}
+              color={COLORS.gray[600]}
               style={{
                 height: 52,
                 width: 52,
@@ -74,13 +84,30 @@ const SignModal = ({ route, navigation }: Props) => {
     return unsubscribe
   }, [navigation, swipeListenerReady, client, requestEvent, topic])
 
-  // Get message, convert it to UTF8 string if it is valid hex
-  const message = useMemo(() => {
-    resetRequest()
-    const message = request.method.includes("eth_signTypedData")
-      ? JSON.stringify(getSignTypedDataParamsData(request.params), null, 2)
-      : getSignParamsMessage(request.params)
-    return message
+  useEffect(() => {
+    try {
+      resetRequest()
+      const requestWallet =
+        request.method === EIP155_SIGNING_METHODS.PERSONAL_SIGN
+          ? request.params[1]
+          : request.params[0]
+      if (requestWallet.toLowerCase() !== walletAddress?.toLowerCase()) {
+        throw new Error("Invalid request: wrong wallet address.")
+      }
+      // Get message, convert it to UTF8 string if it is valid hex
+      const message = request.method.includes("eth_signTypedData")
+        ? JSON.stringify(getSignTypedDataParamsData(request.params), null, 2)
+        : getSignParamsMessage(request.params)
+      setMessage(message)
+    } catch (error: any) {
+      setError(true)
+      const errorDetails = error.body ?? error.message ?? error.toString()
+      setErrorMessage(errorDetails)
+      client?.respondSessionRequest({
+        topic,
+        response: formatJsonRpcError(requestEvent.id, errorDetails),
+      })
+    }
   }, [request, resetRequest])
 
   // Handle approve action (logic varies based on request method)
@@ -117,17 +144,35 @@ const SignModal = ({ route, navigation }: Props) => {
     })
   }
 
+  if (!message && !error) {
+    return (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+        <Spinner color={COLORS.gray[600]} />
+      </View>
+    )
+  }
+
+  if (error) {
+    return (
+      <Failure
+        heading={errorMessage}
+        onContinue={() => navigate("Wallet")}
+        onContinueText="Go back to wallet"
+      />
+    )
+  }
+
   return (
     <SafeAreaView
       style={{
         flex: 1,
-        backgroundColor: COLORS.gray.light,
+        backgroundColor: COLORS.gray[400],
       }}
     >
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          padding: SIZES.spacing.xl,
+          padding: SIZES.xl,
         }}
         alwaysBounceVertical={true}
       >
@@ -157,10 +202,10 @@ const SignModal = ({ route, navigation }: Props) => {
             </View>
           </View>
 
-          <View style={{ width: "100%", marginTop: SIZES.spacing["2xl"] }}>
+          <View style={{ width: "100%", marginTop: SIZES["2xl"] }}>
             <Button onPress={onApprove}>Approve</Button>
             <Button
-              style={{ marginTop: SIZES.spacing.md }}
+              style={{ marginTop: SIZES.md }}
               onPress={onReject}
               disabled={signing}
               type="transparent"
@@ -181,26 +226,26 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: 50,
+    backgroundColor: COLORS.gray[400],
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES["4xl"],
   },
   icon: {
     height: 96,
     width: 96,
-    borderRadius: SIZES.radius["2xl"],
+    borderRadius: SIZES["2xl"],
   },
   infoContainer: {
     width: "100%",
     backgroundColor: COLORS.white,
-    borderRadius: SIZES.radius.lg,
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: SIZES.spacing.lg,
-    marginTop: SIZES.spacing["2xl"],
+    borderRadius: SIZES.lg,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.lg,
+    marginTop: SIZES["2xl"],
   },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES.spacing.xl,
+    marginTop: SIZES.xl,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
   },
@@ -208,21 +253,21 @@ const styles = StyleSheet.create({
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
-    marginTop: SIZES.spacing.md,
-    color: COLORS.gray.text,
+    marginTop: SIZES.md,
+    color: COLORS.gray[700],
   },
   keyText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray.dark,
+    color: COLORS.gray[600],
     marginTop: 15,
   },
   valueText: { ...FONTS.md, marginTop: 3 },
   errorIconContainer: {
     height: 110,
     width: 110,
-    borderRadius: SIZES.radius["2xl"],
-    backgroundColor: COLORS.gray.mid,
+    borderRadius: SIZES["2xl"],
+    backgroundColor: COLORS.gray[500],
     alignItems: "center",
     justifyContent: "center",
   },

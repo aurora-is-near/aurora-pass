@@ -61,7 +61,7 @@ const CustomToken = () => {
 
         <Button
           disabled={!address}
-          style={{ marginBottom: 50 }}
+          style={{ marginBottom: SIZES["4xl"] }}
           onPress={addToken}
         >
           Add token
@@ -78,24 +78,24 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray.light,
-    paddingHorizontal: SIZES.spacing.xl,
+    backgroundColor: COLORS.gray[400],
+    paddingHorizontal: SIZES.xl,
     paddingTop: 25,
   },
   inputContainer: {
     position: "relative",
     backgroundColor: COLORS.white,
-    borderRadius: SIZES.radius.lg,
+    borderRadius: SIZES.lg,
     width: "100%",
-    paddingHorizontal: SIZES.spacing.xl,
-    paddingVertical: SIZES.spacing.lg,
-    marginBottom: SIZES.spacing.xl,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.lg,
+    marginBottom: SIZES.xl,
   },
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray.dark,
-    marginBottom: SIZES.spacing.xs,
+    color: COLORS.gray[600],
+    marginBottom: SIZES.xs,
   },
   input: {
     ...FONTS.lg,
@@ -104,14 +104,14 @@ const styles = StyleSheet.create({
   },
   pasteButton: {
     position: "absolute",
-    paddingVertical: SIZES.spacing.sm,
-    paddingHorizontal: SIZES.spacing.md,
-    top: SIZES.spacing.sm,
-    right: SIZES.spacing.sm,
+    paddingVertical: SIZES.sm,
+    paddingHorizontal: SIZES.md,
+    top: SIZES.sm,
+    right: SIZES.sm,
   },
   pasteButtonText: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.green.auroraDark,
+    color: COLORS.auroraDark,
   },
 })
