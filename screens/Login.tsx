@@ -14,14 +14,13 @@ import { useRef, useState } from "react"
 import * as Linking from "expo-linking"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import AppleIcon from "../assets/icons/AppleIcon"
-import GoogleIcon from "../assets/icons/GoogleIcon"
 import { isValidEmail } from "../utils/validation"
 import useKeyboardVisible from "../hooks/useKeyboardVisible"
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
 import { navigate } from "../utils/RootNavigation"
 import { AURORA_PLUS_API_URL } from "@env"
 import Logo from "../components/Logo"
+import OauthLoginButton from "../components/OauthLoginButton"
 
 const Login = () => {
   const [email, setEmail] = useState("")
@@ -153,25 +152,8 @@ const Login = () => {
               <View style={styles.divider} />
               <Text style={styles.dividerText}>or</Text>
             </View>
-            <Button
-              style={{
-                marginBottom: SIZES.md,
-              }}
-              type="black"
-              onPress={() => console.log("apple sign in")}
-              icon={
-                <AppleIcon style={styles.buttonIcon} color={COLORS.white} />
-              }
-            >
-              Sign in with Apple
-            </Button>
-            <Button
-              type="white"
-              onPress={() => console.log("google sign in")}
-              icon={<GoogleIcon style={styles.buttonIcon} />}
-            >
-              Sign in with Google
-            </Button>
+            <OauthLoginButton provider="apple" />
+            <OauthLoginButton provider="google" />
           </View>
         </Animated.View>
       </TouchableWithoutFeedback>
@@ -235,9 +217,5 @@ const styles = StyleSheet.create({
     height: 1,
     top: "50%",
     backgroundColor: COLORS.transparentBlack(100),
-  },
-  buttonIcon: {
-    height: 18,
-    width: 18,
   },
 })
