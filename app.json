@@ -1,9 +1,10 @@
 {
   "expo": {
     "scheme": "aurora-pass",
-    "name": "aurora-pass-app",
-    "slug": "aurora-pass-app",
-    "version": "1.0.0",
+    "name": "Aurora Pass",
+    "slug": "aurora-pass",
+    "owner": "auroralabs",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "",
     "userInterfaceStyle": "light",
@@ -15,18 +16,27 @@
     "updates": {
       "fallbackToCacheTimeout": 0
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
+      "bundleIdentifier": "aurora.pass.app",
       "supportsTablet": true,
       "infoPlist": {
-        "NSFaceIDUsageDescription": "This app uses Face ID and Touch ID to verify the user's identity."
+        "NSFaceIDUsageDescription": "This app uses Face ID and Touch ID to verify the user's identity.",
+        "NSCameraUsageDescription": "This app uses the camera to read QR codes."
       }
     },
     "android": {
+      "package": "aurora.pass.app",
       "adaptiveIcon": {
         "foregroundImage": "",
         "backgroundColor": "#FFFFFF"
-      }
+      },
+      "permissions": [
+        "CAMERA"
+      ],
+      "versionCode": 2
     },
     "web": {
       "favicon": ""
@@ -39,6 +49,11 @@
           "color": "#ffffff"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "1bec8fff-241b-4728-a194-604cc530392d"
+      }
+    }
   }
 }
