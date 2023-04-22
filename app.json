@@ -6,7 +6,7 @@
     "owner": "auroralabs",
     "version": "1.0.2",
     "orientation": "portrait",
-    "icon": "",
+    "icon": "./assets/app-icons/main.png",
     "userInterfaceStyle": "light",
     "splash": {
       "image": "",
@@ -30,23 +30,21 @@
     "android": {
       "package": "aurora.pass.app",
       "adaptiveIcon": {
-        "foregroundImage": "",
-        "backgroundColor": "#FFFFFF"
+        "backgroundImage": "./assets/app-icons/ic_launcher_background.png",
+        "foregroundImage": "./assets/app-icons/ic_launcher_foreground.png",
+        "backgroundColor": "#212F3F"
       },
       "permissions": [
         "CAMERA"
       ],
       "versionCode": 2
     },
-    "web": {
-      "favicon": ""
-    },
     "plugins": [
       [
         "expo-notifications",
         {
-          "icon": "",
-          "color": "#ffffff"
+          "icon": "./assets/app-icons/notification.png",
+          "color": "#212F3F"
         }
       ]
     ],
