@@ -77,7 +77,7 @@ export const signInViaBrowser = async (provider: 'google') => {
 
   const stringifiedResult = JSON.stringify(result);
 
-  if (result.type === 'dismiss') {
+  if (['dismiss', 'cancel'].includes(result.type)) {
     return;
   }
 
