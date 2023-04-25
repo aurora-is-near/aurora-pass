@@ -4,6 +4,12 @@ Built with [React Native](https://reactnative.dev/) and [Expo](https://expo.dev)
 
 ## Getting started
 
+Install using [yarn]:
+
+```txt
+yarn install
+```
+
 Launch Expo Go with:
 
 ```txt

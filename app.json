@@ -40,6 +40,7 @@
       "versionCode": 2
     },
     "plugins": [
+      "expo-apple-authentication",
       [
         "expo-notifications",
         {
