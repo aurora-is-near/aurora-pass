@@ -60,7 +60,7 @@ const signInWithApple = async () => {
       ],
     });
   } catch (error) {
-    if (getErrorCode(error) === 'ERR_REQUEST_CANCELED') {
+    if (getErrorCode(error) === 'ERR_CANCELED') {
       return;
     }
 
