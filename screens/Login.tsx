@@ -20,7 +20,8 @@ import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
 import { navigate } from "../utils/RootNavigation"
 import { AURORA_PLUS_API_URL } from "@env"
 import Logo from "../components/Logo"
-import OauthLoginButton from "../components/OauthLoginButton"
+import AppleLoginButton from "../components/AppleLoginButton"
+import GoogleLoginButton from "../components/GoogleLoginButton"
 
 const Login = () => {
   const [email, setEmail] = useState("")
@@ -152,8 +153,8 @@ const Login = () => {
               <View style={styles.divider} />
               <Text style={styles.dividerText}>or</Text>
             </View>
-            <OauthLoginButton provider="apple" />
-            <OauthLoginButton provider="google" />
+            <AppleLoginButton />
+            <GoogleLoginButton />
           </View>
         </Animated.View>
       </TouchableWithoutFeedback>
