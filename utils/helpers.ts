@@ -70,3 +70,11 @@ export const isAllowedChain = (chainId: string): boolean => {
   return true // Temporarily allow other chains for testing on https://react-app.walletconnect.com/
   return AURORA_CHAINS.includes(chainId as any)
 }
+
+export const getTransactionSymbol = (transaction: SavedTransaction) => {
+  if (transaction.type === "swap") {
+    return transaction.toToken?.symbol
+  }
+
+  return transaction.token?.symbol
+}
