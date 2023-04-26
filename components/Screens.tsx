@@ -30,6 +30,7 @@ import CustomToken from "../screens/send/CustomToken"
 import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
 import LinkWallet from "../screens/LinkWallet"
+import Transaction from "../screens/Transaction"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -48,6 +49,7 @@ export type RootStackParamList = {
   Connection: undefined
   SignModal: SessionRequestParams
   SendTransaction: SessionRequestParams
+  Transaction: { hash: string };
   CreateWallet: undefined
   ImportWallet: undefined
   Settings: undefined
@@ -263,6 +265,7 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
             <RootStack.Screen name="SignModal" component={SignModal} />
             <RootStack.Screen name="ReceiveModal" component={ReceiveModal} />
             <RootStack.Screen name="SendModal" component={SendStackView} />
+            <RootStack.Screen name="Transaction" component={Transaction} />
           </RootStack.Group>
         </>
       ) : (

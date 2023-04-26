@@ -1,25 +1,26 @@
 import { useState, useCallback } from "react"
-import { useFocusEffect } from "@react-navigation/native"
-import { StyleSheet, Image, Pressable, Text, View } from "react-native"
-import { format } from "date-fns"
+import { NavigationProp, useFocusEffect, useNavigation } from "@react-navigation/native"
+import { StyleSheet, Pressable, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import ChevronRightIcon from "../../assets/icons/ChevronRightIcon"
-import { capitalizeFirstLetter } from "../../utils/helpers"
 import { getTransactions } from "../../utils/localTransactions"
-import ArrowUpIcon from "../../assets/icons/ArrowUpIcon"
-import ArrowDownIcon from "../../assets/icons/ArrowDownIcon"
-import ArrowRightIcon from "../../assets/icons/ArrowRightIcon"
-import TokenAmount from "../TokenAmount"
 import { SavedTransaction } from "../../types/custom"
 import SearchInput from "../SearchInput"
+import { RootStackParamList } from "../Screens"
+import { TransactionIcon } from "./TransactionIcon"
+import { TransactionTypeText } from "./TransactionTypeText"
+import { TransactionStatusText } from "./TransactionStatusText"
+import { TransactionAmount } from "./TransactionAmount"
+import { TransactionAmountContainer } from "./TransactionAmountContainer"
 
 const Transactions = () => {
   const [searchValue, setSearchValue] = useState("")
   const [transactions, setTransactions] = useState<SavedTransaction[]>([])
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
   useFocusEffect(
     useCallback(() => {
-      ;(async () => {
+      (async () => {
         const transactions = await getTransactions()
         setTransactions(transactions)
       })()
@@ -39,7 +40,9 @@ const Transactions = () => {
           return (
             <Pressable
               key={index}
-              onPress={() => console.log("go to transaction")}
+              onPress={() => {
+                navigation.navigate('Transaction', { hash: transaction.hash })
+              }}
               style={{
                 ...styles.transactionRow,
                 borderBottomWidth: isLast ? 0 : 1,
@@ -52,84 +55,17 @@ const Transactions = () => {
                   alignItems: "center",
                 }}
               >
-                <View style={styles.transactionIconContainer}>
-                  {transaction.type === "send" ? (
-                    <ArrowUpIcon
-                      color={COLORS.black}
-                      style={{
-                        height: 16,
-                        width: 13,
-                      }}
-                    />
-                  ) : transaction.type === "receive" ? (
-                    <ArrowDownIcon
-                      color={COLORS.black}
-                      style={{
-                        height: 16,
-                        width: 13,
-                      }}
-                    />
-                  ) : (
-                    <Image
-                      source={
-                        transaction.dappIcon
-                          ? { uri: transaction.dappIcon }
-                          : require("../../assets/AuroraLogo.png")
-                      }
-                      style={styles.transactionIcon}
-                    />
-                  )}
-                </View>
+                <TransactionIcon transaction={transaction} />
                 <View
                   style={{
                     marginLeft: SIZES.sm,
                   }}
                 >
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                    }}
-                  >
-                    {transaction.type === "swap" ? (
-                      <>
-                        <Text style={styles.transactionText}>
-                          {transaction.fromToken?.symbol}
-                        </Text>
-                        <ArrowRightIcon
-                          color={COLORS.black}
-                          style={{
-                            marginHorizontal: SIZES.xs,
-                            height: 8,
-                            width: 8,
-                          }}
-                        />
-                        <Text style={styles.transactionText}>
-                          {transaction.toToken?.symbol}
-                        </Text>
-                      </>
-                    ) : transaction.type === "send" ||
-                      transaction.type === "receive" ? (
-                      <Text style={styles.transactionText}>
-                        {`${capitalizeFirstLetter(transaction.type)} ${
-                          transaction.token?.symbol
-                        }`}
-                      </Text>
-                    ) : (
-                      <Text style={styles.transactionText}>
-                        {transaction.dappName}:{" "}
-                        {transaction.parsedData?.name ??
-                          (transaction.tx.to
-                            ? "function call"
-                            : "deploy contract")}
-                      </Text>
-                    )}
-                  </View>
-                  <Text style={styles.transactionStatusText}>
-                    {transaction.status === "succeded"
-                      ? format(Date.parse(transaction.date), "MMM dd")
-                      : capitalizeFirstLetter(transaction.status)}
-                  </Text>
+                  <TransactionTypeText transaction={transaction} />
+                  <TransactionStatusText
+                    transaction={transaction}
+                    dateFormat="MMM dd"
+                  />
                 </View>
               </View>
               {transaction.type !== "dapp" && (
@@ -139,45 +75,11 @@ const Transactions = () => {
                     alignItems: "center",
                   }}
                 >
-                  <View
-                    style={{
-                      ...styles.transactionAmountContainer,
-                      backgroundColor:
-                        transaction.type === "receive" ||
-                        transaction.toToken?.symbol === "AURORA"
-                          ? COLORS.green[400]
-                          : COLORS.gray[500],
-                    }}
-                  >
-                    <Text style={styles.transactionAmountText}>
-                      {transaction.type === "send" ? (
-                        <>
-                          -
-                          <TokenAmount
-                            amount={transaction.amount!}
-                            decimals={transaction.token?.decimals}
-                          ></TokenAmount>{" "}
-                          {transaction.token?.symbol}
-                        </>
-                      ) : transaction.type === "receive" ? (
-                        <>
-                          <TokenAmount
-                            amount={transaction.amount!}
-                            decimals={transaction.token?.decimals}
-                          ></TokenAmount>{" "}
-                          {transaction.token?.symbol}
-                        </>
-                      ) : transaction.type === "swap" ? (
-                        <>
-                          <TokenAmount
-                            amount={transaction.toAmount!}
-                            decimals={transaction.toToken?.decimals}
-                          ></TokenAmount>{" "}
-                          {transaction.toToken?.symbol}
-                        </>
-                      ) : null}
-                    </Text>
-                  </View>
+                  <TransactionAmountContainer transaction={transaction}>
+                    <TransactionAmount
+                      hasSymbol
+                      transaction={transaction} />
+                  </TransactionAmountContainer>
                   <ChevronRightIcon
                     color={COLORS.gray[600]}
                     style={{
@@ -218,40 +120,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: SIZES.md,
     borderColor: COLORS.gray[500],
-  },
-  transactionIconContainer: {
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.sm,
-    height: 36,
-    width: 36,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  transactionIcon: {
-    backgroundColor: COLORS.black,
-    borderRadius: SIZES.sm,
-    height: 36,
-    width: 36,
-    resizeMode: "contain",
-  },
-  transactionText: {
-    ...FONTS.md,
-    fontWeight: FONTWEIGHTS.normal,
-  },
-  transactionStatusText: {
-    ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.normal,
-    lineHeight: 0,
-    color: COLORS.gray[600],
-  },
-  transactionAmountContainer: {
-    borderRadius: SIZES.sm,
-    paddingHorizontal: SIZES.sm,
-    paddingVertical: SIZES.xs,
-  },
-  transactionAmountText: {
-    ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.green[700],
   },
 })
