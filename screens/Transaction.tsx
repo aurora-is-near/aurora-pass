@@ -34,8 +34,6 @@ const Transaction = () => {
     return null;
   }
 
-  console.log(transaction)
-
   return (
     <SafeAreaView style={styles.container}>
       <PullTab />
