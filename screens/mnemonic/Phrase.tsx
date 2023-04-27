@@ -38,7 +38,7 @@ const Phrase = () => {
   const [mnemonic, setMnemonic] = useState<string[]>([])
 
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       try {
         const mnemonic = await getMnemonic({})
         setMnemonic(mnemonic.split(" "))

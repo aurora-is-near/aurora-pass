@@ -16,7 +16,7 @@ const Icon = ({
 
   useEffect(() => {
     if (!url) return
-    ;(async () => {
+    (async () => {
       const r = await fetch(url, { method: "HEAD" })
       const contentType = r.headers.get("content-type")
       setIsSvg(contentType === "image/svg+xml")

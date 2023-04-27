@@ -23,7 +23,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
   }
 
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       const backupDone = await getItemAsync(BACKUP_DONE)
       const backupDismissed = await getItemAsync(BACKUP_DISMISSED)
 

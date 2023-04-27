@@ -24,7 +24,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
 const Wallet = ({ route }: Props) => {
   const { refetch } = useBalances()
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       const { granted, canAskAgain } = await allowsNotifications()
 
       if (!granted && canAskAgain) {

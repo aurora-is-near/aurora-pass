@@ -10,7 +10,7 @@ import Logo from "../components/Logo"
 
 const Notifications = () => {
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       await setItemAsync(NOTIFICATIONS_LAST_ASKED, Date.now().toString())
     })()
   }, [])

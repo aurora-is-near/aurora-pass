@@ -108,7 +108,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   }, [navigation, swipeListenerReady, client, requestEvent, topic])
 
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       console.log(requestSession, requestEvent)
       try {
         // NOTE: use api key for testing until account based free tx available in infra.

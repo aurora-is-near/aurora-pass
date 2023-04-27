@@ -96,7 +96,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const { user, refetchUser } = useAuth()
 
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       const signers = await getItemAsync(SIGNERS)
 
       if (signers) {

@@ -23,7 +23,7 @@ const QRReader = ({
   const [hasPermission, setHasPermission] = useState<null | boolean>(null)
 
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       const { status } = await BarCodeScanner.requestPermissionsAsync()
       setHasPermission(status === "granted")
     })()

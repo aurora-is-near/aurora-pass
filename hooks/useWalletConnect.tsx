@@ -77,7 +77,7 @@ export const UseWalletConnectProvider = ({
   const url = Linking.useURL()
 
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       const core = new Core({
         projectId: WALLETCONNECT_PROJECT_ID,
         // relayUrl: "wss://relay.walletconnect.com",

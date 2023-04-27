@@ -80,7 +80,7 @@ export const UseAuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       if (!url) return
 
       const refreshToken = getRefreshTokenFromUrl(url)
@@ -99,7 +99,7 @@ export const UseAuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       const session = supabase.auth.session()
       handleUserUpdate(session)
 

@@ -19,7 +19,7 @@ const Test = () => {
   const [mnemonic, setMnemonic] = useState<string[]>([])
 
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       try {
         const mnemonic = await getMnemonic({ skipAuth: true })
         setMnemonic(mnemonic.split(" "))
@@ -44,7 +44,7 @@ const Test = () => {
 
   useEffect(() => {
     if (selectedWords.length !== 4) return
-    ;(async () => {
+    (async () => {
       await setItemAsync(BACKUP_DONE, "true")
       navigate("MnemonicComplete")
     })()

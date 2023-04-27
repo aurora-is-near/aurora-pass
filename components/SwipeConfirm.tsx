@@ -44,7 +44,7 @@ const SwipeConfirm = ({
 
   useEffect(() => {
     if (!prevSwiped && swiped) {
-      ;(async () => {
+      (async () => {
         try {
           await onComplete()
         } catch (error: any) {
