@@ -58,7 +58,7 @@ const QRReader = ({
         <View>
           <ShadedView />
           <Image
-            source={require("../assets/QRReader.png")}
+            source={require("../../assets/QRReader.png")}
             style={styles.qrImage}
           />
           <ShadedView flex={2} />
