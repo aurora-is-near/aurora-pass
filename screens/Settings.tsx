@@ -152,6 +152,18 @@ const Settings = () => {
       >
         &copy; Aurora Labs. All Rights Reserved.
       </Text>
+      <View style={[styles.smallButtonContainer, { marginTop: SIZES.xl }]}>
+        <Pressable
+          style={[styles.button, {
+            paddingVertical: SIZES.md,
+            paddingHorizontal: SIZES.xl
+          }]}
+          onPress={signOut}>
+          <Text>
+            Sign out
+          </Text>
+        </Pressable>
+      </View>
     </ScrollView>
   )
 }
@@ -183,6 +195,11 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.lg,
     overflow: "hidden",
     width: "100%",
+  },
+  smallButtonContainer: {
+    borderRadius: SIZES['4xl'],
+    overflow: "hidden",
+    borderColor: COLORS.gray[500]
   },
   button: {
     backgroundColor: COLORS.white,
