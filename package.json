@@ -1,7 +1,7 @@
 {
   "name": "aurora-pass-app",
   "version": "1.0.0",
-  "main": "node_modules/expo/AppEntry.js",
+  "main": "index.js",
   "scripts": {
     "start": "APP_ENV=mainnet expo start",
     "start_testnet": "APP_ENV=testnet expo start",
@@ -10,7 +10,8 @@
     "ios": "APP_ENV=mainnet expo start --ios",
     "ios_testnet": "APP_ENV=testnet expo start --ios",
     "web": "APP_ENV=mainnet expo start --web",
-    "web_testnet": "APP_ENV=testnet expo start --web"
+    "web_testnet": "APP_ENV=testnet expo start --web",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@ethersproject/shims": "^5.7.0",
