@@ -39,7 +39,7 @@ export const TransactionIcon = ({
           source={
             transaction.dappIcon
               ? { uri: transaction.dappIcon }
-              : require("../../../assets/AuroraLogo.png")
+              : require("../../images/AuroraLogo.png")
           }
           style={[styles.transactionIcon, logoStyles]}
         />

@@ -35,7 +35,7 @@ const Logo = ({
       )
     ) : (
       <Image
-        source={require("../../assets/AuroraTriangleGradient.png")}
+        source={require("../images/AuroraTriangleGradient.png")}
         style={{
           height: size / 2,
           width: size / 2,
