@@ -1,15 +1,58 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import { Text, View, StyleSheet, Pressable } from "react-native"
+import { Text, View, StyleSheet, Pressable, Linking } from "react-native"
 import { RootStackParamList } from "../components/Screens"
 import EmailIcon from "../icons/EmailIcon"
 import Logo from "../components/Logo"
+import { useEffect, useState } from "react"
 
 type Props = NativeStackScreenProps<RootStackParamList, "EmailSent">
 
+type EmailProvider = {
+  name: string;
+  scheme: string;
+};
+
+const emailProviders: EmailProvider[] = [
+  {
+    name: 'Mail',
+    scheme: "message://",
+  },
+  {
+    name: 'Gmail',
+    scheme:  "googlegmail://",
+  },
+  {
+    name: 'Outlook',
+    scheme: "ms-outlook://",
+  },
+];
+
 const EmailSent = ({ route }: Props) => {
   const { email } = route.params
+  const [
+    availableEmailProviders,
+    setAvailableEmailProviders,
+  ] = useState<EmailProvider[]>([]);
+
+  const loadEmailProviders = async () => {
+    const providers: EmailProvider[] = [];
+
+    await Promise.all(
+      emailProviders.map(async (provider) => {
+        if (await Linking.canOpenURL(provider.scheme)) {
+          providers.push(provider)
+        }
+      })
+    )
+
+    setAvailableEmailProviders(providers);
+  };
+
+  useEffect(() => {
+    void loadEmailProviders();
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -46,10 +89,25 @@ const EmailSent = ({ route }: Props) => {
       >
         Follow the link sent to {email.toLowerCase()}.
       </Text>
+      {emailProviders.map((emailProvider) => (
+        <Pressable
+          key={emailProvider.name}
+          onPress={() => {
+            Linking.openURL(emailProvider.scheme)
+          }}
+          style={styles.button}
+        >
+          <Text
+            style={styles.buttonText}
+          >
+            Open {emailProvider.name}
+          </Text>
+        </Pressable>
+      ))}
       <Pressable
         onPress={() => navigate("Login")}
         style={{
-          marginTop: SIZES["2xl"],
+          marginTop: SIZES.xl,
           padding: SIZES.md,
         }}
       >
@@ -91,6 +149,21 @@ const styles = StyleSheet.create({
     width: "100%",
     backgroundColor: COLORS.red[500],
     borderRadius: 9999,
+  },
+  button: {
+    backgroundColor: COLORS.white,
+    padding: SIZES.md,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: SIZES.xl,
+    borderRadius: SIZES.lg,
+    width: 200,
+  },
+  buttonText: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.normal,
+    lineHeight: 0,
   },
 })
 
