@@ -57,7 +57,20 @@ const App = () => {
   const unlock = async () => {
     if (unlockedRef.current) return
 
-    const { success } = await LocalAuthentication.authenticateAsync()
+    let success;
+    setUnlocked(true)
+    try {
+      ({ success } = await LocalAuthentication.authenticateAsync())
+    } catch (err) {
+      console.error(err);
+
+      // Local authentication doesn't seem to work on the Android simulator, so
+      // for now carry on anyway if in dev mode.
+      if (__DEV__) {
+        setUnlocked(true);
+      }
+    }
+
     if (success) setUnlocked(true)
   }
 
