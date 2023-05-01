@@ -7,17 +7,17 @@ import {
   View,
 } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import { useAuth } from "../hooks/useAuth"
 import ChevronRightIcon from "../icons/ChevronRightIcon"
 import ProfileIcon from "../icons/ProfileIcon"
 import appInfo from "../../app.json"
 import useWalletConnect from "../hooks/useWalletConnect"
 import useWallet from "../hooks/useWallet"
 import { navigate } from "../utils/RootNavigation"
-import { getItemAsync } from "expo-secure-store"
 import { BACKUP_DONE } from "../utils/constants"
 import * as Linking from "expo-linking"
 import Logo from "../components/Logo"
+import { useSession } from "../providers/Session/SessionProvider"
+import { useSecureStorage } from "../storage"
 
 const SettingsButton = ({
   children,
@@ -44,16 +44,17 @@ const SettingsButton = ({
 )
 
 const Settings = () => {
-  const { user, signOut } = useAuth()
+  const { user, endSession } = useSession()
   const { deleteAllPairings } = useWalletConnect()
   const { deleteWallet } = useWallet()
+  const { getItem } = useSecureStorage()
 
   if (!user) return null
 
   const version = appInfo.expo.version
 
   const resetWallet = async () => {
-    const backupDone = await getItemAsync(BACKUP_DONE)
+    const backupDone = await getItem(BACKUP_DONE)
 
     if (!backupDone) {
       return Alert.alert(
@@ -78,7 +79,7 @@ const Settings = () => {
           onPress: () => {
             deleteAllPairings()
             deleteWallet()
-            signOut()
+            endSession()
           },
         },
         {

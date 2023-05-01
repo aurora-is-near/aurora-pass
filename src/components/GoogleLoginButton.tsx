@@ -3,10 +3,9 @@ import Constants from 'expo-constants';
 import Button from "./Button"
 import GoogleIcon from "../icons/GoogleIcon";
 import * as AuthSession from 'expo-auth-session';
-import supabase from "../utils/supabase";
+import { supabase } from "../supabase";
 import { SUPABASE_URL } from "@env";
-
-const CALLBACK_URL = `${Constants.manifest?.scheme}://auth-callback`;
+import { AUTH_CALLBACK_URL } from "../utils/constants";
 
 const showFailedAlert = () => {
   Alert.alert('Sign in failed', 'Please try again');
@@ -16,12 +15,12 @@ const signInViaBrowser = async (provider: 'google') => {
   let result: AuthSession.AuthSessionResult;
 
   const { href: authUrl } = new URL(
-    `/auth/v1/authorize?provider=${provider}&redirect_to=${CALLBACK_URL}`,
+    `/auth/v1/authorize?provider=${provider}&redirect_to=${AUTH_CALLBACK_URL}`,
     SUPABASE_URL,
   );
 
   try {
-    result = await AuthSession.startAsync({ authUrl, returnUrl: CALLBACK_URL });
+    result = await AuthSession.startAsync({ authUrl, returnUrl: AUTH_CALLBACK_URL });
   } catch (error) {
     console.error(error);
     showFailedAlert();

@@ -20,7 +20,7 @@ import { BigNumber, providers, utils } from "ethers"
 import { navigate } from "../../utils/RootNavigation"
 import * as Clipboard from "expo-clipboard"
 
-import useWallet, { getSignerWallet } from "../../hooks/useWallet"
+import useWallet from "../../hooks/useWallet"
 
 import TokenAmount from "../../components/TokenAmount"
 import TokenIcon from "../../components/TokenIcon"
@@ -36,16 +36,16 @@ import Failure from "../../components/Failure"
 import getBigNumberAmount from "../../utils/getBigNumberAmount"
 import PullTab from "../../components/PullTab"
 import sendAuroraTransaction from "../../utils/sendAuroraTransaction"
-import { useAuth } from "../../hooks/useAuth"
 import useBalances from "../../hooks/useBalances"
+import { useSession } from "../../providers/Session/SessionProvider"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
 
 const SendToken = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params
-  const { user } = useAuth()
-  const { walletAddress } = useWallet()
+  const { user } = useSession()
+  const { walletAddress, getSignerWallet } = useWallet()
   const { refetch } = useBalances()
   const [amount, setAmount] = useState("")
   const [toAddress, setToAddress] = useState(initialToAddress || "")

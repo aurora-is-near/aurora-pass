@@ -11,7 +11,7 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import * as Clipboard from "expo-clipboard"
 import Checkbox from "expo-checkbox"
-import { getMnemonic } from "../../hooks/useWallet"
+import useWallet from "../../hooks/useWallet"
 import Button from "../../components/Button"
 import InfoIcon from "../../icons/InfoIcon"
 import CopyIcon from "../../icons/CopyIcon"
@@ -36,6 +36,7 @@ const Phrase = () => {
   const [checked, setChecked] = useState(false)
   const [didCopy, setDidCopy] = useState(false)
   const [mnemonic, setMnemonic] = useState<string[]>([])
+  const { getMnemonic } = useWallet();
 
   useEffect(() => {
     (async () => {

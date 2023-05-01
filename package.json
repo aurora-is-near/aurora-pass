@@ -20,7 +20,7 @@
     "@react-native-community/netinfo": "9.3.0",
     "@react-navigation/native": "^6.0.13",
     "@react-navigation/native-stack": "^6.9.1",
-    "@supabase/supabase-js": "^1.35.7",
+    "@supabase/supabase-js": "^2.21.0",
     "@types/react": "~18.0.0",
     "@types/react-native": "~0.69.1",
     "@walletconnect/react-native-compat": "2.6.0",

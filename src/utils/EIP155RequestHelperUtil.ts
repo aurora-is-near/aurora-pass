@@ -21,8 +21,8 @@ import {
 } from "./borealisAuthTokens"
 import { getBorealisProvider } from "./provider"
 import { WalletTransaction } from "../types/custom"
-import { getSignerWallet } from "../hooks/useWallet"
 import sendAuroraTransaction from "./sendAuroraTransaction"
+import { Wallet } from "ethers"
 
 export type RequestResult = {
   response: JsonRpcResult<string>
@@ -40,19 +40,16 @@ export type RequestResult = {
  */
 export async function approveEIP155Request(
   requestEvent: SignClientTypes.EventArguments["session_request"],
-  options?: { tx?: WalletTransaction; walletAddress: string }
+  options?: { tx?: WalletTransaction; wallet: Wallet }
 ): Promise<RequestResult> {
   const { params, id, topic } = requestEvent
   const { chainId, request } = params
+  const { wallet } = options ?? {};
 
-  if (!options?.walletAddress)
-    throw new Error("Wallet must provide walletAddress.")
-  const wallet = await getSignerWallet({
-    address: options.walletAddress,
-    skipAuth: true,
-  })
+  if (!wallet) {
+    throw new Error("Must provide wallet.")
+  }
 
-  if (!wallet) throw new Error("No wallet found")
   if (!isAllowedChain(params.chainId))
     throw new Error("Invalid chain for signing.")
 

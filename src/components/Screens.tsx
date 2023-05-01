@@ -1,7 +1,6 @@
 import { Button } from "react-native"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { SessionTypes, SignClientTypes } from "@walletconnect/types"
-import { useAuth } from "../hooks/useAuth"
 import { navigationRef } from "../utils/RootNavigation"
 import Wallet from "../screens/Wallet"
 import WalletConnect from "../screens/WalletConnect"
@@ -22,15 +21,14 @@ import Settings from "../screens/Settings"
 import useWallet from "../hooks/useWallet"
 import Splash from "../screens/Splash"
 import CreateWallet from "../screens/CreateWallet"
-import RefreshSession from "../screens/RefreshSession"
 import ReceiveModal from "../screens/ReceiveModal"
 import SendToken from "../screens/send/SendToken"
 import ChooseToken from "../screens/send/ChooseToken"
 import CustomToken from "../screens/send/CustomToken"
 import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
-import LinkWallet from "../screens/LinkWallet"
 import Transaction from "../screens/Transaction"
+import { useSession } from "../providers/Session/SessionProvider"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -183,20 +181,10 @@ const SendStackView = () => (
 
 const Screens = ({ unlocked }: { unlocked: boolean }) => {
   const { walletAddress, creatingWallet } = useWallet()
-  const { user } = useAuth()
+  const { user } = useSession()
 
-  const addressLinked = user
-    ? user.accounts?.some(
-        (a) => a.address.toLowerCase() === walletAddress?.toLowerCase()
-      )
-    : false
-
-  const loading = user === null && walletAddress === undefined
-  const newUser = user === false && walletAddress === null
-  const expiredSession = user === false && walletAddress
+  const loading = !user && !walletAddress
   const noWallet = (user && walletAddress === null) || creatingWallet
-  const unlinkedWallet = user && walletAddress && !addressLinked
-  const ready = user && walletAddress && addressLinked
 
   return (
     <RootStack.Navigator>
@@ -208,7 +196,7 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
             headerShown: false,
           }}
         />
-      ) : newUser ? (
+      ) : !user ? (
         <RootStack.Group screenOptions={{ headerShown: false }}>
           <RootStack.Screen name="Login" component={Login} />
           <RootStack.Screen name="EmailSent" component={EmailSent} />
@@ -228,19 +216,7 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
             options={{ headerShown: true, title: "Import wallet" }}
           />
         </RootStack.Group>
-      ) : expiredSession ? (
-        <RootStack.Screen
-          name="RefreshSession"
-          component={RefreshSession}
-          options={{ headerShown: false }}
-        />
-      ) : unlinkedWallet ? (
-        <RootStack.Screen
-          name="LinkWallet"
-          component={LinkWallet}
-          options={{ headerShown: false }}
-        />
-      ) : ready ? (
+      ) : (
         <>
           <RootStack.Group screenOptions={{ headerShown: false }}>
             <RootStack.Screen name="Wallet" component={Wallet} />
@@ -268,14 +244,6 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
             <RootStack.Screen name="Transaction" component={Transaction} />
           </RootStack.Group>
         </>
-      ) : (
-        <RootStack.Screen
-          name="Splash"
-          component={Splash}
-          options={{
-            headerShown: false,
-          }}
-        />
       )}
     </RootStack.Navigator>
   )

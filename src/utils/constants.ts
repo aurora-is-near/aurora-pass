@@ -1,3 +1,5 @@
+import Constants from 'expo-constants';
+
 export const MNEMONIC = "mnemonic"
 export const PRIVATE_KEYS = "privateKeys"
 export const SIGNERS = "signers"
@@ -9,3 +11,6 @@ export const NOTIFICATIONS_LAST_ASKED = "notificationsLastAsked"
 
 export const NONCES_BY_CHAIN_ID = "@noncesByChainId"
 export const TRANSACTIONS = "@transactions"
+
+export const AUTH_CALLBACK_PATH = 'auth-callback';
+export const AUTH_CALLBACK_URL = `${Constants.manifest?.scheme}://${AUTH_CALLBACK_PATH}`;

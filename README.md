@@ -16,6 +16,8 @@ Launch Expo Go with:
 yarn start
 ```
 
+## Builds
+
 ### Internal builds
 
 Internal builds can be used to create shareable URLs for other members of the
@@ -55,3 +57,28 @@ eas build -p android --profile production --local
 
 This will effectively run the same build process that usually runs remotely but
 on your machine.
+
+## Authentication
+
+We use [Supabase Auth](https://supabase.com/docs/guides/auth) for authenticating
+users via a magic link, or social OAuth providers (Apple, Google). A session
+details are persisted in secure storage. These details comprise a JWT access
+token and a refresh token. The session expires when the access token expires,
+which is typically after an hour (although this can be configured via the
+Supabase). When a session expires we use the refresh token to refresh the
+session. This effectively means that a user should only ever be signed out if
+they explicitly request to do so.
+
+## Linking wallets
+
+Once a user signs in they can link a wallet to their account. The wallet address
+is stored in secure storage and associated with the user's unique GUID. This
+means that it is technically possible for a user to have multiple accounts
+linked to the same wallet. It also supports multiple users on the same device
+having their accounts linked to different wallets.
+
+## Authentication flow
+
+The diagram below shows the high-level authentication flow.
+
+![Sign in flow](./docs/sign-in-flow.png)

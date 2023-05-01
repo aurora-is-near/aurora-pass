@@ -1,6 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import { getItemAsync, setItemAsync } from "expo-secure-store"
 import { navigate } from "../../utils/RootNavigation"
 import ArrowDownIcon from "../../icons/ArrowDownIcon"
 import ArrowUpIcon from "../../icons/ArrowUpIcon"
@@ -9,6 +8,7 @@ import useBalances from "../../hooks/useBalances"
 import Button from "../Button"
 import { useEffect, useState } from "react"
 import { BACKUP_DISMISSED, BACKUP_DONE } from "../../utils/constants"
+import { useSecureStorage } from "../../storage"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -16,16 +16,17 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
   const { balances } = useBalances()
   const noTokens = balances.length === 0
   const [showBackupPrompt, setShowBackupPrompt] = useState(false)
+  const { getItem, setItem } = useSecureStorage()
 
   const dismissBackupPrompt = async () => {
-    await setItemAsync(BACKUP_DISMISSED, Date.now().toString())
+    await setItem(BACKUP_DISMISSED, Date.now().toString())
     setShowBackupPrompt(false)
   }
 
   useEffect(() => {
     (async () => {
-      const backupDone = await getItemAsync(BACKUP_DONE)
-      const backupDismissed = await getItemAsync(BACKUP_DISMISSED)
+      const backupDone = await getItem(BACKUP_DONE)
+      const backupDismissed = await getItem(BACKUP_DISMISSED)
 
       if (!!backupDone) return setShowBackupPrompt(false)
 

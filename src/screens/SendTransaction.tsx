@@ -45,13 +45,13 @@ import Spinner from "../components/Spinner"
 import getBigNumberAmount from "../utils/getBigNumberAmount"
 import Failure from "../components/Failure"
 import Success from "../components/Success"
-import { useAuth } from "../hooks/useAuth"
+import { useSession } from "../providers/Session/SessionProvider"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
 const SendTransaction = ({ route, navigation }: Props) => {
-  const { user } = useAuth()
-  const { walletAddress } = useWallet()
+  const { user } = useSession()
+  const { walletAddress, getSignerWallet } = useWallet()
   const { tokenLists, refetch } = useBalances()
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
@@ -183,11 +183,23 @@ const SendTransaction = ({ route, navigation }: Props) => {
     if (!walletAddress) return
     if (!requestEvent || !transaction) return
     let requestResult: RequestResult | undefined = undefined
+
+    const wallet = await getSignerWallet({
+      address: walletAddress,
+      skipAuth: true,
+    })
+
+    if (!wallet) {
+      setErrorMessage(`No wallet found with address ${walletAddress}`)
+
+      return;
+    }
+
     try {
       setSending(true)
       requestResult = await approveEIP155Request(requestEvent, {
         tx: transaction,
-        walletAddress,
+        wallet,
       })
     } catch (error: any) {
       setSending(false)

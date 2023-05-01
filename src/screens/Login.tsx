@@ -10,18 +10,19 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from "react-native"
+import * as Linking from 'expo-linking';
 import { useRef, useState } from "react"
-import * as Linking from "expo-linking"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { isValidEmail } from "../utils/validation"
 import useKeyboardVisible from "../hooks/useKeyboardVisible"
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
 import { navigate } from "../utils/RootNavigation"
-import { AURORA_PLUS_API_URL } from "@env"
 import Logo from "../components/Logo"
 import AppleLoginButton from "../components/AppleLoginButton"
 import GoogleLoginButton from "../components/GoogleLoginButton"
+import { supabase } from "../supabase"
+import { AUTH_CALLBACK_URL } from "../utils/constants"
 
 const Login = () => {
   const [email, setEmail] = useState("")
@@ -62,44 +63,40 @@ const Login = () => {
   const focusInput = () => inputRef.current && inputRef.current.focus()
 
   const sendMagicLink = async () => {
-    try {
-      setSending(true)
+    setSending(true)
 
-      if (!isValidEmail(email)) {
-        throw {
-          title: "Email doesn't seem valid.",
-          message: "Please double check your email address.",
-        }
+    if (!isValidEmail(email)) {
+      Alert.alert(
+        "Email doesn't seem valid.",
+        "Please double check your email address.",
+      )
+
+      return;
+    }
+
+    console.log(Linking.createURL(""));
+
+    const { data, error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        // Open the exp:// in dev mode and the aurora-pass:// otherwise.
+        emailRedirectTo: __DEV__ ? Linking.createURL("") : AUTH_CALLBACK_URL,
       }
+    });
 
-      const link = Linking.createURL("")
+    if (error) {
+      Alert.alert(
+        'Something went wrong',
+        'Please try again. If problem persists, please contact support.',
+      );
 
-      const response = await fetch(`${AURORA_PLUS_API_URL}/ap/sign-up`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          redirectUrl: link,
-        }),
-      })
+      return;
+    }
 
-      const { error } = await response.json()
+    setSending(false)
 
-      if (error) throw { message: error }
-
-      setSending(false)
+    if (!data.user) {
       navigate("EmailSent", { email })
-    } catch (error: any) {
-      setSending(false)
-
-      const {
-        title = "Something went wrong",
-        message = "Please try again. If problem persists, please contact support.",
-      } = error
-
-      Alert.alert(title, message)
     }
   }
 
