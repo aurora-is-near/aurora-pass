@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   ReactNode,
+  useCallback,
 } from "react"
 import { utils, Wallet } from "ethers"
 import * as LocalAuthentication from "expo-local-authentication"
@@ -57,18 +58,20 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useSession()
   const { getItem, setItem, deleteItem } = useSecureStorage();
 
-  useEffect(() => {
-    (async () => {
-      const signers = await getItem(SIGNERS)
+  const loadWallet = useCallback(async () => {
+    const signers = await getItem(SIGNERS)
 
-      if (signers) {
-        const selectedSigner: SavedSigner = JSON.parse(signers)[0]
-        setWalletAddress(selectedSigner.address)
-      } else {
-        setWalletAddress(null)
-      }
-    })()
-  }, [])
+    if (signers) {
+      const selectedSigner: SavedSigner = JSON.parse(signers)[0]
+      setWalletAddress(selectedSigner.address)
+    } else {
+      setWalletAddress(null)
+    }
+  }, [getItem])
+
+  useEffect(() => {
+    void loadWallet();
+  }, [user])
 
   const saveWallet = async (
     mnemonic: string,
@@ -162,6 +165,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       if (!success) throw new Error("Authentication needed")
     }
     const mnemonic = await getItem(MNEMONIC)
+
     if (!mnemonic) throw new Error("Mnemonic not found")
     return mnemonic
   }
