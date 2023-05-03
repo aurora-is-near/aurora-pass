@@ -37,7 +37,7 @@
       "permissions": [
         "CAMERA"
       ],
-      "versionCode": 3
+      "versionCode": 4
     },
     "plugins": [
       "expo-apple-authentication",
