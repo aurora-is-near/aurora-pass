@@ -9,9 +9,9 @@
     "icon": "./assets/app-icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "",
+      "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#0F1821"
     },
     "updates": {
       "fallbackToCacheTimeout": 0
@@ -29,7 +29,7 @@
       }
     },
     "android": {
-      "package": "aurora.pass.app",
+      "package": "aurora.pass.android.app",
       "adaptiveIcon": {
         "backgroundImage": "./assets/ic_launcher_background.png",
         "foregroundImage": "./assets/ic_launcher_foreground.png",
@@ -38,7 +38,7 @@
       "permissions": [
         "CAMERA"
       ],
-      "versionCode": 2
+      "versionCode": 4
     },
     "plugins": [
       "expo-apple-authentication",
