@@ -197,7 +197,7 @@ const Screens = () => {
 
   return (
     <RootStack.Navigator>
-      {true ? (
+      {newUser ? (
         <RootStack.Group screenOptions={{ headerShown: false }}>
           <RootStack.Screen name="Login" component={Login} />
           <RootStack.Screen name="EmailSent" component={EmailSent} />
