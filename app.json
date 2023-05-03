@@ -28,7 +28,7 @@
       }
     },
     "android": {
-      "package": "aurora.pass.app",
+      "package": "aurora.pass.android.app",
       "adaptiveIcon": {
         "backgroundImage": "./assets/ic_launcher_background.png",
         "foregroundImage": "./assets/ic_launcher_foreground.png",
@@ -37,7 +37,7 @@
       "permissions": [
         "CAMERA"
       ],
-      "versionCode": 2
+      "versionCode": 3
     },
     "plugins": [
       "expo-apple-authentication",
