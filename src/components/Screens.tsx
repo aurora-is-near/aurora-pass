@@ -20,7 +20,6 @@ import EmailSent from "../screens/EmailSent"
 import ImportWallet from "../screens/ImportWallet"
 import Settings from "../screens/Settings"
 import useWallet from "../hooks/useWallet"
-import Splash from "../screens/Splash"
 import CreateWallet from "../screens/CreateWallet"
 import RefreshSession from "../screens/RefreshSession"
 import ReceiveModal from "../screens/ReceiveModal"
@@ -181,7 +180,7 @@ const SendStackView = () => (
   </SendStack.Navigator>
 )
 
-const Screens = ({ unlocked }: { unlocked: boolean }) => {
+const Screens = () => {
   const { walletAddress, creatingWallet } = useWallet()
   const { user } = useAuth()
 
@@ -191,24 +190,14 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
       )
     : false
 
-  const loading = user === null && walletAddress === undefined
   const newUser = user === false && walletAddress === null
   const expiredSession = user === false && walletAddress
   const noWallet = (user && walletAddress === null) || creatingWallet
   const unlinkedWallet = user && walletAddress && !addressLinked
-  const ready = user && walletAddress && addressLinked
 
   return (
     <RootStack.Navigator>
-      {!unlocked || loading ? (
-        <RootStack.Screen
-          name="Splash"
-          component={Splash}
-          options={{
-            headerShown: false,
-          }}
-        />
-      ) : newUser ? (
+      {true ? (
         <RootStack.Group screenOptions={{ headerShown: false }}>
           <RootStack.Screen name="Login" component={Login} />
           <RootStack.Screen name="EmailSent" component={EmailSent} />
@@ -240,7 +229,7 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
           component={LinkWallet}
           options={{ headerShown: false }}
         />
-      ) : ready ? (
+      ) : (
         <>
           <RootStack.Group screenOptions={{ headerShown: false }}>
             <RootStack.Screen name="Wallet" component={Wallet} />
@@ -268,15 +257,7 @@ const Screens = ({ unlocked }: { unlocked: boolean }) => {
             <RootStack.Screen name="Transaction" component={Transaction} />
           </RootStack.Group>
         </>
-      ) : (
-        <RootStack.Screen
-          name="Splash"
-          component={Splash}
-          options={{
-            headerShown: false,
-          }}
-        />
-      )}
+      ) }
     </RootStack.Navigator>
   )
 }

@@ -23,6 +23,7 @@ import { Platform, AppState, AppStateStatus } from "react-native"
 import { useEffect, useRef } from "react"
 import useStateRef from "./hooks/useStateRef"
 import { StatusBar } from "expo-status-bar"
+import { SplashScreen } from "./components/splash/SplashScreen"
 
 const queryClient = new QueryClient()
 
@@ -99,18 +100,20 @@ const App = () => {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <NavigationContainer ref={navigationRef}>
           <UseAuthProvider>
             <UseWalletProvider>
               <UseBalancesProvider>
                 <UseWalletConnectProvider unlocked={unlocked}>
-                  <StatusBar style="dark" />
-                  <Screens unlocked={unlocked} />
+                  <SplashScreen hide={unlocked}>
+                    <StatusBar hidden={!unlocked} style="dark" />
+                    <NavigationContainer ref={navigationRef}>
+                      <Screens />
+                    </NavigationContainer>
+                  </SplashScreen>
                 </UseWalletConnectProvider>
               </UseBalancesProvider>
             </UseWalletProvider>
           </UseAuthProvider>
-        </NavigationContainer>
       </QueryClientProvider>
     </SafeAreaProvider>
   )
