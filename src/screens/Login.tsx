@@ -76,8 +76,6 @@ const Login = () => {
       return;
     }
 
-    console.log(Linking.createURL(""));
-
     const { data, error } = await supabase.auth.signInWithOtp({
       email,
       options: {
