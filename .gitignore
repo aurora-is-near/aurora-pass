@@ -9,6 +9,8 @@ npm-debug.*
 *.mobileprovision
 *.orig.*
 web-build/
+*.tar.gz
+*.apk
 
 # macOS
 .DS_Store
