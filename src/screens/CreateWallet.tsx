@@ -1,5 +1,4 @@
 import { StyleSheet, View, Alert } from "react-native"
-import { useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
@@ -8,19 +7,15 @@ import { COLORS, SIZES } from "../constants/theme"
 import Logo from "../components/Logo"
 
 const CreateWallet = () => {
-  const [loading, setLoading] = useState(false)
-  const { createWallet } = useWallet()
+  const { createWallet, creatingWallet } = useWallet()
 
   const handleCreateWallet = async () => {
     try {
-      setLoading(true)
-
       await createWallet()
-      setLoading(false)
       navigate("WalletCreated")
-    } catch {
+    } catch (err) {
+      console.error(err)
       Alert.alert("Something went wrong.", "Wallet could not be created.")
-      setLoading(false)
     }
   }
 
@@ -34,8 +29,8 @@ const CreateWallet = () => {
         }}
       >
         <Button
-          disabled={loading}
-          loading={loading}
+          disabled={creatingWallet}
+          loading={creatingWallet}
           onPress={handleCreateWallet}
         >
           Create new wallet

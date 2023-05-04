@@ -15,7 +15,6 @@ import {
 } from "../utils/constants"
 import { deleteNonces } from "../utils/localNonces"
 import { deleteTransactions } from "../utils/localTransactions"
-import { useSession } from "../providers/Session/SessionProvider"
 import { useSecureUserStorage } from "./useSecureUserStorage"
 import { useUserProfile } from "./useUserProfile"
 
@@ -46,7 +45,6 @@ const useWallet = () => {
 
 export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const [creatingWallet, setCreatingWallet] = useState(false)
-  const { user } = useSession()
   const { getItem, setItem, deleteItem } = useSecureUserStorage();
   const { updateUserProfile, userProfile } = useUserProfile();
 
@@ -89,7 +87,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
 
   const createWallet = async () => {
     const wallet = Wallet.createRandom()
-    return await saveWallet(wallet.mnemonic.phrase)
+    await saveWallet(wallet.mnemonic.phrase)
   }
 
   const deleteWallet = async () => {

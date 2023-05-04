@@ -180,10 +180,8 @@ const SendStackView = () => (
 )
 
 const Screens = () => {
-  const { walletAddress, creatingWallet } = useWallet()
+  const { walletAddress } = useWallet()
   const { user } = useSession()
-
-  const noWallet: boolean = !walletAddress || creatingWallet
 
   return (
     <RootStack.Navigator>
@@ -192,7 +190,7 @@ const Screens = () => {
           <RootStack.Screen name="Login" component={Login} />
           <RootStack.Screen name="EmailSent" component={EmailSent} />
         </RootStack.Group>
-      ) : !noWallet ? (
+      ) : !walletAddress ? (
         <RootStack.Group>
           <RootStack.Screen
             name="CreateWallet"
@@ -226,7 +224,6 @@ const Screens = () => {
               name="Connection"
               component={ConnectionStackView}
             />
-            <RootStack.Screen name="WalletCreated" component={WalletCreated} />
             <RootStack.Screen name="Mnemonic" component={MnemonicStackView} />
             <RootStack.Screen name="Notifications" component={Notifications} />
             <RootStack.Screen name="SignModal" component={SignModal} />
@@ -236,6 +233,11 @@ const Screens = () => {
           </RootStack.Group>
         </>
       )}
+      <RootStack.Screen
+        name="WalletCreated"
+        component={WalletCreated}
+        options={{ headerShown: false }}
+      />
     </RootStack.Navigator>
   )
 }
