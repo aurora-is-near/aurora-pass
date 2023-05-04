@@ -12,6 +12,11 @@ const showFailedAlert = () => {
 };
 
 const signInViaBrowser = async (provider: 'google') => {
+  if (Constants.manifest) {
+    Constants.manifest.originalFullName =
+      `@${Constants.manifest.owner}/${Constants.manifest.slug}`;
+  }
+
   let result: AuthSession.AuthSessionResult;
 
   const { href: authUrl } = new URL(
