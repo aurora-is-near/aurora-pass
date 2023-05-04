@@ -17,7 +17,7 @@ import { BACKUP_DONE } from "../utils/constants"
 import * as Linking from "expo-linking"
 import Logo from "../components/Logo"
 import { useSession } from "../providers/Session/SessionProvider"
-import { useSecureStorage } from "../storage"
+import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
 
 const SettingsButton = ({
   children,
@@ -47,7 +47,7 @@ const Settings = () => {
   const { user, endSession } = useSession()
   const { deleteAllPairings } = useWalletConnect()
   const { deleteWallet } = useWallet()
-  const { getItem } = useSecureStorage()
+  const { getItem } = useSecureUserStorage()
 
   if (!user) return null
 

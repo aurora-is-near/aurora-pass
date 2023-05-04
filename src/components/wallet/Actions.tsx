@@ -8,7 +8,7 @@ import useBalances from "../../hooks/useBalances"
 import Button from "../Button"
 import { useEffect, useState } from "react"
 import { BACKUP_DISMISSED, BACKUP_DONE } from "../../utils/constants"
-import { useSecureStorage } from "../../storage"
+import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -16,7 +16,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
   const { balances } = useBalances()
   const noTokens = balances.length === 0
   const [showBackupPrompt, setShowBackupPrompt] = useState(false)
-  const { getItem, setItem } = useSecureStorage()
+  const { getItem, setItem } = useSecureUserStorage()
 
   const dismissBackupPrompt = async () => {
     await setItem(BACKUP_DISMISSED, Date.now().toString())

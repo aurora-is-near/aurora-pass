@@ -18,7 +18,7 @@ import {
 import { deleteNonces } from "../utils/localNonces"
 import { deleteTransactions } from "../utils/localTransactions"
 import { useSession } from "../providers/Session/SessionProvider"
-import { useSecureStorage } from "../storage"
+import { useSecureUserStorage } from "./useSecureUserStorage"
 
 type UseWalletContextType = {
   walletAddress: string | null | undefined
@@ -56,7 +56,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const [walletAddress, setWalletAddress] =
     useState<UseWalletContextType["walletAddress"]>()
   const { user } = useSession()
-  const { getItem, setItem, deleteItem } = useSecureStorage();
+  const { getItem, setItem, deleteItem } = useSecureUserStorage();
 
   const loadWallet = useCallback(async () => {
     const signers = await getItem(SIGNERS)

@@ -15,7 +15,7 @@ import { RootStackParamList } from "../components/Screens"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import useBalances from "../hooks/useBalances"
 import Success from "../components/Success"
-import { useSecureStorage } from "../storage"
+import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -23,7 +23,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
 
 const Wallet = ({ route }: Props) => {
   const { refetch } = useBalances()
-  const { getItem } = useSecureStorage()
+  const { getItem } = useSecureUserStorage()
 
   useEffect(() => {
     (async () => {

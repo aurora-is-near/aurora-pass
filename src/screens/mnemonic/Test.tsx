@@ -11,14 +11,14 @@ import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWallet from "../../hooks/useWallet"
 import { BACKUP_DONE } from "../../utils/constants"
-import { useSecureStorage } from "../../storage"
+import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
 
 const Test = () => {
   const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
   const [selectedWords, setSelectedWords] = useState<string[]>([])
   const [mnemonic, setMnemonic] = useState<string[]>([])
   const { getMnemonic } = useWallet();
-  const { setItem } = useSecureStorage()
+  const { setItem } = useSecureUserStorage()
 
   useEffect(() => {
     (async () => {

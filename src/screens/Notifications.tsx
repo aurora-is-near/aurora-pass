@@ -6,10 +6,10 @@ import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import Logo from "../components/Logo"
-import { useSecureStorage } from "../storage"
+import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
 
 const Notifications = () => {
-  const { setItem } = useSecureStorage()
+  const { setItem } = useSecureUserStorage()
 
   useEffect(() => {
     (async () => {
