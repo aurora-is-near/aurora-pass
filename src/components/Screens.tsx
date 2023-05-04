@@ -28,6 +28,7 @@ import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
 import Transaction from "../screens/Transaction"
 import { useSession } from "../providers/Session/SessionProvider"
+import { useUserProfile } from "../hooks/useUserProfile"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]

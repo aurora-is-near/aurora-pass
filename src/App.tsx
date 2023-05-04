@@ -154,9 +154,7 @@ const App = () => {
                 <UseWalletConnectProvider unlocked={unlocked}>
                   <SplashScreen hide={unlocked}>
                     <StatusBar hidden={!unlocked} style="dark" />
-                    <NavigationContainer ref={navigationRef}>
                       <Screens />
-                    </NavigationContainer>
                   </SplashScreen>
                 </UseWalletConnectProvider>
               </UseBalancesProvider>

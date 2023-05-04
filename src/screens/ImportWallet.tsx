@@ -21,12 +21,10 @@ const ImportWallet = () => {
   const submit = async () => {
     setLoading(true)
 
+    const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, " ")
+
     try {
-      const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, " ")
-
       await importWallet(cleanedMnemonic)
-
-      setLoading(false)
       navigate("Wallet", { backupDone: true })
     } catch (error) {
       Alert.alert(

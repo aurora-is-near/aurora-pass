@@ -67,3 +67,11 @@ export type SavedTransaction = {
   dappUrl?: string
   dappIcon?: string
 }
+
+export type UserProfile = {
+  id: number;
+  created_at: number;
+  user_guid: string;
+  email: string | null;
+  wallet_address: string | null;
+}

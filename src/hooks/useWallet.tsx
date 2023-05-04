@@ -1,10 +1,8 @@
 import {
-  useEffect,
   useState,
   createContext,
   useContext,
   ReactNode,
-  useCallback,
 } from "react"
 import { utils, Wallet } from "ethers"
 import * as LocalAuthentication from "expo-local-authentication"
@@ -19,6 +17,7 @@ import { deleteNonces } from "../utils/localNonces"
 import { deleteTransactions } from "../utils/localTransactions"
 import { useSession } from "../providers/Session/SessionProvider"
 import { useSecureUserStorage } from "./useSecureUserStorage"
+import { useUserProfile } from "./useUserProfile"
 
 type UseWalletContextType = {
   walletAddress: string | null | undefined
@@ -31,12 +30,6 @@ type UseWalletContextType = {
     skipAuth?: boolean;
   }) => Promise<Wallet | undefined>;
   getMnemonic: (opts: { skipAuth?: boolean}) => Promise<string>
-}
-
-type SavedSigner = {
-  address: string
-  type: "eoa" | "ledger"
-  path: string
 }
 
 const DEFAULT_PATH = "m/44'/60'/0'/0/0"
@@ -53,25 +46,13 @@ const useWallet = () => {
 
 export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const [creatingWallet, setCreatingWallet] = useState(false)
-  const [walletAddress, setWalletAddress] =
-    useState<UseWalletContextType["walletAddress"]>()
   const { user } = useSession()
   const { getItem, setItem, deleteItem } = useSecureUserStorage();
+  const { updateUserProfile, userProfile } = useUserProfile();
 
-  const loadWallet = useCallback(async () => {
-    const signers = await getItem(SIGNERS)
-
-    if (signers) {
-      const selectedSigner: SavedSigner = JSON.parse(signers)[0]
-      setWalletAddress(selectedSigner.address)
-    } else {
-      setWalletAddress(null)
-    }
-  }, [getItem])
-
-  useEffect(() => {
-    void loadWallet();
-  }, [user])
+  const updateWalletAddress = (walletAddress: string | null) => {
+    updateUserProfile({ wallet_address: walletAddress });
+  };
 
   const saveWallet = async (
     mnemonic: string,
@@ -97,11 +78,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       JSON.stringify({ [walletAddress]: wallet.privateKey })
     )
 
-    if (!user) {
-      setWalletAddress(walletAddress)
-    }
-
-    setWalletAddress(walletAddress)
+    updateWalletAddress(walletAddress)
     setCreatingWallet(false)
   }
 
@@ -123,7 +100,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     await deleteTransactions()
     await deleteItem(BACKUP_DONE)
     await deleteItem(BACKUP_DISMISSED)
-    setWalletAddress(null)
+    updateWalletAddress(null);
   }
 
   /**
@@ -173,7 +150,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   return (
     <UseWalletContext.Provider
       value={{
-        walletAddress,
+        walletAddress: userProfile?.wallet_address,
         createWallet,
         importWallet,
         deleteWallet,
