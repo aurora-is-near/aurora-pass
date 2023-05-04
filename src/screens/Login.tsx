@@ -71,6 +71,8 @@ const Login = () => {
         "Please double check your email address.",
       )
 
+      setSending(false)
+
       return;
     }
 
@@ -85,10 +87,13 @@ const Login = () => {
     });
 
     if (error) {
+      console.error(error);
       Alert.alert(
         'Something went wrong',
         'Please try again. If problem persists, please contact support.',
       );
+
+      setSending(false)
 
       return;
     }
