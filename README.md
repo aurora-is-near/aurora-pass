@@ -4,19 +4,59 @@ Built with [React Native](https://reactnative.dev/) and [Expo](https://expo.dev)
 
 ## Getting started
 
-Install using [yarn]:
+Install dependencies using [yarn]:
 
 ```txt
 yarn install
 ```
 
-Launch Expo Go with:
+Install the [EAS CLI](https://github.com/expo/eas-cli) globally:
 
 ```txt
-yarn start
+yarn global add eas-cli
+```
+
+Create a development build for your chosen platform:
+
+```text
+eas build -p ios --profile development --local
+eas build -p android --profile development --local
+```
+
+Launch a simulator and drag the file output from the above command onto it to
+install. For Android this will be an `.apk` file, whereas for iOS it will be
+a `.tar.gz` file (which will need to be decompressed first).
+
+Launch the Expo dev server with:
+
+```txt
+npx expo start --dev-client
 ```
 
 ## Builds
+
+To build with EAS you will need to be added to the Aurora Labs organisation at
+[expo.dev](https://expo.dev/), then install the EAS CLI as a global dependency:
+
+And login using:
+
+```txt
+eas login
+```
+
+### Development builds
+
+Before you start working on the app for the first time you will need a development
+build. These can be created locally with:
+
+```txt
+eas build -p android --profile development --local
+eas build -p ios --profile development --local
+```
+
+We will need to build a new development client whenever we add new native
+dependencies. Otherwise there shouldn't be any need. For more details see
+the [Expo docs](https://docs.expo.dev/develop/development-builds/introduction/).
 
 ### Internal builds
 
@@ -42,21 +82,8 @@ eas build -p android --profile production
 eas build -p ios --profile production
 ```
 
-Note that whenever we build for production the version number will be incremented
-automatically in the `app.json` file. This change should be committed.
-
-### Local builds
-
-For local development we will generally want to use `yarn start` but sometimes
-it is useful to be able to debug EAS builds, which can be done by passing the
-`--local` flag to any of the above commands, for example:
-
-```text
-eas build -p android --profile production --local
-```
-
-This will effectively run the same build process that usually runs remotely but
-on your machine.
+Note that whenever we build for production the version number will be
+incremented automatically in the `app.json` file. This change should be committed.
 
 ## Authentication
 

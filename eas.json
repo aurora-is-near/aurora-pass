@@ -4,6 +4,20 @@
     "appVersionSource": "local"
   },
   "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      },
+      "env": {
+        "SUPABASE_URL": "https://fxaswgyrcqnnzibvrvme.supabase.co",
+        "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4YXN3Z3lyY3FubnppYnZydm1lIiwicm9sZSI6ImFub24iLCJpYXQiOjE2ODExMjU3NzMsImV4cCI6MTk5NjcwMTc3M30.gnJGKZN1FEkU8ReBIfQDKaHitH-dwIa0RSA6fHNrGgM",
+        "APP_ENV": "mainnet",
+        "WALLETCONNECT_PROJECT_ID": "97759fb422ac761dea95179fffbf541c",
+        "AURORA_PLUS_API_URL": "https://aurora.plus/api"
+      }
+    },
     "internal": {
       "distribution": "internal",
       "ios": {
