@@ -17,7 +17,7 @@ import {
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
 import { Platform, AppState, AppStateStatus } from "react-native"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import useStateRef from "./hooks/useStateRef"
 import { StatusBar } from "expo-status-bar"
 import { SessionProvider } from "./providers/Session/SessionProvider"
@@ -25,6 +25,7 @@ import { SplashScreen } from "./components/splash/SplashScreen"
 import { logger } from "./logger"
 import { Toast } from "./components/Toast"
 import { NavigationContainer } from "./components/NavigationContainer"
+import { useIapProducts } from "./hooks/useIapProducts"
 
 const queryClient = new QueryClient()
 
@@ -55,6 +56,8 @@ Notifications.setNotificationHandler({
 const App = () => {
   const appState = useRef(AppState.currentState)
   const [unlocked, setUnlocked, unlockedRef] = useStateRef(false)
+  const [isAppReady, setAppReady] = useState(false);
+  const { products, isLoading: isLoadingIapProducts } = useIapProducts();
 
   const unlock = async () => {
     if (unlockedRef.current) return
@@ -85,6 +88,14 @@ const App = () => {
 
     unlock()
   }, [])
+
+  useEffect(() => {
+    if (!unlocked || isLoadingIapProducts) {
+      return;
+    }
+
+    setAppReady(true);
+  }, [isLoadingIapProducts]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener(
