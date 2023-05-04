@@ -100,7 +100,7 @@ pasted into the SQL Editor via the Supabase UI).
 create or replace function public.handle_new_auth_user()
 returns trigger as $$
 begin
-  insert into public.profile (user_guid, email, "createdAt")
+  insert into public.profile (user_guid, email, created_at)
   values (new.id::uuid, new.email, new.created_at);
   return new;
 end;
@@ -117,7 +117,7 @@ create trigger on_auth_user_created
 create or replace function public.handle_updated_auth_user()
 returns trigger as $$
 begin
-  update public."User"
+  update public.profile
   set email = new.email
   where user_guid = new.id::uuid;
   return new;
