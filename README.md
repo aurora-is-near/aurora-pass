@@ -86,10 +86,14 @@ The diagram below shows the high-level authentication flow.
 
 When a user signs up via Supabase Auth we create a row in the `profile` table
 that is used to store their wallet address and any other data that should be
-associated with the user. This table needs to be kept in sync with the the
-`auth` table (which is what Supabase Auth uses). To to this we use the set of
-triggers presented below. If setting up a new database this logic should be
-migrated (can be copy and pasted into the SQL Editor via the Supabase UI).
+associated with the user.
+
+### Triggers
+
+The `profile` table needs to be kept in sync with the the `auth` table (which is
+what Supabase Auth uses). To to this we use the set of triggers presented below.
+If setting up a new database this logic should be migrated (can be copy and
+pasted into the SQL Editor via the Supabase UI).
 
 ```txt
 -- inserts a row into public.profile
@@ -158,3 +162,17 @@ create trigger on_user_deleted
   after delete on public.profile
   for each row execute procedure public.handle_deleted_user();
 ```
+
+### Security
+
+We use [Row Level Security](https://supabase.com/docs/guides/auth/row-level-security)
+to ensure that users can only update their own data. We do this by implementing
+the following policy for all operations on the `profile` table:
+
+```txt
+(((auth.jwt() ->> 'sub'::text))::uuid = user_guid)
+```
+
+Where the `sub` is the user's GUID, as specified as a claim in their JWT tokens
+(see the [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html)
+docs for more details).
