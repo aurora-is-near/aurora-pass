@@ -25,6 +25,7 @@ import useStateRef from "./hooks/useStateRef"
 import { StatusBar } from "expo-status-bar"
 import { SessionProvider } from "./providers/Session/SessionProvider"
 import { supabase } from "./supabase"
+import { SplashScreen } from "./components/splash/SplashScreen"
 
 const queryClient = new QueryClient()
 
@@ -151,8 +152,12 @@ const App = () => {
             <UseWalletProvider>
               <UseBalancesProvider>
                 <UseWalletConnectProvider unlocked={unlocked}>
-                  <StatusBar style="dark" />
-                  <Screens unlocked={unlocked} />
+                  <SplashScreen hide={unlocked}>
+                    <StatusBar hidden={!unlocked} style="dark" />
+                    <NavigationContainer ref={navigationRef}>
+                      <Screens />
+                    </NavigationContainer>
+                  </SplashScreen>
                 </UseWalletConnectProvider>
               </UseBalancesProvider>
             </UseWalletProvider>

@@ -19,7 +19,6 @@ import EmailSent from "../screens/EmailSent"
 import ImportWallet from "../screens/ImportWallet"
 import Settings from "../screens/Settings"
 import useWallet from "../hooks/useWallet"
-import Splash from "../screens/Splash"
 import CreateWallet from "../screens/CreateWallet"
 import ReceiveModal from "../screens/ReceiveModal"
 import SendToken from "../screens/send/SendToken"
@@ -179,29 +178,20 @@ const SendStackView = () => (
   </SendStack.Navigator>
 )
 
-const Screens = ({ unlocked }: { unlocked: boolean }) => {
+const Screens = () => {
   const { walletAddress, creatingWallet } = useWallet()
   const { user } = useSession()
 
-  const loading = !user && !walletAddress
-  const noWallet = (user && walletAddress === null) || creatingWallet
+  const noWallet: boolean = !walletAddress || creatingWallet
 
   return (
     <RootStack.Navigator>
-      {!unlocked || loading ? (
-        <RootStack.Screen
-          name="Splash"
-          component={Splash}
-          options={{
-            headerShown: false,
-          }}
-        />
-      ) : !user ? (
+      {!user ? (
         <RootStack.Group screenOptions={{ headerShown: false }}>
           <RootStack.Screen name="Login" component={Login} />
           <RootStack.Screen name="EmailSent" component={EmailSent} />
         </RootStack.Group>
-      ) : noWallet ? (
+      ) : !noWallet ? (
         <RootStack.Group>
           <RootStack.Screen
             name="CreateWallet"
