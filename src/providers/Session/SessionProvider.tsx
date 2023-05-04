@@ -1,4 +1,4 @@
-import type { AuthUser, Session } from '@supabase/supabase-js';
+import type { AuthUser, Session, User } from '@supabase/supabase-js';
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { useQueryClient } from 'react-query';
@@ -7,7 +7,7 @@ import { deleteNonces } from '../../utils/localNonces';
 
 interface ISessionContext {
   session: Session | null;
-  user?: AuthUser;
+  user?: User | null | undefined;
   refreshSession: () => Promise<Session | null>;
   endSession: () => Promise<void>;
 }
@@ -84,9 +84,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
   const loadInitialSession = useCallback(async () => {
     const { data } = await loadPreviousSession();
 
-    if (data?.session) {
-      setSession(data.session);
-    }
+    setSession(data.session);
   }, []);
 
   useEffect(() => {
@@ -105,7 +103,8 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     (): ISessionContext => ({
       session,
       refreshSession,
-      endSession, user: session?.user,
+      endSession,
+      user: session?.user,
     }),
     [session, refreshSession, endSession],
   );
