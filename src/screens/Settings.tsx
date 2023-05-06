@@ -90,6 +90,8 @@ const Settings = () => {
     )
   }
 
+  console.log(user)
+
   return (
     <ScrollView
       contentContainerStyle={styles.container}
@@ -106,11 +108,16 @@ const Settings = () => {
       </View>
       <Text style={styles.emailText}>{user.email}</Text>
 
-      <View style={[styles.buttonContainer, { marginTop: 45 }]}>
-        <SettingsButton onPress={() => console.log("change email")}>
-          Change email
-        </SettingsButton>
-      </View>
+      <View style={{ marginTop: SIZES.md }} />
+
+      {/* Show change email button unless social OAuth was used to sign in. */}
+      {!user?.app_metadata?.provider && (
+        <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
+          <SettingsButton onPress={() => console.log("change email")}>
+            Change email
+          </SettingsButton>
+        </View>
+      )}
 
       <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
         <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
@@ -159,7 +166,7 @@ const Settings = () => {
             paddingVertical: SIZES.md,
             paddingHorizontal: SIZES.xl
           }]}
-          onPress={signOut}>
+          onPress={endSession}>
           <Text>
             Sign out
           </Text>
