@@ -79,8 +79,7 @@ const Login = () => {
     const { data, error } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        // Open the exp:// in dev mode and the aurora-pass:// otherwise.
-        emailRedirectTo: __DEV__ ? Linking.createURL("") : AUTH_CALLBACK_URL,
+        emailRedirectTo: AUTH_CALLBACK_URL,
       }
     });
 
