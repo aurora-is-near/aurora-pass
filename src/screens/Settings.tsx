@@ -111,7 +111,7 @@ const Settings = () => {
       <View style={{ marginTop: SIZES.md }} />
 
       {/* Show change email button unless social OAuth was used to sign in. */}
-      {!user?.app_metadata?.provider && (
+      {user?.app_metadata?.provider === 'email' && (
         <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
           <SettingsButton onPress={() => console.log("change email")}>
             Change email
