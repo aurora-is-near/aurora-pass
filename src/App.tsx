@@ -9,7 +9,6 @@ import Screens from "./components/Screens"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { UseWalletProvider } from "./hooks/useWallet"
 import { UseBalancesProvider } from "./hooks/useBalances"
-import * as Linking from 'expo-linking';
 import * as Notifications from "expo-notifications"
 import * as LocalAuthentication from "expo-local-authentication"
 import {
@@ -19,12 +18,11 @@ import {
   focusManager,
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
-import { Platform, AppState, AppStateStatus, Alert } from "react-native"
+import { Platform, AppState, AppStateStatus } from "react-native"
 import { useEffect, useRef } from "react"
 import useStateRef from "./hooks/useStateRef"
 import { StatusBar } from "expo-status-bar"
 import { SessionProvider } from "./providers/Session/SessionProvider"
-import { supabase } from "./supabase"
 import { SplashScreen } from "./components/splash/SplashScreen"
 
 const queryClient = new QueryClient()
@@ -52,34 +50,6 @@ Notifications.setNotificationHandler({
   handleSuccess: () => console.log("success"),
   handleError: () => console.log("error"),
 })
-
-const handleAuthCallback = async () => {
-  async (event: Linking.EventType) => {
-    const hashParams = new URLSearchParams(event.url.split('#')[1]);
-    const accessToken = hashParams.get('access_token');
-    const refreshToken = hashParams.get('refresh_token');
-    const authType = hashParams.get('type');
-    const error = hashParams.get('error');
-    const errorDescription = hashParams.get('error_description');
-
-    if (error && errorDescription) {
-      Alert.alert(errorDescription);
-    }
-
-    // Only magic links are handled in this way. Social Oauth goes through a
-    // different flow.
-    if (authType !== 'magiclink') {
-      return;
-    }
-
-    if (accessToken && refreshToken) {
-      await supabase.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken,
-      })
-    }
-  }
-}
 
 const App = () => {
   const appState = useRef(AppState.currentState)
@@ -115,10 +85,6 @@ const App = () => {
 
     unlock()
   }, [])
-
-  useEffect(() => {
-    Linking.addEventListener('url', handleAuthCallback);
-  }, []);
 
   useEffect(() => {
     const subscription = AppState.addEventListener(

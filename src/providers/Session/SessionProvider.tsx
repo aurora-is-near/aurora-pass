@@ -1,13 +1,15 @@
-import type { AuthUser, Session, User } from '@supabase/supabase-js';
+import type { Session, User } from '@supabase/supabase-js';
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { useQueryClient } from 'react-query';
 import { supabase } from '../../supabase';
 import { deleteNonces } from '../../utils/localNonces';
+import * as Linking from 'expo-linking';
 
 interface ISessionContext {
   session: Session | null;
   user?: User | null | undefined;
+  authErrorMessage?: string;
   refreshSession: () => Promise<Session | null>;
   endSession: () => Promise<void>;
 }
@@ -42,6 +44,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
   children,
 }) => {
   const [session, setSession] = useState<Session | null>(null);
+  const [authErrorMessage, setAuthErrorMessage] = useState<string>();
   const queryClient = useQueryClient();
 
   const refreshSession = useCallback(async () => {
@@ -87,6 +90,38 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     setSession(data.session);
   }, []);
 
+
+  const handleAuthCallback = async (url: string) => {
+    const hashParams = new URLSearchParams(url.split('#')[1]);
+    const accessToken = hashParams.get('access_token');
+    const refreshToken = hashParams.get('refresh_token');
+    const authType = hashParams.get('type');
+    const error = hashParams.get('error');
+    const errorDescription = hashParams.get('error_description');
+
+    setAuthErrorMessage(undefined);
+
+    if (error) {
+      console.log('authErrorMessage', errorDescription)
+      setAuthErrorMessage(errorDescription ?? 'Sign in failed');
+
+      return;
+    }
+
+    // Only magic links are handled in this way. Social Oauth goes through a
+    // different flow.
+    if (authType !== 'magiclink') {
+      return;
+    }
+
+    if (accessToken && refreshToken) {
+      await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+      })
+    }
+  }
+
   useEffect(() => {
     void loadInitialSession();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, newSession) => {
@@ -99,14 +134,33 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     }
   }, [loadInitialSession]);
 
+  // Handle auth callback when following a link and the app is open.
+    useEffect(() => {
+      Linking.addEventListener('url', async (event: Linking.EventType) => {
+        await handleAuthCallback(event.url);
+      });
+    }, []);
+
+    // Handle auth callback when following a link and the app is not open.
+    useEffect(() => {
+      void (async () => {
+        const initialUrl = await Linking.getInitialURL();
+
+        if (initialUrl) {
+          await handleAuthCallback(initialUrl);
+        }
+      })();
+    }, []);
+
   const ctx = useMemo(
     (): ISessionContext => ({
       session,
       refreshSession,
       endSession,
       user: session?.user,
+      authErrorMessage,
     }),
-    [session, refreshSession, endSession],
+    [session, refreshSession, endSession, authErrorMessage],
   );
 
   return (

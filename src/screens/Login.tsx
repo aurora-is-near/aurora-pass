@@ -10,7 +10,6 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from "react-native"
-import * as Linking from 'expo-linking';
 import { useRef, useState } from "react"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
@@ -23,12 +22,14 @@ import AppleLoginButton from "../components/AppleLoginButton"
 import GoogleLoginButton from "../components/GoogleLoginButton"
 import { supabase } from "../supabase"
 import { AUTH_CALLBACK_URL } from "../utils/constants"
+import { useSession } from "../providers/Session/SessionProvider";
 
 const Login = () => {
   const [email, setEmail] = useState("")
   const [sending, setSending] = useState(false)
   const keyboardVisible = useKeyboardVisible()
   const { height } = useWindowDimensions()
+  const { authErrorMessage } = useSession()
   const smallScreen = height < 700
 
   const initialPaddingTop = smallScreen ? 25 : 75
@@ -122,6 +123,10 @@ const Login = () => {
           >
             Lorem ipsum dolor sit amet, consectetuer adipiscing elit
           </Text>
+
+          {authErrorMessage && (
+            <Text style={styles.errorMessage}>{authErrorMessage}</Text>
+          )}
 
           <Pressable onPress={focusInput} style={styles.inputContainer}>
             <Text style={styles.inputLabel}>Email address</Text>
@@ -218,4 +223,11 @@ const styles = StyleSheet.create({
     top: "50%",
     backgroundColor: COLORS.transparentBlack(100),
   },
+  errorMessage: {
+    ...FONTS.md,
+    paddingTop: SIZES.xl,
+    paddingBottom: SIZES.sm,
+    color: COLORS.red[500],
+    fontWeight: FONTWEIGHTS.semibold,
+  }
 })
