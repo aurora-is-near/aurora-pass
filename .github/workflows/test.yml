@@ -10,8 +10,8 @@ jobs:
         run: yarn install --frozen-lockfile --non-interactive --prefer-offline
       - name: Check types
         run: yarn run typecheck
-      # TODO: Add these things!
-      # - name: Lint
-      #   run: yarn run lint
+      - name: Lint
+        run: yarn run lint
+      # TODO: Add some tests!
       # - name: Test
       #   run: yarn run test
