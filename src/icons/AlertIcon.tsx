@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const AlertIcon = ({ color, ...rest }: IconProps) => (
   <Svg
@@ -7,8 +7,7 @@ const AlertIcon = ({ color, ...rest }: IconProps) => (
     fill={color}
     stroke-width="0"
     viewBox="0 0 512 512"
-    {...rest}
-  >
+    {...rest}>
     <Path
       fill="none"
       strokeMiterlimit="10"
@@ -24,6 +23,6 @@ const AlertIcon = ({ color, ...rest }: IconProps) => (
     />
     <Path d="M256 367.91a20 20 0 1 1 20-20 20 20 0 0 1-20 20z" stroke="none" />
   </Svg>
-)
+);
 
-export default AlertIcon
+export default AlertIcon;

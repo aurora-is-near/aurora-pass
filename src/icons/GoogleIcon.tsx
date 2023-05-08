@@ -1,5 +1,5 @@
 // @ts-nocheck
-import Svg, { G, Path } from "react-native-svg"
+import Svg, { G, Path } from 'react-native-svg';
 
 const GoogleIcon = (props: any) => (
   <Svg viewBox="0 0 16 16" {...props}>
@@ -27,6 +27,6 @@ const GoogleIcon = (props: any) => (
       <Path d="M0 0 16 0 16 16 0 16z" />
     </G>
   </Svg>
-)
+);
 
-export default GoogleIcon
+export default GoogleIcon;

@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const FileIcon = ({ color, ...rest }: IconProps) => (
   <Svg fill={color} stroke-width="0" viewBox="0 0 16 16" {...rest}>
@@ -12,6 +12,6 @@ const FileIcon = ({ color, ...rest }: IconProps) => (
       stroke="none"
     />
   </Svg>
-)
+);
 
-export default FileIcon
+export default FileIcon;

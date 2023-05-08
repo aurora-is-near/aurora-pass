@@ -1,15 +1,15 @@
-import * as Notifications from "expo-notifications"
+import * as Notifications from 'expo-notifications';
 
 export const allowsNotifications = async () => {
-  const settings = await Notifications.getPermissionsAsync()
+  const settings = await Notifications.getPermissionsAsync();
 
   return {
     granted:
       settings.granted ||
       settings.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL,
     canAskAgain: settings.canAskAgain,
-  }
-}
+  };
+};
 
 export const requestNotificationsPermission = async () => {
   await Notifications.requestPermissionsAsync({
@@ -19,5 +19,5 @@ export const requestNotificationsPermission = async () => {
       allowSound: true,
       allowAnnouncements: true,
     },
-  })
-}
+  });
+};

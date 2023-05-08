@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const XIcon = ({ color, ...rest }: IconProps) => (
   <Svg viewBox="0 0 12 12" {...rest}>
@@ -13,6 +13,6 @@ const XIcon = ({ color, ...rest }: IconProps) => (
       strokeLinejoin="round"
     />
   </Svg>
-)
+);
 
-export default XIcon
+export default XIcon;

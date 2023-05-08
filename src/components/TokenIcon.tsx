@@ -1,14 +1,14 @@
-import { SvgCssUri } from "react-native-svg"
-import EthIcon from "../icons/EthIcon"
-import { COLORS } from "../constants/theme"
-import { Token } from "../types/custom"
+import { SvgCssUri } from 'react-native-svg';
+import EthIcon from '../icons/EthIcon';
+import { COLORS } from '../constants/theme';
+import { Token } from '../types/custom';
 
 const TokenIcon = ({ token }: { token: Token }) =>
-  token.symbol === "ETH" ? (
+  token.symbol === 'ETH' ? (
     <EthIcon
       style={{
-        height: "100%",
-        width: "100%",
+        height: '100%',
+        width: '100%',
       }}
     />
   ) : (
@@ -18,6 +18,6 @@ const TokenIcon = ({ token }: { token: Token }) =>
       width="100%"
       style={{ backgroundColor: COLORS.gray[500] }}
     />
-  )
+  );
 
-export default TokenIcon
+export default TokenIcon;

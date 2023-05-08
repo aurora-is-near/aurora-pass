@@ -1,9 +1,9 @@
-import { LinearGradient } from "expo-linear-gradient"
-import { Linking, Share, StyleSheet, Text, View } from "react-native"
-import CheckIcon from "../icons/CheckIcon"
-import ShareIcon from "../icons/ShareIcon"
-import Button from "../components/Button"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { LinearGradient } from 'expo-linear-gradient';
+import { Linking, Share, StyleSheet, Text, View } from 'react-native';
+import CheckIcon from '../icons/CheckIcon';
+import ShareIcon from '../icons/ShareIcon';
+import Button from './Button';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
 
 const Success = ({
   heading,
@@ -11,18 +11,20 @@ const Success = ({
   explorerLink,
   onContinue,
 }: {
-  heading: string
-  subHeading?: string
-  explorerLink?: string
-  onContinue: () => void
+  heading: string;
+  subHeading?: string;
+  explorerLink?: string;
+  onContinue: () => void;
 }) => {
   const shareAddress = async () => {
-    if (!explorerLink) return
+    if (!explorerLink) {
+      return;
+    }
 
     await Share.share({
       message: explorerLink,
-    })
-  }
+    });
+  };
 
   return (
     <View style={styles.container}>
@@ -56,75 +58,73 @@ const Success = ({
                   style={{ width: 18, height: 18 }}
                   color={COLORS.white}
                 />
-              }
-            >
+              }>
               Share explorer link
             </Button>
           )}
         </View>
-        <View style={{ width: "100%" }}>
+        <View style={{ width: '100%' }}>
           <Button onPress={onContinue}>Done</Button>
           {explorerLink && (
             <Button
               style={{ marginTop: SIZES.md }}
               type="transparent-white"
-              onPress={() => Linking.openURL(explorerLink)}
-            >
+              onPress={() => Linking.openURL(explorerLink)}>
               View on explorer
             </Button>
           )}
         </View>
       </View>
     </View>
-  )
-}
+  );
+};
 
-export default Success
+export default Success;
 
 const styles = StyleSheet.create({
+  background: {
+    height: '100%',
+    position: 'absolute',
+    width: '100%',
+  },
   container: {
     flex: 1,
-    position: "relative",
-  },
-  innerContainer: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
-    justifyContent: "space-between",
-  },
-  background: {
-    position: "absolute",
-    width: "100%",
-    height: "100%",
+    position: 'relative',
   },
   contentContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     maxWidth: 250,
   },
-  iconContainer: {
-    backgroundColor: COLORS.aurora,
-    height: 140,
-    width: 140,
-    borderRadius: 9999,
-    justifyContent: "center",
-    alignItems: "center",
+  heading: {
+    ...FONTS['2xl'],
+    color: COLORS.white,
+    fontWeight: FONTWEIGHTS.medium,
+    marginTop: SIZES['2xl'],
+    textAlign: 'center',
   },
   icon: {
     height: 44,
     width: 44,
   },
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.white,
-    textAlign: "center",
-    marginTop: SIZES["2xl"],
+  iconContainer: {
+    alignItems: 'center',
+    backgroundColor: COLORS.aurora,
+    borderRadius: 9999,
+    height: 140,
+    justifyContent: 'center',
+    width: 140,
+  },
+  innerContainer: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'space-between',
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES['4xl'],
   },
   subHeading: {
     ...FONTS.lg,
-    textAlign: "center",
     color: COLORS.transparentWhite(500),
     marginTop: SIZES.md,
+    textAlign: 'center',
   },
-})
+});

@@ -1,44 +1,47 @@
-import { useEffect, useState } from "react"
-import { View, StyleSheet, Text, Share } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import QRCode from "react-native-qrcode-svg"
-import * as Clipboard from "expo-clipboard"
-import useWallet from "../hooks/useWallet"
-import Button from "../components/Button"
-import ShareIcon from "../icons/ShareIcon"
-import CheckIcon from "../icons/CheckIcon"
-import PullTab from "../components/PullTab"
+import { useEffect, useState } from 'react';
+import { Share, StyleSheet, Text, View } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
+import * as Clipboard from 'expo-clipboard';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
+import useWallet from '../hooks/useWallet';
+import Button from '../components/Button';
+import ShareIcon from '../icons/ShareIcon';
+import CheckIcon from '../icons/CheckIcon';
+import PullTab from '../components/PullTab';
 
 const ReceiveModal = () => {
-  const [didCopy, setDidCopy] = useState(false)
-  const { walletAddress: address } = useWallet()
+  const [didCopy, setDidCopy] = useState(false);
+  const { walletAddress: address } = useWallet();
 
   useEffect(() => {
     if (didCopy) {
-      const timeout = setTimeout(() => setDidCopy(false), 1000)
-      return () => clearTimeout(timeout)
+      const timeout = setTimeout(() => setDidCopy(false), 1000);
+
+      return () => clearTimeout(timeout);
     }
-  }, [didCopy])
+  }, [didCopy]);
 
-  if (!address) return null
+  if (!address) {
+    return null;
+  }
 
-  const half1 = address.substring(0, address.length / 2)
-  const half2 = address.substring(address.length / 2)
+  const half1 = address.substring(0, address.length / 2);
+  const half2 = address.substring(address.length / 2);
 
   const copyAddress = async () => {
-    await Clipboard.setStringAsync(address)
-    setDidCopy(true)
-  }
+    await Clipboard.setStringAsync(address);
+    setDidCopy(true);
+  };
 
   const shareAddress = async () =>
     Share.share({
       message: address,
-    })
+    });
 
   return (
     <View style={styles.container}>
       <PullTab />
-      <View style={{ width: "100%" }}>
+      <View style={{ width: '100%' }}>
         <Text style={styles.heading}>Receive</Text>
         <Text style={styles.paragraph}>
           This is your unique account address.
@@ -55,14 +58,13 @@ const ReceiveModal = () => {
         </View>
       </View>
 
-      <View style={{ width: "100%" }}>
+      <View style={{ width: '100%' }}>
         <Button
           onPress={shareAddress}
           style={{ marginTop: SIZES.xl }}
           icon={
             <ShareIcon style={{ width: 18, height: 18 }} color={COLORS.white} />
-          }
-        >
+          }>
           Share
         </Button>
         <Button
@@ -76,50 +78,49 @@ const ReceiveModal = () => {
                 style={{ width: 18, height: 18 }}
               />
             ) : null
-          }
-        >
-          {didCopy ? "Copied" : "Copy address"}
+          }>
+          {didCopy ? 'Copied' : 'Copy address'}
         </Button>
       </View>
     </View>
-  )
-}
+  );
+};
 
-export default ReceiveModal
+export default ReceiveModal;
 
 const styles = StyleSheet.create({
+  addressContainer: {
+    marginTop: SIZES['2xl'],
+  },
+  codeContainer: {
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.xl,
+    justifyContent: 'center',
+    marginTop: SIZES['2xl'],
+    paddingBottom: SIZES['2xl'],
+    paddingTop: SIZES['4xl'],
+    width: '100%',
+  },
   container: {
-    flex: 1,
-    position: "relative",
-    alignItems: "center",
-    justifyContent: "space-between",
+    alignItems: 'center',
     backgroundColor: COLORS.gray[400],
+    flex: 1,
+    justifyContent: 'space-between',
     paddingHorizontal: SIZES.xl,
     paddingVertical: 25,
+    position: 'relative',
   },
   heading: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
     marginBottom: SIZES.xs,
+    textAlign: 'center',
   },
   paragraph: {
     ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
     color: COLORS.gray[700],
+    fontWeight: FONTWEIGHTS.normal,
+    textAlign: 'center',
   },
-  codeContainer: {
-    backgroundColor: COLORS.white,
-    width: "100%",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: SIZES.xl,
-    paddingTop: SIZES["4xl"],
-    paddingBottom: SIZES["2xl"],
-    marginTop: SIZES["2xl"],
-  },
-  addressContainer: {
-    marginTop: SIZES["2xl"],
-  },
-})
+});

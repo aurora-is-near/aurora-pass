@@ -1,26 +1,26 @@
-import { Wallet, providers, utils } from "ethers"
-import { WalletTransaction } from "../types/custom"
+import { providers, utils, Wallet } from 'ethers';
+import { WalletTransaction } from '../types/custom';
 
 export type SentAuroraTransactionType = {
-  hash: string
-  signedTx: string
-  error?: any
-}
+  hash: string;
+  signedTx: string;
+  error?: any;
+};
 
 const transactionExecuted = (error: any): boolean => {
   return (
     // TODO: check error message of new infra.
     error?.body &&
     ![
-      "ERR_NOT_ALLOWED",
-      "Gas price too low",
-      "intrinsic gas too low",
-      "Internal Error",
-      "ERR_INCORRECT_NONCE",
-      "Out Of Fund",
+      'ERR_NOT_ALLOWED',
+      'Gas price too low',
+      'intrinsic gas too low',
+      'Internal Error',
+      'ERR_INCORRECT_NONCE',
+      'Out Of Fund',
     ].some((err) => error.body.includes(err))
-  )
-}
+  );
+};
 
 /**
  * Send an Aurora transaction.
@@ -35,23 +35,27 @@ const sendAuroraTransaction = async ({
   provider,
   wallet,
 }: {
-  tx: WalletTransaction
-  provider: providers.JsonRpcProvider
-  wallet: Wallet
+  tx: WalletTransaction;
+  provider: providers.JsonRpcProvider;
+  wallet: Wallet;
 }): Promise<SentAuroraTransactionType> => {
-  const signedTx = await wallet.signTransaction(tx)
-  const hash = utils.keccak256(signedTx)
+  const signedTx = await wallet.signTransaction(tx);
+  const hash = utils.keccak256(signedTx);
+
   try {
-    await provider.sendTransaction(signedTx)
-    return { hash, signedTx }
+    await provider.sendTransaction(signedTx);
+
+    return { hash, signedTx };
   } catch (error: any) {
-    console.error(error)
+    console.error(error);
+
     // NOTE: throw when aurora tx not executed, return error and tx hash when executed.
     if (!transactionExecuted(error)) {
-      throw error
+      throw error;
     }
-    return { hash, signedTx, error }
-  }
-}
 
-export default sendAuroraTransaction
+    return { hash, signedTx, error };
+  }
+};
+
+export default sendAuroraTransaction;

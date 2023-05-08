@@ -1,67 +1,66 @@
-import { ReactNode } from "react"
-import { Pressable, StyleSheet, Text, View, ViewStyle } from "react-native"
-import { SIZES, COLORS, FONTS, FONTWEIGHTS } from "../constants/theme"
-import Spinner from "./Spinner"
+import { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
+import Spinner from './Spinner';
 
 type Props = {
-  children: string
-  icon?: ReactNode
-  size?: "sm" | "md"
-  fontSize?: "sm" | "md" | "lg"
+  children: string;
+  icon?: ReactNode;
+  size?: 'sm' | 'md';
+  fontSize?: 'sm' | 'md' | 'lg';
   type?:
-    | "primary"
-    | "secondary"
-    | "black"
-    | "white"
-    | "transparent"
-    | "transparent-white"
-  onPress: () => void
-  loading?: boolean
-  disabled?: boolean
-  style?: ViewStyle
-}
+    | 'primary'
+    | 'secondary'
+    | 'black'
+    | 'white'
+    | 'transparent'
+    | 'transparent-white';
+  onPress: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+  style?: ViewStyle;
+};
 
 const Button = ({
   children,
   icon,
-  size = "md",
-  fontSize = "lg",
-  type = "primary",
+  size = 'md',
+  fontSize = 'lg',
+  type = 'primary',
   onPress,
   style,
   loading,
   disabled,
 }: Props) => {
-  const textColor = ["primary", "black", "transparent-white"].includes(type)
+  const textColor = ['primary', 'black', 'transparent-white'].includes(type)
     ? COLORS.white
-    : COLORS.black
+    : COLORS.black;
 
   return (
     <Pressable
       style={[
         styles.button,
         disabled && { opacity: 0.5 },
-        size === "sm" && {
+        size === 'sm' && {
           borderRadius: SIZES.sm,
           paddingVertical: SIZES.sm,
           paddingHorizontal: SIZES.md,
         },
-        size === "md" && {
+        size === 'md' && {
           borderRadius: SIZES.lg,
           padding: SIZES.xl,
-          width: "100%",
+          width: '100%',
         },
-        type === "transparent" && { backgroundColor: "transparent" },
-        type === "transparent-white" && { backgroundColor: "transparent" },
-        type === "primary" && { backgroundColor: COLORS.auroraDark },
-        type === "secondary" && { backgroundColor: COLORS.gray[500] },
-        type === "black" && { backgroundColor: COLORS.black },
-        type === "white" && { backgroundColor: COLORS.white },
+        type === 'transparent' && { backgroundColor: 'transparent' },
+        type === 'transparent-white' && { backgroundColor: 'transparent' },
+        type === 'primary' && { backgroundColor: COLORS.auroraDark },
+        type === 'secondary' && { backgroundColor: COLORS.gray[500] },
+        type === 'black' && { backgroundColor: COLORS.black },
+        type === 'white' && { backgroundColor: COLORS.white },
         style,
       ]}
       disabled={disabled || loading}
-      onPress={onPress}
-    >
+      onPress={onPress}>
       <View style={[styles.innerContainer, loading && { opacity: 0 }]}>
         {icon}
         <Text
@@ -69,8 +68,7 @@ const Button = ({
             FONTS[fontSize as keyof typeof FONTS],
             { fontWeight: FONTWEIGHTS.normal, color: textColor },
             icon ? { marginLeft: SIZES.sm } : null,
-          ]}
-        >
+          ]}>
           {children}
         </Text>
       </View>
@@ -80,24 +78,24 @@ const Button = ({
         </View>
       )}
     </Pressable>
-  )
-}
+  );
+};
 
-export default Button
+export default Button;
 
 const styles = StyleSheet.create({
   button: {
-    position: "relative",
-    justifyContent: "center",
-    alignItems: "center",
-    overflow: "hidden",
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    position: 'relative',
   },
   innerContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
   },
   spinnerContainer: {
-    position: "absolute",
+    position: 'absolute',
   },
-})
+});

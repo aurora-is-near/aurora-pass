@@ -1,82 +1,82 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import {
-  View,
-  StyleSheet,
-  ScrollView,
-  Text,
-  Pressable,
   Alert,
-} from "react-native"
-import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { BigNumber, constants, utils } from "ethers"
-import { SafeAreaView } from "react-native-safe-area-context"
-import { formatJsonRpcError } from "@json-rpc-tools/utils"
-import { RootStackParamList } from "../components/Screens"
-import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
-import { navigate } from "../utils/RootNavigation"
-import { midTruncate } from "../utils/helpers"
-import { getLatestNonce, saveLatestNonce } from "../utils/localNonces"
-import { saveTransaction } from "../utils/localTransactions"
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { BigNumber, constants, utils } from 'ethers';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { formatJsonRpcError } from '@json-rpc-tools/utils';
+import { TransactionDescription } from 'ethers/lib/utils';
+import { RootStackParamList } from '../components/Screens';
+import { EIP155_CHAINS, TEIP155Chain } from '../utils/EIP155Data';
+import { navigate } from '../utils/RootNavigation';
+import { midTruncate } from '../utils/helpers';
+import { getLatestNonce, saveLatestNonce } from '../utils/localNonces';
+import { saveTransaction } from '../utils/localTransactions';
 import {
-  RequestResult,
   approveEIP155Request,
   rejectEIP155Request,
-} from "../utils/EIP155RequestHelperUtil"
-import { FONTS, COLORS, SIZES, FONTWEIGHTS } from "../constants/theme"
-import SwipeConfirm, { BUTTON_WIDTH } from "../components/SwipeConfirm"
-import useWalletConnect from "../hooks/useWalletConnect"
-import TransactionInfo from "../components/TransactionInfo"
-import Button from "../components/Button"
-import Icon from "../components/Icon"
-import ChevronDownIcon from "../icons/ChevronDownIcon"
-import { getBorealisProvider } from "../utils/provider"
-import { TokenInfo, WalletTransaction } from "../types/custom"
-import useWallet from "../hooks/useWallet"
-import { TransactionDescription } from "ethers/lib/utils"
+  RequestResult,
+} from '../utils/EIP155RequestHelperUtil';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
+import SwipeConfirm, { BUTTON_WIDTH } from '../components/SwipeConfirm';
+import useWalletConnect from '../hooks/useWalletConnect';
+import TransactionInfo from '../components/TransactionInfo';
+import Button from '../components/Button';
+import Icon from '../components/Icon';
+import ChevronDownIcon from '../icons/ChevronDownIcon';
+import { getBorealisProvider } from '../utils/provider';
+import { TokenInfo, WalletTransaction } from '../types/custom';
+import useWallet from '../hooks/useWallet';
 import parseTxData, {
   ERC20_APPROVE_SIGHASH,
   erc20ApproveInterface,
-} from "../utils/parseTxData"
-import { saveBorealisAuthToken } from "../utils/borealisAuthTokens"
-import useBalances from "../hooks/useBalances"
-import SetApproveAmount from "../components/SetApproveAmount"
-import getGasPrice from "../utils/getGasPrice"
-import Spinner from "../components/Spinner"
-import getBigNumberAmount from "../utils/getBigNumberAmount"
-import Failure from "../components/Failure"
-import Success from "../components/Success"
-import { useAuth } from "../hooks/useAuth"
+} from '../utils/parseTxData';
+import { saveBorealisAuthToken } from '../utils/borealisAuthTokens';
+import useBalances from '../hooks/useBalances';
+import SetApproveAmount from '../components/SetApproveAmount';
+import getGasPrice from '../utils/getGasPrice';
+import Spinner from '../components/Spinner';
+import getBigNumberAmount from '../utils/getBigNumberAmount';
+import Failure from '../components/Failure';
+import Success from '../components/Success';
+import { useAuth } from '../hooks/useAuth';
 
-type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
+type Props = NativeStackScreenProps<RootStackParamList, 'SendTransaction'>;
 
 const SendTransaction = ({ route, navigation }: Props) => {
-  const { user } = useAuth()
-  const { walletAddress } = useWallet()
-  const { tokenLists, refetch } = useBalances()
-  const [showDetails, setShowDetails] = useState(false)
-  const [completed, setCompleted] = useState(false)
-  const [sending, setSending] = useState(false)
-  const [error, setError] = useState(false)
-  const [errorMessage, setErrorMessage] = useState("")
-  const [errorDetails, setErrorDetails] = useState("")
-  const [topupFreeTx, setTopUpFreeTx] = useState(false)
-  const [transaction, setTransaction] = useState<WalletTransaction>()
-  const [parsedData, setParsedData] = useState<TransactionDescription>()
-  const [swipeListenerReady, setSwipeListenerReady] = useState(false)
-  const { client } = useWalletConnect()
-  const { requestEvent, requestSession } = route.params
+  const { user } = useAuth();
+  const { walletAddress } = useWallet();
+  const { tokenLists, refetch } = useBalances();
+  const [showDetails, setShowDetails] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [errorDetails, setErrorDetails] = useState('');
+  const [topupFreeTx, setTopUpFreeTx] = useState(false);
+  const [transaction, setTransaction] = useState<WalletTransaction>();
+  const [parsedData, setParsedData] = useState<TransactionDescription>();
+  const [swipeListenerReady, setSwipeListenerReady] = useState(false);
+  const { client } = useWalletConnect();
+  const { requestEvent, requestSession } = route.params;
 
   const resetRequest = useCallback(() => {
-    setShowDetails(false)
-    setCompleted(false)
-    setSending(false)
-    setError(false)
-    setErrorMessage("")
-    setErrorDetails("")
-    setTopUpFreeTx(false)
-    setTransaction(undefined)
-    setParsedData(undefined)
-  }, [])
+    setShowDetails(false);
+    setCompleted(false);
+    setSending(false);
+    setError(false);
+    setErrorMessage('');
+    setErrorDetails('');
+    setTopUpFreeTx(false);
+    setTransaction(undefined);
+    setParsedData(undefined);
+  }, []);
 
   // Ensure request and wallet are defined
   if (!requestEvent || !requestSession) {
@@ -84,68 +84,77 @@ const SendTransaction = ({ route, navigation }: Props) => {
       <View style={styles.container}>
         <Text>Missing request data</Text>
       </View>
-    )
+    );
   }
 
   // Get required request data
-  const { topic, params } = requestEvent
-  const { request, chainId } = params
+  const { topic, params } = requestEvent;
+  const { request, chainId } = params;
 
   // Reject request when user swipe away.
   useLayoutEffect(() => {
-    const unsubscribe = navigation.addListener("transitionEnd", () => {
+    const unsubscribe = navigation.addListener('transitionEnd', () => {
       if (swipeListenerReady) {
-        const rejectResponse = rejectEIP155Request(requestEvent)
+        const rejectResponse = rejectEIP155Request(requestEvent);
+
         client?.respondSessionRequest({
           topic,
           response: rejectResponse,
-        })
+        });
       } else {
-        setSwipeListenerReady(true)
+        setSwipeListenerReady(true);
       }
-    })
-    return unsubscribe
-  }, [navigation, swipeListenerReady, client, requestEvent, topic])
+    });
+
+    return unsubscribe;
+  }, [navigation, swipeListenerReady, client, requestEvent, topic]);
 
   useEffect(() => {
     (async () => {
-      console.log(requestSession, requestEvent)
+      console.log(requestSession, requestEvent);
+
       try {
         // NOTE: use api key for testing until account based free tx available in infra.
-        if ((!user || !user.api_token) && chainId !== "eip155:1313161556") {
-          Alert.alert("Email address not registered on A+.")
-          throw new Error("Email address not registered on A+.")
+        if ((!user || !user.api_token) && chainId !== 'eip155:1313161556') {
+          Alert.alert('Email address not registered on A+.');
+          throw new Error('Email address not registered on A+.');
         }
-        if (user && user.api_token)
-          await saveBorealisAuthToken(topic, user.api_token) // TODO delete
+
+        if (user && user.api_token) {
+          await saveBorealisAuthToken(topic, user.api_token);
+        } // TODO delete
 
         // NOTE: Aurora/NEAR wallet doesn't queue transaction requests (instant result without receipt)
         // So if user starts another request, reset the current request.
-        resetRequest()
-        const tx = request.params[0]
+        resetRequest();
+        const tx = request.params[0];
+
         if (tx.from.toLowerCase() !== walletAddress?.toLowerCase()) {
-          throw new Error("Invalid request: wrong wallet address.")
+          throw new Error('Invalid request: wrong wallet address.');
         }
+
         const provider = await getBorealisProvider(
           chainId as TEIP155Chain,
-          topic
-        )
-        const [queriedNonce, localNonce, gasPrice, _] = await Promise.all([
+          topic,
+        );
+
+        const [queriedNonce, localNonce, gasPrice] = await Promise.all([
           provider.getTransactionCount(tx.from),
           getLatestNonce(tx.from, chainId as TEIP155Chain),
           getGasPrice(chainId as TEIP155Chain, provider),
           (async () => {
             try {
               if (tx.data && tx.to) {
-                setParsedData(await parseTxData(tx, chainId as TEIP155Chain))
+                setParsedData(await parseTxData(tx, chainId as TEIP155Chain));
               }
             } catch (error) {
-              console.log("Parsed tx data not available:", error)
+              console.log('Parsed tx data not available:', error);
             }
           })(),
-        ])
-        const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
-        let transaction = {
+        ]);
+
+        const nonce = localNonce > queriedNonce ? localNonce : queriedNonce;
+        const transaction = {
           from: tx.from,
           to: tx.to,
           data: tx.data,
@@ -154,85 +163,104 @@ const SendTransaction = ({ route, navigation }: Props) => {
           nonce,
           type: 0,
           chainId: EIP155_CHAINS[chainId as TEIP155Chain].chainId,
-        }
-        let gasLimit
+        };
+
+        let gasLimit;
+
         if (!tx.gas && !tx.gasLimit) {
-          gasLimit = await provider.estimateGas(transaction)
+          gasLimit = await provider.estimateGas(transaction);
         } else {
-          gasLimit = BigNumber.from(tx.gas ?? tx.gasLimit)
+          gasLimit = BigNumber.from(tx.gas ?? tx.gasLimit);
         }
-        setTransaction({ ...transaction, gasLimit })
+
+        setTransaction({ ...transaction, gasLimit });
       } catch (error: any) {
-        console.error(error)
-        setError(true)
+        console.error(error);
+        setError(true);
         setErrorMessage(
-          `Failed to parse transaction request from ${requestSession.peer.metadata.name}`
-        )
-        const errorDetails = error.body ?? error.message ?? error.toString()
-        setErrorDetails(errorDetails)
+          `Failed to parse transaction request from ${requestSession.peer.metadata.name}`,
+        );
+        const errorDetails = error.body ?? error.message ?? error.toString();
+
+        setErrorDetails(errorDetails);
         await client?.respondSessionRequest({
           topic,
           response: formatJsonRpcError(requestEvent.id, errorDetails),
-        })
+        });
       }
-    })()
-  }, [request])
+    })();
+  }, [request]);
 
   // Handle approve action (logic varies based on request method)
   const onApprove = useCallback(async () => {
-    if (!walletAddress) return
-    if (!requestEvent || !transaction) return
-    let requestResult: RequestResult | undefined = undefined
+    if (!walletAddress) {
+      return;
+    }
+
+    if (!requestEvent || !transaction) {
+      return;
+    }
+
+    let requestResult: RequestResult | undefined;
+
     try {
-      setSending(true)
+      setSending(true);
       requestResult = await approveEIP155Request(requestEvent, {
         tx: transaction,
         walletAddress,
-      })
+      });
     } catch (error: any) {
-      setSending(false)
-      console.error(error)
-      if (error.message?.includes("Authentication needed")) {
+      setSending(false);
+      console.error(error);
+
+      if (error.message?.includes('Authentication needed')) {
         // FaceId failed to get signer.
-        Alert.alert("Authentication failed.")
-        throw error
+        Alert.alert('Authentication failed.');
+        throw error;
       }
-      if (error.body?.includes("ERR_INCORRECT_NONCE")) {
+
+      if (error.body?.includes('ERR_INCORRECT_NONCE')) {
         // NOTE: Reset local nonce, the queried nonce will be used next time.
-        await saveLatestNonce(transaction.from, chainId as TEIP155Chain, 0)
+        await saveLatestNonce(transaction.from, chainId as TEIP155Chain, 0);
       }
-      const errorDetails = error.body ?? error.message ?? error.toString()
-      if (error.body?.includes("Gas price too low")) {
-        setTopUpFreeTx(true)
+
+      const errorDetails = error.body ?? error.message ?? error.toString();
+
+      if (error.body?.includes('Gas price too low')) {
+        setTopUpFreeTx(true);
       } else {
-        setError(true)
-        setErrorMessage("Error sending transaction.")
-        setErrorDetails(errorDetails)
+        setError(true);
+        setErrorMessage('Error sending transaction.');
+        setErrorDetails(errorDetails);
       }
+
       await client?.respondSessionRequest({
         topic,
         response: formatJsonRpcError(requestEvent.id, errorDetails),
-      })
-      throw error
+      });
+      throw error;
     }
-    const { response, result, error } = requestResult
-    let status = "succeded"
+
+    const { response, result, error } = requestResult;
+    let status = 'succeded';
+
     if (error) {
-      setError(true)
-      setErrorMessage("Transaction execution failed.")
-      setErrorDetails(error.body ?? error.message ?? error.toString())
-      status = "failed"
+      setError(true);
+      setErrorMessage('Transaction execution failed.');
+      setErrorDetails(error.body ?? error.message ?? error.toString());
+      status = 'failed';
     }
+
     await saveLatestNonce(
       transaction.from,
       chainId as TEIP155Chain,
-      transaction.nonce + 1
-    )
+      transaction.nonce + 1,
+    );
     // Update transaction containing hash.
-    setTransaction(() => result.tx)
+    setTransaction(() => result.tx);
     await saveTransaction({
       hash: result.tx!.hash!,
-      type: "dapp",
+      type: 'dapp',
       status,
       date: new Date().toISOString(),
       tx: result.tx!,
@@ -240,14 +268,14 @@ const SendTransaction = ({ route, navigation }: Props) => {
       dappName: requestSession.peer.metadata.name,
       dappUrl: requestSession.peer.metadata.url,
       dappIcon: requestSession.peer.metadata.icons[0],
-    })
-    setCompleted(true)
-    setSending(false)
+    });
+    setCompleted(true);
+    setSending(false);
     await client?.respondSessionRequest({
       topic,
       response,
-    })
-    await refetch()
+    });
+    await refetch();
   }, [
     requestEvent,
     requestSession,
@@ -257,56 +285,63 @@ const SendTransaction = ({ route, navigation }: Props) => {
     parsedData,
     walletAddress,
     refetch,
-  ])
+  ]);
 
   // Handle reject action
   const onReject = useCallback(async () => {
     if (requestEvent) {
-      navigate("Wallet")
+      navigate('Wallet');
+
       try {
-        const response = rejectEIP155Request(requestEvent)
+        const response = rejectEIP155Request(requestEvent);
+
         await client?.respondSessionRequest({
           topic,
           response,
-        })
+        });
       } catch (error) {
-        console.error(error)
+        console.error(error);
       }
     }
-  }, [requestEvent, topic])
+  }, [requestEvent, topic]);
 
   const approvedToken = tokenLists?.[chainId as TEIP155Chain]?.find(
-    (t: TokenInfo) => t.address.toLowerCase() === transaction?.to?.toLowerCase()
-  )
+    (t: TokenInfo) =>
+      t.address.toLowerCase() === transaction?.to?.toLowerCase(),
+  );
 
   // Edit transaction data with user input.
   const onEditErc20Approve = useCallback(
     async (approveAmount: string) => {
-      if (!parsedData) return
-      const newData = erc20ApproveInterface.encodeFunctionData("approve", [
+      if (!parsedData) {
+        return;
+      }
+
+      const newData = erc20ApproveInterface.encodeFunctionData('approve', [
         parsedData.args[0],
         approveAmount
           ? getBigNumberAmount(approveAmount, approvedToken?.decimals ?? 0)
           : constants.MaxUint256,
-      ])
+      ]);
+
       setTransaction(
-        (transaction) => transaction && { ...transaction, data: newData }
-      )
+        (transaction) => transaction && { ...transaction, data: newData },
+      );
       setParsedData(
         erc20ApproveInterface.parseTransaction({
           data: newData,
-        })
-      )
+        }),
+      );
     },
-    [parsedData, approvedToken]
-  )
+    [parsedData, approvedToken],
+  );
 
   if (!transaction && !error) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <Spinner color={COLORS.gray[600]} />
       </View>
-    )
+    );
   }
 
   if (error) {
@@ -314,15 +349,16 @@ const SendTransaction = ({ route, navigation }: Props) => {
       ? `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
           transaction.hash
         }`
-      : undefined
+      : undefined;
+
     return (
       <Failure
         heading={errorMessage}
-        onContinue={() => navigate("Wallet")}
+        onContinue={() => navigate('Wallet')}
         onContinueText="Go back to wallet"
         explorerLink={explorerLink}
       />
-    )
+    );
   }
 
   if (topupFreeTx) {
@@ -330,12 +366,12 @@ const SendTransaction = ({ route, navigation }: Props) => {
       <Failure
         heading="You are out of free transactions."
         subHeading="Top up your transactions to continue."
-        onContinue={() => console.log("TODO: top up screen")}
+        onContinue={() => console.log('TODO: top up screen')}
         onContinueText="Top up transactions"
-        onContinueAlt={() => navigate("Wallet")}
+        onContinueAlt={() => navigate('Wallet')}
         onContinueAltText="Go back to wallet"
       />
-    )
+    );
   }
 
   if (completed) {
@@ -343,46 +379,46 @@ const SendTransaction = ({ route, navigation }: Props) => {
       ? `${EIP155_CHAINS[chainId as TEIP155Chain].explorer}/tx/${
           transaction.hash
         }`
-      : undefined
+      : undefined;
+
     return (
       <Success
         heading="Transaction succeeded"
         subHeading="You may return to the app."
         explorerLink={explorerLink}
-        onContinue={() => navigate("Wallet")}
+        onContinue={() => navigate('Wallet')}
       />
-    )
+    );
   }
 
-  if (!transaction) return <></>
+  if (!transaction) {
+    return <></>;
+  }
 
-  const amount = utils.formatUnits(transaction.value, 18)
-  const gasPrice = utils.formatUnits(transaction.gasPrice, 9)
-  const gasLimit = utils.formatUnits(transaction.gasLimit, 0)
-  const gasFee = transaction.gasPrice.mul(transaction.gasLimit)
-  const totalFee = utils.formatUnits(gasFee, 18)
+  const amount = utils.formatUnits(transaction.value, 18);
+  const gasPrice = utils.formatUnits(transaction.gasPrice, 9);
+  const gasLimit = utils.formatUnits(transaction.gasLimit, 0);
+  const gasFee = transaction.gasPrice.mul(transaction.gasLimit);
+  const totalFee = utils.formatUnits(gasFee, 18);
 
   return (
     <SafeAreaView
       style={{
         flex: 1,
         backgroundColor: COLORS.gray[400],
-      }}
-    >
+      }}>
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
           padding: SIZES.xl,
         }}
         alwaysBounceVertical={false}
-        keyboardShouldPersistTaps="handled"
-      >
+        keyboardShouldPersistTaps="handled">
         <View
           style={{
             paddingTop: SIZES.xl,
-            alignItems: "center",
-          }}
-        >
+            alignItems: 'center',
+          }}>
           <Icon
             style={styles.icon}
             url={requestSession.peer.metadata?.icons[0]}
@@ -394,13 +430,12 @@ const SendTransaction = ({ route, navigation }: Props) => {
               <TransactionInfo
                 title={`Value (${
                   EIP155_CHAINS[chainId as TEIP155Chain].nativeCurrency.symbol
-                })`}
-              >
+                })`}>
                 {amount}
               </TransactionInfo>
             )}
             <TransactionInfo title="Recipient">
-              {transaction.to ? midTruncate(transaction.to) : "Deploy contract"}
+              {transaction.to ? midTruncate(transaction.to) : 'Deploy contract'}
             </TransactionInfo>
             {parsedData?.sighash === ERC20_APPROVE_SIGHASH ? (
               <SetApproveAmount
@@ -420,11 +455,10 @@ const SendTransaction = ({ route, navigation }: Props) => {
               <Pressable
                 style={{
                   padding: SIZES.lg,
-                  flexDirection: "row",
-                  alignItems: "center",
+                  flexDirection: 'row',
+                  alignItems: 'center',
                 }}
-                onPress={() => setShowDetails(true)}
-              >
+                onPress={() => setShowDetails(true)}>
                 <Text style={styles.viewDetailsButtonText}>View details</Text>
                 <ChevronDownIcon
                   color={COLORS.black}
@@ -442,7 +476,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
                 {parsedData && (
                   <TransactionInfo title="Parsed Data">
                     {`${parsedData.signature}\n${JSON.stringify(
-                      parsedData.args.map((arg) => arg.toString())
+                      parsedData.args.map((arg) => arg.toString()),
                     )}`}
                   </TransactionInfo>
                 )}
@@ -468,117 +502,52 @@ const SendTransaction = ({ route, navigation }: Props) => {
             style={{ marginTop: SIZES.md }}
             onPress={onReject}
             disabled={sending}
-            type="transparent"
-          >
+            type="transparent">
             Reject transaction
           </Button>
         </View>
       </ScrollView>
     </SafeAreaView>
-  )
-}
+  );
+};
 
-export default SendTransaction
+export default SendTransaction;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: COLORS.gray[400],
-  },
-  icon: {
-    height: 96,
-    width: 96,
-    borderRadius: SIZES["2xl"],
-  },
-  heading: {
-    ...FONTS["2xl"],
-    marginTop: SIZES.xl,
-    fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
-    maxWidth: 250,
+    flex: 1,
   },
   detailsContainer: {
-    width: "100%",
-    marginTop: SIZES["2xl"],
     backgroundColor: COLORS.white,
     borderRadius: SIZES.md,
+    marginTop: SIZES['2xl'],
+    width: '100%',
+  },
+  heading: {
+    ...FONTS['2xl'],
+    fontWeight: FONTWEIGHTS.normal,
+    marginTop: SIZES.xl,
+    maxWidth: 250,
+    textAlign: 'center',
+  },
+  icon: {
+    borderRadius: SIZES['2xl'],
+    height: 96,
+    width: 96,
+  },
+  sliderContainer: {
+    alignItems: 'center',
+    marginTop: SIZES['2xl'],
+  },
+  viewDetailsButtonIcon: {
+    height: 11,
+    marginLeft: 5,
+    marginTop: 1,
+    width: 11,
   },
   viewDetailsButtonText: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
   },
-  viewDetailsButtonIcon: {
-    marginLeft: 5,
-    marginTop: 1,
-    height: 11,
-    width: 11,
-  },
-  sliderContainer: {
-    marginTop: SIZES["2xl"],
-    alignItems: "center",
-  },
-  completedContainer: {
-    flex: 1,
-    position: "relative",
-  },
-  completedGradient: {
-    position: "absolute",
-    width: "100%",
-    height: "100%",
-  },
-  completedInnerContainer: {
-    flex: 1,
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
-  },
-  completedHeading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.white,
-    textAlign: "center",
-    marginTop: SIZES["4xl"],
-  },
-  completedParagraph: {
-    ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.white,
-    opacity: 0.5,
-    marginTop: SIZES.lg,
-    textAlign: "center",
-  },
-  button: {
-    width: "100%",
-    height: BUTTON_WIDTH,
-    backgroundColor: COLORS.auroraDark,
-    borderRadius: 9999,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  buttonText: {
-    color: COLORS.white,
-    fontSize: 18,
-    fontWeight: "600",
-    textAlign: "center",
-  },
-  explorerLink: {
-    paddingHorizontal: SIZES.lg,
-    paddingVertical: SIZES.md,
-    marginTop: SIZES.lg,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  explorerLinkText: {
-    ...FONTS.md,
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.white,
-  },
-  explorerLinkIcon: {
-    marginTop: 4,
-    marginLeft: 5,
-    height: 9,
-    width: 9,
-  },
-})
+});

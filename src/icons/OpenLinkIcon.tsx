@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const OpenLinkIcon = ({ color, ...rest }: IconProps) => (
   <Svg viewBox="0 0 9 9" {...rest}>
@@ -13,6 +13,6 @@ const OpenLinkIcon = ({ color, ...rest }: IconProps) => (
       strokeLinejoin="round"
     />
   </Svg>
-)
+);
 
-export default OpenLinkIcon
+export default OpenLinkIcon;

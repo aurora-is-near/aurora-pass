@@ -1,7 +1,7 @@
-import { Linking, StyleSheet, Text, View } from "react-native"
-import XIcon from "../icons/XIcon"
-import Button from "./Button"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { Linking, StyleSheet, Text, View } from 'react-native';
+import XIcon from '../icons/XIcon';
+import Button from './Button';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
 
 const Failure = ({
   heading,
@@ -12,13 +12,13 @@ const Failure = ({
   onContinueAltText,
   explorerLink,
 }: {
-  heading: string
-  subHeading?: string
-  onContinue: () => void
-  onContinueText: string
-  onContinueAlt?: () => void
-  onContinueAltText?: string
-  explorerLink?: string
+  heading: string;
+  subHeading?: string;
+  onContinue: () => void;
+  onContinueText: string;
+  onContinueAlt?: () => void;
+  onContinueAltText?: string;
+  explorerLink?: string;
 }) => (
   <View style={styles.container}>
     <View />
@@ -29,14 +29,13 @@ const Failure = ({
       <Text style={styles.heading}>{heading}</Text>
       {subHeading && <Text style={styles.subHeading}>{subHeading}</Text>}
     </View>
-    <View style={{ width: "100%" }}>
+    <View style={{ width: '100%' }}>
       <Button onPress={onContinue}>{onContinueText}</Button>
       {onContinueAlt && onContinueAltText && (
         <Button
           style={{ marginTop: SIZES.md }}
           type="transparent"
-          onPress={onContinueAlt}
-        >
+          onPress={onContinueAlt}>
           {onContinueAltText}
         </Button>
       )}
@@ -44,50 +43,49 @@ const Failure = ({
         <Button
           style={{ marginTop: SIZES.md }}
           type="transparent-white"
-          onPress={() => Linking.openURL(explorerLink)}
-        >
+          onPress={() => Linking.openURL(explorerLink)}>
           View on explorer
         </Button>
       )}
     </View>
   </View>
-)
+);
 
-export default Failure
+export default Failure;
 
 const styles = StyleSheet.create({
   container: {
+    alignItems: 'center',
     flex: 1,
-    alignItems: "center",
+    justifyContent: 'space-between',
     paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
-    justifyContent: "space-between",
+    paddingVertical: SIZES['4xl'],
   },
   contentContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     maxWidth: 250,
   },
-  iconContainer: {
-    backgroundColor: COLORS.red[400],
-    height: 140,
-    width: 140,
-    borderRadius: 9999,
-    justifyContent: "center",
-    alignItems: "center",
+  heading: {
+    ...FONTS['2xl'],
+    fontWeight: FONTWEIGHTS.medium,
+    marginTop: SIZES['2xl'],
+    textAlign: 'center',
   },
   icon: {
     height: 54,
     width: 54,
   },
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.medium,
-    textAlign: "center",
-    marginTop: SIZES["2xl"],
+  iconContainer: {
+    alignItems: 'center',
+    backgroundColor: COLORS.red[400],
+    borderRadius: 9999,
+    height: 140,
+    justifyContent: 'center',
+    width: 140,
   },
   subHeading: {
     ...FONTS.lg,
-    textAlign: "center",
     marginTop: SIZES.sm,
+    textAlign: 'center',
   },
-})
+});

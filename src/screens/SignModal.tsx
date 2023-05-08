@@ -1,53 +1,53 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react"
-import { formatJsonRpcError } from "@json-rpc-tools/utils"
-import { SafeAreaView } from "react-native-safe-area-context"
-import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { View, StyleSheet, Text, ScrollView } from "react-native"
-import { RootStackParamList } from "../components/Screens"
-import { navigate } from "../utils/RootNavigation"
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { formatJsonRpcError } from '@json-rpc-tools/utils';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RootStackParamList } from '../components/Screens';
+import { navigate } from '../utils/RootNavigation';
 import {
   getSignParamsMessage,
   getSignTypedDataParamsData,
-} from "../utils/helpers"
+} from '../utils/helpers';
 import {
   approveEIP155Request,
   rejectEIP155Request,
-} from "../utils/EIP155RequestHelperUtil"
-import useWalletConnect from "../hooks/useWalletConnect"
-import Button from "../components/Button"
-import Icon from "../components/Icon"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import ErrorIcon from "../icons/ErrorIcon"
-import useWallet from "../hooks/useWallet"
-import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
-import Spinner from "../components/Spinner"
-import Failure from "../components/Failure"
+} from '../utils/EIP155RequestHelperUtil';
+import useWalletConnect from '../hooks/useWalletConnect';
+import Button from '../components/Button';
+import Icon from '../components/Icon';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
+import ErrorIcon from '../icons/ErrorIcon';
+import useWallet from '../hooks/useWallet';
+import { EIP155_SIGNING_METHODS } from '../utils/EIP155Data';
+import Spinner from '../components/Spinner';
+import Failure from '../components/Failure';
 
-type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
+type Props = NativeStackScreenProps<RootStackParamList, 'SignModal'>;
 
 const SignModal = ({ route, navigation }: Props) => {
-  const [signing, setSigning] = useState(false)
-  const [swipeListenerReady, setSwipeListenerReady] = useState(false)
-  const [error, setError] = useState(false)
-  const [errorMessage, setErrorMessage] = useState("")
-  const [message, setMessage] = useState<string>()
-  const { walletAddress } = useWallet()
-  const { client } = useWalletConnect()
-  const { requestEvent, requestSession } = route.params
+  const [signing, setSigning] = useState(false);
+  const [swipeListenerReady, setSwipeListenerReady] = useState(false);
+  const [error, setError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [message, setMessage] = useState<string>();
+  const { walletAddress } = useWallet();
+  const { client } = useWalletConnect();
+  const { requestEvent, requestSession } = route.params;
 
   const resetRequest = useCallback(() => {
-    setSigning(false)
-    setMessage(undefined)
-    setErrorMessage("")
-    setError(false)
-  }, [])
+    setSigning(false);
+    setMessage(undefined);
+    setErrorMessage('');
+    setError(false);
+  }, []);
 
   // Ensure request and wallet are defined
   if (!requestEvent || !requestSession) {
     return (
       <View style={styles.container}>
         <View />
-        <View style={{ alignItems: "center" }}>
+        <View style={{ alignItems: 'center' }}>
           <View style={styles.errorIconContainer}>
             <ErrorIcon
               color={COLORS.gray[600]}
@@ -59,107 +59,126 @@ const SignModal = ({ route, navigation }: Props) => {
           </View>
           <Text style={styles.heading}>Missing request data</Text>
         </View>
-        <Button onPress={() => navigate("Wallet")}>Back to wallet</Button>
+        <Button onPress={() => navigate('Wallet')}>Back to wallet</Button>
       </View>
-    )
+    );
   }
 
   // Get required request data
-  const { topic, params } = requestEvent
-  const { request } = params
+  const { topic, params } = requestEvent;
+  const { request } = params;
 
   // Reject request when user swipe away.
   useLayoutEffect(() => {
-    const unsubscribe = navigation.addListener("transitionEnd", () => {
+    const unsubscribe = navigation.addListener('transitionEnd', () => {
       if (swipeListenerReady) {
-        const rejectResponse = rejectEIP155Request(requestEvent)
+        const rejectResponse = rejectEIP155Request(requestEvent);
+
         client?.respondSessionRequest({
           topic,
           response: rejectResponse,
-        })
+        });
       } else {
-        setSwipeListenerReady(true)
+        setSwipeListenerReady(true);
       }
-    })
-    return unsubscribe
-  }, [navigation, swipeListenerReady, client, requestEvent, topic])
+    });
+
+    return unsubscribe;
+  }, [navigation, swipeListenerReady, client, requestEvent, topic]);
 
   useEffect(() => {
     try {
-      resetRequest()
+      resetRequest();
       const requestWallet =
         request.method === EIP155_SIGNING_METHODS.PERSONAL_SIGN
           ? request.params[1]
-          : request.params[0]
+          : request.params[0];
+
       if (requestWallet.toLowerCase() !== walletAddress?.toLowerCase()) {
-        throw new Error("Invalid request: wrong wallet address.")
+        throw new Error('Invalid request: wrong wallet address.');
       }
+
       // Get message, convert it to UTF8 string if it is valid hex
-      const message = request.method.includes("eth_signTypedData")
+      const message = request.method.includes('eth_signTypedData')
         ? JSON.stringify(getSignTypedDataParamsData(request.params), null, 2)
-        : getSignParamsMessage(request.params)
-      setMessage(message)
+        : getSignParamsMessage(request.params);
+
+      setMessage(message);
     } catch (error: any) {
-      setError(true)
-      const errorDetails = error.body ?? error.message ?? error.toString()
-      setErrorMessage(errorDetails)
+      setError(true);
+      const errorDetails = error.body ?? error.message ?? error.toString();
+
+      setErrorMessage(errorDetails);
       client?.respondSessionRequest({
         topic,
         response: formatJsonRpcError(requestEvent.id, errorDetails),
-      })
+      });
     }
-  }, [request, resetRequest])
+  }, [request, resetRequest]);
 
   // Handle approve action (logic varies based on request method)
   async function onApprove() {
-    if (!requestEvent) return
-    if (!walletAddress) return
-    let response
+    if (!requestEvent) {
+      return;
+    }
+
+    if (!walletAddress) {
+      return;
+    }
+
+    let response;
+
     try {
-      setSigning(true)
+      setSigning(true);
       const result = await approveEIP155Request(requestEvent, {
         walletAddress,
-      })
-      response = result.response
+      });
+
+      response = result.response;
     } catch (error) {
-      console.error(error)
-      response = rejectEIP155Request(requestEvent)
+      console.error(error);
+      response = rejectEIP155Request(requestEvent);
     }
-    setSigning(false)
-    navigate("Wallet")
+
+    setSigning(false);
+    navigate('Wallet');
     await client?.respondSessionRequest({
       topic,
       response,
-    })
+    });
   }
 
   // Handle reject action
   async function onReject() {
-    if (!requestEvent) return
-    navigate("Wallet")
-    const response = rejectEIP155Request(requestEvent)
+    if (!requestEvent) {
+      return;
+    }
+
+    navigate('Wallet');
+    const response = rejectEIP155Request(requestEvent);
+
     await client?.respondSessionRequest({
       topic,
       response,
-    })
+    });
   }
 
   if (!message && !error) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <Spinner color={COLORS.gray[600]} />
       </View>
-    )
+    );
   }
 
   if (error) {
     return (
       <Failure
         heading={errorMessage}
-        onContinue={() => navigate("Wallet")}
+        onContinue={() => navigate('Wallet')}
         onContinueText="Go back to wallet"
       />
-    )
+    );
   }
 
   return (
@@ -167,17 +186,15 @@ const SignModal = ({ route, navigation }: Props) => {
       style={{
         flex: 1,
         backgroundColor: COLORS.gray[400],
-      }}
-    >
+      }}>
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
           padding: SIZES.xl,
         }}
-        alwaysBounceVertical={true}
-      >
+        alwaysBounceVertical>
         <View style={styles.container}>
-          <View style={{ width: "100%", alignItems: "center" }}>
+          <View style={{ width: '100%', alignItems: 'center' }}>
             <Icon
               style={styles.icon}
               url={requestSession.peer.metadata?.icons[0]}
@@ -202,73 +219,72 @@ const SignModal = ({ route, navigation }: Props) => {
             </View>
           </View>
 
-          <View style={{ width: "100%", marginTop: SIZES["2xl"] }}>
+          <View style={{ width: '100%', marginTop: SIZES['2xl'] }}>
             <Button onPress={onApprove}>Approve</Button>
             <Button
               style={{ marginTop: SIZES.md }}
               onPress={onReject}
               disabled={signing}
-              type="transparent"
-            >
+              type="transparent">
               Reject
             </Button>
           </View>
         </View>
       </ScrollView>
     </SafeAreaView>
-  )
-}
+  );
+};
 
-export default SignModal
+export default SignModal;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "space-between",
+    alignItems: 'center',
     backgroundColor: COLORS.gray[400],
+    flex: 1,
+    justifyContent: 'space-between',
     paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
+    paddingVertical: SIZES['4xl'],
   },
-  icon: {
-    height: 96,
-    width: 96,
-    borderRadius: SIZES["2xl"],
-  },
-  infoContainer: {
-    width: "100%",
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.lg,
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES.lg,
-    marginTop: SIZES["2xl"],
+  errorIconContainer: {
+    alignItems: 'center',
+    backgroundColor: COLORS.gray[500],
+    borderRadius: SIZES['2xl'],
+    height: 110,
+    justifyContent: 'center',
+    width: 110,
   },
   heading: {
-    ...FONTS["2xl"],
-    marginTop: SIZES.xl,
+    ...FONTS['2xl'],
     fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
+    marginTop: SIZES.xl,
+    textAlign: 'center',
   },
-  paragraph: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-    marginTop: SIZES.md,
-    color: COLORS.gray[700],
+  icon: {
+    borderRadius: SIZES['2xl'],
+    height: 96,
+    width: 96,
+  },
+  infoContainer: {
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.lg,
+    marginTop: SIZES['2xl'],
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.lg,
+    width: '100%',
   },
   keyText: {
     ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.medium,
     color: COLORS.gray[600],
+    fontWeight: FONTWEIGHTS.medium,
     marginTop: 15,
   },
-  valueText: { ...FONTS.md, marginTop: 3 },
-  errorIconContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES["2xl"],
-    backgroundColor: COLORS.gray[500],
-    alignItems: "center",
-    justifyContent: "center",
+  paragraph: {
+    ...FONTS.lg,
+    color: COLORS.gray[700],
+    fontWeight: FONTWEIGHTS.light,
+    marginTop: SIZES.md,
+    textAlign: 'center',
   },
-})
+  valueText: { ...FONTS.md, marginTop: 3 },
+});

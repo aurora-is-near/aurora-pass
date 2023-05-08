@@ -1,31 +1,36 @@
-import { useState, useCallback } from "react"
-import { NavigationProp, useFocusEffect, useNavigation } from "@react-navigation/native"
-import { StyleSheet, Pressable, Text, View } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import ChevronRightIcon from "../../icons/ChevronRightIcon"
-import { getTransactions } from "../../utils/localTransactions"
-import { SavedTransaction } from "../../types/custom"
-import SearchInput from "../SearchInput"
-import { RootStackParamList } from "../Screens"
-import { TransactionIcon } from "./TransactionIcon"
-import { TransactionTypeText } from "./TransactionTypeText"
-import { TransactionStatusText } from "./TransactionStatusText"
-import { TransactionAmount } from "./TransactionAmount"
-import { TransactionAmountContainer } from "./TransactionAmountContainer"
+import { useCallback, useState } from 'react';
+import {
+  NavigationProp,
+  useFocusEffect,
+  useNavigation,
+} from '@react-navigation/native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../../constants/theme';
+import ChevronRightIcon from '../../icons/ChevronRightIcon';
+import { getTransactions } from '../../utils/localTransactions';
+import { SavedTransaction } from '../../types/custom';
+import SearchInput from '../SearchInput';
+import { RootStackParamList } from '../Screens';
+import { TransactionIcon } from './TransactionIcon';
+import { TransactionTypeText } from './TransactionTypeText';
+import { TransactionStatusText } from './TransactionStatusText';
+import { TransactionAmount } from './TransactionAmount';
+import { TransactionAmountContainer } from './TransactionAmountContainer';
 
 const Transactions = () => {
-  const [searchValue, setSearchValue] = useState("")
-  const [transactions, setTransactions] = useState<SavedTransaction[]>([])
+  const [searchValue, setSearchValue] = useState('');
+  const [transactions, setTransactions] = useState<SavedTransaction[]>([]);
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
   useFocusEffect(
     useCallback(() => {
       (async () => {
-        const transactions = await getTransactions()
-        setTransactions(transactions)
-      })()
-    }, [])
-  )
+        const transactions = await getTransactions();
+
+        setTransactions(transactions);
+      })();
+    }, []),
+  );
 
   return (
     <View style={styles.container}>
@@ -35,32 +40,29 @@ const Transactions = () => {
 
       <View style={styles.transactionsContainer}>
         {transactions.map((transaction, index) => {
-          const isLast = index === transactions.length - 1
+          const isLast = index === transactions.length - 1;
 
           return (
             <Pressable
               key={index}
               onPress={() => {
-                navigation.navigate('Transaction', { hash: transaction.hash })
+                navigation.navigate('Transaction', { hash: transaction.hash });
               }}
               style={{
                 ...styles.transactionRow,
                 borderBottomWidth: isLast ? 0 : 1,
-              }}
-            >
+              }}>
               <View
                 style={{
                   flex: 1,
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
-              >
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                }}>
                 <TransactionIcon transaction={transaction} />
                 <View
                   style={{
                     marginLeft: SIZES.sm,
-                  }}
-                >
+                  }}>
                   <TransactionTypeText transaction={transaction} />
                   <TransactionStatusText
                     transaction={transaction}
@@ -68,17 +70,14 @@ const Transactions = () => {
                   />
                 </View>
               </View>
-              {transaction.type !== "dapp" && (
+              {transaction.type !== 'dapp' && (
                 <View
                   style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                  }}
-                >
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                  }}>
                   <TransactionAmountContainer transaction={transaction}>
-                    <TransactionAmount
-                      hasSymbol
-                      transaction={transaction} />
+                    <TransactionAmount hasSymbol transaction={transaction} />
                   </TransactionAmountContainer>
                   <ChevronRightIcon
                     color={COLORS.gray[600]}
@@ -91,18 +90,18 @@ const Transactions = () => {
                 </View>
               )}
             </Pressable>
-          )
+          );
         })}
       </View>
     </View>
-  )
-}
+  );
+};
 
-export default Transactions
+export default Transactions;
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: SIZES["2xl"],
+    marginTop: SIZES['2xl'],
     paddingBottom: SIZES.lg,
     paddingHorizontal: SIZES.lg,
   },
@@ -110,15 +109,15 @@ const styles = StyleSheet.create({
     ...FONTS.xl,
     fontWeight: FONTWEIGHTS.medium,
   },
+  transactionRow: {
+    alignItems: 'center',
+    borderColor: COLORS.gray[500],
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: SIZES.md,
+  },
   transactionsContainer: {
     marginTop: SIZES.sm,
     paddingBottom: SIZES.md,
   },
-  transactionRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: SIZES.md,
-    borderColor: COLORS.gray[500],
-  },
-})
+});

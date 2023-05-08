@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react"
-import { View, StyleSheet, Image, Pressable, Text } from "react-native"
-import { BarCodeScanner } from "expo-barcode-scanner"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import * as Clipboard from "expo-clipboard"
-import PullTab from "../components/PullTab"
+import { useEffect, useState } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BarCodeScanner } from 'expo-barcode-scanner';
+import * as Clipboard from 'expo-clipboard';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
+import PullTab from '../components/PullTab';
 
 const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
   <View
@@ -12,36 +12,38 @@ const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
       backgroundColor: COLORS.transparentBlack(200),
     }}
   />
-)
+);
 
 const QRReader = ({
   onSuccess,
 }: {
-  onSuccess: (value: string) => Promise<void>
+  onSuccess: (value: string) => Promise<void>;
 }) => {
-  const [scanned, setScanned] = useState(false)
-  const [hasPermission, setHasPermission] = useState<null | boolean>(null)
+  const [scanned, setScanned] = useState(false);
+  const [hasPermission, setHasPermission] = useState<null | boolean>(null);
 
   useEffect(() => {
     (async () => {
-      const { status } = await BarCodeScanner.requestPermissionsAsync()
-      setHasPermission(status === "granted")
-    })()
-  }, [])
+      const { status } = await BarCodeScanner.requestPermissionsAsync();
+
+      setHasPermission(status === 'granted');
+    })();
+  }, []);
 
   const handleRead = async ({ data }: { data: string }) => {
-    setScanned(true)
-    await onSuccess(data)
-  }
+    setScanned(true);
+    await onSuccess(data);
+  };
 
   const onPaste = async () => {
     try {
-      const value = await Clipboard.getStringAsync()
-      await handleRead({ data: value })
+      const value = await Clipboard.getStringAsync();
+
+      await handleRead({ data: value });
     } catch (error: unknown) {
-      alert(error)
+      alert(error);
     }
-  }
+  };
 
   return (
     <View style={styles.container}>
@@ -53,12 +55,12 @@ const QRReader = ({
       )}
 
       <View style={styles.backgroundContainer}>
-        <PullTab light={true} />
+        <PullTab light />
         <ShadedView />
         <View>
           <ShadedView />
           <Image
-            source={require("../images/QRReader.png")}
+            source={require('../images/QRReader.png')}
             style={styles.qrImage}
           />
           <ShadedView flex={2} />
@@ -72,35 +74,17 @@ const QRReader = ({
         </Pressable>
       </View>
     </View>
-  )
-}
+  );
+};
 
-export default QRReader
+export default QRReader;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    position: "relative",
-    backgroundColor: COLORS.gray[400],
-  },
   backgroundContainer: {
-    position: "absolute",
-    height: "100%",
-    width: "100%",
-    flexDirection: "row",
-  },
-  qrImage: {
-    height: 320,
-    width: 320,
-    resizeMode: "contain",
-  },
-  buttonContainer: {
-    position: "absolute",
-    bottom: SIZES["4xl"],
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    justifyContent: "center",
+    flexDirection: 'row',
+    height: '100%',
+    position: 'absolute',
+    width: '100%',
   },
   button: {
     backgroundColor: COLORS.white,
@@ -108,8 +92,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES.sm,
   },
+  buttonContainer: {
+    bottom: SIZES['4xl'],
+    flexDirection: 'row',
+    justifyContent: 'center',
+    left: 0,
+    position: 'absolute',
+    right: 0,
+  },
   buttonText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.semibold,
   },
-})
+  container: {
+    backgroundColor: COLORS.gray[400],
+    flex: 1,
+    position: 'relative',
+  },
+  qrImage: {
+    height: 320,
+    resizeMode: 'contain',
+    width: 320,
+  },
+});

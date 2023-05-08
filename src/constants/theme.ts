@@ -1,36 +1,36 @@
-type TransparentValue = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900
+type TransparentValue = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
 
 export const COLORS = {
-  black: "#000",
-  white: "#fff",
-  aurora: "#5DEB5A",
-  auroraDark: "#1BC917",
+  black: '#000',
+  white: '#fff',
+  aurora: '#5DEB5A',
+  auroraDark: '#1BC917',
   transparentWhite: (opacity: TransparentValue) =>
     `rgba(255, 255, 255, ${opacity / 1000})`,
   transparentBlack: (opacity: TransparentValue) =>
     `rgba(0, 0, 0, ${opacity / 1000})`,
   gray: {
-    400: "#F3F6F6",
-    500: "#E2E9E9",
-    600: "#7F7F7F",
-    700: "#585858",
+    400: '#F3F6F6',
+    500: '#E2E9E9',
+    600: '#7F7F7F',
+    700: '#585858',
   },
   green: {
-    400: "#D2F5C6",
-    500: "#025442",
-    600: "#013F2D",
-    700: "#012A1F",
+    400: '#D2F5C6',
+    500: '#025442',
+    600: '#013F2D',
+    700: '#012A1F',
   },
   red: {
-    400: "#EB5A5A",
-    500: "#F63D3D",
+    400: '#EB5A5A',
+    500: '#F63D3D',
   },
   yellow: {
-    400: "#FFE2A1",
-    500: "#FFD370",
-    600: "#7A5600",
+    400: '#FFE2A1',
+    500: '#FFD370',
+    600: '#7A5600',
   },
-} as const
+} as const;
 
 export const SIZES = {
   xs: 4,
@@ -38,30 +38,30 @@ export const SIZES = {
   md: 12,
   lg: 16,
   xl: 20,
-  "2xl": 30,
-  "3xl": 40,
-  "4xl": 50,
+  '2xl': 30,
+  '3xl': 40,
+  '4xl': 50,
   full: 9999,
-} as const
+} as const;
 
 export const FONTS = {
   sm: { fontSize: 13, lineHeight: 18 },
   md: { fontSize: 15, lineHeight: 20 },
   lg: { fontSize: 17, lineHeight: 22 },
   xl: { fontSize: 21, lineHeight: 26 },
-  "2xl": { fontSize: 23, lineHeight: 28 },
-  "3xl": { fontSize: 30, lineHeight: 37 },
-  "4xl": { fontSize: 34, lineHeight: 42 },
-} as const
+  '2xl': { fontSize: 23, lineHeight: 28 },
+  '3xl': { fontSize: 30, lineHeight: 37 },
+  '4xl': { fontSize: 34, lineHeight: 42 },
+} as const;
 
 export const FONTWEIGHTS = {
-  light: "400",
-  normal: "500",
-  medium: "600",
-  semibold: "700",
-  bold: "800",
-} as const
+  light: '400',
+  normal: '500',
+  medium: '600',
+  semibold: '700',
+  bold: '800',
+} as const;
 
-const appTheme = { COLORS, SIZES, FONTS, FONTWEIGHTS }
+const appTheme = { COLORS, SIZES, FONTS, FONTWEIGHTS };
 
-export default appTheme
+export default appTheme;

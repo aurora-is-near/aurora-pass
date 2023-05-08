@@ -1,40 +1,43 @@
-import { useState } from "react"
+import { useState } from 'react';
 import {
   Alert,
+  Keyboard,
   StyleSheet,
   Text,
   TextInput,
   TouchableWithoutFeedback,
   View,
-} from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import Button from "../components/Button"
-import useWallet from "../hooks/useWallet"
-import { navigate } from "../utils/RootNavigation"
-import { Keyboard } from "react-native"
+} from 'react-native';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
+import Button from '../components/Button';
+import useWallet from '../hooks/useWallet';
+import { navigate } from '../utils/RootNavigation';
 
 const ImportWallet = () => {
-  const { importWallet } = useWallet()
-  const [loading, setLoading] = useState(false)
-  const [mnemonic, setMnemonic] = useState("")
+  const { importWallet } = useWallet();
+  const [loading, setLoading] = useState(false);
+  const [mnemonic, setMnemonic] = useState('');
 
   const submit = async () => {
     try {
-      setLoading(true)
-      const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, " ")
+      setLoading(true);
+      const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, ' ');
 
-      const status = await importWallet(cleanedMnemonic)
+      const status = await importWallet(cleanedMnemonic);
 
-      setLoading(false)
-      if (status === 200) navigate("Wallet", { backupDone: true })
+      setLoading(false);
+
+      if (status === 200) {
+        navigate('Wallet', { backupDone: true });
+      }
     } catch (error) {
-      setLoading(false)
+      setLoading(false);
       Alert.alert(
-        "Import failed",
-        "Please make sure you entered the recovery phrase correctly."
-      )
+        'Import failed',
+        'Please make sure you entered the recovery phrase correctly.',
+      );
     }
-  }
+  };
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
@@ -46,7 +49,7 @@ const ImportWallet = () => {
               onChangeText={setMnemonic}
               value={mnemonic}
               style={styles.input}
-              multiline={true}
+              multiline
               textAlignVertical="top"
               keyboardType="default"
             />
@@ -57,46 +60,46 @@ const ImportWallet = () => {
         </Button>
       </View>
     </TouchableWithoutFeedback>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "space-between",
+    alignItems: 'center',
     backgroundColor: COLORS.gray[400],
+    flex: 1,
+    justifyContent: 'space-between',
+    paddingBottom: SIZES['4xl'],
     paddingHorizontal: SIZES.xl,
     paddingTop: 25,
-    paddingBottom: SIZES["4xl"],
   },
   contentContainer: {
-    width: "100%",
-    alignItems: "center",
+    alignItems: 'center',
+    width: '100%',
   },
-  paragraph: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-    color: COLORS.gray[700],
-    maxWidth: 250,
+  input: {
+    ...FONTS.md,
+    height: '100%',
+    width: '100%',
   },
   inputContainer: {
-    width: "100%",
     backgroundColor: COLORS.white,
+    borderColor: COLORS.gray[500],
     borderRadius: SIZES.lg,
     borderWidth: 1,
-    borderColor: COLORS.gray[500],
     height: 200,
     marginTop: SIZES.xl,
     paddingHorizontal: SIZES.md,
     paddingVertical: SIZES.sm,
+    width: '100%',
   },
-  input: {
-    ...FONTS.md,
-    height: "100%",
-    width: "100%",
+  paragraph: {
+    ...FONTS.lg,
+    color: COLORS.gray[700],
+    fontWeight: FONTWEIGHTS.light,
+    maxWidth: 250,
+    textAlign: 'center',
   },
-})
+});
 
-export default ImportWallet
+export default ImportWallet;

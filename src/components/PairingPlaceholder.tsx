@@ -1,5 +1,5 @@
-import { View } from "react-native"
-import { COLORS, SIZES } from "../constants/theme"
+import { View } from 'react-native';
+import { COLORS, SIZES } from '../constants/theme';
 
 const PairingPlaceholder = () => (
   <View
@@ -10,9 +10,9 @@ const PairingPlaceholder = () => (
       borderRadius: SIZES.lg,
       borderWidth: 1,
       borderColor: COLORS.gray[600],
-      borderStyle: "dashed",
+      borderStyle: 'dashed',
     }}
   />
-)
+);
 
-export default PairingPlaceholder
+export default PairingPlaceholder;

@@ -1,95 +1,106 @@
-import { useLayoutEffect, useState } from "react"
-import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { ConnectionStackParamList } from "../components/Screens"
-import { View, StyleSheet, Text } from "react-native"
-import { SessionTypes } from "@walletconnect/types"
-import { getSdkError } from "@walletconnect/utils"
-import { navigate } from "../utils/RootNavigation"
-import useWalletConnect from "../hooks/useWalletConnect"
-import useWallet from "../hooks/useWallet"
-import Button from "../components/Button"
-import Icon from "../components/Icon"
-import { EIP155_CHAINS, EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { useLayoutEffect, useState } from 'react';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { StyleSheet, Text, View } from 'react-native';
+import { SessionTypes } from '@walletconnect/types';
+import { getSdkError } from '@walletconnect/utils';
+import { ConnectionStackParamList } from '../components/Screens';
+import { navigate } from '../utils/RootNavigation';
+import useWalletConnect from '../hooks/useWalletConnect';
+import useWallet from '../hooks/useWallet';
+import Button from '../components/Button';
+import Icon from '../components/Icon';
+import { EIP155_CHAINS, EIP155_SIGNING_METHODS } from '../utils/EIP155Data';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
 
-type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
+type Props = NativeStackScreenProps<ConnectionStackParamList, 'Proposal'>;
 
 const Proposal = ({ route, navigation }: Props) => {
-  const { walletAddress } = useWallet()
-  const { client, updatePairings } = useWalletConnect()
-  const { proposal } = route.params
-  const [swipeListenerReady, setSwipeListenerReady] = useState(false)
+  const { walletAddress } = useWallet();
+  const { client, updatePairings } = useWalletConnect();
+  const { proposal } = route.params;
+  const [swipeListenerReady, setSwipeListenerReady] = useState(false);
 
   const onApprove = async () => {
-    if (!proposal || !client || !walletAddress) return
+    if (!proposal || !client || !walletAddress) {
+      return;
+    }
 
     try {
       const {
         id,
         params: { relays },
-      } = proposal
+      } = proposal;
 
       // TODO: allow connecting to Ethereum and Goerli only for Rainbow Bridge,
       // const isRainbowBridge = proposal.params.proposer.metadata.name === "Rainbow Bridge"
-      const namespaces: SessionTypes.Namespaces = {}
+      const namespaces: SessionTypes.Namespaces = {};
       const accounts = Object.keys(EIP155_CHAINS).map(
-        (chain) => `${chain}:${walletAddress}`
-      )
+        (chain) => `${chain}:${walletAddress}`,
+      );
+
       namespaces.eip155 = {
         accounts,
         methods: Object.values(EIP155_SIGNING_METHODS),
-        events: ["accountsChanged", "chainChanged"],
-      }
+        events: ['accountsChanged', 'chainChanged'],
+      };
 
-      navigate("Wallet")
+      navigate('Wallet');
       await client.approveSession({
         id,
         relayProtocol: relays[0].protocol,
         namespaces,
-      })
-      updatePairings()
+      });
+      updatePairings();
     } catch (error) {
-      alert(error)
-      console.log(error)
-      navigate("Wallet")
+      alert(error);
+      console.log(error);
+      navigate('Wallet');
     }
-  }
+  };
 
   const onReject = async () => {
-    if (!proposal || !client) return
-    navigate("Wallet")
+    if (!proposal || !client) {
+      return;
+    }
+
+    navigate('Wallet');
+
     try {
-      const { id } = proposal
+      const { id } = proposal;
+
       await client.rejectSession({
         id,
-        reason: getSdkError("USER_REJECTED_METHODS"),
-      })
+        reason: getSdkError('USER_REJECTED_METHODS'),
+      });
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
-  }
+  };
 
   // Reject request when user swipe away.
   useLayoutEffect(() => {
-    const unsubscribe = navigation.addListener("transitionEnd", () => {
+    const unsubscribe = navigation.addListener('transitionEnd', () => {
       if (swipeListenerReady) {
-        onReject()
+        onReject();
       } else {
-        setSwipeListenerReady(true)
+        setSwipeListenerReady(true);
       }
-    })
-    return unsubscribe
-  }, [navigation, swipeListenerReady, onReject])
+    });
 
-  if (!proposal) return null
+    return unsubscribe;
+  }, [navigation, swipeListenerReady, onReject]);
+
+  if (!proposal) {
+    return null;
+  }
 
   const {
     params: { proposer, requiredNamespaces },
-  } = proposal
+  } = proposal;
 
   return (
     <View style={styles.container}>
-      <View style={{ width: "100%", alignItems: "center" }}>
+      <View style={{ width: '100%', alignItems: 'center' }}>
         <Icon
           style={styles.icon}
           url={proposer.metadata?.icons[0]}
@@ -108,7 +119,7 @@ const Proposal = ({ route, navigation }: Props) => {
                 <>
                   <Text style={styles.keyText}>Methods</Text>
                   <Text style={styles.valueText}>
-                    {requiredNamespaces[chain].methods.join(", ")}
+                    {requiredNamespaces[chain].methods.join(', ')}
                   </Text>
                 </>
               ) : null}
@@ -116,7 +127,7 @@ const Proposal = ({ route, navigation }: Props) => {
                 <>
                   <Text style={styles.keyText}>Events</Text>
                   <Text style={styles.valueText}>
-                    {requiredNamespaces[chain].events.join(", ")}
+                    {requiredNamespaces[chain].events.join(', ')}
                   </Text>
                 </>
               ) : null}
@@ -125,61 +136,60 @@ const Proposal = ({ route, navigation }: Props) => {
         </View>
       </View>
 
-      <View style={{ width: "100%", marginTop: SIZES.lg }}>
+      <View style={{ width: '100%', marginTop: SIZES.lg }}>
         <Button onPress={onApprove}>Approve</Button>
         <Button
           style={{ marginTop: SIZES.md }}
           onPress={onReject}
-          type="transparent"
-        >
+          type="transparent">
           Reject
         </Button>
       </View>
     </View>
-  )
-}
+  );
+};
 
-export default Proposal
+export default Proposal;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: COLORS.gray[400],
+    flex: 1,
+    justifyContent: 'space-between',
     paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
-    justifyContent: "space-between",
-  },
-  icon: {
-    height: 96,
-    width: 96,
-    borderRadius: SIZES["2xl"],
+    paddingVertical: SIZES['4xl'],
   },
   heading: {
-    ...FONTS["2xl"],
-    marginTop: SIZES.xl,
+    ...FONTS['2xl'],
     fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
+    marginTop: SIZES.xl,
+    textAlign: 'center',
   },
-  paragraph: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-    marginTop: SIZES.md,
-    color: COLORS.gray[700],
+  icon: {
+    borderRadius: SIZES['2xl'],
+    height: 96,
+    width: 96,
   },
   infoContainer: {
-    width: "100%",
     backgroundColor: COLORS.white,
     borderRadius: SIZES.lg,
+    marginTop: SIZES['2xl'],
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES.lg,
-    marginTop: SIZES["2xl"],
+    width: '100%',
   },
   keyText: {
     ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.medium,
     color: COLORS.gray[600],
+    fontWeight: FONTWEIGHTS.medium,
     marginTop: 15,
   },
+  paragraph: {
+    ...FONTS.lg,
+    color: COLORS.gray[700],
+    fontWeight: FONTWEIGHTS.light,
+    marginTop: SIZES.md,
+    textAlign: 'center',
+  },
   valueText: { ...FONTS.md, marginTop: 3 },
-})
+});

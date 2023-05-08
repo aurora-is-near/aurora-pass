@@ -1,13 +1,13 @@
-import { Alert, StyleSheet } from "react-native"
+import { Alert, StyleSheet } from 'react-native';
 import Constants from 'expo-constants';
-import { SIZES, COLORS } from "../constants/theme"
-import Button from "./Button"
-import AppleIcon from "../icons/AppleIcon"
-import { getErrorCode, toError } from "../utils/errors";
-import * as AppleAuthentication from "expo-apple-authentication";
-import supabase from "../utils/supabase";
-import { JwtTokenSet } from "../types/jwt";
-import { SUPABASE_ANON_KEY } from "@env";
+import * as AppleAuthentication from 'expo-apple-authentication';
+import { SUPABASE_ANON_KEY } from '@env';
+import { COLORS, SIZES } from '../constants/theme';
+import Button from './Button';
+import AppleIcon from '../icons/AppleIcon';
+import { getErrorCode, toError } from '../utils/errors';
+import supabase from '../utils/supabase';
+import { JwtTokenSet } from '../types/jwt';
 
 const CALLBACK_URL = `${Constants.manifest?.scheme}://auth-callback`;
 
@@ -24,7 +24,7 @@ const exchangeSupabaseIdToken = async (
 ): Promise<JwtTokenSet> => {
   const url = new URL(
     '/auth/v1/token?grant_type=id_token',
-    process.env.SUPABASE_URL
+    process.env.SUPABASE_URL,
   );
 
   const res = await fetch(url.href, {
@@ -38,12 +38,12 @@ const exchangeSupabaseIdToken = async (
 
   if (!res.ok) {
     throw new Error(
-      `Failed to exchange token: ${res.status} - ${await res.text()}`
-    )
+      `Failed to exchange token: ${res.status} - ${await res.text()}`,
+    );
   }
 
-  return (res.json() as unknown as JwtTokenSet);
-}
+  return res.json() as unknown as JwtTokenSet;
+};
 
 const showFailedAlert = () => {
   Alert.alert('Sign in failed', 'Please try again');
@@ -64,17 +64,17 @@ const signInWithApple = async () => {
       return;
     }
 
-    console.error(`[${getErrorCode(error)}]: ${toError(error).message}`)
-    showFailedAlert()
+    console.error(`[${getErrorCode(error)}]: ${toError(error).message}`);
+    showFailedAlert();
 
     return;
   }
 
-  const { identityToken } = credential
+  const { identityToken } = credential;
 
   if (!identityToken) {
-    console.error('No identity token provided with returned credentials')
-    showFailedAlert()
+    console.error('No identity token provided with returned credentials');
+    showFailedAlert();
 
     return;
   }
@@ -84,15 +84,15 @@ const signInWithApple = async () => {
   try {
     tokenSet = await exchangeSupabaseIdToken(identityToken);
   } catch (err) {
-    console.error(err)
-    showFailedAlert()
+    console.error(err);
+    showFailedAlert();
 
-    return
+    return;
   }
 
   if (!tokenSet.refresh_token) {
-    console.error('No refresh_token was returned with the token set')
-    showFailedAlert()
+    console.error('No refresh_token was returned with the token set');
+    showFailedAlert();
 
     return;
   }
@@ -110,19 +110,16 @@ const AppleLoginButton = () => (
     }}
     type="black"
     onPress={signInWithApple}
-    icon={
-      <AppleIcon style={styles.buttonIcon} color={COLORS.white} />
-    }
-  >
+    icon={<AppleIcon style={styles.buttonIcon} color={COLORS.white} />}>
     Sign in with Apple
   </Button>
-)
+);
 
-export default AppleLoginButton
+export default AppleLoginButton;
 
 const styles = StyleSheet.create({
   buttonIcon: {
     height: 18,
     width: 18,
   },
-})
+});

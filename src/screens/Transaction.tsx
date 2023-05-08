@@ -1,26 +1,25 @@
-import { StyleSheet, Text, View } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import { SafeAreaView } from "react-native-safe-area-context"
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
-import { RootStackParamList } from "../components/Screens"
-import { useEffect, useState } from "react"
-import { SavedTransaction } from "../types/custom"
-import { getTransaction } from "../utils/localTransactions"
-import { TransactionIcon } from "../components/wallet/TransactionIcon"
-import { TransactionTypeText } from "../components/wallet/TransactionTypeText"
-import { TransactionStatusText } from "../components/wallet/TransactionStatusText"
-import PullTab from "../components/PullTab"
-import { TransactionAmount } from "../components/wallet/TransactionAmount"
-import { getTransactionSymbol } from "../utils/helpers"
-import { TransactionAmountContainer } from "../components/wallet/TransactionAmountContainer"
-import TransactionRow from "../components/wallet/TransactionRow"
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { useEffect, useState } from 'react';
+import { RootStackParamList } from '../components/Screens';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
+import { SavedTransaction } from '../types/custom';
+import { getTransaction } from '../utils/localTransactions';
+import { TransactionIcon } from '../components/wallet/TransactionIcon';
+import { TransactionTypeText } from '../components/wallet/TransactionTypeText';
+import { TransactionStatusText } from '../components/wallet/TransactionStatusText';
+import PullTab from '../components/PullTab';
+import { TransactionAmount } from '../components/wallet/TransactionAmount';
+import { getTransactionSymbol } from '../utils/helpers';
+import { TransactionAmountContainer } from '../components/wallet/TransactionAmountContainer';
+import TransactionRow from '../components/wallet/TransactionRow';
 
 type TransactionRouteProp = RouteProp<RootStackParamList, 'Transaction'>;
 
-
 const Transaction = () => {
-  const route = useRoute<TransactionRouteProp>()
-  const [transaction, setTransaction] = useState<SavedTransaction>()
+  const route = useRoute<TransactionRouteProp>();
+  const [transaction, setTransaction] = useState<SavedTransaction>();
 
   const loadTransaction = async () => {
     setTransaction(await getTransaction(route.params.hash));
@@ -38,9 +37,7 @@ const Transaction = () => {
     <SafeAreaView style={styles.container}>
       <PullTab />
       <View style={styles.header}>
-        {transaction && (
-          <TransactionIcon isLarge transaction={transaction} />
-        )}
+        {transaction && <TransactionIcon isLarge transaction={transaction} />}
         <Text style={styles.transactionTypeTextContainer}>
           <TransactionTypeText isLarge transaction={transaction} />
         </Text>
@@ -50,13 +47,13 @@ const Transaction = () => {
         />
       </View>
       <View style={styles.details}>
-        {transaction.type !== "dapp" && (
+        {transaction.type !== 'dapp' && (
           <TransactionRow
             title="Amount"
             value={<TransactionAmount transaction={transaction} />}>
-              <TransactionAmountContainer transaction={transaction}>
-                {getTransactionSymbol(transaction)}
-              </TransactionAmountContainer>
+            <TransactionAmountContainer transaction={transaction}>
+              {getTransactionSymbol(transaction)}
+            </TransactionAmountContainer>
           </TransactionRow>
         )}
         {transaction.toToken?.address && (
@@ -65,23 +62,30 @@ const Transaction = () => {
             value={[
               transaction.toToken.address.slice(0, 6),
               transaction.toToken.address.slice(-4),
-            ].join('...')} />
+            ].join('...')}
+          />
         )}
       </View>
     </SafeAreaView>
-  )
-}
+  );
+};
 
-export default Transaction
+export default Transaction;
 
 const styles = StyleSheet.create({
   container: {
+    alignItems: 'center',
     backgroundColor: COLORS.gray[400],
-    alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
+    paddingBottom: 25,
     paddingHorizontal: SIZES.xl,
     paddingTop: SIZES.xl,
-    paddingBottom: 25,
+  },
+  details: {
+    borderRadius: SIZES.lg,
+    marginTop: SIZES['2xl'],
+    overflow: 'hidden',
+    width: '100%',
   },
   header: {
     alignItems: 'center',
@@ -89,10 +93,4 @@ const styles = StyleSheet.create({
   transactionTypeTextContainer: {
     marginTop: SIZES.xl,
   },
-  details: {
-    borderRadius: SIZES.lg,
-    overflow: 'hidden',
-    marginTop: SIZES["2xl"],
-    width: '100%',
-  },
-})
+});

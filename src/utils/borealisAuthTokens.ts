@@ -1,44 +1,48 @@
-import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store"
-import { BOREALIS_AUTH_TOKENS } from "./constants"
+import { deleteItemAsync, getItemAsync, setItemAsync } from 'expo-secure-store';
+import { BOREALIS_AUTH_TOKENS } from './constants';
 
-export const BOREALIS_AUTH_TOKEN_PREFIX = "BOREALIS_AUTH_TOKEN="
+export const BOREALIS_AUTH_TOKEN_PREFIX = 'BOREALIS_AUTH_TOKEN=';
 const SIGN_MESSAGE_PATTERN = new RegExp(
-  `^${BOREALIS_AUTH_TOKEN_PREFIX}([0-9a-zA-Z]{44})`
-)
+  `^${BOREALIS_AUTH_TOKEN_PREFIX}([0-9a-zA-Z]{44})`,
+);
 
 export const extractBorealisAuthToken = (message: string): string | null => {
-  const match = message.match(SIGN_MESSAGE_PATTERN)
-  return match ? match[1] : null
-}
+  const match = message.match(SIGN_MESSAGE_PATTERN);
+
+  return match ? match[1] : null;
+};
 
 export const saveBorealisAuthToken = async (
   topic: string,
-  borealisAuthToken: string
+  borealisAuthToken: string,
 ) => {
   const authTokens = JSON.parse(
-    (await getItemAsync(BOREALIS_AUTH_TOKENS)) ?? "{}"
-  )
-  authTokens[topic] = borealisAuthToken
-  await setItemAsync(BOREALIS_AUTH_TOKENS, JSON.stringify(authTokens))
-}
+    (await getItemAsync(BOREALIS_AUTH_TOKENS)) ?? '{}',
+  );
+
+  authTokens[topic] = borealisAuthToken;
+  await setItemAsync(BOREALIS_AUTH_TOKENS, JSON.stringify(authTokens));
+};
 
 export const getBorealisAuthToken = async (
-  topic: string
+  topic: string,
 ): Promise<string | null> => {
   const authTokens = JSON.parse(
-    (await getItemAsync(BOREALIS_AUTH_TOKENS)) ?? "{}"
-  )
-  return authTokens[topic] ?? null
-}
+    (await getItemAsync(BOREALIS_AUTH_TOKENS)) ?? '{}',
+  );
+
+  return authTokens[topic] ?? null;
+};
 
 export const deleteBorealisAuthToken = async (topic: string) => {
   const authTokens = JSON.parse(
-    (await getItemAsync(BOREALIS_AUTH_TOKENS)) ?? "{}"
-  )
-  delete authTokens[topic]
-  await setItemAsync(BOREALIS_AUTH_TOKENS, JSON.stringify(authTokens))
-}
+    (await getItemAsync(BOREALIS_AUTH_TOKENS)) ?? '{}',
+  );
+
+  delete authTokens[topic];
+  await setItemAsync(BOREALIS_AUTH_TOKENS, JSON.stringify(authTokens));
+};
 
 export const deleteAllBorealisAuthTokens = async () => {
-  await deleteItemAsync(BOREALIS_AUTH_TOKENS)
-}
+  await deleteItemAsync(BOREALIS_AUTH_TOKENS);
+};

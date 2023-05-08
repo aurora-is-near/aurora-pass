@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const ErrorIcon = ({ color, ...rest }: IconProps) => (
   <Svg fill={color} strokeWidth="0" viewBox="0 0 24 24" {...rest}>
@@ -9,6 +9,6 @@ const ErrorIcon = ({ color, ...rest }: IconProps) => (
       stroke="none"
     />
   </Svg>
-)
+);
 
-export default ErrorIcon
+export default ErrorIcon;

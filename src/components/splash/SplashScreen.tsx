@@ -1,7 +1,7 @@
 import { FC, ReactNode, useCallback, useEffect, useState } from 'react';
 import * as ExpoSplashScreen from 'expo-splash-screen';
-import { SplashScreenAnimatedView } from './SplashScreenAnimatedView';
 import { StyleSheet, View } from 'react-native';
+import { SplashScreenAnimatedView } from './SplashScreenAnimatedView';
 
 type SplashScreenProps = {
   children: ReactNode;
@@ -34,16 +34,15 @@ export const SplashScreen: FC<SplashScreenProps> = ({
     }
   }, [show, hide]);
 
-
   return (
     <View style={styles.container}>
       {showContent ? children : <SplashScreenAnimatedView />}
     </View>
-  )
+  );
 };
 
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
   },
-})
+});

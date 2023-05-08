@@ -1,10 +1,10 @@
-import { Alert, StyleSheet } from "react-native"
+import { Alert, StyleSheet } from 'react-native';
 import Constants from 'expo-constants';
-import Button from "./Button"
-import GoogleIcon from "../icons/GoogleIcon";
 import * as AuthSession from 'expo-auth-session';
-import supabase from "../utils/supabase";
-import { SUPABASE_URL } from "@env";
+import { SUPABASE_URL } from '@env';
+import Button from './Button';
+import GoogleIcon from '../icons/GoogleIcon';
+import supabase from '../utils/supabase';
 
 const CALLBACK_URL = `${Constants.manifest?.scheme}://auth-callback`;
 
@@ -71,17 +71,16 @@ const GoogleLoginButton = () => (
   <Button
     type="white"
     onPress={signInWithGoogle}
-    icon={<GoogleIcon style={styles.buttonIcon} />}
-  >
+    icon={<GoogleIcon style={styles.buttonIcon} />}>
     Sign in with Google
   </Button>
-)
+);
 
-export default GoogleLoginButton
+export default GoogleLoginButton;
 
 const styles = StyleSheet.create({
   buttonIcon: {
     height: 18,
     width: 18,
   },
-})
+});

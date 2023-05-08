@@ -1,28 +1,28 @@
-import { StyleSheet, View, Alert } from "react-native"
-import { useState } from "react"
-import { SafeAreaView } from "react-native-safe-area-context"
-import { navigate } from "../utils/RootNavigation"
-import Button from "../components/Button"
-import useWallet from "../hooks/useWallet"
-import { COLORS, SIZES } from "../constants/theme"
-import Logo from "../components/Logo"
+import { Alert, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { navigate } from '../utils/RootNavigation';
+import Button from '../components/Button';
+import useWallet from '../hooks/useWallet';
+import { COLORS, SIZES } from '../constants/theme';
+import Logo from '../components/Logo';
 
 const CreateWallet = () => {
-  const [loading, setLoading] = useState(false)
-  const { createWallet } = useWallet()
+  const [loading, setLoading] = useState(false);
+  const { createWallet } = useWallet();
 
   const handleCreateWallet = async () => {
     try {
-      setLoading(true)
+      setLoading(true);
 
-      await createWallet()
-      setLoading(false)
-      navigate("WalletCreated")
+      await createWallet();
+      setLoading(false);
+      navigate('WalletCreated');
     } catch {
-      Alert.alert("Something went wrong.", "Wallet could not be created.")
-      setLoading(false)
+      Alert.alert('Something went wrong.', 'Wallet could not be created.');
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -30,39 +30,36 @@ const CreateWallet = () => {
       <Logo />
       <View
         style={{
-          width: "100%",
-        }}
-      >
+          width: '100%',
+        }}>
         <Button
           disabled={loading}
           loading={loading}
-          onPress={handleCreateWallet}
-        >
+          onPress={handleCreateWallet}>
           Create new wallet
         </Button>
         <Button
           type="transparent"
-          onPress={() => navigate("ImportWallet")}
+          onPress={() => navigate('ImportWallet')}
           style={{
             marginTop: SIZES.md,
-          }}
-        >
+          }}>
           Import wallet
         </Button>
       </View>
     </SafeAreaView>
-  )
-}
+  );
+};
 
-export default CreateWallet
+export default CreateWallet;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    alignItems: 'center',
     backgroundColor: COLORS.gray[400],
-    alignItems: "center",
-    justifyContent: "space-between",
+    flex: 1,
+    justifyContent: 'space-between',
     paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
+    paddingVertical: SIZES['4xl'],
   },
-})
+});

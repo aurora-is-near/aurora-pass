@@ -1,57 +1,53 @@
-import { Pressable, ScrollView, Text, View } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import useWalletConnect from "../../hooks/useWalletConnect"
-import { SessionTypes } from "@walletconnect/types"
-import PairingPlaceholder from "../PairingPlaceholder"
-import { navigate } from "../../utils/RootNavigation"
-import * as Linking from "expo-linking"
-import QRCodeIcon from "../../icons/QRCodeIcon"
-import Icon from "../Icon"
-import Button from "../Button"
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { SessionTypes } from '@walletconnect/types';
+import * as Linking from 'expo-linking';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../../constants/theme';
+import useWalletConnect from '../../hooks/useWalletConnect';
+import PairingPlaceholder from '../PairingPlaceholder';
+import { navigate } from '../../utils/RootNavigation';
+import QRCodeIcon from '../../icons/QRCodeIcon';
+import Icon from '../Icon';
+import Button from '../Button';
 
 const Apps = () => {
-  const { pairings, deleteAllPairings } = useWalletConnect()
+  const { pairings, deleteAllPairings } = useWalletConnect();
 
-  const noPairings = !pairings.length
+  const noPairings = !pairings.length;
 
   const renderPairings: SessionTypes.Struct[] | undefined[] = noPairings
     ? [...Array(4)]
-    : pairings
+    : pairings;
 
   return (
     <View
       style={{
-        marginTop: SIZES["2xl"],
+        marginTop: SIZES['2xl'],
         paddingHorizontal: SIZES.lg,
-      }}
-    >
+      }}>
       <View
         style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-        }}
-      >
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+        }}>
         <Text
           style={{
             ...FONTS.xl,
             fontWeight: FONTWEIGHTS.medium,
-          }}
-        >
+          }}>
           Your apps
         </Text>
         {!noPairings && (
           <Pressable
             style={{
-              alignItems: "center",
-              justifyContent: "center",
-              flexDirection: "row",
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'row',
               paddingVertical: 6,
               paddingHorizontal: SIZES.sm,
               borderRadius: SIZES.sm,
               backgroundColor: COLORS.gray[500],
             }}
-            onPress={() => navigate("Connection", { screen: "WalletConnect" })}
-          >
+            onPress={() => navigate('Connection', { screen: 'WalletConnect' })}>
             <QRCodeIcon
               color={COLORS.black}
               style={{
@@ -65,37 +61,36 @@ const Apps = () => {
                 lineHeight: 0,
                 marginLeft: 4,
                 color: COLORS.black,
-              }}
-            >
+              }}>
               Connect
             </Text>
           </Pressable>
         )}
       </View>
       <ScrollView
-        horizontal={true}
+        horizontal
         style={{
           marginTop: SIZES.lg,
           marginHorizontal: -SIZES.lg,
           paddingLeft: SIZES.lg,
-        }}
-      >
+        }}>
         {renderPairings.map((pairing, index) => {
-          if (!pairing) return <PairingPlaceholder key={index} />
+          if (!pairing) {
+            return <PairingPlaceholder key={index} />;
+          }
 
           return (
             <View
               key={pairing.topic}
               style={{
-                alignItems: "center",
+                alignItems: 'center',
                 marginRight: 10,
                 width: 80,
-              }}
-            >
+              }}>
               <Icon
                 style={{
                   height: 80,
-                  width: "100%",
+                  width: '100%',
                   borderRadius: 26,
                 }}
                 url={pairing.peer.metadata.icons[0]}
@@ -107,8 +102,7 @@ const Apps = () => {
                   fontWeight: FONTWEIGHTS.medium,
                   marginTop: 5,
                 }}
-                numberOfLines={1}
-              >
+                numberOfLines={1}>
                 {pairing.peer.metadata.name}
               </Text>
               <Text
@@ -117,12 +111,11 @@ const Apps = () => {
                   fontWeight: FONTWEIGHTS.medium,
                   color: COLORS.red[400],
                   opacity: pairing.acknowledged ? 0 : 1,
-                }}
-              >
+                }}>
                 Inactive
               </Text>
             </View>
-          )
+          );
         })}
         <View
           style={{
@@ -133,13 +126,12 @@ const Apps = () => {
       {noPairings && (
         <View
           style={{
-            alignItems: "center",
-          }}
-        >
+            alignItems: 'center',
+          }}>
           <Button
-            onPress={() => navigate("Connection", { screen: "WalletConnect" })}
+            onPress={() => navigate('Connection', { screen: 'WalletConnect' })}
             style={{
-              marginTop: SIZES["4xl"],
+              marginTop: SIZES['4xl'],
             }}
             icon={
               <QRCodeIcon
@@ -149,8 +141,7 @@ const Apps = () => {
                   width: 16,
                 }}
               />
-            }
-          >
+            }>
             Connect to app
           </Button>
           <Pressable
@@ -158,21 +149,19 @@ const Apps = () => {
               padding: SIZES.sm,
               marginTop: SIZES.lg,
             }}
-            onPress={() => Linking.openURL("https://aurora.dev/ecosystem")}
-          >
+            onPress={() => Linking.openURL('https://aurora.dev/ecosystem')}>
             <Text
               style={{
                 ...FONTS.md,
                 color: COLORS.green[700],
-              }}
-            >
+              }}>
               Explore ecosystem
             </Text>
           </Pressable>
         </View>
       )}
     </View>
-  )
-}
+  );
+};
 
-export default Apps
+export default Apps;

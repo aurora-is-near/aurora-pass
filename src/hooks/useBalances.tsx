@@ -1,123 +1,153 @@
-import { providers, utils } from "ethers"
+import { providers, utils } from 'ethers';
 import {
-  ReactNode,
   createContext,
+  ReactNode,
   useCallback,
   useContext,
   useMemo,
   useState,
-} from "react"
-import { useQuery } from "react-query"
-import { AURORA_PLUS_API_URL } from "@env"
-import { Token, TokenInfo } from "../types/custom"
-import coingeckoTokensMap from "../utils/coingeckoTokensMap"
-import useTokenPrices from "./useTokenPrices"
-import useWallet from "./useWallet"
+} from 'react';
+import { useQuery } from 'react-query';
+import { AURORA_PLUS_API_URL } from '@env';
+import { Token, TokenInfo } from '../types/custom';
+import coingeckoTokensMap from '../utils/coingeckoTokensMap';
+import useTokenPrices from './useTokenPrices';
+import useWallet from './useWallet';
 import {
   AURORA_CHAINS,
   AuroraChain,
   EIP155_CHAINS,
   TEIP155Chain,
   TESTNET_CHAINS,
-} from "../utils/EIP155Data"
-import { getTokenBalances } from "../utils/getTokenBalances"
+} from '../utils/EIP155Data';
+import { getTokenBalances } from '../utils/getTokenBalances';
 
 const auroraTokenListUrl =
-  "https://raw.githubusercontent.com/aurora-is-near/bridge-assets/master/assets/aurora.tokenlist.json"
-const silosTokenListUrl = `${AURORA_PLUS_API_URL}/ap/silo-tokens`
+  'https://raw.githubusercontent.com/aurora-is-near/bridge-assets/master/assets/aurora.tokenlist.json';
 
-type TokenListsType = { [key in TEIP155Chain]?: TokenInfo[] } | null
+const silosTokenListUrl = `${AURORA_PLUS_API_URL}/ap/silo-tokens`;
+
+type TokenListsType = { [key in TEIP155Chain]?: TokenInfo[] } | null;
 
 type UseBalancesContextType = {
-  balances: Token[]
-  totalPortfolioValue: number
-  tokenLists: TokenListsType
-  refetch: () => Promise<void>
-}
+  balances: Token[];
+  totalPortfolioValue: number;
+  tokenLists: TokenListsType;
+  refetch: () => Promise<void>;
+};
 
-const UseBalancesContext = createContext({} as UseBalancesContextType)
+const UseBalancesContext = createContext({} as UseBalancesContextType);
 
 const useBalances = () => {
-  const context = useContext(UseBalancesContext)
+  const context = useContext(UseBalancesContext);
+
   if (!context) {
-    throw new Error("useBalances must be used within useBalancesContext")
+    throw new Error('useBalances must be used within useBalancesContext');
   }
-  return context
-}
+
+  return context;
+};
 
 export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
-  const { walletAddress: address } = useWallet()
+  const { walletAddress: address } = useWallet();
   const [balancesByChain, setBalancesByChain] = useState<
     { [key in TEIP155Chain]?: Token[] } | null
-  >(null)
-  const tokenPrices = useTokenPrices()
+  >(null);
+
+  const tokenPrices = useTokenPrices();
   const { data: auroraMainnetTokenList } = useQuery(
-    "auroraMainnetTokenList",
+    'auroraMainnetTokenList',
     async (): Promise<TokenInfo[]> => {
-      const auroraTokenListResponse = await fetch(auroraTokenListUrl)
-      if (!auroraTokenListResponse.ok) return []
-      const { tokens } = await auroraTokenListResponse.json()
+      const auroraTokenListResponse = await fetch(auroraTokenListUrl);
+
+      if (!auroraTokenListResponse.ok) {
+        return [];
+      }
+
+      const { tokens } = await auroraTokenListResponse.json();
       const auroraMainnetTokenList = tokens.filter(
-        (token: TokenInfo) => token.symbol !== "ETH"
-      )
-      return auroraMainnetTokenList
-    }
-  )
+        (token: TokenInfo) => token.symbol !== 'ETH',
+      );
+
+      return auroraMainnetTokenList;
+    },
+  );
+
   const { data: silosTokenList } = useQuery(
-    "silosTokenList",
+    'silosTokenList',
     async (): Promise<TokenListsType> => {
-      const silosTokenListResponse = await fetch(silosTokenListUrl)
-      if (!silosTokenListResponse.ok) return {}
-      const silosTokenList = await silosTokenListResponse.json()
-      return silosTokenList
-    }
-  )
+      const silosTokenListResponse = await fetch(silosTokenListUrl);
+
+      if (!silosTokenListResponse.ok) {
+        return {};
+      }
+
+      const silosTokenList = await silosTokenListResponse.json();
+
+      return silosTokenList;
+    },
+  );
+
   const tokenLists = useMemo(() => {
-    if (!auroraMainnetTokenList || !silosTokenList) return null
+    if (!auroraMainnetTokenList || !silosTokenList) {
+      return null;
+    }
+
     return {
       ...silosTokenList,
-      "eip155:1313161554": [
+      'eip155:1313161554': [
         ...auroraMainnetTokenList,
-        ...(silosTokenList["eip155:1313161554"] ?? []),
+        ...(silosTokenList['eip155:1313161554'] ?? []),
       ],
-    }
-  }, [auroraMainnetTokenList, silosTokenList])
+    };
+  }, [auroraMainnetTokenList, silosTokenList]);
 
   const fetchTokenBalances = useCallback(async () => {
-    if (!address || !tokenLists) return
+    if (!address || !tokenLists) {
+      return;
+    }
+
     try {
       const tokenBalancesArray = await Promise.all(
         AURORA_CHAINS.map(async (chain) => {
           try {
             const provider = new providers.JsonRpcBatchProvider(
-              EIP155_CHAINS[chain].rpc
-            )
+              EIP155_CHAINS[chain].rpc,
+            );
+
             const tokens = await getTokenBalances(
               address,
               tokenLists[chain] ?? [],
               provider,
               EIP155_CHAINS[chain].nativeCurrency,
-              chain
-            )
-            return tokens
+              chain,
+            );
+
+            return tokens;
           } catch (error) {
-            console.error(`Failed to query chain ${chain} balances`, error)
-            return []
+            console.error(`Failed to query chain ${chain} balances`, error);
+
+            return [];
           }
-        })
-      )
-      const chainTokenBalances: { [key in AuroraChain]?: Token[] } = {}
+        }),
+      );
+
+      const chainTokenBalances: { [key in AuroraChain]?: Token[] } = {};
+
       AURORA_CHAINS.forEach((chainId, i) => {
-        chainTokenBalances[chainId] = tokenBalancesArray[i]
-      })
-      setBalancesByChain(chainTokenBalances)
+        chainTokenBalances[chainId] = tokenBalancesArray[i];
+      });
+      setBalancesByChain(chainTokenBalances);
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
-  }, [address, tokenLists])
+  }, [address, tokenLists]);
 
   const totalPortfolioValue = useMemo(() => {
-    if (!balancesByChain || !tokenPrices) return 0
+    if (!balancesByChain || !tokenPrices) {
+      return 0;
+    }
+
     return Object.values(balancesByChain)
       .flat()
       .filter((token) => !TESTNET_CHAINS.includes(token.chain))
@@ -125,21 +155,32 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
         const price: number | undefined =
           tokenPrices[
             coingeckoTokensMap[token.symbol as keyof typeof coingeckoTokensMap]
-          ]?.usd
-        if (!price) return total
+          ]?.usd;
+
+        if (!price) {
+          return total;
+        }
+
         return (
           total +
           Number(price) *
             Number(utils.formatUnits(token.balance, token.decimals))
-        )
-      }, 0)
-  }, [balancesByChain, tokenPrices])
+        );
+      }, 0);
+  }, [balancesByChain, tokenPrices]);
 
   const balances = useMemo(() => {
-    if (!balancesByChain) return []
+    if (!balancesByChain) {
+      return [];
+    }
+
     // TODO: Update after design decision for displaying tokens on multiple silos.
-    const balances = Object.values(balancesByChain).flat()
-    if (!tokenPrices) return balances
+    const balances = Object.values(balancesByChain).flat();
+
+    if (!tokenPrices) {
+      return balances;
+    }
+
     return balances.map((token) => ({
       ...token,
       price: TESTNET_CHAINS.includes(token.chain)
@@ -147,8 +188,8 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
         : tokenPrices[
             coingeckoTokensMap[token.symbol as keyof typeof coingeckoTokensMap]
           ]?.usd,
-    }))
-  }, [balancesByChain, tokenPrices])
+    }));
+  }, [balancesByChain, tokenPrices]);
 
   return (
     <UseBalancesContext.Provider
@@ -157,11 +198,10 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
         totalPortfolioValue,
         tokenLists,
         refetch: fetchTokenBalances,
-      }}
-    >
+      }}>
       {children}
     </UseBalancesContext.Provider>
-  )
-}
+  );
+};
 
-export default useBalances
+export default useBalances;

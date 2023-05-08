@@ -1,16 +1,15 @@
-import { View } from "react-native"
-import { COLORS, SIZES } from "../constants/theme"
+import { View } from 'react-native';
+import { COLORS, SIZES } from '../constants/theme';
 
 const PullTab = ({ light }: { light?: boolean }) => (
   <View
     style={{
-      position: "absolute",
-      alignSelf: "center",
-      alignItems: "center",
-      width: "100%",
+      position: 'absolute',
+      alignSelf: 'center',
+      alignItems: 'center',
+      width: '100%',
       top: SIZES.sm,
-    }}
-  >
+    }}>
     <View
       style={{
         width: 36,
@@ -22,6 +21,6 @@ const PullTab = ({ light }: { light?: boolean }) => (
       }}
     />
   </View>
-)
+);
 
-export default PullTab
+export default PullTab;

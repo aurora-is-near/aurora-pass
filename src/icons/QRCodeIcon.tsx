@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const QRCodeIcon = ({ color, ...rest }: IconProps) => (
   <Svg viewBox="0 0 14 14" {...rest}>
@@ -14,6 +14,6 @@ const QRCodeIcon = ({ color, ...rest }: IconProps) => (
       strokeLinejoin="round"
     />
   </Svg>
-)
+);
 
-export default QRCodeIcon
+export default QRCodeIcon;

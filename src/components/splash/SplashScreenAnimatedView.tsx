@@ -17,9 +17,7 @@ export const SplashScreenAnimatedView: FC = () => {
   });
 
   return (
-    <AnimatedView
-      style={styles.container}
-      exiting={keyframe.duration(200)}>
+    <AnimatedView style={styles.container} exiting={keyframe.duration(200)}>
       <View pointerEvents="none">
         <Image
           style={styles.image}
@@ -34,15 +32,15 @@ export const SplashScreenAnimatedView: FC = () => {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: '#212F3F',
-    position: 'absolute',
+    bottom: 0,
     left: 0,
+    position: 'absolute',
     right: 0,
     top: 0,
-    bottom: 0,
   },
   image: {
-    width: '100%',
     height: '100%',
     resizeMode: 'contain',
-  }
-})
+    width: '100%',
+  },
+});

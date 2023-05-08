@@ -1,15 +1,15 @@
-import { StyleSheet, Text, View } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import { navigate } from "../../utils/RootNavigation"
-import Button from "../../components/Button"
-import FileIcon from "../../icons/FileIcon"
-import { SafeAreaView } from "react-native-safe-area-context"
-import Logo from "../../components/Logo"
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../../constants/theme';
+import { navigate } from '../../utils/RootNavigation';
+import Button from '../../components/Button';
+import FileIcon from '../../icons/FileIcon';
+import Logo from '../../components/Logo';
 
 const Intro = () => (
   <SafeAreaView style={styles.container}>
     <View />
-    <View style={{ alignItems: "center" }}>
+    <View style={{ alignItems: 'center' }}>
       <Logo>
         <FileIcon color={COLORS.white} />
       </Logo>
@@ -19,33 +19,33 @@ const Intro = () => (
         your recovery phrase.
       </Text>
     </View>
-    <Button onPress={() => navigate("MnemonicPhrase")}>Ready</Button>
+    <Button onPress={() => navigate('MnemonicPhrase')}>Ready</Button>
   </SafeAreaView>
-)
+);
 
-export default Intro
+export default Intro;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    alignItems: 'center',
     backgroundColor: COLORS.gray[400],
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: SIZES.xl,
+    flex: 1,
+    justifyContent: 'space-between',
     paddingBottom: 25,
+    paddingHorizontal: SIZES.xl,
   },
   heading: {
     ...FONTS.xl,
     fontWeight: FONTWEIGHTS.medium,
-    textAlign: "center",
-    marginTop: SIZES["2xl"],
+    marginTop: SIZES['2xl'],
+    textAlign: 'center',
   },
   paragraph: {
     ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-    maxWidth: 280,
-    marginTop: SIZES.sm,
     color: COLORS.gray[700],
+    fontWeight: FONTWEIGHTS.light,
+    marginTop: SIZES.sm,
+    maxWidth: 280,
+    textAlign: 'center',
   },
-})
+});

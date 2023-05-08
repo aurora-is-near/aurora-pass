@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const PlusIcon = ({ color, ...rest }: IconProps) => (
   <Svg viewBox="0 0 16 16" {...rest}>
@@ -13,6 +13,6 @@ const PlusIcon = ({ color, ...rest }: IconProps) => (
       strokeLinejoin="round"
     />
   </Svg>
-)
+);
 
-export default PlusIcon
+export default PlusIcon;

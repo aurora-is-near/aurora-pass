@@ -1,12 +1,12 @@
-import { StyleSheet, Text, View } from "react-native";
-import { SavedTransaction } from "../../types/custom";
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme";
-import { ReactNode } from "react";
+import { StyleSheet, Text, View } from 'react-native';
+import { ReactNode } from 'react';
+import { SavedTransaction } from '../../types/custom';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../../constants/theme';
 
 type TransactionAmountContainerProps = {
-  transaction: SavedTransaction
-  children: ReactNode
-}
+  transaction: SavedTransaction;
+  children: ReactNode;
+};
 
 export const TransactionAmountContainer = ({
   transaction,
@@ -16,18 +16,14 @@ export const TransactionAmountContainer = ({
     style={{
       ...styles.transactionAmountContainer,
       backgroundColor:
-        transaction.type === "receive" ||
-        transaction.toToken?.symbol === "AURORA"
+        transaction.type === 'receive' ||
+        transaction.toToken?.symbol === 'AURORA'
           ? COLORS.green[400]
           : COLORS.gray[500],
-    }}
-  >
-    <Text style={styles.transactionAmountText}>
-      {children}
-    </Text>
+    }}>
+    <Text style={styles.transactionAmountText}>{children}</Text>
   </View>
-)
-
+);
 
 const styles = StyleSheet.create({
   transactionAmountContainer: {
@@ -37,7 +33,7 @@ const styles = StyleSheet.create({
   },
   transactionAmountText: {
     ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.normal,
     color: COLORS.green[700],
+    fontWeight: FONTWEIGHTS.normal,
   },
-})
+});

@@ -1,43 +1,43 @@
-import "react-native-url-polyfill/auto"
-import "@walletconnect/react-native-compat"
-import "react-native-get-random-values"
-import "@ethersproject/shims"
-import { NavigationContainer } from "@react-navigation/native"
-import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
-import { navigationRef } from "./utils/RootNavigation"
-import Screens from "./components/Screens"
-import { UseAuthProvider } from "./hooks/useAuth"
-import { SafeAreaProvider } from "react-native-safe-area-context"
-import { UseWalletProvider } from "./hooks/useWallet"
-import { UseBalancesProvider } from "./hooks/useBalances"
-import * as Notifications from "expo-notifications"
-import * as LocalAuthentication from "expo-local-authentication"
+import 'react-native-url-polyfill/auto';
+import '@walletconnect/react-native-compat';
+import 'react-native-get-random-values';
+import '@ethersproject/shims';
+import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import * as Notifications from 'expo-notifications';
+import * as LocalAuthentication from 'expo-local-authentication';
 import {
+  focusManager,
+  onlineManager,
   QueryClient,
   QueryClientProvider,
-  onlineManager,
-  focusManager,
-} from "react-query"
-import NetInfo from "@react-native-community/netinfo"
-import { Platform, AppState, AppStateStatus } from "react-native"
-import { useEffect, useRef } from "react"
-import useStateRef from "./hooks/useStateRef"
-import { StatusBar } from "expo-status-bar"
-import { SplashScreen } from "./components/splash/SplashScreen"
+} from 'react-query';
+import NetInfo from '@react-native-community/netinfo';
+import { AppState, AppStateStatus, Platform } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import useStateRef from './hooks/useStateRef';
+import { UseBalancesProvider } from './hooks/useBalances';
+import { UseWalletProvider } from './hooks/useWallet';
+import { UseAuthProvider } from './hooks/useAuth';
+import Screens from './components/Screens';
+import { navigationRef } from './utils/RootNavigation';
+import { UseWalletConnectProvider } from './hooks/useWalletConnect';
+import { SplashScreen } from './components/splash/SplashScreen';
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient();
 
 onlineManager.setEventListener((setOnline) => {
   return NetInfo.addEventListener((state) => {
-    setOnline(state.isConnected ?? false)
-  })
-})
+    setOnline(state.isConnected ?? false);
+  });
+});
 
 const onAppStateChange = (status: AppStateStatus) => {
-  if (Platform.OS !== "web") {
-    focusManager.setFocused(status === "active")
+  if (Platform.OS !== 'web') {
+    focusManager.setFocused(status === 'active');
   }
-}
+};
 
 Notifications.setNotificationHandler({
   handleNotification: async () => {
@@ -45,23 +45,27 @@ Notifications.setNotificationHandler({
       shouldShowAlert: true,
       shouldPlaySound: false,
       shouldSetBadge: false,
-    }
+    };
   },
-  handleSuccess: () => console.log("success"),
-  handleError: () => console.log("error"),
-})
+  handleSuccess: () => console.log('success'),
+  handleError: () => console.log('error'),
+});
 
 const App = () => {
-  const appState = useRef(AppState.currentState)
-  const [unlocked, setUnlocked, unlockedRef] = useStateRef(false)
+  const appState = useRef(AppState.currentState);
+  const [unlocked, setUnlocked, unlockedRef] = useStateRef(false);
 
   const unlock = async () => {
-    if (unlockedRef.current) return
+    if (unlockedRef.current) {
+      return;
+    }
 
     let success;
-    setUnlocked(true)
+
+    setUnlocked(true);
+
     try {
-      ({ success } = await LocalAuthentication.authenticateAsync())
+      ({ success } = await LocalAuthentication.authenticateAsync());
     } catch (err) {
       console.error(err);
 
@@ -72,64 +76,70 @@ const App = () => {
       }
     }
 
-    if (success) setUnlocked(true)
-  }
+    if (success) {
+      setUnlocked(true);
+    }
+  };
 
   useEffect(() => {
-    const subscription = AppState.addEventListener("change", onAppStateChange)
-    return () => subscription.remove()
-  }, [])
+    const subscription = AppState.addEventListener('change', onAppStateChange);
+
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
-    if (unlockedRef.current) return
+    if (unlockedRef.current) {
+      return;
+    }
 
-    unlock()
-  }, [])
+    unlock();
+  }, []);
 
   useEffect(() => {
     const subscription = AppState.addEventListener(
-      "change",
+      'change',
       async (nextAppState) => {
-        if (nextAppState === "background") {
+        if (nextAppState === 'background') {
           // Lock the app when it goes to the background
-          setUnlocked(false)
+          setUnlocked(false);
         }
 
         if (
           appState.current.match(/inactive|background/) &&
-          nextAppState === "active" &&
+          nextAppState === 'active' &&
           !unlockedRef.current
         ) {
-          await unlock()
+          await unlock();
         }
 
-        appState.current = nextAppState
-      }
-    )
+        appState.current = nextAppState;
+      },
+    );
 
-    return () => subscription.remove()
-  }, [])
+    return () => subscription.remove();
+  }, []);
 
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-          <UseAuthProvider>
-            <UseWalletProvider>
-              <UseBalancesProvider>
-                <UseWalletConnectProvider unlocked={unlocked}>
-                  <SplashScreen hide={unlocked}>
-                    <StatusBar hidden={!unlocked} style="dark" />
-                    <NavigationContainer ref={navigationRef}>
-                      <Screens />
-                    </NavigationContainer>
-                  </SplashScreen>
-                </UseWalletConnectProvider>
-              </UseBalancesProvider>
-            </UseWalletProvider>
-          </UseAuthProvider>
+        <UseAuthProvider>
+          <UseWalletProvider>
+            <UseBalancesProvider>
+              <UseWalletConnectProvider unlocked={unlocked}>
+                <SplashScreen hide={unlocked}>
+                  {/* eslint-disable-next-line react/style-prop-object */}
+                  <StatusBar hidden={!unlocked} style="dark" />
+                  <NavigationContainer ref={navigationRef}>
+                    <Screens />
+                  </NavigationContainer>
+                </SplashScreen>
+              </UseWalletConnectProvider>
+            </UseBalancesProvider>
+          </UseWalletProvider>
+        </UseAuthProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
-  )
-}
+  );
+};
 
-export default App
+export default App;

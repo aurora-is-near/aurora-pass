@@ -1,69 +1,69 @@
-import { TransactionDescription } from "ethers/lib/utils"
-import { TEIP155Chain } from "../utils/EIP155Data"
-import { BigNumber } from "ethers"
+import { TransactionDescription } from 'ethers/lib/utils';
+import { BigNumber } from 'ethers';
+import { TEIP155Chain } from '../utils/EIP155Data';
 
 export type UserStatus =
-  | "loading"
-  | "noWallet"
-  | "unauthenticated"
-  | "authenticated"
+  | 'loading'
+  | 'noWallet'
+  | 'unauthenticated'
+  | 'authenticated';
 
 export type IconProps = {
-  color: string
-  [rest: string]: any
-}
+  color: string;
+  [rest: string]: any;
+};
 
 export type TokenInfo = {
-  address: string
-  symbol: string
-  name: string
-  decimals: number
-  logoURI: string
-}
+  address: string;
+  symbol: string;
+  name: string;
+  decimals: number;
+  logoURI: string;
+};
 
 export type Token = TokenInfo & {
-  balance: BigNumber
-  chain: TEIP155Chain
-  price?: number
-  custom?: boolean
-}
+  balance: BigNumber;
+  chain: TEIP155Chain;
+  price?: number;
+  custom?: boolean;
+};
 
 export type TokenPriceMap = {
   [name: string]: {
-    usd: number
-  }
-}
+    usd: number;
+  };
+};
 
 export type WalletTransaction = {
-  from: string
-  to: string
-  data: string
-  value: BigNumber
-  gasPrice: BigNumber
-  gasLimit: BigNumber
-  nonce: number
-  chainId: number
-  type: number
-  hash?: string
-}
+  from: string;
+  to: string;
+  data: string;
+  value: BigNumber;
+  gasPrice: BigNumber;
+  gasLimit: BigNumber;
+  nonce: number;
+  chainId: number;
+  type: number;
+  hash?: string;
+};
 
 export type SavedTransaction = {
-  hash: string
-  type: string
-  status: string
-  date: string
-  tx: WalletTransaction
-  parsedData?: TransactionDescription
+  hash: string;
+  type: string;
+  status: string;
+  date: string;
+  tx: WalletTransaction;
+  parsedData?: TransactionDescription;
   // Swap
-  fromToken?: TokenInfo
-  fromAmount?: string
-  toToken?: TokenInfo
-  toAmount?: string
+  fromToken?: TokenInfo;
+  fromAmount?: string;
+  toToken?: TokenInfo;
+  toAmount?: string;
   // Send
-  token?: TokenInfo
-  amount?: string
+  token?: TokenInfo;
+  amount?: string;
   // WC
-  dappName?: string
-  dappUrl?: string
-  dappIcon?: string
-}
+  dappName?: string;
+  dappUrl?: string;
+  dappIcon?: string;
+};

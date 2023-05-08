@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const UserIcon = ({ color, ...rest }: IconProps) => (
   <Svg viewBox="0 0 20 20" {...rest}>
@@ -9,6 +9,6 @@ const UserIcon = ({ color, ...rest }: IconProps) => (
       fillRule="nonzero"
     />
   </Svg>
-)
+);
 
-export default UserIcon
+export default UserIcon;

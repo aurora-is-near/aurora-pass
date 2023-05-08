@@ -1,13 +1,13 @@
-import { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { navigate } from "../utils/RootNavigation"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import { Text, View, StyleSheet, Pressable, Linking } from "react-native"
-import { RootStackParamList } from "../components/Screens"
-import EmailIcon from "../icons/EmailIcon"
-import Logo from "../components/Logo"
-import { useEffect, useState } from "react"
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { navigate } from '../utils/RootNavigation';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
+import { RootStackParamList } from '../components/Screens';
+import EmailIcon from '../icons/EmailIcon';
+import Logo from '../components/Logo';
 
-type Props = NativeStackScreenProps<RootStackParamList, "EmailSent">
+type Props = NativeStackScreenProps<RootStackParamList, 'EmailSent'>;
 
 type EmailProvider = {
   name: string;
@@ -17,24 +17,23 @@ type EmailProvider = {
 const emailProviders: EmailProvider[] = [
   {
     name: 'Mail',
-    scheme: "message://",
+    scheme: 'message://',
   },
   {
     name: 'Gmail',
-    scheme:  "googlegmail://",
+    scheme: 'googlegmail://',
   },
   {
     name: 'Outlook',
-    scheme: "ms-outlook://",
+    scheme: 'ms-outlook://',
   },
 ];
 
 const EmailSent = ({ route }: Props) => {
-  const { email } = route.params
-  const [
-    availableEmailProviders,
-    setAvailableEmailProviders,
-  ] = useState<EmailProvider[]>([]);
+  const { email } = route.params;
+  const [availableEmailProviders, setAvailableEmailProviders] = useState<
+    EmailProvider[]
+  >([]);
 
   const loadEmailProviders = async () => {
     const providers: EmailProvider[] = [];
@@ -42,10 +41,10 @@ const EmailSent = ({ route }: Props) => {
     await Promise.all(
       emailProviders.map(async (provider) => {
         if (await Linking.canOpenURL(provider.scheme)) {
-          providers.push(provider)
+          providers.push(provider);
         }
-      })
-    )
+      }),
+    );
 
     setAvailableEmailProviders(providers);
   };
@@ -58,9 +57,8 @@ const EmailSent = ({ route }: Props) => {
     <View style={styles.container}>
       <View
         style={{
-          position: "relative",
-        }}
-      >
+          position: 'relative',
+        }}>
         <Logo>
           <EmailIcon color={COLORS.white} />
         </Logo>
@@ -72,92 +70,58 @@ const EmailSent = ({ route }: Props) => {
         style={{
           ...FONTS.xl,
           fontWeight: FONTWEIGHTS.medium,
-          marginTop: SIZES["2xl"],
-          textAlign: "center",
-        }}
-      >
+          marginTop: SIZES['2xl'],
+          textAlign: 'center',
+        }}>
         Check your email.
       </Text>
       <Text
         style={{
           ...FONTS.lg,
           fontWeight: FONTWEIGHTS.light,
-          textAlign: "center",
+          textAlign: 'center',
           maxWidth: 260,
           marginTop: SIZES.sm,
-        }}
-      >
+        }}>
         Follow the link sent to {email.toLowerCase()}.
       </Text>
       {emailProviders.map((emailProvider) => (
         <Pressable
           key={emailProvider.name}
           onPress={() => {
-            Linking.openURL(emailProvider.scheme)
+            Linking.openURL(emailProvider.scheme);
           }}
-          style={styles.button}
-        >
-          <Text
-            style={styles.buttonText}
-          >
-            Open {emailProvider.name}
-          </Text>
+          style={styles.button}>
+          <Text style={styles.buttonText}>Open {emailProvider.name}</Text>
         </Pressable>
       ))}
       <Pressable
-        onPress={() => navigate("Login")}
+        onPress={() => navigate('Login')}
         style={{
           marginTop: SIZES.xl,
           padding: SIZES.md,
-        }}
-      >
+        }}>
         <Text
           style={{
             ...FONTS.sm,
-            textDecorationLine: "underline",
-          }}
-        >
+            textDecorationLine: 'underline',
+          }}>
           Didn't receive an email? Try again.
         </Text>
       </Pressable>
     </View>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.gray[400],
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: SIZES.xl,
-    paddingTop: 100,
-    paddingBottom: SIZES["4xl"],
-  },
-  logoDecoration: {
-    position: "absolute",
-    top: -6,
-    right: -6,
-    backgroundColor: COLORS.gray[400],
-    height: 28,
-    width: 28,
-    padding: SIZES.xs,
-    borderRadius: 9999,
-  },
-  logoCircle: {
-    height: "100%",
-    width: "100%",
-    backgroundColor: COLORS.red[500],
-    borderRadius: 9999,
-  },
   button: {
+    alignItems: 'center',
     backgroundColor: COLORS.white,
-    padding: SIZES.md,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: SIZES.xl,
     borderRadius: SIZES.lg,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: SIZES.xl,
+    padding: SIZES.md,
     width: 200,
   },
   buttonText: {
@@ -165,6 +129,31 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.normal,
     lineHeight: 0,
   },
-})
+  container: {
+    alignItems: 'center',
+    backgroundColor: COLORS.gray[400],
+    flex: 1,
+    justifyContent: 'center',
+    paddingBottom: SIZES['4xl'],
+    paddingHorizontal: SIZES.xl,
+    paddingTop: 100,
+  },
+  logoCircle: {
+    backgroundColor: COLORS.red[500],
+    borderRadius: 9999,
+    height: '100%',
+    width: '100%',
+  },
+  logoDecoration: {
+    backgroundColor: COLORS.gray[400],
+    borderRadius: 9999,
+    height: 28,
+    padding: SIZES.xs,
+    position: 'absolute',
+    right: -6,
+    top: -6,
+    width: 28,
+  },
+});
 
-export default EmailSent
+export default EmailSent;

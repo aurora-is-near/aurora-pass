@@ -35,4 +35,4 @@ export const getErrorCode = (maybeError: unknown): string => {
   }
 
   return 'UNKNOWN_ERROR';
-}
+};

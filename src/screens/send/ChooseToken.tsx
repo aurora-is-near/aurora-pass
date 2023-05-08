@@ -1,46 +1,51 @@
-import { useState } from "react"
+import { useState } from 'react';
 import {
-  View,
+  Keyboard,
+  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
-  ScrollView,
-  Pressable,
   TouchableWithoutFeedback,
-  Keyboard,
-} from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import useWallet from "../../hooks/useWallet"
-import useBalances from "../../hooks/useBalances"
-import TokenRow from "../../components/TokenRow"
-import SearchInput from "../../components/SearchInput"
-import PlusIcon from "../../icons/PlusIcon"
-import { navigate } from "../../utils/RootNavigation"
-import { Token } from "../../types/custom"
-import { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { SendStackParamList } from "../../components/Screens"
-import PullTab from "../../components/PullTab"
+  View,
+} from 'react-native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../../constants/theme';
+import useWallet from '../../hooks/useWallet';
+import useBalances from '../../hooks/useBalances';
+import TokenRow from '../../components/TokenRow';
+import SearchInput from '../../components/SearchInput';
+import PlusIcon from '../../icons/PlusIcon';
+import { navigate } from '../../utils/RootNavigation';
+import { Token } from '../../types/custom';
+import { SendStackParamList } from '../../components/Screens';
+import PullTab from '../../components/PullTab';
 
-type Props = NativeStackScreenProps<SendStackParamList, "ChooseToken">
+type Props = NativeStackScreenProps<SendStackParamList, 'ChooseToken'>;
 
 const ChooseToken = ({ route }: Props) => {
-  const { toAddress } = route?.params || {}
+  const { toAddress } = route?.params || {};
 
-  const { walletAddress: address } = useWallet()
-  const { balances } = useBalances()
-  const [searchValue, setSearchValue] = useState("")
+  const { walletAddress: address } = useWallet();
+  const { balances } = useBalances();
+  const [searchValue, setSearchValue] = useState('');
 
-  if (!address) return null
+  if (!address) {
+    return null;
+  }
 
   const filteredBalances = balances.filter((token) => {
-    const name = token.name.toLowerCase()
-    const symbol = token.symbol.toLowerCase()
-    const search = searchValue.toLowerCase()
+    const name = token.name.toLowerCase();
+    const symbol = token.symbol.toLowerCase();
+    const search = searchValue.toLowerCase();
 
-    return name.includes(search) || symbol.includes(search)
-  })
+    return name.includes(search) || symbol.includes(search);
+  });
 
   const selectToken = (token: Token) =>
-    navigate("SendModal", { screen: "SendToken", params: { token, toAddress } })
+    navigate('SendModal', {
+      screen: 'SendToken',
+      params: { token, toAddress },
+    });
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
@@ -55,8 +60,7 @@ const ChooseToken = ({ route }: Props) => {
           style={{
             flexGrow: 0,
             marginVertical: SIZES.lg,
-          }}
-        >
+          }}>
           {filteredBalances.length > 0 ? (
             filteredBalances.map((token, index) => (
               <TokenRow
@@ -66,7 +70,7 @@ const ChooseToken = ({ route }: Props) => {
               />
             ))
           ) : (
-            <Text style={{ textAlign: "center", paddingVertical: SIZES.lg }}>
+            <Text style={{ textAlign: 'center', paddingVertical: SIZES.lg }}>
               No tokens found.
             </Text>
           )}
@@ -74,8 +78,7 @@ const ChooseToken = ({ route }: Props) => {
 
         <Pressable
           style={styles.customButton}
-          onPress={() => navigate("SendModal", { screen: "CustomToken" })}
-        >
+          onPress={() => navigate('SendModal', { screen: 'CustomToken' })}>
           <PlusIcon
             color={COLORS.black}
             style={{
@@ -87,32 +90,26 @@ const ChooseToken = ({ route }: Props) => {
         </Pressable>
       </View>
     </TouchableWithoutFeedback>
-  )
-}
+  );
+};
 
-export default ChooseToken
+export default ChooseToken;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    position: "relative",
     backgroundColor: COLORS.gray[400],
+    flex: 1,
+    paddingBottom: SIZES['4xl'],
     paddingHorizontal: SIZES.xl,
     paddingTop: 25,
-    paddingBottom: SIZES["4xl"],
-  },
-  heading: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
-    marginBottom: SIZES.xs,
+    position: 'relative',
   },
   customButton: {
+    alignItems: 'center',
     backgroundColor: COLORS.gray[500],
     borderRadius: SIZES.lg,
-    justifyContent: "center",
-    alignItems: "center",
-    flexDirection: "row",
+    flexDirection: 'row',
+    justifyContent: 'center',
     padding: SIZES.lg,
   },
   customButtonText: {
@@ -120,4 +117,10 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.normal,
     marginLeft: SIZES.sm,
   },
-})
+  heading: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.normal,
+    marginBottom: SIZES.xs,
+    textAlign: 'center',
+  },
+});

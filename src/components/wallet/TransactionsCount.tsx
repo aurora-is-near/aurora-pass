@@ -1,14 +1,14 @@
-import { Pressable, Text, View } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import { AnimatedCircularProgress } from "react-native-circular-progress"
+import { Pressable, Text, View } from 'react-native';
+import { AnimatedCircularProgress } from 'react-native-circular-progress';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../../constants/theme';
 
-const totalTransactions: number = 50
-const transactionsRemaining: number = 32
+const totalTransactions = 50;
+const transactionsRemaining = 32;
 
 const TransactionsCount = () => {
-  const percentage = (transactionsRemaining / totalTransactions) * 100
+  const percentage = (transactionsRemaining / totalTransactions) * 100;
 
-  const hasFreeTransactions = transactionsRemaining > 0
+  const hasFreeTransactions = transactionsRemaining > 0;
 
   return (
     <View
@@ -16,17 +16,15 @@ const TransactionsCount = () => {
         padding: SIZES.lg,
         borderTopColor: COLORS.gray[500],
         borderTopWidth: 1,
-        flexDirection: "row",
-        alignItems: "center",
-      }}
-    >
+        flexDirection: 'row',
+        alignItems: 'center',
+      }}>
       <View
         style={{
-          flexDirection: "row",
-          alignItems: "center",
+          flexDirection: 'row',
+          alignItems: 'center',
           flex: 1,
-        }}
-      >
+        }}>
         {hasFreeTransactions ? (
           <AnimatedCircularProgress
             size={30}
@@ -44,19 +42,17 @@ const TransactionsCount = () => {
               borderWidth: 3,
               borderColor: COLORS.yellow[500],
               borderRadius: 9999,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
             <Text
               style={{
                 color: COLORS.yellow[500],
                 fontSize: 18,
                 lineHeight: 0,
-                fontWeight: "800",
-                textAlign: "center",
-              }}
-            >
+                fontWeight: '800',
+                textAlign: 'center',
+              }}>
               !
             </Text>
           </View>
@@ -64,8 +60,7 @@ const TransactionsCount = () => {
         <View
           style={{
             marginLeft: 10,
-          }}
-        >
+          }}>
           <Text style={[FONTS.md, { fontWeight: FONTWEIGHTS.normal }]}>
             Free transactions
           </Text>
@@ -74,8 +69,7 @@ const TransactionsCount = () => {
               ...FONTS.sm,
               color: COLORS.gray[600],
               lineHeight: 0,
-            }}
-          >
+            }}>
             {transactionsRemaining}/{totalTransactions} remaining
           </Text>
         </View>
@@ -88,23 +82,21 @@ const TransactionsCount = () => {
           borderRadius: SIZES.sm,
           paddingHorizontal: 15,
           paddingVertical: 7,
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
         <Text
           style={{
             ...FONTS.sm,
             fontWeight: FONTWEIGHTS.normal,
             color: hasFreeTransactions ? COLORS.black : COLORS.white,
-          }}
-        >
+          }}>
           Get more
         </Text>
       </Pressable>
     </View>
-  )
-}
+  );
+};
 
-export default TransactionsCount
+export default TransactionsCount;

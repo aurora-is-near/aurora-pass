@@ -1,22 +1,22 @@
-import { useRef } from "react"
+import { useRef } from 'react';
 import {
-  TextInput,
-  View,
   StyleSheet,
+  TextInput,
   TouchableWithoutFeedback,
-} from "react-native"
-import SearchIcon from "../icons/SearchIcon"
-import { COLORS, FONTS, SIZES } from "../constants/theme"
+  View,
+} from 'react-native';
+import SearchIcon from '../icons/SearchIcon';
+import { COLORS, FONTS, SIZES } from '../constants/theme';
 
 const SearchInput = ({
   onChangeText,
   value,
 }: {
-  onChangeText: (value: string) => void
-  value: string
+  onChangeText: (value: string) => void;
+  value: string;
 }) => {
-  const inputRef = useRef<TextInput>(null)
-  const focusInput = () => inputRef.current && inputRef.current.focus()
+  const inputRef = useRef<TextInput>(null);
+  const focusInput = () => inputRef.current?.focus();
 
   return (
     <TouchableWithoutFeedback onPress={focusInput} accessible={false}>
@@ -38,23 +38,23 @@ const SearchInput = ({
         />
       </View>
     </TouchableWithoutFeedback>
-  )
-}
+  );
+};
 
-export default SearchInput
+export default SearchInput;
 
 const styles = StyleSheet.create({
   searchInput: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: SIZES.md,
+    alignItems: 'center',
     backgroundColor: COLORS.gray[500],
     borderRadius: SIZES.sm,
+    flexDirection: 'row',
+    marginTop: SIZES.md,
     paddingHorizontal: SIZES.sm,
   },
   searchText: {
     ...FONTS.md,
-    padding: SIZES.sm,
     lineHeight: 0,
+    padding: SIZES.sm,
   },
-})
+});

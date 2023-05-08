@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const ShareIcon = ({ color, ...rest }: IconProps) => (
   <Svg viewBox="0 0 16 18" {...rest}>
@@ -13,6 +13,6 @@ const ShareIcon = ({ color, ...rest }: IconProps) => (
       strokeLinejoin="round"
     />
   </Svg>
-)
+);
 
-export default ShareIcon
+export default ShareIcon;

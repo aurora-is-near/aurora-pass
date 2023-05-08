@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const ChevronRightIcon = ({ color, ...rest }: IconProps) => (
   <Svg viewBox="0 0 8 13" {...rest}>
@@ -13,6 +13,6 @@ const ChevronRightIcon = ({ color, ...rest }: IconProps) => (
       strokeLinejoin="round"
     />
   </Svg>
-)
+);
 
-export default ChevronRightIcon
+export default ChevronRightIcon;

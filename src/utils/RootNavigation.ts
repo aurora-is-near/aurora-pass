@@ -1,17 +1,17 @@
-import { createNavigationContainerRef } from "@react-navigation/native"
+import { createNavigationContainerRef } from '@react-navigation/native';
 import {
   ConnectionStackParamList,
   MnemonicStackParamList,
   RootStackParamList,
-} from "../components/Screens"
+} from '../components/Screens';
 
-export const navigationRef = createNavigationContainerRef<any>()
+export const navigationRef = createNavigationContainerRef<any>();
 
 export const navigate = (
   name:
     | keyof RootStackParamList
     | keyof MnemonicStackParamList
     | keyof ConnectionStackParamList,
-  params?: any
+  params?: any,
 ) =>
-  navigationRef.isReady() ? navigationRef.navigate(name, params) : undefined
+  navigationRef.isReady() ? navigationRef.navigate(name, params) : undefined;

@@ -1,27 +1,35 @@
-import useWalletConnect from "../hooks/useWalletConnect"
-import { isValidUri } from "../utils/validation"
-import QRReader from "./QRReader"
+import useWalletConnect from '../hooks/useWalletConnect';
+import { isValidUri } from '../utils/validation';
+import QRReader from './QRReader';
 
 const WalletConnect = () => {
-  const { client } = useWalletConnect()
+  const { client } = useWalletConnect();
 
   const pair = async (uri: string) => {
-    if (!client) return
-    if (!isValidUri(uri)) return alert("Invalid URI.")
-    await client.core.pairing.pair({ uri })
-  }
+    if (!client) {
+      return;
+    }
+
+    if (!isValidUri(uri)) {
+      return alert('Invalid URI.');
+    }
+
+    await client.core.pairing.pair({ uri });
+  };
 
   const onSuccess = async (value: string) => {
-    if (!client) return
+    if (!client) {
+      return;
+    }
 
     try {
-      await pair(value)
+      await pair(value);
     } catch (error: unknown) {
-      alert(error)
+      alert(error);
     }
-  }
+  };
 
-  return <QRReader onSuccess={onSuccess} />
-}
+  return <QRReader onSuccess={onSuccess} />;
+};
 
-export default WalletConnect
+export default WalletConnect;

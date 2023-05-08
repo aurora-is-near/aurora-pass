@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const ArrowDownIcon = ({ color, ...rest }: IconProps) => (
   <Svg viewBox="0 0 10 12" {...rest}>
@@ -13,6 +13,6 @@ const ArrowDownIcon = ({ color, ...rest }: IconProps) => (
       strokeLinejoin="round"
     />
   </Svg>
-)
+);
 
-export default ArrowDownIcon
+export default ArrowDownIcon;

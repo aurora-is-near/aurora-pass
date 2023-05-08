@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const AppleIcon = ({ color, ...rest }: IconProps) => (
   <Svg viewBox="0 0 14 18" {...rest}>
@@ -9,6 +9,6 @@ const AppleIcon = ({ color, ...rest }: IconProps) => (
       fillRule="nonzero"
     />
   </Svg>
-)
+);
 
-export default AppleIcon
+export default AppleIcon;

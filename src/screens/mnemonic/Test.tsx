@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   SafeAreaView,
@@ -6,73 +6,78 @@ import {
   StyleSheet,
   Text,
   View,
-} from "react-native"
-import { setItemAsync } from "expo-secure-store"
-import { navigate, navigationRef } from "../../utils/RootNavigation"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import { getMnemonic } from "../../hooks/useWallet"
-import { BACKUP_DONE } from "../../utils/constants"
+} from 'react-native';
+import { setItemAsync } from 'expo-secure-store';
+import { navigate, navigationRef } from '../../utils/RootNavigation';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../../constants/theme';
+import { getMnemonic } from '../../hooks/useWallet';
+import { BACKUP_DONE } from '../../utils/constants';
 
 const Test = () => {
-  const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
-  const [selectedWords, setSelectedWords] = useState<string[]>([])
-  const [mnemonic, setMnemonic] = useState<string[]>([])
+  const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([]);
+  const [selectedWords, setSelectedWords] = useState<string[]>([]);
+  const [mnemonic, setMnemonic] = useState<string[]>([]);
 
   useEffect(() => {
     (async () => {
       try {
-        const mnemonic = await getMnemonic({ skipAuth: true })
-        setMnemonic(mnemonic.split(" "))
+        const mnemonic = await getMnemonic({ skipAuth: true });
+
+        setMnemonic(mnemonic.split(' '));
       } catch (error) {
-        console.error(error)
-        navigationRef.goBack()
+        console.error(error);
+        navigationRef.goBack();
       }
-    })()
-  }, [])
+    })();
+  }, []);
 
   const regenerateTest = () => {
-    setSelectedWords([])
+    setSelectedWords([]);
     setMnemonicIndexes(
       [...Array(12).keys()]
         .sort(() => Math.random() - 0.5)
         .slice(0, 4)
-        .sort((a, b) => a - b)
-    )
-  }
+        .sort((a, b) => a - b),
+    );
+  };
 
-  useEffect(() => regenerateTest(), [])
+  useEffect(() => regenerateTest(), []);
 
   useEffect(() => {
-    if (selectedWords.length !== 4) return
+    if (selectedWords.length !== 4) {
+      return;
+    }
+
     (async () => {
-      await setItemAsync(BACKUP_DONE, "true")
-      navigate("MnemonicComplete")
-    })()
-  }, [selectedWords])
+      await setItemAsync(BACKUP_DONE, 'true');
+      navigate('MnemonicComplete');
+    })();
+  }, [selectedWords]);
 
   const shuffledMnemonic = useMemo(
     () => [...mnemonic].sort(() => Math.random() - 0.5),
-    [mnemonic]
-  )
+    [mnemonic],
+  );
 
   const handleWordSelect = (word: string) => {
-    if (selectedWords.length >= 4) return
+    if (selectedWords.length >= 4) {
+      return;
+    }
 
-    const correctWordIndex = mnemonicIndexes[selectedWords.length]
+    const correctWordIndex = mnemonicIndexes[selectedWords.length];
 
     if (mnemonic[correctWordIndex] === word) {
-      setSelectedWords((prev) => [...prev, word])
+      setSelectedWords((prev) => [...prev, word]);
     } else {
-      regenerateTest()
+      regenerateTest();
     }
-  }
+  };
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView
         alwaysBounceVertical={false}
-        contentContainerStyle={styles.container}
-      >
+        contentContainerStyle={styles.container}>
         <Text style={styles.heading}>Confirm your recovery phrase</Text>
         <Text style={styles.paragraph}>
           To be sure you wrote down your recovery phrase correctly, please
@@ -80,16 +85,15 @@ const Test = () => {
         </Text>
         <View style={styles.mnemonicBox}>
           {mnemonicIndexes.map((key, index) => {
-            const active = selectedWords.length === index
+            const active = selectedWords.length === index;
 
             return (
               <View key={key} style={styles.mnemonicPhraseContainer}>
                 <View
                   style={[
                     styles.mnemonicPhrase,
-                    { borderColor: active ? COLORS.gray[700] : "transparent" },
-                  ]}
-                >
+                    { borderColor: active ? COLORS.gray[700] : 'transparent' },
+                  ]}>
                   <Text style={styles.mnemonicNumber}>{key + 1}</Text>
                   <Text style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.medium }}>
                     {selectedWords[index]}
@@ -101,99 +105,97 @@ const Test = () => {
                   }}
                 />
               </View>
-            )
+            );
           })}
         </View>
         <View style={styles.mnemonicButtonContainer}>
           {shuffledMnemonic.map((word) => {
-            const disabled = selectedWords.includes(word)
+            const disabled = selectedWords.includes(word);
 
             return (
               <Pressable
                 key={word}
                 style={[styles.mnemonicButton, { opacity: disabled ? 0.5 : 1 }]}
                 onPress={() => handleWordSelect(word)}
-                disabled={disabled}
-              >
+                disabled={disabled}>
                 <Text
                   style={{
                     ...FONTS.md,
                     paddingHorizontal: 15,
                     paddingVertical: 10,
                     color: COLORS.white,
-                  }}
-                >
+                  }}>
                   {word}
                 </Text>
               </Pressable>
-            )
+            );
           })}
         </View>
       </ScrollView>
     </SafeAreaView>
-  )
-}
+  );
+};
 
-export default Test
+export default Test;
 
 const styles = StyleSheet.create({
   container: {
-    flexGrow: 1,
+    alignItems: 'center',
     backgroundColor: COLORS.gray[400],
-    alignItems: "center",
-    paddingHorizontal: SIZES.xl,
+    flexGrow: 1,
     paddingBottom: 25,
+    paddingHorizontal: SIZES.xl,
   },
   heading: {
     ...FONTS.xl,
     fontWeight: FONTWEIGHTS.medium,
-    textAlign: "center",
-  },
-  paragraph: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-    marginTop: SIZES.sm,
-    color: COLORS.gray[700],
+    textAlign: 'center',
   },
   mnemonicBox: {
-    width: "100%",
-    marginTop: SIZES.xl,
     backgroundColor: COLORS.gray[500],
     borderRadius: SIZES.lg,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: SIZES.xl,
     padding: SIZES.xl,
     paddingBottom: SIZES.xl - SIZES.md,
-    flexDirection: "row",
-    flexWrap: "wrap",
+    width: '100%',
   },
-  mnemonicPhraseContainer: {
-    width: "50%",
-    flexDirection: "row",
-    marginBottom: SIZES.md,
+  mnemonicButton: {
+    backgroundColor: COLORS.auroraDark,
+    borderRadius: SIZES.full,
+    marginLeft: SIZES.sm,
+    marginTop: SIZES.sm,
   },
-  mnemonicPhrase: {
-    flex: 1,
-    flexDirection: "row",
-    padding: SIZES.sm,
-    borderWidth: 2,
-    borderRadius: SIZES.sm,
+  mnemonicButtonContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    marginTop: SIZES.xl,
   },
   mnemonicNumber: {
     ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.medium,
     color: COLORS.gray[600],
+    fontWeight: FONTWEIGHTS.medium,
     width: 30,
   },
-  mnemonicButtonContainer: {
-    marginTop: SIZES.xl,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
+  mnemonicPhrase: {
+    borderRadius: SIZES.sm,
+    borderWidth: 2,
+    flex: 1,
+    flexDirection: 'row',
+    padding: SIZES.sm,
   },
-  mnemonicButton: {
-    borderRadius: SIZES.full,
+  mnemonicPhraseContainer: {
+    flexDirection: 'row',
+    marginBottom: SIZES.md,
+    width: '50%',
+  },
+  paragraph: {
+    ...FONTS.lg,
+    color: COLORS.gray[700],
+    fontWeight: FONTWEIGHTS.light,
     marginTop: SIZES.sm,
-    marginLeft: SIZES.sm,
-    backgroundColor: COLORS.auroraDark,
+    textAlign: 'center',
   },
-})
+});

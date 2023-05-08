@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from 'react';
 
 const useStateRef = (initialValue: any) => {
-  const [value, setValue] = useState(initialValue)
+  const [value, setValue] = useState(initialValue);
 
-  const ref = useRef(value)
+  const ref = useRef(value);
 
   useEffect(() => {
-    ref.current = value
-  }, [value])
+    ref.current = value;
+  }, [value]);
 
-  return [value, setValue, ref]
-}
+  return [value, setValue, ref];
+};
 
-export default useStateRef
+export default useStateRef;

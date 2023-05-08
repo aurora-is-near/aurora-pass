@@ -1,5 +1,5 @@
-import Svg, { Path } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import Svg, { Path } from 'react-native-svg';
+import { IconProps } from '../types/custom';
 
 const ProfileIcon = ({ color, ...rest }: IconProps) => (
   <Svg viewBox="0 0 48 62" {...rest}>
@@ -9,6 +9,6 @@ const ProfileIcon = ({ color, ...rest }: IconProps) => (
       fillRule="evenodd"
     />
   </Svg>
-)
+);
 
-export default ProfileIcon
+export default ProfileIcon;

@@ -1,10 +1,10 @@
-import { useState } from "react"
-import { TextInput, View, Text, StyleSheet } from "react-native"
-import { BigNumber, constants, utils } from "ethers"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import Button from "../components/Button"
-import { midTruncate } from "../utils/helpers"
-import { TokenInfo } from "../types/custom"
+import { useState } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { BigNumber, constants, utils } from 'ethers';
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
+import Button from './Button';
+import { midTruncate } from '../utils/helpers';
+import { TokenInfo } from '../types/custom';
 
 const SetApproveAmount = ({
   spender,
@@ -13,42 +13,41 @@ const SetApproveAmount = ({
   tokenInfo,
   onSubmit,
 }: {
-  spender: string
-  amount: BigNumber
-  tokenAddress: string
-  tokenInfo?: TokenInfo
-  onSubmit: (amount: string) => void
+  spender: string;
+  amount: BigNumber;
+  tokenAddress: string;
+  tokenInfo?: TokenInfo;
+  onSubmit: (amount: string) => void;
 }) => {
-  const [approveAmount, setApproveAmount] = useState("")
+  const [approveAmount, setApproveAmount] = useState('');
+
   return (
     <View
       style={{
         padding: SIZES.lg,
         borderBottomColor: COLORS.gray[400],
         borderBottomWidth: 1,
-      }}
-    >
+      }}>
       <Text
         style={{
           ...FONTS.md,
           fontWeight: FONTWEIGHTS.normal,
           color: COLORS.gray[600],
-        }}
-      >
+        }}>
         {`Spending cap for ${midTruncate(spender)}: ${
           amount.gt(constants.MaxUint256.div(2))
-            ? "unlimited"
+            ? 'unlimited'
             : utils.formatUnits(amount, tokenInfo?.decimals ?? 0)
         } ${tokenInfo?.symbol ?? `${midTruncate(tokenAddress)} tokens`}`}
       </Text>
       <TextInput
         onChangeText={(value) => {
-          if (value === ".") {
-            setApproveAmount("0.")
-          } else if (value === ",") {
-            setApproveAmount("0,")
+          if (value === '.') {
+            setApproveAmount('0.');
+          } else if (value === ',') {
+            setApproveAmount('0,');
           } else {
-            setApproveAmount(value.replace(/[^\d.,]/g, ""))
+            setApproveAmount(value.replace(/[^\d.,]/g, ''));
           }
         }}
         value={approveAmount}
@@ -62,22 +61,21 @@ const SetApproveAmount = ({
         size="sm"
         fontSize="md"
         type="secondary"
-        disabled={false}
-      >
+        disabled={false}>
         Set spendable amount
       </Button>
     </View>
-  )
-}
+  );
+};
 
-export default SetApproveAmount
+export default SetApproveAmount;
 const styles = StyleSheet.create({
   approveText: {
     flex: 1,
-    ...FONTS["2xl"],
-    paddingRight: SIZES.md,
-    fontWeight: FONTWEIGHTS.normal,
+    ...FONTS['2xl'],
     color: COLORS.black,
+    fontWeight: FONTWEIGHTS.normal,
     marginVertical: SIZES.md,
+    paddingRight: SIZES.md,
   },
-})
+});
