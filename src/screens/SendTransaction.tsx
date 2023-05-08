@@ -45,12 +45,12 @@ import Spinner from "../components/Spinner"
 import getBigNumberAmount from "../utils/getBigNumberAmount"
 import Failure from "../components/Failure"
 import Success from "../components/Success"
-import { useSession } from "../providers/Session/SessionProvider"
+import { useUserProfile } from "../hooks/useUserProfile"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
 const SendTransaction = ({ route, navigation }: Props) => {
-  const { user } = useSession()
+  const { userProfile } = useUserProfile()
   const { walletAddress, getSignerWallet } = useWallet()
   const { tokenLists, refetch } = useBalances()
   const [showDetails, setShowDetails] = useState(false)
@@ -112,12 +112,13 @@ const SendTransaction = ({ route, navigation }: Props) => {
       console.log(requestSession, requestEvent)
       try {
         // NOTE: use api key for testing until account based free tx available in infra.
-        if ((!user || !user.api_token) && chainId !== "eip155:1313161556") {
+        if ((!userProfile?.borealis_api_token) && chainId !== "eip155:1313161556") {
           Alert.alert("Email address not registered on A+.")
           throw new Error("Email address not registered on A+.")
         }
-        if (user && user.api_token)
-          await saveBorealisAuthToken(topic, user.api_token) // TODO delete
+
+        if (userProfile?.borealis_api_token)
+          await saveBorealisAuthToken(topic, userProfile.borealis_api_token) // TODO delete
 
         // NOTE: Aurora/NEAR wallet doesn't queue transaction requests (instant result without receipt)
         // So if user starts another request, reset the current request.

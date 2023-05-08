@@ -1,12 +1,15 @@
-import { useMutation, useQuery } from 'react-query';
-import { useContext } from 'react';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { useContext, useEffect } from 'react';
 import { SessionContext } from '../providers/Session/SessionProvider';
 import { supabase } from '../supabase';
 import { UserProfile } from '../types/custom';
 
-type PartialProfile = { wallet_address?: string | null };
+type PartialProfile = {
+  wallet_address?: string | null;
+  borealis_api_token?: string;
+};
 
-const getUser = async (userId?: string): Promise<UserProfile> => {
+const getProfile = async (userId?: string): Promise<UserProfile> => {
   if (!userId) {
     throw new Error('A user GUID must be provided to retrieve their profile');
   }
@@ -28,7 +31,7 @@ const getUser = async (userId?: string): Promise<UserProfile> => {
   return data as UserProfile;
 }
 
-const updateUser = async (
+const updateProfile = async (
   profile: PartialProfile,
   userId?: string,
 ) => {
@@ -36,7 +39,7 @@ const updateUser = async (
     throw new Error('A user GUID must be provided to update their profile');
   }
 
-  const { error } = await supabase
+  const { error, data } = await supabase
     .from('profile')
     .update(profile)
     .eq('user_guid', userId)
@@ -45,25 +48,46 @@ const updateUser = async (
   if (error) {
     throw new Error(error.message);
   }
+
+  return data;
 }
 
 export const useUserProfile = () => {
   const { session } = useContext(SessionContext);
   const { id } = session?.user ?? {};
+  const cacheKey = ['user-profile', id];
+  const queryClient = useQueryClient();
 
-  const query = useQuery(['user-profile'], () => getUser(id), {
+  const query = useQuery(cacheKey, () => getProfile(id), {
     enabled: !!id,
   });
 
+  const userProfile = query.data ?? null;
+  const isUserProfileComplete = userProfile && userProfile.borealis_api_token;
+
   const { mutate: updateUserProfile } = useMutation((profile: PartialProfile) =>
-    updateUser(profile, id), {
-      onSuccess: () => {
-        query.refetch();
+  updateProfile(profile, id), {
+      onSuccess: (data: UserProfile) => {
+        queryClient.setQueryData(cacheKey, data);
       }
     });
 
+  useEffect(() => {
+    if (!userProfile || isUserProfileComplete) {
+      return;
+    }
+
+    if (!userProfile.borealis_api_token) {
+      // TODO: Call Borealis for real API token
+      updateUserProfile(({
+        borealis_api_token: `fake-token-${Math.random().toString(36).slice(-8)}`,
+      }))
+    }
+  }, [userProfile]);
+
   return {
-    userProfile: query.data ?? null,
+    userProfile,
+    isUserProfileComplete,
     updateUserProfile,
     query,
   };

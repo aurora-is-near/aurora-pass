@@ -74,4 +74,5 @@ export type UserProfile = {
   user_guid: string;
   email: string | null;
   wallet_address: string | null;
+  borealis_api_token: string | null;
 }

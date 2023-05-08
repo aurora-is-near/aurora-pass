@@ -36,7 +36,6 @@ type SessionRequestParams = {
 }
 
 export type RootStackParamList = {
-  Splash: undefined
   WalletCreated: undefined
   Notifications: undefined
   Login: undefined
@@ -51,10 +50,8 @@ export type RootStackParamList = {
   CreateWallet: undefined
   ImportWallet: undefined
   Settings: undefined
-  RefreshSession: undefined
   ReceiveModal: undefined
   SendModal: undefined
-  LinkWallet: undefined
 }
 
 export type SendStackParamList = {
@@ -181,11 +178,11 @@ const SendStackView = () => (
 
 const Screens = () => {
   const { walletAddress } = useWallet()
-  const { user } = useSession()
+  const { isUserProfileComplete } = useUserProfile()
 
   return (
     <RootStack.Navigator>
-      {!user ? (
+      {!isUserProfileComplete ? (
         <RootStack.Group screenOptions={{ headerShown: false }}>
           <RootStack.Screen name="Login" component={Login} />
           <RootStack.Screen name="EmailSent" component={EmailSent} />
