@@ -1,4 +1,3 @@
-import { setItemAsync } from "expo-secure-store"
 import { useEffect } from "react"
 import { StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
@@ -7,11 +6,14 @@ import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import Logo from "../components/Logo"
+import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
 
 const Notifications = () => {
+  const { setItem } = useSecureUserStorage()
+
   useEffect(() => {
     (async () => {
-      await setItemAsync(NOTIFICATIONS_LAST_ASKED, Date.now().toString())
+      await setItem(NOTIFICATIONS_LAST_ASKED, Date.now().toString())
     })()
   }, [])
 

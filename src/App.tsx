@@ -6,7 +6,6 @@ import { NavigationContainer } from "@react-navigation/native"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
 import { navigationRef } from "./utils/RootNavigation"
 import Screens from "./components/Screens"
-import { UseAuthProvider } from "./hooks/useAuth"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { UseWalletProvider } from "./hooks/useWallet"
 import { UseBalancesProvider } from "./hooks/useBalances"
@@ -23,6 +22,7 @@ import { Platform, AppState, AppStateStatus } from "react-native"
 import { useEffect, useRef } from "react"
 import useStateRef from "./hooks/useStateRef"
 import { StatusBar } from "expo-status-bar"
+import { SessionProvider } from "./providers/Session/SessionProvider"
 import { SplashScreen } from "./components/splash/SplashScreen"
 
 const queryClient = new QueryClient()
@@ -113,20 +113,20 @@ const App = () => {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-          <UseAuthProvider>
+        <SessionProvider>
+          <NavigationContainer ref={navigationRef}>
             <UseWalletProvider>
               <UseBalancesProvider>
                 <UseWalletConnectProvider unlocked={unlocked}>
                   <SplashScreen hide={unlocked}>
                     <StatusBar hidden={!unlocked} style="dark" />
-                    <NavigationContainer ref={navigationRef}>
                       <Screens />
-                    </NavigationContainer>
                   </SplashScreen>
                 </UseWalletConnectProvider>
               </UseBalancesProvider>
             </UseWalletProvider>
-          </UseAuthProvider>
+          </NavigationContainer>
+        </SessionProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
   )

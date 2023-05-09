@@ -3,7 +3,6 @@ import { useEffect } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { navigate } from "../utils/RootNavigation"
 import { allowsNotifications } from "../utils/notifications"
-import { getItemAsync } from "expo-secure-store"
 import { COLORS, SIZES } from "../constants/theme"
 import Actions from "../components/wallet/Actions"
 import Balance from "../components/wallet/Balance"
@@ -16,6 +15,7 @@ import { RootStackParamList } from "../components/Screens"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import useBalances from "../hooks/useBalances"
 import Success from "../components/Success"
+import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -23,12 +23,14 @@ type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
 
 const Wallet = ({ route }: Props) => {
   const { refetch } = useBalances()
+  const { getItem } = useSecureUserStorage()
+
   useEffect(() => {
     (async () => {
       const { granted, canAskAgain } = await allowsNotifications()
 
       if (!granted && canAskAgain) {
-        const lastAsked = await getItemAsync(NOTIFICATIONS_LAST_ASKED)
+        const lastAsked = await getItem(NOTIFICATIONS_LAST_ASKED)
 
         if (Date.now() - Number(lastAsked) > ONE_DAY) {
           navigate("Notifications")

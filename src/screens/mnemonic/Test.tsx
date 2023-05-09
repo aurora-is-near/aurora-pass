@@ -7,16 +7,18 @@ import {
   Text,
   View,
 } from "react-native"
-import { setItemAsync } from "expo-secure-store"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import { getMnemonic } from "../../hooks/useWallet"
+import useWallet from "../../hooks/useWallet"
 import { BACKUP_DONE } from "../../utils/constants"
+import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
 
 const Test = () => {
   const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
   const [selectedWords, setSelectedWords] = useState<string[]>([])
   const [mnemonic, setMnemonic] = useState<string[]>([])
+  const { getMnemonic } = useWallet();
+  const { setItem } = useSecureUserStorage()
 
   useEffect(() => {
     (async () => {
@@ -45,7 +47,7 @@ const Test = () => {
   useEffect(() => {
     if (selectedWords.length !== 4) return
     (async () => {
-      await setItemAsync(BACKUP_DONE, "true")
+      await setItem(BACKUP_DONE, "true")
       navigate("MnemonicComplete")
     })()
   }, [selectedWords])

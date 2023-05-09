@@ -1,7 +1,6 @@
 import { Button } from "react-native"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { SessionTypes, SignClientTypes } from "@walletconnect/types"
-import { useAuth } from "../hooks/useAuth"
 import { navigationRef } from "../utils/RootNavigation"
 import Wallet from "../screens/Wallet"
 import WalletConnect from "../screens/WalletConnect"
@@ -21,15 +20,15 @@ import ImportWallet from "../screens/ImportWallet"
 import Settings from "../screens/Settings"
 import useWallet from "../hooks/useWallet"
 import CreateWallet from "../screens/CreateWallet"
-import RefreshSession from "../screens/RefreshSession"
 import ReceiveModal from "../screens/ReceiveModal"
 import SendToken from "../screens/send/SendToken"
 import ChooseToken from "../screens/send/ChooseToken"
 import CustomToken from "../screens/send/CustomToken"
 import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
-import LinkWallet from "../screens/LinkWallet"
 import Transaction from "../screens/Transaction"
+import { useSession } from "../providers/Session/SessionProvider"
+import { useUserProfile } from "../hooks/useUserProfile"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -37,7 +36,6 @@ type SessionRequestParams = {
 }
 
 export type RootStackParamList = {
-  Splash: undefined
   WalletCreated: undefined
   Notifications: undefined
   Login: undefined
@@ -52,10 +50,8 @@ export type RootStackParamList = {
   CreateWallet: undefined
   ImportWallet: undefined
   Settings: undefined
-  RefreshSession: undefined
   ReceiveModal: undefined
   SendModal: undefined
-  LinkWallet: undefined
 }
 
 export type SendStackParamList = {
@@ -181,28 +177,17 @@ const SendStackView = () => (
 )
 
 const Screens = () => {
-  const { walletAddress, creatingWallet } = useWallet()
-  const { user } = useAuth()
-
-  const addressLinked = user
-    ? user.accounts?.some(
-        (a) => a.address.toLowerCase() === walletAddress?.toLowerCase()
-      )
-    : false
-
-  const newUser = user === false && walletAddress === null
-  const expiredSession = user === false && walletAddress
-  const noWallet = (user && walletAddress === null) || creatingWallet
-  const unlinkedWallet = user && walletAddress && !addressLinked
+  const { walletAddress } = useWallet()
+  const { isUserProfileComplete } = useUserProfile()
 
   return (
     <RootStack.Navigator>
-      {newUser ? (
+      {!isUserProfileComplete ? (
         <RootStack.Group screenOptions={{ headerShown: false }}>
           <RootStack.Screen name="Login" component={Login} />
           <RootStack.Screen name="EmailSent" component={EmailSent} />
         </RootStack.Group>
-      ) : noWallet ? (
+      ) : !walletAddress ? (
         <RootStack.Group>
           <RootStack.Screen
             name="CreateWallet"
@@ -217,18 +202,6 @@ const Screens = () => {
             options={{ headerShown: true, title: "Import wallet" }}
           />
         </RootStack.Group>
-      ) : expiredSession ? (
-        <RootStack.Screen
-          name="RefreshSession"
-          component={RefreshSession}
-          options={{ headerShown: false }}
-        />
-      ) : unlinkedWallet ? (
-        <RootStack.Screen
-          name="LinkWallet"
-          component={LinkWallet}
-          options={{ headerShown: false }}
-        />
       ) : (
         <>
           <RootStack.Group screenOptions={{ headerShown: false }}>
@@ -248,7 +221,6 @@ const Screens = () => {
               name="Connection"
               component={ConnectionStackView}
             />
-            <RootStack.Screen name="WalletCreated" component={WalletCreated} />
             <RootStack.Screen name="Mnemonic" component={MnemonicStackView} />
             <RootStack.Screen name="Notifications" component={Notifications} />
             <RootStack.Screen name="SignModal" component={SignModal} />
@@ -257,7 +229,12 @@ const Screens = () => {
             <RootStack.Screen name="Transaction" component={Transaction} />
           </RootStack.Group>
         </>
-      ) }
+      )}
+      <RootStack.Screen
+        name="WalletCreated"
+        component={WalletCreated}
+        options={{ headerShown: false }}
+      />
     </RootStack.Navigator>
   )
 }

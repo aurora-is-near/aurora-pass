@@ -5,11 +5,9 @@ import Button from "./Button"
 import AppleIcon from "../icons/AppleIcon"
 import { getErrorCode, toError } from "../utils/errors";
 import * as AppleAuthentication from "expo-apple-authentication";
-import supabase from "../utils/supabase";
+import { supabase } from "../supabase";
 import { JwtTokenSet } from "../types/jwt";
 import { SUPABASE_ANON_KEY } from "@env";
-
-const CALLBACK_URL = `${Constants.manifest?.scheme}://auth-callback`;
 
 /**
  * Exchange an identity token for a full token set.

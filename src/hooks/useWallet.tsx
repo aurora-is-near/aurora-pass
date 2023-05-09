@@ -1,11 +1,9 @@
 import {
-  useEffect,
   useState,
   createContext,
   useContext,
   ReactNode,
 } from "react"
-import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store"
 import { utils, Wallet } from "ethers"
 import * as LocalAuthentication from "expo-local-authentication"
 import {
@@ -15,66 +13,22 @@ import {
   PRIVATE_KEYS,
   SIGNERS,
 } from "../utils/constants"
-import { useAuth } from "./useAuth"
 import { deleteNonces } from "../utils/localNonces"
 import { deleteTransactions } from "../utils/localTransactions"
-import saveAddress from "../utils/saveAddress"
+import { useSecureUserStorage } from "./useSecureUserStorage"
+import { useUserProfile } from "./useUserProfile"
 
 type UseWalletContextType = {
   walletAddress: string | null | undefined
-  createWallet: () => Promise<number>
-  importWallet: (mnemonic: string) => Promise<number>
+  createWallet: () => Promise<void>
+  importWallet: (mnemonic: string) => Promise<void>
   deleteWallet: () => Promise<void>
   creatingWallet: boolean
-}
-
-type SavedSigner = {
-  address: string
-  type: "eoa" | "ledger"
-  path: string
-}
-
-/**
- * Must only be used by EIP155RequestHelperUtil, RefreshSession, Swap and Send screens
- * for signing transactions and auth messages.
- * @param address Signer address
- * @param skipAuth Skip faceID: already required to unlock the app.
- * @returns A wallet to sign transactions.
- */
-export const getSignerWallet = async ({
-  address,
-  skipAuth = false,
-}: {
-  address: string
-  skipAuth?: boolean
-}) => {
-  if (!skipAuth) {
-    const { success } = await LocalAuthentication.authenticateAsync()
-    if (!success) throw new Error("Authentication needed")
-  }
-  const walletData = await getItemAsync(PRIVATE_KEYS)
-  if (!walletData) return undefined
-  const privateKey = JSON.parse(walletData)[utils.getAddress(address)]
-  return new Wallet(privateKey)
-}
-
-/**
- * Must only be used by Backup screens (Phrase & Test).
- * @param skipAuth for Test screen.
- * @returns mnemonic
- */
-export const getMnemonic = async ({
-  skipAuth = false,
-}: {
-  skipAuth?: boolean
-}) => {
-  if (!skipAuth) {
-    const { success } = await LocalAuthentication.authenticateAsync()
-    if (!success) throw new Error("Authentication needed")
-  }
-  const mnemonic = await getItemAsync(MNEMONIC)
-  if (!mnemonic) throw new Error("Mnemonic not found")
-  return mnemonic
+  getSignerWallet: (opts: {
+    address: string;
+    skipAuth?: boolean;
+  }) => Promise<Wallet | undefined>;
+  getMnemonic: (opts: { skipAuth?: boolean}) => Promise<string>
 }
 
 const DEFAULT_PATH = "m/44'/60'/0'/0/0"
@@ -91,33 +45,23 @@ const useWallet = () => {
 
 export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const [creatingWallet, setCreatingWallet] = useState(false)
-  const [walletAddress, setWalletAddress] =
-    useState<UseWalletContextType["walletAddress"]>()
-  const { user, refetchUser } = useAuth()
+  const { getItem, setItem, deleteItem } = useSecureUserStorage();
+  const { updateUserProfile, userProfile } = useUserProfile();
 
-  useEffect(() => {
-    (async () => {
-      const signers = await getItemAsync(SIGNERS)
-
-      if (signers) {
-        const selectedSigner: SavedSigner = JSON.parse(signers)[0]
-        setWalletAddress(selectedSigner.address)
-      } else {
-        setWalletAddress(null)
-      }
-    })()
-  }, [])
+  const updateWalletAddress = (walletAddress: string | null) => {
+    updateUserProfile({ wallet_address: walletAddress });
+  };
 
   const saveWallet = async (
     mnemonic: string,
     path?: string
-  ): Promise<number> => {
+  ): Promise<void> => {
     setCreatingWallet(true)
     const wallet = Wallet.fromMnemonic(mnemonic, path ?? DEFAULT_PATH)
 
     const walletAddress = utils.getAddress(wallet.address)
-    await setItemAsync(MNEMONIC, mnemonic)
-    await setItemAsync(
+    await setItem(MNEMONIC, mnemonic)
+    await setItem(
       SIGNERS,
       JSON.stringify([
         {
@@ -127,58 +71,90 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
         },
       ])
     )
-    await setItemAsync(
+    await setItem(
       PRIVATE_KEYS,
       JSON.stringify({ [walletAddress]: wallet.privateKey })
     )
 
-    if (!user) {
-      setWalletAddress(walletAddress)
-      return 200
-    }
-
-    // Save address to DB
-    const status = await saveAddress(wallet, user.nonce, user.id)
-
-    // Revalidate to get new nonce and addresses
-    await refetchUser()
-
-    setWalletAddress(walletAddress)
+    updateWalletAddress(walletAddress)
     setCreatingWallet(false)
-
-    return status
   }
 
-  const importWallet = async (mnemonic: string): Promise<number> => {
-    const status = await saveWallet(mnemonic)
-    await setItemAsync(BACKUP_DONE, "true")
-    return status
+  const importWallet = async (mnemonic: string): Promise<void> => {
+    await saveWallet(mnemonic)
+    await setItem(BACKUP_DONE, "true")
   }
 
   const createWallet = async () => {
     const wallet = Wallet.createRandom()
-    return await saveWallet(wallet.mnemonic.phrase)
+    await saveWallet(wallet.mnemonic.phrase)
   }
 
   const deleteWallet = async () => {
-    await deleteItemAsync(MNEMONIC)
-    await deleteItemAsync(SIGNERS)
-    await deleteItemAsync(PRIVATE_KEYS)
+    await deleteItem(MNEMONIC)
+    await deleteItem(SIGNERS)
+    await deleteItem(PRIVATE_KEYS)
     await deleteNonces()
     await deleteTransactions()
-    await deleteItemAsync(BACKUP_DONE)
-    await deleteItemAsync(BACKUP_DISMISSED)
-    setWalletAddress(null)
+    await deleteItem(BACKUP_DONE)
+    await deleteItem(BACKUP_DISMISSED)
+    updateWalletAddress(null);
+  }
+
+  /**
+   * Must only be used by EIP155RequestHelperUtil, RefreshSession, Swap and Send screens
+   * for signing transactions and auth messages.
+   * @param address Signer address
+   * @param skipAuth Skip faceID: already required to unlock the app.
+   * @returns A wallet to sign transactions.
+   */
+  const getSignerWallet = async ({
+    address,
+    skipAuth = false,
+  }: {
+    address: string
+    skipAuth?: boolean
+  }) => {
+    if (!skipAuth) {
+      const { success } = await LocalAuthentication.authenticateAsync()
+      if (!success) throw new Error("Authentication needed")
+    }
+    const walletData = await getItem(PRIVATE_KEYS)
+    if (!walletData) return undefined
+    const privateKey = JSON.parse(walletData)[utils.getAddress(address)]
+    return new Wallet(privateKey)
+  }
+
+  /**
+   * Must only be used by Backup screens (Phrase & Test).
+   * @param skipAuth for Test screen.
+   * @returns mnemonic
+   */
+  const getMnemonic = async ({
+    skipAuth = false,
+  }: {
+    skipAuth?: boolean
+  }) => {
+    if (!skipAuth) {
+      const { success } = await LocalAuthentication.authenticateAsync()
+      if (!success) throw new Error("Authentication needed")
+    }
+    const mnemonic = await getItem(MNEMONIC)
+
+    if (!mnemonic) throw new Error("Mnemonic not found")
+    return mnemonic
   }
 
   return (
     <UseWalletContext.Provider
       value={{
-        walletAddress,
+        walletAddress: userProfile?.wallet_address,
         createWallet,
         importWallet,
         deleteWallet,
         creatingWallet,
+        getSignerWallet,
+        getMnemonic,
       }}
     >
       {children}

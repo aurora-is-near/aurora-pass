@@ -11,23 +11,25 @@ import {
   Keyboard,
 } from "react-native"
 import { useRef, useState } from "react"
-import * as Linking from "expo-linking"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { isValidEmail } from "../utils/validation"
 import useKeyboardVisible from "../hooks/useKeyboardVisible"
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
 import { navigate } from "../utils/RootNavigation"
-import { AURORA_PLUS_API_URL } from "@env"
 import Logo from "../components/Logo"
 import AppleLoginButton from "../components/AppleLoginButton"
 import GoogleLoginButton from "../components/GoogleLoginButton"
+import { supabase } from "../supabase"
+import { AUTH_CALLBACK_URL } from "../utils/constants"
+import { useSession } from "../providers/Session/SessionProvider";
 
 const Login = () => {
   const [email, setEmail] = useState("")
   const [sending, setSending] = useState(false)
   const keyboardVisible = useKeyboardVisible()
   const { height } = useWindowDimensions()
+  const { authErrorMessage } = useSession()
   const smallScreen = height < 700
 
   const initialPaddingTop = smallScreen ? 25 : 75
@@ -62,44 +64,42 @@ const Login = () => {
   const focusInput = () => inputRef.current && inputRef.current.focus()
 
   const sendMagicLink = async () => {
-    try {
-      setSending(true)
+    setSending(true)
 
-      if (!isValidEmail(email)) {
-        throw {
-          title: "Email doesn't seem valid.",
-          message: "Please double check your email address.",
-        }
+    if (!isValidEmail(email)) {
+      Alert.alert(
+        "Email doesn't seem valid.",
+        "Please double check your email address.",
+      )
+
+      setSending(false)
+
+      return;
+    }
+
+    const { data, error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: AUTH_CALLBACK_URL,
       }
+    });
 
-      const link = Linking.createURL("")
-
-      const response = await fetch(`${AURORA_PLUS_API_URL}/ap/sign-up`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          redirectUrl: link,
-        }),
-      })
-
-      const { error } = await response.json()
-
-      if (error) throw { message: error }
+    if (error) {
+      console.error(error);
+      Alert.alert(
+        'Something went wrong',
+        'Please try again. If problem persists, please contact support.',
+      );
 
       setSending(false)
+
+      return;
+    }
+
+    setSending(false)
+
+    if (!data.user) {
       navigate("EmailSent", { email })
-    } catch (error: any) {
-      setSending(false)
-
-      const {
-        title = "Something went wrong",
-        message = "Please try again. If problem persists, please contact support.",
-      } = error
-
-      Alert.alert(title, message)
     }
   }
 
@@ -123,6 +123,10 @@ const Login = () => {
           >
             Lorem ipsum dolor sit amet, consectetuer adipiscing elit
           </Text>
+
+          {authErrorMessage && (
+            <Text style={styles.errorMessage}>{authErrorMessage}</Text>
+          )}
 
           <Pressable onPress={focusInput} style={styles.inputContainer}>
             <Text style={styles.inputLabel}>Email address</Text>
@@ -219,4 +223,11 @@ const styles = StyleSheet.create({
     top: "50%",
     backgroundColor: COLORS.transparentBlack(100),
   },
+  errorMessage: {
+    ...FONTS.md,
+    paddingTop: SIZES.xl,
+    paddingBottom: SIZES.sm,
+    color: COLORS.red[500],
+    fontWeight: FONTWEIGHTS.semibold,
+  }
 })

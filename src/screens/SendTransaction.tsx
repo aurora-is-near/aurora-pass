@@ -45,13 +45,13 @@ import Spinner from "../components/Spinner"
 import getBigNumberAmount from "../utils/getBigNumberAmount"
 import Failure from "../components/Failure"
 import Success from "../components/Success"
-import { useAuth } from "../hooks/useAuth"
+import { useUserProfile } from "../hooks/useUserProfile"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
 const SendTransaction = ({ route, navigation }: Props) => {
-  const { user } = useAuth()
-  const { walletAddress } = useWallet()
+  const { userProfile } = useUserProfile()
+  const { walletAddress, getSignerWallet } = useWallet()
   const { tokenLists, refetch } = useBalances()
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
@@ -112,12 +112,13 @@ const SendTransaction = ({ route, navigation }: Props) => {
       console.log(requestSession, requestEvent)
       try {
         // NOTE: use api key for testing until account based free tx available in infra.
-        if ((!user || !user.api_token) && chainId !== "eip155:1313161556") {
+        if ((!userProfile?.borealis_api_token) && chainId !== "eip155:1313161556") {
           Alert.alert("Email address not registered on A+.")
           throw new Error("Email address not registered on A+.")
         }
-        if (user && user.api_token)
-          await saveBorealisAuthToken(topic, user.api_token) // TODO delete
+
+        if (userProfile?.borealis_api_token)
+          await saveBorealisAuthToken(topic, userProfile.borealis_api_token) // TODO delete
 
         // NOTE: Aurora/NEAR wallet doesn't queue transaction requests (instant result without receipt)
         // So if user starts another request, reset the current request.
@@ -183,11 +184,23 @@ const SendTransaction = ({ route, navigation }: Props) => {
     if (!walletAddress) return
     if (!requestEvent || !transaction) return
     let requestResult: RequestResult | undefined = undefined
+
+    const wallet = await getSignerWallet({
+      address: walletAddress,
+      skipAuth: true,
+    })
+
+    if (!wallet) {
+      setErrorMessage(`No wallet found with address ${walletAddress}`)
+
+      return;
+    }
+
     try {
       setSending(true)
       requestResult = await approveEIP155Request(requestEvent, {
         tx: transaction,
-        walletAddress,
+        wallet,
       })
     } catch (error: any) {
       setSending(false)

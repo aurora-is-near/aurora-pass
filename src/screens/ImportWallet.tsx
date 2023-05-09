@@ -19,21 +19,21 @@ const ImportWallet = () => {
   const [mnemonic, setMnemonic] = useState("")
 
   const submit = async () => {
+    setLoading(true)
+
+    const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, " ")
+
     try {
-      setLoading(true)
-      const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, " ")
-
-      const status = await importWallet(cleanedMnemonic)
-
-      setLoading(false)
-      if (status === 200) navigate("Wallet", { backupDone: true })
+      await importWallet(cleanedMnemonic)
+      navigate("Wallet", { backupDone: true })
     } catch (error) {
-      setLoading(false)
       Alert.alert(
         "Import failed",
         "Please make sure you entered the recovery phrase correctly."
       )
     }
+
+    setLoading(false)
   }
 
   return (

@@ -89,7 +89,7 @@ const EmailSent = ({ route }: Props) => {
       >
         Follow the link sent to {email.toLowerCase()}.
       </Text>
-      {emailProviders.map((emailProvider) => (
+      {availableEmailProviders.map((emailProvider) => (
         <Pressable
           key={emailProvider.name}
           onPress={() => {

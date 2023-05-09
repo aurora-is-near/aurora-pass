@@ -46,15 +46,6 @@ export const capitalizeFirstLetter = (string: string) => {
   return string.charAt(0).toUpperCase() + string.slice(1)
 }
 
-export const getRefreshTokenFromUrl = (url: string) => {
-  const { queryParams } = Linking.parse(url.replace("#", "?"))
-  const refreshToken = queryParams?.refresh_token
-
-  if (!refreshToken || typeof refreshToken !== "string") return ""
-
-  return refreshToken
-}
-
 export const midTruncate = (string = "", maxLength = 12) => {
   if (!string) return string
   if (string.length <= maxLength) return string

@@ -20,7 +20,7 @@ import { BigNumber, providers, utils } from "ethers"
 import { navigate } from "../../utils/RootNavigation"
 import * as Clipboard from "expo-clipboard"
 
-import useWallet, { getSignerWallet } from "../../hooks/useWallet"
+import useWallet from "../../hooks/useWallet"
 
 import TokenAmount from "../../components/TokenAmount"
 import TokenIcon from "../../components/TokenIcon"
@@ -36,16 +36,16 @@ import Failure from "../../components/Failure"
 import getBigNumberAmount from "../../utils/getBigNumberAmount"
 import PullTab from "../../components/PullTab"
 import sendAuroraTransaction from "../../utils/sendAuroraTransaction"
-import { useAuth } from "../../hooks/useAuth"
 import useBalances from "../../hooks/useBalances"
+import { useUserProfile } from "../../hooks/useUserProfile"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
 
 const SendToken = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params
-  const { user } = useAuth()
-  const { walletAddress } = useWallet()
+  const { userProfile } = useUserProfile()
+  const { walletAddress, getSignerWallet } = useWallet()
   const { refetch } = useBalances()
   const [amount, setAmount] = useState("")
   const [toAddress, setToAddress] = useState(initialToAddress || "")
@@ -85,13 +85,13 @@ const SendToken = ({ route }: Props) => {
       })
       if (!wallet) throw new Error("No wallet found")
       // NOTE: use api key for testing until account based free tx available in infra.
-      if ((!user || !user.api_token) && token.chain !== "eip155:1313161556") {
+      if ((!userProfile?.borealis_api_token) && token.chain !== "eip155:1313161556") {
         Alert.alert("Email address not registered on A+.")
         throw new Error("Email address not registered on A+.")
       }
       const provider = new providers.JsonRpcProvider(
         `${EIP155_CHAINS[token.chain as TEIP155Chain].rpc}${
-          user && user.api_token ? `/${user.api_token}` : ""
+          userProfile?.borealis_api_token ? `/${userProfile.borealis_api_token}` : ""
         }`
       )
       const [queriedNonce, localNonce, gasPrice] = await Promise.all([
@@ -176,7 +176,7 @@ const SendToken = ({ route }: Props) => {
     })
     setTxHash(hash)
     await refetch()
-  }, [walletAddress, token, amountBigNumber, toAddress, user, refetch])
+  }, [walletAddress, token, amountBigNumber, toAddress, userProfile, refetch])
 
   const keyboardVerticalOffset = Platform.OS === "ios" ? 100 : 0
 

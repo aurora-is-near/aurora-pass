@@ -31,7 +31,7 @@ const SignModal = ({ route, navigation }: Props) => {
   const [error, setError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [message, setMessage] = useState<string>()
-  const { walletAddress } = useWallet()
+  const { walletAddress, getSignerWallet } = useWallet()
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
 
@@ -114,11 +114,21 @@ const SignModal = ({ route, navigation }: Props) => {
   async function onApprove() {
     if (!requestEvent) return
     if (!walletAddress) return
+
+    const wallet = await getSignerWallet({
+      address: walletAddress,
+      skipAuth: true,
+    })
+
+    if (!wallet) {
+      throw new Error(`No wallet found with address ${walletAddress}`)
+    }
+
     let response
     try {
       setSigning(true)
       const result = await approveEIP155Request(requestEvent, {
-        walletAddress,
+        wallet,
       })
       response = result.response
     } catch (error) {
