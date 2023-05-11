@@ -5,24 +5,19 @@ import {
 } from "@json-rpc-tools/utils"
 import { SignClientTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
+import { Wallet, providers } from "ethers"
 import {
   getSignParamsMessage,
   getSignTypedDataParamsData,
   isAllowedChain,
 } from "./helpers"
-import {
-  AURORA_CHAINS,
-  EIP155_SIGNING_METHODS,
-  TEIP155Chain,
-} from "./EIP155Data"
+import { AURORA_CHAINS, EIP155_SIGNING_METHODS } from "./EIP155Data"
 import {
   extractBorealisAuthToken,
   saveBorealisAuthToken,
 } from "./borealisAuthTokens"
-import { getBorealisProvider } from "./provider"
 import { WalletTransaction } from "../types/custom"
 import sendAuroraTransaction from "./sendAuroraTransaction"
-import { Wallet } from "ethers"
 
 export type RequestResult = {
   response: JsonRpcResult<string>
@@ -40,7 +35,11 @@ export type RequestResult = {
  */
 export async function approveEIP155Request(
   requestEvent: SignClientTypes.EventArguments["session_request"],
-  options?: { tx?: WalletTransaction; wallet: Wallet }
+  options?: {
+    wallet: Wallet
+    provider?: providers.JsonRpcProvider
+    tx?: WalletTransaction
+  }
 ): Promise<RequestResult> {
   const { params, id, topic } = requestEvent
   const { chainId, request } = params
@@ -83,14 +82,14 @@ export async function approveEIP155Request(
 
     case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION: {
       if (!options?.tx) throw new Error("Wallet must parse tx request.")
+      if (!options?.provider)
+        throw new Error("Wallet must provide a borealis provider.")
       if (!AURORA_CHAINS.includes(chainId as any))
         throw new Error("Only Aurora networks are compatible with Aurora Pass.")
 
-      // NOTE: If available, use the auth token of the connected dApp sponsoring tx fees.
-      const provider = await getBorealisProvider(chainId as TEIP155Chain, topic)
       const { hash, signedTx, error } = await sendAuroraTransaction({
         tx: options.tx,
-        provider,
+        provider: options.provider,
         wallet,
       })
       return {

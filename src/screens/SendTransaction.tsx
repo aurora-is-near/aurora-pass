@@ -111,15 +111,22 @@ const SendTransaction = ({ route, navigation }: Props) => {
     (async () => {
       console.log(requestSession, requestEvent)
       try {
-        // NOTE: use api key for testing until account based free tx available in infra.
-        if ((!userProfile?.borealis_api_token) && chainId !== "eip155:1313161556") {
-          Alert.alert("Email address not registered on A+.")
-          throw new Error("Email address not registered on A+.")
+        // NOTE: AuroraPass deal api token required to get free transactions on mainnet and testnet,
+        // but Innovation silo transaction fees paid in INNO.
+        if (
+          !userProfile?.borealis_api_token &&
+          chainId !== "eip155:1313161556"
+        ) {
+          Alert.alert(
+            "Failed to get Borealis Auth Token, free AP transactions not available."
+          )
+          return
         }
-
-        if (userProfile?.borealis_api_token)
-          await saveBorealisAuthToken(topic, userProfile.borealis_api_token) // TODO delete
-
+        const provider = await getBorealisProvider({
+          chainId: chainId as TEIP155Chain,
+          topic,
+          walletAuthToken: userProfile?.borealis_api_token,
+        })
         // NOTE: Aurora/NEAR wallet doesn't queue transaction requests (instant result without receipt)
         // So if user starts another request, reset the current request.
         resetRequest()
@@ -127,10 +134,6 @@ const SendTransaction = ({ route, navigation }: Props) => {
         if (tx.from.toLowerCase() !== walletAddress?.toLowerCase()) {
           throw new Error("Invalid request: wrong wallet address.")
         }
-        const provider = await getBorealisProvider(
-          chainId as TEIP155Chain,
-          topic
-        )
         const [queriedNonce, localNonce, gasPrice, _] = await Promise.all([
           provider.getTransactionCount(tx.from),
           getLatestNonce(tx.from, chainId as TEIP155Chain),
@@ -195,12 +198,18 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
       return;
     }
+    const provider = await getBorealisProvider({
+      chainId: chainId as TEIP155Chain,
+      topic,
+      walletAuthToken: userProfile?.borealis_api_token,
+    })
 
     try {
       setSending(true)
       requestResult = await approveEIP155Request(requestEvent, {
         tx: transaction,
         wallet,
+        provider,
       })
     } catch (error: any) {
       setSending(false)
