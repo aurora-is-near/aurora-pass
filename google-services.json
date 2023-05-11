@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "49657979566",
+    "project_id": "aurora-pass-29cc0",
+    "storage_bucket": "aurora-pass-29cc0.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:49657979566:android:bacd95ec9feabbdea4033f",
+        "android_client_info": {
+          "package_name": "aurora.pass.android.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "49657979566-60v07scgsre8cgo2tr3d63qfv984notd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlRGXW8GsK-VNApcsw72DsDHsvoo4SJow"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "49657979566-60v07scgsre8cgo2tr3d63qfv984notd.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "49657979566-nvcr4trh7cstfk34shnftts5nfo34fsr.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "aurora.pass.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

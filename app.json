@@ -21,6 +21,7 @@
     ],
     "ios": {
       "bundleIdentifier": "aurora.pass.app",
+      "googleServicesFile": "./GoogleService-Info.plist",
       "supportsTablet": true,
       "infoPlist": {
         "NSFaceIDUsageDescription": "This app uses Face ID and Touch ID to verify the user's identity.",
@@ -34,6 +35,7 @@
     },
     "android": {
       "package": "aurora.pass.android.app",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundImage": "./assets/ic_launcher_background.png",
         "foregroundImage": "./assets/ic_launcher_foreground.png",
@@ -45,12 +47,22 @@
       "versionCode": 4
     },
     "plugins": [
+      "@react-native-firebase/app",
+      "@react-native-firebase/crashlytics",
       "expo-apple-authentication",
       [
         "expo-notifications",
         {
           "icon": "./assets/notification.png",
           "color": "#212F3F"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
         }
       ]
     ],
