@@ -9,6 +9,7 @@ import Button from "../Button"
 import { useEffect, useState } from "react"
 import { BACKUP_DISMISSED, BACKUP_DONE } from "../../utils/constants"
 import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
+import { logger } from "../../logger"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -134,7 +135,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
                 backgroundColor: COLORS.transparentBlack(200),
                 marginLeft: 10,
               }}
-              onPress={() => console.log("learn more")}
+              onPress={() => logger.log("learn more")}
             >
               Learn more
             </Button>

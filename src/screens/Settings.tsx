@@ -90,8 +90,6 @@ const Settings = () => {
     )
   }
 
-  console.log(user)
-
   return (
     <ScrollView
       contentContainerStyle={styles.container}

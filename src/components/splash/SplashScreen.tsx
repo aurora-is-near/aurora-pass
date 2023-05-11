@@ -2,6 +2,7 @@ import { FC, ReactNode, useCallback, useEffect, useState } from 'react';
 import * as ExpoSplashScreen from 'expo-splash-screen';
 import { SplashScreenAnimatedView } from './SplashScreenAnimatedView';
 import { StyleSheet, View } from 'react-native';
+import { logger } from '../../logger';
 
 type SplashScreenProps = {
   children: ReactNode;
@@ -9,7 +10,7 @@ type SplashScreenProps = {
 };
 
 // Keep the splash screen visible while we fetch resources
-void ExpoSplashScreen.preventAutoHideAsync().catch(console.warn);
+void ExpoSplashScreen.preventAutoHideAsync().catch(logger.warn);
 
 // A short delay to help prevent a flicker when the real splash screen is hidden
 // and the "fake" fade out animation splash screen shown.

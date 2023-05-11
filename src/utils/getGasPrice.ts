@@ -1,5 +1,7 @@
 import { BigNumber, providers } from "ethers"
 import { TEIP155Chain } from "./EIP155Data"
+import { logger } from "../logger"
+import { toError } from "./errors"
 
 const getGasPrice = async (
   chainId: TEIP155Chain,
@@ -15,7 +17,8 @@ const getGasPrice = async (
       return BigNumber.from(0)
     }
   } catch (error) {
-    console.log("Failed to query gasPrice", error)
+    logger.error(new Error(`Failed to query gasPrice: ${toError(error).message}`))
+
     return BigNumber.from(0)
   }
 }

@@ -22,6 +22,7 @@ import useWallet from "../hooks/useWallet"
 import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
 import Spinner from "../components/Spinner"
 import Failure from "../components/Failure"
+import { logger } from "../logger"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
@@ -132,7 +133,7 @@ const SignModal = ({ route, navigation }: Props) => {
       })
       response = result.response
     } catch (error) {
-      console.error(error)
+      logger.error(error)
       response = rejectEIP155Request(requestEvent)
     }
     setSigning(false)

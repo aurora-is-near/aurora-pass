@@ -24,6 +24,7 @@ import {
   deleteBorealisAuthToken,
 } from "../utils/borealisAuthTokens"
 import { isValidUri } from "../utils/validation"
+import { logger } from "../logger"
 
 type ClientState = Client | undefined
 
@@ -109,7 +110,7 @@ export const UseWalletConnectProvider = ({
             reason: getSdkError("USER_DISCONNECTED"),
           })
         } catch (error) {
-          console.error(error)
+          logger.error(error)
         }
       })
     )
@@ -125,7 +126,7 @@ export const UseWalletConnectProvider = ({
         reason: getSdkError("USER_DISCONNECTED"),
       })
     } catch (error) {
-      console.error(error)
+      logger.error(error)
     }
     updatePairings()
   }

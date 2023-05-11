@@ -38,6 +38,8 @@ import PullTab from "../../components/PullTab"
 import sendAuroraTransaction from "../../utils/sendAuroraTransaction"
 import useBalances from "../../hooks/useBalances"
 import { useUserProfile } from "../../hooks/useUserProfile"
+import { toError } from "../../utils/errors"
+import { logger } from "../../logger"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -70,7 +72,7 @@ const SendToken = ({ route }: Props) => {
       if (!utils.isAddress(pastedAddress)) throw "Invalid address."
       setToAddress(pastedAddress)
     } catch (error) {
-      console.log(error)
+      logger.log(toError(error).message)
       Alert.alert("Invalid address")
     }
   }
@@ -138,7 +140,7 @@ const SendToken = ({ route }: Props) => {
         wallet,
       })
     } catch (error: any) {
-      console.error(error)
+      logger.error(error)
       if (error.message?.includes("Authentication needed")) {
         // FaceId failed to get signer.
         Alert.alert("Authentication failed.")
@@ -187,7 +189,7 @@ const SendToken = ({ route }: Props) => {
       <Failure
         heading="You are out of free transactions."
         subHeading="Top up your transactions to continue."
-        onContinue={() => console.log("TODO: top up screen")}
+        onContinue={() => logger.log("TODO: top up screen")}
         onContinueText="Top up transactions"
         onContinueAlt={() => navigate("Wallet")}
         onContinueAltText="Go back to wallet"

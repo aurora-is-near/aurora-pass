@@ -5,6 +5,7 @@ import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
 import { COLORS, SIZES } from "../constants/theme"
 import Logo from "../components/Logo"
+import { logger } from "../logger"
 
 const CreateWallet = () => {
   const { createWallet, creatingWallet } = useWallet()
@@ -14,7 +15,7 @@ const CreateWallet = () => {
       await createWallet()
       navigate("WalletCreated")
     } catch (err) {
-      console.error(err)
+      logger.error(err)
       Alert.alert("Something went wrong.", "Wallet could not be created.")
     }
   }

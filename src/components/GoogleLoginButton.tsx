@@ -6,6 +6,7 @@ import * as AuthSession from 'expo-auth-session';
 import { supabase } from "../supabase";
 import { SUPABASE_URL } from "@env";
 import { AUTH_CALLBACK_URL } from "../utils/constants";
+import { logger } from "../logger";
 
 const showFailedAlert = () => {
   Alert.alert('Sign in failed', 'Please try again');
@@ -27,7 +28,7 @@ const signInViaBrowser = async (provider: 'google') => {
   try {
     result = await AuthSession.startAsync({ authUrl, returnUrl: AUTH_CALLBACK_URL });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     showFailedAlert();
 
     return;
@@ -40,14 +41,14 @@ const signInViaBrowser = async (provider: 'google') => {
   }
 
   if (result.type !== 'success') {
-    console.error(`Sign in result: ${result.type} ${stringifiedResult}`);
+    logger.error(`Sign in result: ${result.type} ${stringifiedResult}`);
     showFailedAlert();
 
     return;
   }
 
   if (!result.params?.refresh_token) {
-    console.error(
+    logger.error(
       `No refresh_token was returned with the token set ${stringifiedResult}`,
     );
 
@@ -62,7 +63,7 @@ const signInViaBrowser = async (provider: 'google') => {
   });
 
   if (sessionError) {
-    console.error(new Error(`${sessionError.message} ${stringifiedResult}`));
+    logger.error(new Error(`${sessionError.message} ${stringifiedResult}`));
     showFailedAlert();
   }
 };

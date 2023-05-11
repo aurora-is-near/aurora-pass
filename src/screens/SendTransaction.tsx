@@ -46,6 +46,8 @@ import getBigNumberAmount from "../utils/getBigNumberAmount"
 import Failure from "../components/Failure"
 import Success from "../components/Success"
 import { useUserProfile } from "../hooks/useUserProfile"
+import { logger } from "../logger"
+import { toError } from "../utils/errors"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
@@ -109,7 +111,8 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
   useEffect(() => {
     (async () => {
-      console.log(requestSession, requestEvent)
+      logger.log(String(requestSession))
+      logger.log(String(requestEvent))
       try {
         // NOTE: use api key for testing until account based free tx available in infra.
         if ((!userProfile?.borealis_api_token) && chainId !== "eip155:1313161556") {
@@ -141,7 +144,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
                 setParsedData(await parseTxData(tx, chainId as TEIP155Chain))
               }
             } catch (error) {
-              console.log("Parsed tx data not available:", error)
+              logger.error(new Error(`Parsed tx data not available: ${toError(error).message}`))
             }
           })(),
         ])
@@ -164,7 +167,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         }
         setTransaction({ ...transaction, gasLimit })
       } catch (error: any) {
-        console.error(error)
+        logger.error(error)
         setError(true)
         setErrorMessage(
           `Failed to parse transaction request from ${requestSession.peer.metadata.name}`
@@ -204,7 +207,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
       })
     } catch (error: any) {
       setSending(false)
-      console.error(error)
+      logger.error(error)
       if (error.message?.includes("Authentication needed")) {
         // FaceId failed to get signer.
         Alert.alert("Authentication failed.")
@@ -283,7 +286,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
           response,
         })
       } catch (error) {
-        console.error(error)
+        logger.error(error)
       }
     }
   }, [requestEvent, topic])
@@ -343,7 +346,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
       <Failure
         heading="You are out of free transactions."
         subHeading="Top up your transactions to continue."
-        onContinue={() => console.log("TODO: top up screen")}
+        onContinue={() => logger.log("TODO: top up screen")}
         onContinueText="Top up transactions"
         onContinueAlt={() => navigate("Wallet")}
         onContinueAltText="Go back to wallet"
