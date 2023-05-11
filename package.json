@@ -67,7 +67,8 @@
   },
   "devDependencies": {
     "@babel/core": "^7.12.9",
-    "@walletconnect/types": "2.4.7"
+    "@walletconnect/types": "2.4.7",
+    "babel-plugin-transform-remove-console": "^6.9.4"
   },
   "private": true
 }
