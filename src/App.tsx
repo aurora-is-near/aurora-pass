@@ -2,9 +2,7 @@ import "react-native-url-polyfill/auto"
 import "@walletconnect/react-native-compat"
 import "react-native-get-random-values"
 import "@ethersproject/shims"
-import { NavigationContainer } from "@react-navigation/native"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
-import { navigationRef } from "./utils/RootNavigation"
 import Screens from "./components/Screens"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { UseWalletProvider } from "./hooks/useWallet"
@@ -26,6 +24,7 @@ import { SessionProvider } from "./providers/Session/SessionProvider"
 import { SplashScreen } from "./components/splash/SplashScreen"
 import { logger } from "./logger"
 import { Toast } from "./components/Toast"
+import { NavigationContainer } from "./components/NavigationContainer"
 
 const queryClient = new QueryClient()
 
@@ -116,7 +115,7 @@ const App = () => {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
-          <NavigationContainer ref={navigationRef}>
+          <NavigationContainer>
             <UseWalletProvider>
               <UseBalancesProvider>
                 <UseWalletConnectProvider unlocked={unlocked}>
