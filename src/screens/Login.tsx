@@ -1,16 +1,14 @@
 import {
   StyleSheet,
   Text,
-  TextInput,
   View,
   Alert,
-  Pressable,
   SafeAreaView,
   useWindowDimensions,
   TouchableWithoutFeedback,
   Keyboard,
 } from "react-native"
-import { useRef, useState } from "react"
+import { useState } from "react"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { isValidEmail } from "../utils/validation"
@@ -24,6 +22,8 @@ import { supabase } from "../supabase"
 import { AUTH_CALLBACK_URL } from "../utils/constants"
 import { useSession } from "../providers/Session/SessionProvider";
 import { logger } from "../logger"
+import TextInput from "../components/TextInput"
+import ErrorText from "../components/ErrorText"
 
 const Login = () => {
   const [email, setEmail] = useState("")
@@ -60,9 +60,6 @@ const Login = () => {
     }),
     [keyboardVisible]
   )
-
-  const inputRef = useRef<TextInput>(null)
-  const focusInput = () => inputRef.current && inputRef.current.focus()
 
   const sendMagicLink = async () => {
     setSending(true)
@@ -126,22 +123,21 @@ const Login = () => {
           </Text>
 
           {authErrorMessage && (
-            <Text style={styles.errorMessage}>{authErrorMessage}</Text>
+            <View style={styles.errorTextContainer}>
+              <ErrorText>{authErrorMessage}</ErrorText>
+            </View>
           )}
 
-          <Pressable onPress={focusInput} style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Email address</Text>
-            <TextInput
-              autoComplete="email"
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              autoCapitalize="none"
-              onChangeText={setEmail}
-              value={email}
-              style={styles.input}
-              ref={inputRef}
-            />
-          </Pressable>
+          <TextInput
+            label="Email address"
+            autoComplete="email"
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            autoCapitalize="none"
+            value={email}
+            setValue={setEmail}
+          />
+
           <View
             style={{
               width: "100%",
@@ -183,26 +179,6 @@ const styles = StyleSheet.create({
     marginTop: SIZES["2xl"],
     textAlign: "center",
   },
-  inputContainer: {
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.lg,
-    width: "100%",
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES.lg,
-    marginTop: SIZES.lg,
-    marginBottom: SIZES.xl,
-  },
-  inputLabel: {
-    ...FONTS.md,
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray[600],
-    marginBottom: SIZES.xs,
-  },
-  input: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.black,
-  },
   dividerContainer: {
     position: "relative",
     alignItems: "center",
@@ -224,11 +200,8 @@ const styles = StyleSheet.create({
     top: "50%",
     backgroundColor: COLORS.transparentBlack(100),
   },
-  errorMessage: {
-    ...FONTS.md,
+  errorTextContainer: {
     paddingTop: SIZES.xl,
     paddingBottom: SIZES.sm,
-    color: COLORS.red[500],
-    fontWeight: FONTWEIGHTS.semibold,
   }
 })
