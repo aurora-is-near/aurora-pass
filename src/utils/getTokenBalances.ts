@@ -43,7 +43,6 @@ export const getTokenBalances = async (
             )
             return { ...token, balance, chain }
           } catch (error) {
-            // console.log(error)
             return null
           }
         }),

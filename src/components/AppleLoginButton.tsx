@@ -8,6 +8,7 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import { supabase } from "../supabase";
 import { JwtTokenSet } from "../types/jwt";
 import { SUPABASE_ANON_KEY } from "@env";
+import { logger } from "../logger";
 
 /**
  * Exchange an identity token for a full token set.
@@ -62,7 +63,7 @@ const signInWithApple = async () => {
       return;
     }
 
-    console.error(`[${getErrorCode(error)}]: ${toError(error).message}`)
+    logger.error(`[${getErrorCode(error)}]: ${toError(error).message}`)
     showFailedAlert()
 
     return;
@@ -71,7 +72,7 @@ const signInWithApple = async () => {
   const { identityToken } = credential
 
   if (!identityToken) {
-    console.error('No identity token provided with returned credentials')
+    logger.error('No identity token provided with returned credentials')
     showFailedAlert()
 
     return;
@@ -82,14 +83,14 @@ const signInWithApple = async () => {
   try {
     tokenSet = await exchangeSupabaseIdToken(identityToken);
   } catch (err) {
-    console.error(err)
+    logger.error(err)
     showFailedAlert()
 
     return
   }
 
   if (!tokenSet.refresh_token) {
-    console.error('No refresh_token was returned with the token set')
+    logger.error('No refresh_token was returned with the token set')
     showFailedAlert()
 
     return;

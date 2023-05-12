@@ -1,5 +1,6 @@
 import { Wallet, providers, utils } from "ethers"
 import { WalletTransaction } from "../types/custom"
+import { logger } from "../logger"
 
 export type SentAuroraTransactionType = {
   hash: string
@@ -45,7 +46,7 @@ const sendAuroraTransaction = async ({
     await provider.sendTransaction(signedTx)
     return { hash, signedTx }
   } catch (error: any) {
-    console.error(error)
+    logger.error(error)
     // NOTE: throw when aurora tx not executed, return error and tx hash when executed.
     if (!transactionExecuted(error)) {
       throw error

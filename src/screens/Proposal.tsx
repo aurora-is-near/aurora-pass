@@ -11,6 +11,8 @@ import Button from "../components/Button"
 import Icon from "../components/Icon"
 import { EIP155_CHAINS, EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { logger } from "../logger"
+import { toError } from "../utils/errors"
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
@@ -50,7 +52,7 @@ const Proposal = ({ route, navigation }: Props) => {
       updatePairings()
     } catch (error) {
       alert(error)
-      console.log(error)
+      logger.log(toError(error).message)
       navigate("Wallet")
     }
   }
@@ -65,7 +67,7 @@ const Proposal = ({ route, navigation }: Props) => {
         reason: getSdkError("USER_REJECTED_METHODS"),
       })
     } catch (error) {
-      console.log(error)
+      logger.log(toError(error).message)
     }
   }
 

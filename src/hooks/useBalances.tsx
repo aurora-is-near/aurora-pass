@@ -21,6 +21,8 @@ import {
   TESTNET_CHAINS,
 } from "../utils/EIP155Data"
 import { getTokenBalances } from "../utils/getTokenBalances"
+import { logger } from "../logger"
+import { toError } from "../utils/errors"
 
 const auroraTokenListUrl =
   "https://raw.githubusercontent.com/aurora-is-near/bridge-assets/master/assets/aurora.tokenlist.json"
@@ -101,7 +103,9 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
             )
             return tokens
           } catch (error) {
-            console.error(`Failed to query chain ${chain} balances`, error)
+            logger.error(
+              new Error(`Failed to query chain ${chain} balances: ${toError(error).message}`)
+            )
             return []
           }
         })
@@ -112,7 +116,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
       })
       setBalancesByChain(chainTokenBalances)
     } catch (error) {
-      console.log(error)
+      logger.log(toError(error).message)
     }
   }, [address, tokenLists])
 

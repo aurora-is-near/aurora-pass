@@ -102,7 +102,6 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     setAuthErrorMessage(undefined);
 
     if (error) {
-      console.log('authErrorMessage', errorDescription)
       setAuthErrorMessage(errorDescription ?? 'Sign in failed');
 
       return;

@@ -21,6 +21,7 @@ import GoogleLoginButton from "../components/GoogleLoginButton"
 import { supabase } from "../supabase"
 import { AUTH_CALLBACK_URL } from "../utils/constants"
 import { useSession } from "../providers/Session/SessionProvider";
+import { logger } from "../logger"
 import TextInput from "../components/TextInput"
 import ErrorText from "../components/ErrorText"
 
@@ -82,7 +83,7 @@ const Login = () => {
     });
 
     if (error) {
-      console.error(error);
+      logger.error(error);
       Alert.alert(
         'Something went wrong',
         'Please try again. If problem persists, please contact support.',

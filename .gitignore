@@ -11,6 +11,8 @@ npm-debug.*
 web-build/
 *.tar.gz
 *.apk
+*.app
+*.log
 
 # macOS
 .DS_Store

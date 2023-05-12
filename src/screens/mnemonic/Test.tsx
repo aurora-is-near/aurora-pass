@@ -12,6 +12,7 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWallet from "../../hooks/useWallet"
 import { BACKUP_DONE } from "../../utils/constants"
 import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
+import { logger } from "../../logger"
 
 const Test = () => {
   const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
@@ -26,7 +27,7 @@ const Test = () => {
         const mnemonic = await getMnemonic({ skipAuth: true })
         setMnemonic(mnemonic.split(" "))
       } catch (error) {
-        console.error(error)
+        logger.error(error)
         navigationRef.goBack()
       }
     })()

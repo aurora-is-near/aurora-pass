@@ -16,18 +16,8 @@ Install the [EAS CLI](https://github.com/expo/eas-cli) globally:
 yarn global add eas-cli
 ```
 
-Create a development build for your chosen platform:
-
-```text
-eas build -p ios --profile development --local
-eas build -p android --profile development --local
-```
-
-Launch a simulator and drag the file output from the above command onto it to
-install. For Android this will be an `.apk` file, whereas for iOS it will be
-a `.tar.gz` file (which will need to be decompressed first).
-
-Launch the Expo dev server with:
+Create a development build for your chosen platform (see the builds section, below).
+Then launch the Expo dev server with:
 
 ```txt
 npx expo start --dev-client
@@ -47,16 +37,37 @@ eas login
 ### Development builds
 
 Before you start working on the app for the first time you will need a development
-build. These can be created locally with:
-
-```txt
-eas build -p android --profile development --local
-eas build -p ios --profile development --local
-```
+build.
 
 We will need to build a new development client whenever we add new native
 dependencies. Otherwise there shouldn't be any need. For more details see
 the [Expo docs](https://docs.expo.dev/develop/development-builds/introduction/).
+
+#### Simulators
+
+To install the app on a simulator run the following command to build locally:
+
+```txt
+eas build -p ios --profile development-simulator --local
+eas build -p android --profile development-simulator --local
+```
+
+Launch a simulator and drag the file output from the above command onto it to
+install. For Android this will be an `.apk` file, whereas for iOS it will be
+a `.tar.gz` file (which will need to be decompressed first).
+
+#### Real devices
+
+To install the app on a real device run the following command to trigger a remote
+build via EAS
+
+```txt
+eas build -p ios --profile development
+eas build -p android --profile development
+```
+
+Once complete, you can download the build by visiting the URL from a web browser
+on your device.
 
 ### Internal builds
 

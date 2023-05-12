@@ -14,6 +14,8 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { utils } from "ethers"
 import * as Clipboard from "expo-clipboard"
 import Button from "../../components/Button"
+import { logger } from "../../logger"
+import { toError } from "../../utils/errors"
 
 const CustomToken = () => {
   const [address, setAddress] = useState("")
@@ -26,13 +28,13 @@ const CustomToken = () => {
       if (!utils.isAddress(pastedAddress)) throw "Invalid address."
       setAddress(pastedAddress)
     } catch (error) {
-      console.log(error)
+      logger.log(toError(error).message)
       Alert.alert("Invalid address")
     }
   }
 
   const addToken = async () => {
-    console.log("add token")
+    logger.log("add token")
   }
 
   const keyboardVerticalOffset = Platform.OS === "ios" ? 100 : 0

@@ -16,6 +16,7 @@ import Button from "../../components/Button"
 import InfoIcon from "../../icons/InfoIcon"
 import CopyIcon from "../../icons/CopyIcon"
 import CheckIcon from "../../icons/CheckIcon"
+import { logger } from "../../logger"
 
 const MnemonicPhrase = ({
   children,
@@ -44,7 +45,7 @@ const Phrase = () => {
         const mnemonic = await getMnemonic({})
         setMnemonic(mnemonic.split(" "))
       } catch (error) {
-        console.error(error)
+        logger.error(error)
         navigationRef.goBack()
       }
     })()

@@ -24,6 +24,7 @@ import useStateRef from "./hooks/useStateRef"
 import { StatusBar } from "expo-status-bar"
 import { SessionProvider } from "./providers/Session/SessionProvider"
 import { SplashScreen } from "./components/splash/SplashScreen"
+import { logger } from "./logger"
 import { Toast } from "./components/Toast"
 
 const queryClient = new QueryClient()
@@ -64,7 +65,7 @@ const App = () => {
     try {
       ({ success } = await LocalAuthentication.authenticateAsync())
     } catch (err) {
-      console.error(err);
+      logger.error(err);
 
       // Local authentication doesn't seem to work on the Android simulator, so
       // for now carry on anyway if in dev mode.
