@@ -2,9 +2,11 @@ import type { Session, User } from '@supabase/supabase-js';
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { useQueryClient } from 'react-query';
+import analytics from '@react-native-firebase/analytics'
 import { supabase } from '../../supabase';
 import { deleteNonces } from '../../utils/localNonces';
 import * as Linking from 'expo-linking';
+import { logger } from '../../logger';
 
 interface ISessionContext {
   session: Session | null;
@@ -113,12 +115,23 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       return;
     }
 
-    if (accessToken && refreshToken) {
-      await supabase.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken,
-      })
+    if (!accessToken || !refreshToken) {
+      setAuthErrorMessage('Sign in failed as the magic link URL appears to be invalid');
+
+      return;
     }
+
+    const { error: sessionError } = await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    })
+
+    await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    })
+
+    analytics().logLogin({ method: 'email' });
   }
 
   useEffect(() => {
@@ -126,6 +139,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
       void SecureStore.setItemAsync(KEYCHAIN_KEY, JSON.stringify(newSession));
+      analytics().setUserId(newSession?.user.id ?? null);
     });
 
     return () => {

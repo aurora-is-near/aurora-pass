@@ -1,5 +1,6 @@
 import { Alert, StyleSheet } from "react-native"
 import Constants from 'expo-constants';
+import analytics from '@react-native-firebase/analytics'
 import Button from "./Button"
 import GoogleIcon from "../icons/GoogleIcon";
 import * as AuthSession from 'expo-auth-session';
@@ -63,9 +64,13 @@ const signInViaBrowser = async (provider: 'google') => {
   });
 
   if (sessionError) {
-    logger.error(new Error(`${sessionError.message} ${stringifiedResult}`));
+    logger.error(`${sessionError.message} ${stringifiedResult}`);
     showFailedAlert();
+
+    return;
   }
+
+  analytics().logLogin({ method: 'google' });
 };
 
 const signInWithGoogle = async () => {

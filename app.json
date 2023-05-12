@@ -47,6 +47,7 @@
       "versionCode": 4
     },
     "plugins": [
+      "@react-native-firebase/analytics",
       "@react-native-firebase/app",
       "@react-native-firebase/crashlytics",
       "expo-apple-authentication",

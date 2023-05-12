@@ -1,5 +1,5 @@
 import { Alert, StyleSheet } from "react-native"
-import Constants from 'expo-constants';
+import analytics from '@react-native-firebase/analytics'
 import { SIZES, COLORS } from "../constants/theme"
 import Button from "./Button"
 import AppleIcon from "../icons/AppleIcon"
@@ -96,10 +96,19 @@ const signInWithApple = async () => {
     return;
   }
 
-  await supabase.auth.setSession({
+  const { error: sessionError } = await supabase.auth.setSession({
     access_token: tokenSet.access_token,
     refresh_token: tokenSet.refresh_token,
   });
+
+  if (sessionError) {
+    logger.error(sessionError.message);
+    showFailedAlert();
+
+    return;
+  }
+
+  analytics().logLogin({ method: 'apple' });
 };
 
 const AppleLoginButton = () => (
