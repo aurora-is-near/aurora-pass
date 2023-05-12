@@ -27,8 +27,8 @@ import CustomToken from "../screens/send/CustomToken"
 import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
 import Transaction from "../screens/Transaction"
-import { useSession } from "../providers/Session/SessionProvider"
 import { useUserProfile } from "../hooks/useUserProfile"
+import ChangeEmail from "../screens/ChangeEmail"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -52,6 +52,7 @@ export type RootStackParamList = {
   Settings: undefined
   ReceiveModal: undefined
   SendModal: undefined
+  ChangeEmail: undefined;
 }
 
 export type SendStackParamList = {
@@ -213,6 +214,11 @@ const Screens = () => {
           </RootStack.Group>
 
           <RootStack.Screen name="Settings" component={Settings} />
+          <RootStack.Screen
+            name="ChangeEmail"
+            component={ChangeEmail}
+            options={{ title: 'Change Email' }}
+          />
 
           <RootStack.Group
             screenOptions={{ presentation: "modal", headerShown: false }}
