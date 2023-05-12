@@ -8,15 +8,31 @@ import * as Linking from "expo-linking"
 import QRCodeIcon from "../../icons/QRCodeIcon"
 import Icon from "../Icon"
 import Button from "../Button"
+import { useCallback } from "react"
+import { useAnalytics } from "../../hooks/useAnalytics"
+
+const EXPLORE_ECOSYSTEM_TEXT = 'Explore ecosystem';
+const CONNECT_TO_APP_TEXT = 'Connect to app';
 
 const Apps = () => {
-  const { pairings, deleteAllPairings } = useWalletConnect()
+  const { pairings } = useWalletConnect()
+  const analytics = useAnalytics();
 
   const noPairings = !pairings.length
 
   const renderPairings: SessionTypes.Struct[] | undefined[] = noPairings
     ? [...Array(4)]
     : pairings
+
+  const onExploreEcosystemPress = useCallback(() => {
+    analytics.logEvent('button_click', { click_text: EXPLORE_ECOSYSTEM_TEXT })
+    Linking.openURL("https://aurora.dev/ecosystem")
+  }, [analytics]);
+
+  const onConnectToAppPress = useCallback(() => {
+    analytics.logEvent('button_click', { click_text: CONNECT_TO_APP_TEXT })
+    navigate("Connection", { screen: "WalletConnect" })
+  }, [analytics]);
 
   return (
     <View
@@ -137,7 +153,7 @@ const Apps = () => {
           }}
         >
           <Button
-            onPress={() => navigate("Connection", { screen: "WalletConnect" })}
+            onPress={onConnectToAppPress}
             style={{
               marginTop: SIZES["4xl"],
             }}
@@ -151,14 +167,14 @@ const Apps = () => {
               />
             }
           >
-            Connect to app
+            {CONNECT_TO_APP_TEXT}
           </Button>
           <Pressable
             style={{
               padding: SIZES.sm,
               marginTop: SIZES.lg,
             }}
-            onPress={() => Linking.openURL("https://aurora.dev/ecosystem")}
+            onPress={onExploreEcosystemPress}
           >
             <Text
               style={{
@@ -166,7 +182,7 @@ const Apps = () => {
                 color: COLORS.green[700],
               }}
             >
-              Explore ecosystem
+              {EXPLORE_ECOSYSTEM_TEXT}
             </Text>
           </Pressable>
         </View>

@@ -13,16 +13,23 @@ import { EIP155_CHAINS, EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { logger } from "../logger"
 import { toError } from "../utils/errors"
+import { useAnalytics } from "../hooks/useAnalytics"
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
+
+const REJECT_TEXT = 'Reject'
+const APPROVE_TEXT = 'Approve';
 
 const Proposal = ({ route, navigation }: Props) => {
   const { walletAddress } = useWallet()
   const { client, updatePairings } = useWalletConnect()
   const { proposal } = route.params
   const [swipeListenerReady, setSwipeListenerReady] = useState(false)
+  const analytics = useAnalytics()
 
   const onApprove = async () => {
+    analytics.logEvent('button_click', { click_text: APPROVE_TEXT })
+
     if (!proposal || !client || !walletAddress) return
 
     try {
@@ -58,6 +65,8 @@ const Proposal = ({ route, navigation }: Props) => {
   }
 
   const onReject = async () => {
+    analytics.logEvent('button_click', { click_text: REJECT_TEXT })
+
     if (!proposal || !client) return
     navigate("Wallet")
     try {
@@ -128,13 +137,13 @@ const Proposal = ({ route, navigation }: Props) => {
       </View>
 
       <View style={{ width: "100%", marginTop: SIZES.lg }}>
-        <Button onPress={onApprove}>Approve</Button>
+        <Button onPress={onApprove}>{APPROVE_TEXT}</Button>
         <Button
           style={{ marginTop: SIZES.md }}
           onPress={onReject}
           type="transparent"
         >
-          Reject
+          {REJECT_TEXT}
         </Button>
       </View>
     </View>

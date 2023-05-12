@@ -1,9 +1,10 @@
 import { LinearGradient } from "expo-linear-gradient"
-import { Linking, Share, StyleSheet, Text, View } from "react-native"
+import { Linking, StyleSheet, Text, View } from "react-native"
 import CheckIcon from "../icons/CheckIcon"
 import ShareIcon from "../icons/ShareIcon"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { useShare } from "../hooks/useShare"
 
 const Success = ({
   heading,
@@ -16,12 +17,12 @@ const Success = ({
   explorerLink?: string
   onContinue: () => void
 }) => {
+  const { share } = useShare()
+
   const shareAddress = async () => {
     if (!explorerLink) return
 
-    await Share.share({
-      message: explorerLink,
-    })
+    share({ url: explorerLink })
   }
 
   return (

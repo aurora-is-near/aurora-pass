@@ -23,8 +23,12 @@ import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
 import Spinner from "../components/Spinner"
 import Failure from "../components/Failure"
 import { logger } from "../logger"
+import { useAnalytics } from "../hooks/useAnalytics"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
+
+const REJECT_TEXT = 'Reject'
+const APPROVE_TEXT = 'Approve';
 
 const SignModal = ({ route, navigation }: Props) => {
   const [signing, setSigning] = useState(false)
@@ -34,6 +38,7 @@ const SignModal = ({ route, navigation }: Props) => {
   const [message, setMessage] = useState<string>()
   const { walletAddress, getSignerWallet } = useWallet()
   const { client } = useWalletConnect()
+  const analytics = useAnalytics()
   const { requestEvent, requestSession } = route.params
 
   const resetRequest = useCallback(() => {
@@ -113,6 +118,8 @@ const SignModal = ({ route, navigation }: Props) => {
 
   // Handle approve action (logic varies based on request method)
   async function onApprove() {
+    analytics.logEvent('button_click', { click_text: APPROVE_TEXT })
+
     if (!requestEvent) return
     if (!walletAddress) return
 
@@ -146,6 +153,8 @@ const SignModal = ({ route, navigation }: Props) => {
 
   // Handle reject action
   async function onReject() {
+    analytics.logEvent('button_click', { click_text: REJECT_TEXT })
+
     if (!requestEvent) return
     navigate("Wallet")
     const response = rejectEIP155Request(requestEvent)
@@ -214,14 +223,14 @@ const SignModal = ({ route, navigation }: Props) => {
           </View>
 
           <View style={{ width: "100%", marginTop: SIZES["2xl"] }}>
-            <Button onPress={onApprove}>Approve</Button>
+            <Button onPress={onApprove}>{APPROVE_TEXT}</Button>
             <Button
               style={{ marginTop: SIZES.md }}
               onPress={onReject}
               disabled={signing}
               type="transparent"
             >
-              Reject
+              {REJECT_TEXT}
             </Button>
           </View>
         </View>

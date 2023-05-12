@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import {
   View,
   StyleSheet,
@@ -19,6 +19,7 @@ import { Token } from "../../types/custom"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { SendStackParamList } from "../../components/Screens"
 import PullTab from "../../components/PullTab"
+import { useAnalytics } from "../../hooks/useAnalytics"
 
 type Props = NativeStackScreenProps<SendStackParamList, "ChooseToken">
 
@@ -28,6 +29,7 @@ const ChooseToken = ({ route }: Props) => {
   const { walletAddress: address } = useWallet()
   const { balances } = useBalances()
   const [searchValue, setSearchValue] = useState("")
+  const analytics = useAnalytics()
 
   if (!address) return null
 
@@ -39,8 +41,23 @@ const ChooseToken = ({ route }: Props) => {
     return name.includes(search) || symbol.includes(search)
   })
 
-  const selectToken = (token: Token) =>
+  useEffect(() => {
+    if (searchValue) {
+      analytics.logEvent('search', {
+        search_term: searchValue,
+        search_type: 'token',
+      })
+    }
+  }, [analytics, searchValue]);
+
+  const onSelectTokenPress = useCallback((token: Token) => {
+    analytics.logEvent('select_content', {
+      content_type: 'token',
+      content_id: token.symbol,
+    });
+
     navigate("SendModal", { screen: "SendToken", params: { token, toAddress } })
+  }, [analytics]);
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
@@ -62,7 +79,7 @@ const ChooseToken = ({ route }: Props) => {
               <TokenRow
                 key={index}
                 token={token}
-                onPress={() => selectToken(token)}
+                onPress={() => onSelectTokenPress(token)}
               />
             ))
           ) : (

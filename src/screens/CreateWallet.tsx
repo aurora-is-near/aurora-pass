@@ -6,11 +6,17 @@ import useWallet from "../hooks/useWallet"
 import { COLORS, SIZES } from "../constants/theme"
 import Logo from "../components/Logo"
 import { logger } from "../logger"
+import { useAnalytics } from "../hooks/useAnalytics"
+
+const IMPORT_WALLET_TEXT = 'Import wallet';
+const CREATE_WALLET_TEXT = 'Create new wallet';
 
 const CreateWallet = () => {
   const { createWallet, creatingWallet } = useWallet()
+  const analytics = useAnalytics()
 
   const handleCreateWallet = async () => {
+    analytics.logEvent('button_click', { click_text: CREATE_WALLET_TEXT })
     try {
       await createWallet()
       navigate("WalletCreated")
@@ -18,6 +24,11 @@ const CreateWallet = () => {
       logger.error(err)
       Alert.alert("Something went wrong.", "Wallet could not be created.")
     }
+  }
+
+  const handleImportWallet = () => {
+    navigate("ImportWallet")
+    analytics.logEvent('button_click', { click_text: IMPORT_WALLET_TEXT })
   }
 
   return (
@@ -34,16 +45,16 @@ const CreateWallet = () => {
           loading={creatingWallet}
           onPress={handleCreateWallet}
         >
-          Create new wallet
+          {CREATE_WALLET_TEXT}
         </Button>
         <Button
           type="transparent"
-          onPress={() => navigate("ImportWallet")}
+          onPress={handleImportWallet}
           style={{
             marginTop: SIZES.md,
           }}
         >
-          Import wallet
+          {IMPORT_WALLET_TEXT}
         </Button>
       </View>
     </SafeAreaView>

@@ -1,6 +1,7 @@
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { NavigationProp, useFocusEffect, useNavigation } from "@react-navigation/native"
 import { StyleSheet, Pressable, Text, View } from "react-native"
+import analytics from '@react-native-firebase/analytics'
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import ChevronRightIcon from "../../icons/ChevronRightIcon"
 import { getTransactions } from "../../utils/localTransactions"
@@ -12,11 +13,13 @@ import { TransactionTypeText } from "./TransactionTypeText"
 import { TransactionStatusText } from "./TransactionStatusText"
 import { TransactionAmount } from "./TransactionAmount"
 import { TransactionAmountContainer } from "./TransactionAmountContainer"
+import { useAnalytics } from "../../hooks/useAnalytics"
 
 const Transactions = () => {
   const [searchValue, setSearchValue] = useState("")
   const [transactions, setTransactions] = useState<SavedTransaction[]>([])
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const analytics = useAnalytics();
 
   useFocusEffect(
     useCallback(() => {
@@ -26,6 +29,15 @@ const Transactions = () => {
       })()
     }, [])
   )
+
+  useEffect(() => {
+    if (searchValue) {
+      analytics.logEvent('search', {
+        search_term: searchValue,
+        search_type: 'transaction',
+      })
+    }
+  }, [searchValue, analytics]);
 
   return (
     <View style={styles.container}>

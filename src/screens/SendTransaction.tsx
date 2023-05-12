@@ -48,8 +48,12 @@ import Success from "../components/Success"
 import { useUserProfile } from "../hooks/useUserProfile"
 import { logger } from "../logger"
 import { toError } from "../utils/errors"
+import { useAnalytics } from "../hooks/useAnalytics"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
+
+const REJECT_TEXT = 'Reject transaction';
+const APPROVE_TEXT = 'Slide to send';
 
 const SendTransaction = ({ route, navigation }: Props) => {
   const { userProfile } = useUserProfile()
@@ -67,6 +71,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const [swipeListenerReady, setSwipeListenerReady] = useState(false)
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
+  const analytics = useAnalytics()
 
   const resetRequest = useCallback(() => {
     setShowDetails(false)
@@ -184,8 +189,11 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
   // Handle approve action (logic varies based on request method)
   const onApprove = useCallback(async () => {
+    analytics.logEvent('button_click', { click_text: APPROVE_TEXT })
+
     if (!walletAddress) return
     if (!requestEvent || !transaction) return
+
     let requestResult: RequestResult | undefined = undefined
 
     const wallet = await getSignerWallet({
@@ -277,6 +285,8 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
   // Handle reject action
   const onReject = useCallback(async () => {
+    analytics.logEvent('button_click', { click_text: REJECT_TEXT })
+
     if (requestEvent) {
       navigate("Wallet")
       try {
@@ -289,7 +299,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         logger.error(error)
       }
     }
-  }, [requestEvent, topic])
+  }, [requestEvent, topic, analytics])
 
   const approvedToken = tokenLists?.[chainId as TEIP155Chain]?.find(
     (t: TokenInfo) => t.address.toLowerCase() === transaction?.to?.toLowerCase()
@@ -479,14 +489,14 @@ const SendTransaction = ({ route, navigation }: Props) => {
         <View style={{ flex: 1 }} />
 
         <View style={styles.sliderContainer}>
-          <SwipeConfirm prompt="Slide to send" onComplete={onApprove} />
+          <SwipeConfirm prompt={APPROVE_TEXT} onComplete={onApprove} />
           <Button
             style={{ marginTop: SIZES.md }}
             onPress={onReject}
             disabled={sending}
             type="transparent"
           >
-            Reject transaction
+            {REJECT_TEXT}
           </Button>
         </View>
       </ScrollView>

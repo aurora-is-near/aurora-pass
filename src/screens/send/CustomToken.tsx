@@ -16,11 +16,15 @@ import * as Clipboard from "expo-clipboard"
 import Button from "../../components/Button"
 import { logger } from "../../logger"
 import { toError } from "../../utils/errors"
+import { useAnalytics } from "../../hooks/useAnalytics"
+
+const ADD_TOKEN_TEXT = 'Add token';
 
 const CustomToken = () => {
   const [address, setAddress] = useState("")
   const inputRef = useRef<TextInput>(null)
   const focusInput = () => inputRef.current && inputRef.current.focus()
+  const analytics = useAnalytics()
 
   const pasteAddress = async () => {
     try {
@@ -34,6 +38,7 @@ const CustomToken = () => {
   }
 
   const addToken = async () => {
+    analytics.logEvent('button_click', { click_text: ADD_TOKEN_TEXT })
     logger.log("add token")
   }
 
@@ -66,7 +71,7 @@ const CustomToken = () => {
           style={{ marginBottom: SIZES["4xl"] }}
           onPress={addToken}
         >
-          Add token
+          {ADD_TOKEN_TEXT}
         </Button>
       </KeyboardAvoidingView>
     </TouchableWithoutFeedback>

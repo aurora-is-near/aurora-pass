@@ -8,10 +8,16 @@ import Button from "../components/Button"
 import ShareIcon from "../icons/ShareIcon"
 import CheckIcon from "../icons/CheckIcon"
 import PullTab from "../components/PullTab"
+import { useAnalytics } from "../hooks/useAnalytics"
+import { useShare } from "../hooks/useShare"
+
+const COPY_ADDRESS_TEXT = "Copy address";
 
 const ReceiveModal = () => {
   const [didCopy, setDidCopy] = useState(false)
   const { walletAddress: address } = useWallet()
+  const analytics = useAnalytics()
+  const { share } = useShare()
 
   useEffect(() => {
     if (didCopy) {
@@ -26,14 +32,14 @@ const ReceiveModal = () => {
   const half2 = address.substring(address.length / 2)
 
   const copyAddress = async () => {
+    analytics.logEvent('button_click', { click_text: COPY_ADDRESS_TEXT })
     await Clipboard.setStringAsync(address)
     setDidCopy(true)
   }
 
-  const shareAddress = async () =>
-    Share.share({
-      message: address,
-    })
+  const shareAddress = async () => {
+    share({ url: address })
+  };
 
   return (
     <View style={styles.container}>
@@ -78,7 +84,7 @@ const ReceiveModal = () => {
             ) : null
           }
         >
-          {didCopy ? "Copied" : "Copy address"}
+          {didCopy ? "Copied" : COPY_ADDRESS_TEXT}
         </Button>
       </View>
     </View>

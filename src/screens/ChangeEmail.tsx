@@ -10,9 +10,13 @@ import { supabase } from "../supabase"
 import Toast from "react-native-toast-message"
 import { useNavigation } from "@react-navigation/native"
 import { toError } from "../utils/errors"
+import { useAnalytics } from "../hooks/useAnalytics"
+
+const UPDATE_TEXT = 'Update';
 
 const ChangeEmail = () => {
   const { user, refreshSession } = useSession()
+  const analytics = useAnalytics()
 
   if (!user) return null
 
@@ -32,6 +36,8 @@ const ChangeEmail = () => {
   });
 
   const onUpdatePress = useCallback(async () => {
+    analytics.logEvent('button_click', { click_text: UPDATE_TEXT })
+
     const errors = await validateSchema(validationSchema, { email, confirmEmail });
 
     if (Object.keys(errors).length) {
@@ -61,7 +67,7 @@ const ChangeEmail = () => {
         ? 'A confirmation link has been sent'
         : undefined,
     });
-  }, [email, confirmEmail]);
+  }, [email, confirmEmail, analytics]);
 
   // Reset error messages when input values change
   useEffect(() => {
@@ -99,7 +105,7 @@ const ChangeEmail = () => {
         onPress={onUpdatePress}
         style={styles.button}
       >
-        Update
+        {UPDATE_TEXT}
       </Button>
     </ScrollView>
   )
