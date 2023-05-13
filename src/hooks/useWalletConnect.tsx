@@ -205,8 +205,8 @@ export const UseWalletConnectProvider = ({
   // Connect wallet using Deep Linking.
   useEffect(() => {
     if (!url || !client) return
-    const { queryParams, path } = Linking.parse(url)
-    if (!queryParams || path !== "wc") return
+    const { queryParams } = Linking.parse(decodeURIComponent(url))
+    if (!queryParams) return
     const { symKey, uri } = queryParams as { symKey: string; uri: string }
     if (!symKey || !uri) return
     if (!isValidUri(uri)) return alert("Invalid URI.")
