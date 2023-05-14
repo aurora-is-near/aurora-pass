@@ -14,7 +14,7 @@ void ExpoSplashScreen.preventAutoHideAsync().catch(logger.warn)
 
 // A short delay to help prevent a flicker when the real splash screen is hidden
 // and the "fake" fade out animation splash screen shown.
-const SHOW_DELAY = 1600
+const SHOW_DELAY = 1000
 
 export const SplashScreen: FC<SplashScreenProps> = ({
   children,

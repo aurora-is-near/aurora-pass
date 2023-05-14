@@ -2,6 +2,7 @@ import { Button } from "react-native"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { SessionTypes, SignClientTypes } from "@walletconnect/types"
 import { navigationRef } from "../utils/RootNavigation"
+import { getItemAsync, setItemAsync } from "expo-secure-store"
 import Wallet from "../screens/Wallet"
 import WalletConnect from "../screens/WalletConnect"
 import Proposal from "../screens/Proposal"
@@ -29,6 +30,8 @@ import ReadAddress from "../screens/send/ReadAddress"
 import Transaction from "../screens/Transaction"
 import { useUserProfile } from "../hooks/useUserProfile"
 import ChangeEmail from "../screens/ChangeEmail"
+import { useEffect, useState } from "react"
+import Welcome from "../screens/Welcome"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -46,13 +49,14 @@ export type RootStackParamList = {
   Connection: undefined
   SignModal: SessionRequestParams
   SendTransaction: SessionRequestParams
-  Transaction: { hash: string };
+  Transaction: { hash: string }
   CreateWallet: undefined
   ImportWallet: undefined
   Settings: undefined
   ReceiveModal: undefined
   SendModal: undefined
-  ChangeEmail: undefined;
+  ChangeEmail: undefined
+  Welcome: { onComplete: () => Promise<void> }
 }
 
 export type SendStackParamList = {
@@ -180,10 +184,35 @@ const SendStackView = () => (
 const Screens = () => {
   const { walletAddress } = useWallet()
   const { isUserProfileComplete } = useUserProfile()
+  const [showOnboarding, setShowOnboarding] = useState(false)
+  console.log("showOnboarding: " + showOnboarding)
+
+  useEffect(() => {
+    ;(async () => {
+      const onboardingComplete = JSON.parse(
+        (await getItemAsync("onboardingComplete")) ?? "false"
+      )
+
+      setShowOnboarding(!onboardingComplete)
+    })()
+  }, [])
+
+  const completeOnboarding = async () => {
+    return console.log("completeOnboarding")
+    await setItemAsync("onboardingComplete", "true")
+    setShowOnboarding(false)
+  }
 
   return (
     <RootStack.Navigator>
-      {!isUserProfileComplete ? (
+      {showOnboarding ? (
+        <RootStack.Screen
+          name="Welcome"
+          component={Welcome}
+          initialParams={{ onComplete: completeOnboarding }}
+          options={{ headerShown: false }}
+        />
+      ) : !isUserProfileComplete ? (
         <RootStack.Group screenOptions={{ headerShown: false }}>
           <RootStack.Screen name="Login" component={Login} />
           <RootStack.Screen name="EmailSent" component={EmailSent} />
@@ -217,7 +246,7 @@ const Screens = () => {
           <RootStack.Screen
             name="ChangeEmail"
             component={ChangeEmail}
-            options={{ title: 'Change Email' }}
+            options={{ title: "Change Email" }}
           />
 
           <RootStack.Group
