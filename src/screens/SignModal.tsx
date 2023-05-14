@@ -27,8 +27,8 @@ import { useAnalytics } from "../hooks/useAnalytics"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
-const REJECT_TEXT = 'Reject'
-const APPROVE_TEXT = 'Approve';
+const REJECT_TEXT = "Reject"
+const APPROVE_TEXT = "Approve"
 
 const SignModal = ({ route, navigation }: Props) => {
   const [signing, setSigning] = useState(false)
@@ -56,7 +56,7 @@ const SignModal = ({ route, navigation }: Props) => {
         <View style={{ alignItems: "center" }}>
           <View style={styles.errorIconContainer}>
             <ErrorIcon
-              color={COLORS.gray[600]}
+              color={COLORS.gray[900]}
               style={{
                 height: 52,
                 width: 52,
@@ -118,7 +118,7 @@ const SignModal = ({ route, navigation }: Props) => {
 
   // Handle approve action (logic varies based on request method)
   async function onApprove() {
-    analytics.logEvent('button_click', { click_text: APPROVE_TEXT })
+    analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
 
     if (!requestEvent) return
     if (!walletAddress) return
@@ -153,7 +153,7 @@ const SignModal = ({ route, navigation }: Props) => {
 
   // Handle reject action
   async function onReject() {
-    analytics.logEvent('button_click', { click_text: REJECT_TEXT })
+    analytics.logEvent("button_click", { click_text: REJECT_TEXT })
 
     if (!requestEvent) return
     navigate("Wallet")
@@ -167,7 +167,7 @@ const SignModal = ({ route, navigation }: Props) => {
   if (!message && !error) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <Spinner color={COLORS.gray[600]} />
+        <Spinner color={COLORS.gray[900]} />
       </View>
     )
   }
@@ -186,7 +186,7 @@ const SignModal = ({ route, navigation }: Props) => {
     <SafeAreaView
       style={{
         flex: 1,
-        backgroundColor: COLORS.gray[400],
+        backgroundColor: COLORS.gray[100],
       }}
     >
       <ScrollView
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES["4xl"],
   },
@@ -274,12 +274,12 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
     marginTop: SIZES.md,
-    color: COLORS.gray[700],
+    color: COLORS.gray[900],
   },
   keyText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray[600],
+    color: COLORS.gray[900],
     marginTop: 15,
   },
   valueText: { ...FONTS.md, marginTop: 3 },
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     height: 110,
     width: 110,
     borderRadius: SIZES["2xl"],
-    backgroundColor: COLORS.gray[500],
+    backgroundColor: COLORS.gray[300],
     alignItems: "center",
     justifyContent: "center",
   },

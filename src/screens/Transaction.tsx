@@ -15,32 +15,29 @@ import { getTransactionSymbol } from "../utils/helpers"
 import { TransactionAmountContainer } from "../components/wallet/TransactionAmountContainer"
 import TransactionRow from "../components/wallet/TransactionRow"
 
-type TransactionRouteProp = RouteProp<RootStackParamList, 'Transaction'>;
-
+type TransactionRouteProp = RouteProp<RootStackParamList, "Transaction">
 
 const Transaction = () => {
   const route = useRoute<TransactionRouteProp>()
   const [transaction, setTransaction] = useState<SavedTransaction>()
 
   const loadTransaction = async () => {
-    setTransaction(await getTransaction(route.params.hash));
-  };
+    setTransaction(await getTransaction(route.params.hash))
+  }
 
   useEffect(() => {
-    loadTransaction();
-  }, []);
+    loadTransaction()
+  }, [])
 
   if (!transaction) {
-    return null;
+    return null
   }
 
   return (
     <SafeAreaView style={styles.container}>
       <PullTab />
       <View style={styles.header}>
-        {transaction && (
-          <TransactionIcon isLarge transaction={transaction} />
-        )}
+        {transaction && <TransactionIcon isLarge transaction={transaction} />}
         <Text style={styles.transactionTypeTextContainer}>
           <TransactionTypeText isLarge transaction={transaction} />
         </Text>
@@ -53,10 +50,11 @@ const Transaction = () => {
         {transaction.type !== "dapp" && (
           <TransactionRow
             title="Amount"
-            value={<TransactionAmount transaction={transaction} />}>
-              <TransactionAmountContainer transaction={transaction}>
-                {getTransactionSymbol(transaction)}
-              </TransactionAmountContainer>
+            value={<TransactionAmount transaction={transaction} />}
+          >
+            <TransactionAmountContainer transaction={transaction}>
+              {getTransactionSymbol(transaction)}
+            </TransactionAmountContainer>
           </TransactionRow>
         )}
         {transaction.toToken?.address && (
@@ -65,7 +63,8 @@ const Transaction = () => {
             value={[
               transaction.toToken.address.slice(0, 6),
               transaction.toToken.address.slice(-4),
-            ].join('...')} />
+            ].join("...")}
+          />
         )}
       </View>
     </SafeAreaView>
@@ -76,7 +75,7 @@ export default Transaction
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
@@ -84,15 +83,15 @@ const styles = StyleSheet.create({
     paddingBottom: 25,
   },
   header: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   transactionTypeTextContainer: {
     marginTop: SIZES.xl,
   },
   details: {
     borderRadius: SIZES.lg,
-    overflow: 'hidden',
+    overflow: "hidden",
     marginTop: SIZES["2xl"],
-    width: '100%',
+    width: "100%",
   },
 })

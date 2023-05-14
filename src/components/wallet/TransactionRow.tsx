@@ -3,22 +3,16 @@ import { StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 
 type TransactionRowProps = {
-  title: string;
+  title: string
   value?: ReactNode
   children?: ReactNode
 }
 
-const TransactionRow = ({
-  title,
-  value,
-  children,
-}: TransactionRowProps) => (
+const TransactionRow = ({ title, value, children }: TransactionRowProps) => (
   <View style={styles.container}>
     <Text style={styles.title}>{title}</Text>
     <View style={styles.row}>
-      <Text style={styles.value}>
-        {value}
-      </Text>
+      <Text style={styles.value}>{value}</Text>
       {children}
     </View>
   </View>
@@ -34,15 +28,15 @@ const styles = StyleSheet.create({
     paddingVertical: SIZES.lg,
   },
   row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center'
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   title: {
     ...FONTS.md,
     marginBottom: SIZES.xs,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray[600],
+    color: COLORS.gray[900],
   },
   value: {
     ...FONTS["2xl"],

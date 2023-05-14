@@ -1,8 +1,8 @@
-import { StyleSheet, Text } from "react-native";
-import { SavedTransaction } from "../../types/custom";
-import { COLORS, FONTS, FONTWEIGHTS } from "../../constants/theme";
-import { capitalizeFirstLetter } from "../../utils/helpers";
-import { format } from "date-fns";
+import { StyleSheet, Text } from "react-native"
+import { SavedTransaction } from "../../types/custom"
+import { COLORS, FONTS, FONTWEIGHTS } from "../../constants/theme"
+import { capitalizeFirstLetter } from "../../utils/helpers"
+import { format } from "date-fns"
 
 type TransactionStatusTextProps = {
   transaction: SavedTransaction
@@ -25,6 +25,6 @@ const styles = StyleSheet.create({
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
     lineHeight: 0,
-    color: COLORS.gray[600],
+    color: COLORS.gray[900],
   },
 })

@@ -87,13 +87,18 @@ const SendToken = ({ route }: Props) => {
       })
       if (!wallet) throw new Error("No wallet found")
       // NOTE: use api key for testing until account based free tx available in infra.
-      if ((!userProfile?.borealis_api_token) && token.chain !== "eip155:1313161556") {
+      if (
+        !userProfile?.borealis_api_token &&
+        token.chain !== "eip155:1313161556"
+      ) {
         Alert.alert("Email address not registered on A+.")
         throw new Error("Email address not registered on A+.")
       }
       const provider = new providers.JsonRpcProvider(
         `${EIP155_CHAINS[token.chain as TEIP155Chain].rpc}${
-          userProfile?.borealis_api_token ? `/${userProfile.borealis_api_token}` : ""
+          userProfile?.borealis_api_token
+            ? `/${userProfile.borealis_api_token}`
+            : ""
         }`
       )
       const [queriedNonce, localNonce, gasPrice] = await Promise.all([
@@ -379,7 +384,7 @@ const styles = StyleSheet.create({
     position: "relative",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     paddingHorizontal: SIZES.xl,
     paddingTop: 25,
     marginBottom: SIZES["4xl"],
@@ -402,7 +407,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray[600],
+    color: COLORS.gray[900],
     marginBottom: SIZES.xs,
   },
   toInput: {
@@ -435,7 +440,7 @@ const styles = StyleSheet.create({
   },
   tokenSelector: {
     overflow: "hidden",
-    backgroundColor: COLORS.gray[500],
+    backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.full,
     padding: 3,
     flexShrink: 0,
@@ -458,7 +463,7 @@ const styles = StyleSheet.create({
   explorerLinkText: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray[600],
+    color: COLORS.gray[900],
   },
   explorerLinkIcon: {
     marginTop: 4,
@@ -475,13 +480,13 @@ const styles = StyleSheet.create({
   networkContainer: {
     alignSelf: "center",
     marginTop: SIZES.xs,
-    backgroundColor: COLORS.gray[500],
+    backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.xs,
     paddingVertical: SIZES.xs,
     paddingHorizontal: 6,
   },
   networkText: {
     ...FONTS.sm,
-    color: COLORS.gray[700],
+    color: COLORS.gray[900],
   },
 })

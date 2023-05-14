@@ -8,11 +8,11 @@ import {
 } from "react-native"
 import { Dispatch, SetStateAction, useRef } from "react"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import ErrorText from "./ErrorText";
+import ErrorText from "./ErrorText"
 
 type TextInputProps = RnTextInputProps & {
-  label: string;
-  setValue: Dispatch<SetStateAction<string>>;
+  label: string
+  setValue: Dispatch<SetStateAction<string>>
   errorMessage?: string
 }
 
@@ -40,7 +40,7 @@ const TextInput = ({
       </Pressable>
       <View style={styles.errorTextContainer}>
         {/* Maintain whitespace with a non-breaking space if no error message. */}
-        <ErrorText>{errorMessage ?? '\u00A0'}</ErrorText>
+        <ErrorText>{errorMessage ?? "\u00A0"}</ErrorText>
       </View>
     </View>
   )
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray[600],
+    color: COLORS.gray[900],
     marginBottom: SIZES.xs,
   },
   input: {

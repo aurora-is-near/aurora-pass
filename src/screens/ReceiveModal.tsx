@@ -11,7 +11,7 @@ import PullTab from "../components/PullTab"
 import { useAnalytics } from "../hooks/useAnalytics"
 import { useShare } from "../hooks/useShare"
 
-const COPY_ADDRESS_TEXT = "Copy address";
+const COPY_ADDRESS_TEXT = "Copy address"
 
 const ReceiveModal = () => {
   const [didCopy, setDidCopy] = useState(false)
@@ -32,14 +32,14 @@ const ReceiveModal = () => {
   const half2 = address.substring(address.length / 2)
 
   const copyAddress = async () => {
-    analytics.logEvent('button_click', { click_text: COPY_ADDRESS_TEXT })
+    analytics.logEvent("button_click", { click_text: COPY_ADDRESS_TEXT })
     await Clipboard.setStringAsync(address)
     setDidCopy(true)
   }
 
   const shareAddress = async () => {
     share({ url: address })
-  };
+  }
 
   return (
     <View style={styles.container}>
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     position: "relative",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     paddingHorizontal: SIZES.xl,
     paddingVertical: 25,
   },
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
-    color: COLORS.gray[700],
+    color: COLORS.gray[900],
   },
   codeContainer: {
     backgroundColor: COLORS.white,

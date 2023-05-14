@@ -54,7 +54,7 @@ const Button = ({
         type === "transparent" && { backgroundColor: "transparent" },
         type === "transparent-white" && { backgroundColor: "transparent" },
         type === "primary" && { backgroundColor: COLORS.auroraDark },
-        type === "secondary" && { backgroundColor: COLORS.gray[500] },
+        type === "secondary" && { backgroundColor: COLORS.gray[300] },
         type === "black" && { backgroundColor: COLORS.black },
         type === "white" && { backgroundColor: COLORS.white },
         style,

@@ -89,7 +89,7 @@ const MnemonicStackView = () => (
       headerTitle: "Backup Phrase",
       headerShadowVisible: false,
       headerStyle: {
-        backgroundColor: COLORS.gray[400],
+        backgroundColor: COLORS.gray[100],
       },
     }}
   >
@@ -167,7 +167,7 @@ const SendStackView = () => (
         headerTitle: "Add custom token",
         headerShadowVisible: false,
         headerStyle: {
-          backgroundColor: COLORS.gray[400],
+          backgroundColor: COLORS.gray[100],
         },
       }}
     />

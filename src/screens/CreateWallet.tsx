@@ -66,7 +66,7 @@ export default CreateWallet
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,

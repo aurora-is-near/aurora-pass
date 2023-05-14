@@ -18,11 +18,11 @@ const Test = () => {
   const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
   const [selectedWords, setSelectedWords] = useState<string[]>([])
   const [mnemonic, setMnemonic] = useState<string[]>([])
-  const { getMnemonic } = useWallet();
+  const { getMnemonic } = useWallet()
   const { setItem } = useSecureUserStorage()
 
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       try {
         const mnemonic = await getMnemonic({ skipAuth: true })
         setMnemonic(mnemonic.split(" "))
@@ -47,7 +47,7 @@ const Test = () => {
 
   useEffect(() => {
     if (selectedWords.length !== 4) return
-    (async () => {
+    ;(async () => {
       await setItem(BACKUP_DONE, "true")
       navigate("MnemonicComplete")
     })()
@@ -90,7 +90,7 @@ const Test = () => {
                 <View
                   style={[
                     styles.mnemonicPhrase,
-                    { borderColor: active ? COLORS.gray[700] : "transparent" },
+                    { borderColor: active ? COLORS.gray[900] : "transparent" },
                   ]}
                 >
                   <Text style={styles.mnemonicNumber}>{key + 1}</Text>
@@ -142,7 +142,7 @@ export default Test
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     alignItems: "center",
     paddingHorizontal: SIZES.xl,
     paddingBottom: 25,
@@ -157,12 +157,12 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
     marginTop: SIZES.sm,
-    color: COLORS.gray[700],
+    color: COLORS.gray[900],
   },
   mnemonicBox: {
     width: "100%",
     marginTop: SIZES.xl,
-    backgroundColor: COLORS.gray[500],
+    backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.lg,
     padding: SIZES.xl,
     paddingBottom: SIZES.xl - SIZES.md,
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   mnemonicNumber: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray[600],
+    color: COLORS.gray[900],
     width: 30,
   },
   mnemonicButtonContainer: {

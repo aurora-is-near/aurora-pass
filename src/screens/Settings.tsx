@@ -32,12 +32,12 @@ const SettingsButton = ({
     onPress={onPress}
     style={[
       styles.button,
-      showBorder && { borderBottomWidth: 1, borderColor: COLORS.gray[500] },
+      showBorder && { borderBottomWidth: 1, borderColor: COLORS.gray[300] },
     ]}
   >
     <Text style={styles.buttonText}>{children}</Text>
     <ChevronRightIcon
-      color={COLORS.gray[600]}
+      color={COLORS.gray[900]}
       style={{ width: SIZES.md, height: SIZES.md }}
     />
   </Pressable>
@@ -109,9 +109,9 @@ const Settings = () => {
       <View style={{ marginTop: SIZES.md }} />
 
       {/* Show change email button unless social OAuth was used to sign in. */}
-      {user?.app_metadata?.provider === 'email' && (
+      {user?.app_metadata?.provider === "email" && (
         <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
-          <SettingsButton onPress={() => navigate('ChangeEmail')}>
+          <SettingsButton onPress={() => navigate("ChangeEmail")}>
             Change email
           </SettingsButton>
         </View>
@@ -151,7 +151,7 @@ const Settings = () => {
       <Text
         style={{
           ...FONTS.sm,
-          color: COLORS.gray[600],
+          color: COLORS.gray[900],
           marginTop: SIZES.xs,
           fontWeight: FONTWEIGHTS.normal,
         }}
@@ -160,14 +160,16 @@ const Settings = () => {
       </Text>
       <View style={[styles.smallButtonContainer, { marginTop: SIZES.xl }]}>
         <Pressable
-          style={[styles.button, {
-            paddingVertical: SIZES.md,
-            paddingHorizontal: SIZES.xl
-          }]}
-          onPress={endSession}>
-          <Text>
-            Sign out
-          </Text>
+          style={[
+            styles.button,
+            {
+              paddingVertical: SIZES.md,
+              paddingHorizontal: SIZES.xl,
+            },
+          ]}
+          onPress={endSession}
+        >
+          <Text>Sign out</Text>
         </Pressable>
       </View>
     </ScrollView>
@@ -178,7 +180,7 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     alignItems: "center",
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     paddingHorizontal: SIZES.xl,
     paddingTop: SIZES["4xl"],
     paddingBottom: 60,
@@ -203,9 +205,9 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   smallButtonContainer: {
-    borderRadius: SIZES['4xl'],
+    borderRadius: SIZES["4xl"],
     overflow: "hidden",
-    borderColor: COLORS.gray[500]
+    borderColor: COLORS.gray[300],
   },
   button: {
     backgroundColor: COLORS.white,
@@ -221,7 +223,7 @@ const styles = StyleSheet.create({
     width: "100%",
     marginTop: SIZES["2xl"],
     paddingLeft: SIZES.md,
-    color: COLORS.gray[600],
+    color: COLORS.gray[900],
   },
 })
 

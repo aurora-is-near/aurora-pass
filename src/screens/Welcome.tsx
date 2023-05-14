@@ -74,7 +74,7 @@ const Welcome = () => {
                   borderRadius: SIZES.full,
                   backgroundColor: active
                     ? COLORS.green[500]
-                    : COLORS.gray[500],
+                    : COLORS.gray[300],
                 }}
               />
             )
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     flex: 1,
     // alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES["4xl"],
   },
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
-    color: COLORS.gray[700],
+    color: COLORS.gray[900],
     maxWidth: 250,
   },
   inputContainer: {
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderRadius: SIZES.lg,
     borderWidth: 1,
-    borderColor: COLORS.gray[500],
+    borderColor: COLORS.gray[300],
     height: 200,
     marginTop: SIZES.xl,
     paddingHorizontal: SIZES.md,

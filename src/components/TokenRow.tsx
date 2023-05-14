@@ -38,7 +38,7 @@ export const TokenRow = ({
             height: 32,
             width: 32,
             borderRadius: 9999,
-            backgroundColor: COLORS.gray[400],
+            backgroundColor: COLORS.gray[100],
             overflow: "hidden",
             alignItems: "center",
             justifyContent: "center",
@@ -74,7 +74,7 @@ export const TokenRow = ({
         <Text
           style={{
             ...FONTS.sm,
-            color: COLORS.gray[600],
+            color: COLORS.gray[900],
             height: 18,
           }}
         >

@@ -32,7 +32,7 @@ const SearchInput = ({
           onChangeText={onChangeText}
           value={value}
           placeholder="Search..."
-          placeholderTextColor={COLORS.gray[600]}
+          placeholderTextColor={COLORS.gray[900]}
           style={styles.searchText}
           ref={inputRef}
         />
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginTop: SIZES.md,
-    backgroundColor: COLORS.gray[500],
+    backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.sm,
     paddingHorizontal: SIZES.sm,
   },

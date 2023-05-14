@@ -10,34 +10,33 @@ import { useEffect, useState } from "react"
 type Props = NativeStackScreenProps<RootStackParamList, "EmailSent">
 
 type EmailProvider = {
-  name: string;
-  scheme: string;
-};
+  name: string
+  scheme: string
+}
 
 const emailProviders: EmailProvider[] = [
   {
-    name: 'Mail',
+    name: "Mail",
     scheme: "message://",
   },
   {
-    name: 'Gmail',
-    scheme:  "googlegmail://",
+    name: "Gmail",
+    scheme: "googlegmail://",
   },
   {
-    name: 'Outlook',
+    name: "Outlook",
     scheme: "ms-outlook://",
   },
-];
+]
 
 const EmailSent = ({ route }: Props) => {
   const { email } = route.params
-  const [
-    availableEmailProviders,
-    setAvailableEmailProviders,
-  ] = useState<EmailProvider[]>([]);
+  const [availableEmailProviders, setAvailableEmailProviders] = useState<
+    EmailProvider[]
+  >([])
 
   const loadEmailProviders = async () => {
-    const providers: EmailProvider[] = [];
+    const providers: EmailProvider[] = []
 
     await Promise.all(
       emailProviders.map(async (provider) => {
@@ -47,12 +46,12 @@ const EmailSent = ({ route }: Props) => {
       })
     )
 
-    setAvailableEmailProviders(providers);
-  };
+    setAvailableEmailProviders(providers)
+  }
 
   useEffect(() => {
-    void loadEmailProviders();
-  }, []);
+    void loadEmailProviders()
+  }, [])
 
   return (
     <View style={styles.container}>
@@ -97,11 +96,7 @@ const EmailSent = ({ route }: Props) => {
           }}
           style={styles.button}
         >
-          <Text
-            style={styles.buttonText}
-          >
-            Open {emailProvider.name}
-          </Text>
+          <Text style={styles.buttonText}>Open {emailProvider.name}</Text>
         </Pressable>
       ))}
       <Pressable
@@ -127,7 +122,7 @@ const EmailSent = ({ route }: Props) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: SIZES.xl,
@@ -138,7 +133,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -6,
     right: -6,
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     height: 28,
     width: 28,
     padding: SIZES.xs,

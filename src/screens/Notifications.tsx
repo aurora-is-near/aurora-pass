@@ -12,7 +12,7 @@ const Notifications = () => {
   const { setItem } = useSecureUserStorage()
 
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       await setItem(NOTIFICATIONS_LAST_ASKED, Date.now().toString())
     })()
   }, [])
@@ -80,7 +80,7 @@ export default Notifications
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -6,
     right: -6,
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     height: 28,
     width: 28,
     padding: SIZES.xs,

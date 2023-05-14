@@ -25,7 +25,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
   }
 
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       const backupDone = await getItem(BACKUP_DONE)
       const backupDismissed = await getItem(BACKUP_DISMISSED)
 
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
-    backgroundColor: COLORS.gray[500],
+    backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.sm,
     paddingHorizontal: 15,
     paddingVertical: 7,

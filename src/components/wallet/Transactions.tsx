@@ -1,7 +1,11 @@
 import { useState, useCallback, useEffect } from "react"
-import { NavigationProp, useFocusEffect, useNavigation } from "@react-navigation/native"
+import {
+  NavigationProp,
+  useFocusEffect,
+  useNavigation,
+} from "@react-navigation/native"
 import { StyleSheet, Pressable, Text, View } from "react-native"
-import analytics from '@react-native-firebase/analytics'
+import analytics from "@react-native-firebase/analytics"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import ChevronRightIcon from "../../icons/ChevronRightIcon"
 import { getTransactions } from "../../utils/localTransactions"
@@ -18,12 +22,12 @@ import { useAnalytics } from "../../hooks/useAnalytics"
 const Transactions = () => {
   const [searchValue, setSearchValue] = useState("")
   const [transactions, setTransactions] = useState<SavedTransaction[]>([])
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const analytics = useAnalytics();
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>()
+  const analytics = useAnalytics()
 
   useFocusEffect(
     useCallback(() => {
-      (async () => {
+      ;(async () => {
         const transactions = await getTransactions()
         setTransactions(transactions)
       })()
@@ -32,12 +36,12 @@ const Transactions = () => {
 
   useEffect(() => {
     if (searchValue) {
-      analytics.logEvent('search', {
+      analytics.logEvent("search", {
         search_term: searchValue,
-        search_type: 'transaction',
+        search_type: "transaction",
       })
     }
-  }, [searchValue, analytics]);
+  }, [searchValue, analytics])
 
   return (
     <View style={styles.container}>
@@ -53,7 +57,7 @@ const Transactions = () => {
             <Pressable
               key={index}
               onPress={() => {
-                navigation.navigate('Transaction', { hash: transaction.hash })
+                navigation.navigate("Transaction", { hash: transaction.hash })
               }}
               style={{
                 ...styles.transactionRow,
@@ -88,12 +92,10 @@ const Transactions = () => {
                   }}
                 >
                   <TransactionAmountContainer transaction={transaction}>
-                    <TransactionAmount
-                      hasSymbol
-                      transaction={transaction} />
+                    <TransactionAmount hasSymbol transaction={transaction} />
                   </TransactionAmountContainer>
                   <ChevronRightIcon
-                    color={COLORS.gray[600]}
+                    color={COLORS.gray[900]}
                     style={{
                       marginLeft: SIZES.sm,
                       height: 12,
@@ -131,6 +133,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingVertical: SIZES.md,
-    borderColor: COLORS.gray[500],
+    borderColor: COLORS.gray[300],
   },
 })

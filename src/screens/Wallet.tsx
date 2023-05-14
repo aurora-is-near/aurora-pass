@@ -26,7 +26,7 @@ const Wallet = ({ route }: Props) => {
   const { getItem } = useSecureUserStorage()
 
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       const { granted, canAskAgain } = await allowsNotifications()
 
       if (!granted && canAskAgain) {
@@ -51,7 +51,7 @@ const Wallet = ({ route }: Props) => {
       <ScrollView
         alwaysBounceVertical={false}
         style={{
-          backgroundColor: COLORS.gray[400],
+          backgroundColor: COLORS.gray[100],
           width: "100%",
         }}
       >
