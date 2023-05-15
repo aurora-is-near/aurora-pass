@@ -148,7 +148,7 @@ const Login = () => {
               disabled={sending}
               loading={sending}
             >
-              Get started
+              Continue with email
             </Button>
             <View style={styles.dividerContainer}>
               <View style={styles.divider} />

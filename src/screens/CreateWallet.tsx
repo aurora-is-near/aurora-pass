@@ -9,7 +9,7 @@ import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
 
 const IMPORT_WALLET_TEXT = "Recover existing wallet"
-const CREATE_WALLET_TEXT = "Get started"
+const CREATE_WALLET_TEXT = "Create wallet"
 
 const CreateWallet = () => {
   const { createWallet, creatingWallet } = useWallet()
