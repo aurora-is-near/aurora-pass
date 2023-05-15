@@ -10,10 +10,15 @@ export const COLORS = {
   transparentBlack: (opacity: TransparentValue) =>
     `rgba(0, 0, 0, ${opacity / 1000})`,
   gray: {
-    400: "#F3F6F6",
-    500: "#E2E9E9",
-    600: "#7F7F7F",
-    700: "#585858",
+    100: "#F3F6F6",
+    200: "#EBF0F0",
+    300: "#E2E9E9",
+    400: "#CACFCF",
+    500: "#B1B4B4",
+    600: "#989A9A",
+    700: "#7F7F7F",
+    800: "#6C6C6C",
+    900: "#585858",
   },
   green: {
     300: "#E1F5E3",

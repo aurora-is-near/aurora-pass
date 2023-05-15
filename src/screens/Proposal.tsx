@@ -17,8 +17,8 @@ import { useAnalytics } from "../hooks/useAnalytics"
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
-const REJECT_TEXT = 'Reject'
-const APPROVE_TEXT = 'Approve';
+const REJECT_TEXT = "Reject"
+const APPROVE_TEXT = "Approve"
 
 const Proposal = ({ route, navigation }: Props) => {
   const { walletAddress } = useWallet()
@@ -28,7 +28,7 @@ const Proposal = ({ route, navigation }: Props) => {
   const analytics = useAnalytics()
 
   const onApprove = async () => {
-    analytics.logEvent('button_click', { click_text: APPROVE_TEXT })
+    analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
 
     if (!proposal || !client || !walletAddress) return
 
@@ -65,7 +65,7 @@ const Proposal = ({ route, navigation }: Props) => {
   }
 
   const onReject = async () => {
-    analytics.logEvent('button_click', { click_text: REJECT_TEXT })
+    analytics.logEvent("button_click", { click_text: REJECT_TEXT })
 
     if (!proposal || !client) return
     navigate("Wallet")
@@ -155,7 +155,7 @@ export default Proposal
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES["4xl"],
     justifyContent: "space-between",
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
     marginTop: SIZES.md,
-    color: COLORS.gray[700],
+    color: COLORS.gray[900],
   },
   infoContainer: {
     width: "100%",
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   keyText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray[600],
+    color: COLORS.gray[900],
     marginTop: 15,
   },
   valueText: { ...FONTS.md, marginTop: 3 },

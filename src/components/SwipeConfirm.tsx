@@ -44,7 +44,7 @@ const SwipeConfirm = ({
 
   useEffect(() => {
     if (!prevSwiped && swiped) {
-      (async () => {
+      ;(async () => {
         try {
           await onComplete()
         } catch (error: any) {
@@ -67,7 +67,7 @@ const SwipeConfirm = ({
       style={[
         styles.container,
         {
-          backgroundColor: swiped ? COLORS.auroraDark : COLORS.gray[500],
+          backgroundColor: swiped ? COLORS.auroraDark : COLORS.gray[300],
         },
         disabled && { opacity: 0.5 },
       ]}

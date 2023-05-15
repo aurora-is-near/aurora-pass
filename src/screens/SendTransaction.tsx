@@ -52,8 +52,8 @@ import { useAnalytics } from "../hooks/useAnalytics"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
-const REJECT_TEXT = 'Reject transaction';
-const APPROVE_TEXT = 'Slide to send';
+const REJECT_TEXT = "Reject transaction"
+const APPROVE_TEXT = "Slide to send"
 
 const SendTransaction = ({ route, navigation }: Props) => {
   const { userProfile } = useUserProfile()
@@ -115,7 +115,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   }, [navigation, swipeListenerReady, client, requestEvent, topic])
 
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       logger.log(String(requestSession))
       logger.log(String(requestEvent))
       try {
@@ -152,7 +152,11 @@ const SendTransaction = ({ route, navigation }: Props) => {
                 setParsedData(await parseTxData(tx, chainId as TEIP155Chain))
               }
             } catch (error) {
-              logger.error(new Error(`Parsed tx data not available: ${toError(error).message}`))
+              logger.error(
+                new Error(
+                  `Parsed tx data not available: ${toError(error).message}`
+                )
+              )
             }
           })(),
         ])
@@ -192,7 +196,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
   // Handle approve action (logic varies based on request method)
   const onApprove = useCallback(async () => {
-    analytics.logEvent('button_click', { click_text: APPROVE_TEXT })
+    analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
 
     if (!walletAddress) return
     if (!requestEvent || !transaction) return
@@ -207,7 +211,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     if (!wallet) {
       setErrorMessage(`No wallet found with address ${walletAddress}`)
 
-      return;
+      return
     }
     const provider = await getBorealisProvider({
       chainId: chainId as TEIP155Chain,
@@ -294,7 +298,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
   // Handle reject action
   const onReject = useCallback(async () => {
-    analytics.logEvent('button_click', { click_text: REJECT_TEXT })
+    analytics.logEvent("button_click", { click_text: REJECT_TEXT })
 
     if (requestEvent) {
       navigate("Wallet")
@@ -339,7 +343,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   if (!transaction && !error) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <Spinner color={COLORS.gray[600]} />
+        <Spinner color={COLORS.gray[900]} />
       </View>
     )
   }
@@ -401,7 +405,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     <SafeAreaView
       style={{
         flex: 1,
-        backgroundColor: COLORS.gray[400],
+        backgroundColor: COLORS.gray[100],
       }}
     >
       <ScrollView
@@ -518,7 +522,7 @@ export default SendTransaction
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
   },
   icon: {
     height: 96,

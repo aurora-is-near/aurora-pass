@@ -2,6 +2,7 @@ import { Button } from "react-native"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { SessionTypes, SignClientTypes } from "@walletconnect/types"
 import { navigationRef } from "../utils/RootNavigation"
+import { getItemAsync, setItemAsync } from "expo-secure-store"
 import Wallet from "../screens/Wallet"
 import WalletConnect from "../screens/WalletConnect"
 import Proposal from "../screens/Proposal"
@@ -29,6 +30,9 @@ import ReadAddress from "../screens/send/ReadAddress"
 import Transaction from "../screens/Transaction"
 import { useUserProfile } from "../hooks/useUserProfile"
 import ChangeEmail from "../screens/ChangeEmail"
+import { useEffect, useState } from "react"
+import Welcome from "../screens/Welcome"
+import { WELCOME_SHOWN } from "../utils/constants"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -46,13 +50,14 @@ export type RootStackParamList = {
   Connection: undefined
   SignModal: SessionRequestParams
   SendTransaction: SessionRequestParams
-  Transaction: { hash: string };
+  Transaction: { hash: string }
   CreateWallet: undefined
   ImportWallet: undefined
   Settings: undefined
   ReceiveModal: undefined
   SendModal: undefined
-  ChangeEmail: undefined;
+  ChangeEmail: undefined
+  Welcome: { hideWelcome: () => Promise<void> }
 }
 
 export type SendStackParamList = {
@@ -85,7 +90,7 @@ const MnemonicStackView = () => (
       headerTitle: "Backup Phrase",
       headerShadowVisible: false,
       headerStyle: {
-        backgroundColor: COLORS.gray[400],
+        backgroundColor: COLORS.gray[100],
       },
     }}
   >
@@ -163,7 +168,7 @@ const SendStackView = () => (
         headerTitle: "Add custom token",
         headerShadowVisible: false,
         headerStyle: {
-          backgroundColor: COLORS.gray[400],
+          backgroundColor: COLORS.gray[100],
         },
       }}
     />
@@ -180,10 +185,33 @@ const SendStackView = () => (
 const Screens = () => {
   const { walletAddress } = useWallet()
   const { isUserProfileComplete } = useUserProfile()
+  const [showWelcome, setShowWelcome] = useState(false)
+
+  useEffect(() => {
+    ;(async () => {
+      const welcomeShown = JSON.parse(
+        (await getItemAsync(WELCOME_SHOWN)) ?? "false"
+      )
+
+      setShowWelcome(!welcomeShown)
+    })()
+  }, [])
+
+  const hideWelcome = async () => {
+    await setItemAsync(WELCOME_SHOWN, "true")
+    setShowWelcome(false)
+  }
 
   return (
     <RootStack.Navigator>
-      {!isUserProfileComplete ? (
+      {showWelcome ? (
+        <RootStack.Screen
+          name="Welcome"
+          component={Welcome}
+          initialParams={{ hideWelcome }}
+          options={{ headerShown: false }}
+        />
+      ) : !isUserProfileComplete ? (
         <RootStack.Group screenOptions={{ headerShown: false }}>
           <RootStack.Screen name="Login" component={Login} />
           <RootStack.Screen name="EmailSent" component={EmailSent} />
@@ -217,7 +245,7 @@ const Screens = () => {
           <RootStack.Screen
             name="ChangeEmail"
             component={ChangeEmail}
-            options={{ title: 'Change Email' }}
+            options={{ title: "Change Email" }}
           />
 
           <RootStack.Group

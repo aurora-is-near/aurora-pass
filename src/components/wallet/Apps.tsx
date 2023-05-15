@@ -11,12 +11,12 @@ import Button from "../Button"
 import { useCallback } from "react"
 import { useAnalytics } from "../../hooks/useAnalytics"
 
-const EXPLORE_ECOSYSTEM_TEXT = 'Explore ecosystem';
-const CONNECT_TO_APP_TEXT = 'Connect to app';
+const EXPLORE_ECOSYSTEM_TEXT = "Explore ecosystem"
+const CONNECT_TO_APP_TEXT = "Connect to app"
 
 const Apps = () => {
   const { pairings } = useWalletConnect()
-  const analytics = useAnalytics();
+  const analytics = useAnalytics()
 
   const noPairings = !pairings.length
 
@@ -25,14 +25,14 @@ const Apps = () => {
     : pairings
 
   const onExploreEcosystemPress = useCallback(() => {
-    analytics.logEvent('button_click', { click_text: EXPLORE_ECOSYSTEM_TEXT })
+    analytics.logEvent("button_click", { click_text: EXPLORE_ECOSYSTEM_TEXT })
     Linking.openURL("https://aurora.dev/ecosystem")
-  }, [analytics]);
+  }, [analytics])
 
   const onConnectToAppPress = useCallback(() => {
-    analytics.logEvent('button_click', { click_text: CONNECT_TO_APP_TEXT })
+    analytics.logEvent("button_click", { click_text: CONNECT_TO_APP_TEXT })
     navigate("Connection", { screen: "WalletConnect" })
-  }, [analytics]);
+  }, [analytics])
 
   return (
     <View
@@ -64,7 +64,7 @@ const Apps = () => {
               paddingVertical: 6,
               paddingHorizontal: SIZES.sm,
               borderRadius: SIZES.sm,
-              backgroundColor: COLORS.gray[500],
+              backgroundColor: COLORS.gray[300],
             }}
             onPress={() => navigate("Connection", { screen: "WalletConnect" })}
           >

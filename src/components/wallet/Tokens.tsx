@@ -45,7 +45,7 @@ const Tokens = () => {
               <View
                 key={token.symbol}
                 style={{
-                  backgroundColor: COLORS.gray[400],
+                  backgroundColor: COLORS.gray[100],
                   alignItems: "center",
                   justifyContent: "center",
                   borderRadius: SIZES.full,
@@ -82,7 +82,7 @@ const Tokens = () => {
           onPress={() => setShowAllTokens(false)}
         >
           <ChevronUpIcon
-            color={COLORS.gray[600]}
+            color={COLORS.gray[900]}
             style={{
               height: 14,
               width: 14,

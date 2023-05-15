@@ -8,15 +8,15 @@ import Logo from "../components/Logo"
 import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
 
-const IMPORT_WALLET_TEXT = 'Import wallet';
-const CREATE_WALLET_TEXT = 'Create new wallet';
+const IMPORT_WALLET_TEXT = "Recover existing wallet"
+const CREATE_WALLET_TEXT = "Create wallet"
 
 const CreateWallet = () => {
   const { createWallet, creatingWallet } = useWallet()
   const analytics = useAnalytics()
 
   const handleCreateWallet = async () => {
-    analytics.logEvent('button_click', { click_text: CREATE_WALLET_TEXT })
+    analytics.logEvent("button_click", { click_text: CREATE_WALLET_TEXT })
     try {
       await createWallet()
       navigate("WalletCreated")
@@ -28,7 +28,7 @@ const CreateWallet = () => {
 
   const handleImportWallet = () => {
     navigate("ImportWallet")
-    analytics.logEvent('button_click', { click_text: IMPORT_WALLET_TEXT })
+    analytics.logEvent("button_click", { click_text: IMPORT_WALLET_TEXT })
   }
 
   return (
@@ -66,7 +66,7 @@ export default CreateWallet
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,

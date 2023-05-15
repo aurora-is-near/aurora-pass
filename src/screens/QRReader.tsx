@@ -23,7 +23,7 @@ const QRReader = ({
   const [hasPermission, setHasPermission] = useState<null | boolean>(null)
 
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       const { status } = await BarCodeScanner.requestPermissionsAsync()
       setHasPermission(status === "granted")
     })()
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     position: "relative",
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
   },
   backgroundContainer: {
     position: "absolute",

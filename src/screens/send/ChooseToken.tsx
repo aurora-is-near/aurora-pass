@@ -43,21 +43,27 @@ const ChooseToken = ({ route }: Props) => {
 
   useEffect(() => {
     if (searchValue) {
-      analytics.logEvent('search', {
+      analytics.logEvent("search", {
         search_term: searchValue,
-        search_type: 'token',
+        search_type: "token",
       })
     }
-  }, [analytics, searchValue]);
+  }, [analytics, searchValue])
 
-  const onSelectTokenPress = useCallback((token: Token) => {
-    analytics.logEvent('select_content', {
-      content_type: 'token',
-      content_id: token.symbol,
-    });
+  const onSelectTokenPress = useCallback(
+    (token: Token) => {
+      analytics.logEvent("select_content", {
+        content_type: "token",
+        content_id: token.symbol,
+      })
 
-    navigate("SendModal", { screen: "SendToken", params: { token, toAddress } })
-  }, [analytics]);
+      navigate("SendModal", {
+        screen: "SendToken",
+        params: { token, toAddress },
+      })
+    },
+    [analytics]
+  )
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
@@ -113,7 +119,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     position: "relative",
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     paddingHorizontal: SIZES.xl,
     paddingTop: 25,
     paddingBottom: SIZES["4xl"],
@@ -125,7 +131,7 @@ const styles = StyleSheet.create({
     marginBottom: SIZES.xs,
   },
   customButton: {
-    backgroundColor: COLORS.gray[500],
+    backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.lg,
     justifyContent: "center",
     alignItems: "center",

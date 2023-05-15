@@ -20,7 +20,7 @@ import AppleLoginButton from "../components/AppleLoginButton"
 import GoogleLoginButton from "../components/GoogleLoginButton"
 import { supabase } from "../supabase"
 import { AUTH_CALLBACK_URL } from "../utils/constants"
-import { useSession } from "../providers/Session/SessionProvider";
+import { useSession } from "../providers/Session/SessionProvider"
 import { logger } from "../logger"
 import TextInput from "../components/TextInput"
 import ErrorText from "../components/ErrorText"
@@ -67,31 +67,31 @@ const Login = () => {
     if (!isValidEmail(email)) {
       Alert.alert(
         "Email doesn't seem valid.",
-        "Please double check your email address.",
+        "Please double check your email address."
       )
 
       setSending(false)
 
-      return;
+      return
     }
 
     const { data, error } = await supabase.auth.signInWithOtp({
       email,
       options: {
         emailRedirectTo: AUTH_CALLBACK_URL,
-      }
-    });
+      },
+    })
 
     if (error) {
-      logger.error(error);
+      logger.error(error)
       Alert.alert(
-        'Something went wrong',
-        'Please try again. If problem persists, please contact support.',
-      );
+        "Something went wrong",
+        "Please try again. If problem persists, please contact support."
+      )
 
       setSending(false)
 
-      return;
+      return
     }
 
     setSending(false)
@@ -102,7 +102,7 @@ const Login = () => {
   }
 
   return (
-    <SafeAreaView style={{ backgroundColor: COLORS.gray[400] }}>
+    <SafeAreaView style={{ backgroundColor: COLORS.gray[100] }}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <Animated.View style={[styles.container, animatedPaddingTop]}>
           <Animated.View style={animatedLogoSize}>
@@ -148,7 +148,7 @@ const Login = () => {
               disabled={sending}
               loading={sending}
             >
-              Get started
+              Continue with email
             </Button>
             <View style={styles.dividerContainer}>
               <View style={styles.divider} />
@@ -167,7 +167,7 @@ export default Login
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: SIZES.xl,
@@ -188,8 +188,8 @@ const styles = StyleSheet.create({
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.semibold,
     textTransform: "uppercase",
-    color: COLORS.gray[600],
-    backgroundColor: COLORS.gray[400],
+    color: COLORS.gray[900],
+    backgroundColor: COLORS.gray[100],
     paddingHorizontal: SIZES.xl,
   },
   divider: {
@@ -203,5 +203,5 @@ const styles = StyleSheet.create({
   errorTextContainer: {
     paddingTop: SIZES.xl,
     paddingBottom: SIZES.sm,
-  }
+  },
 })

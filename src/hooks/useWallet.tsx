@@ -3,6 +3,7 @@ import {
   createContext,
   useContext,
   ReactNode,
+  useEffect,
 } from "react"
 import { utils, Wallet } from "ethers"
 import * as LocalAuthentication from "expo-local-authentication"
@@ -25,10 +26,10 @@ type UseWalletContextType = {
   deleteWallet: () => Promise<void>
   creatingWallet: boolean
   getSignerWallet: (opts: {
-    address: string;
-    skipAuth?: boolean;
-  }) => Promise<Wallet | undefined>;
-  getMnemonic: (opts: { skipAuth?: boolean}) => Promise<string>
+    address: string
+    skipAuth?: boolean
+  }) => Promise<Wallet | undefined>
+  getMnemonic: (opts: { skipAuth?: boolean }) => Promise<string>
 }
 
 const DEFAULT_PATH = "m/44'/60'/0'/0/0"
@@ -45,17 +46,14 @@ const useWallet = () => {
 
 export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const [creatingWallet, setCreatingWallet] = useState(false)
-  const { getItem, setItem, deleteItem } = useSecureUserStorage();
-  const { updateUserProfile, userProfile } = useUserProfile();
+  const { getItem, setItem, deleteItem } = useSecureUserStorage()
+  const { updateUserProfile, userProfile } = useUserProfile()
 
   const updateWalletAddress = (walletAddress: string | null) => {
-    updateUserProfile({ wallet_address: walletAddress });
-  };
+    updateUserProfile({ wallet_address: walletAddress })
+  }
 
-  const saveWallet = async (
-    mnemonic: string,
-    path?: string
-  ): Promise<void> => {
+  const saveWallet = async (mnemonic: string, path?: string): Promise<void> => {
     setCreatingWallet(true)
     const wallet = Wallet.fromMnemonic(mnemonic, path ?? DEFAULT_PATH)
 
@@ -98,7 +96,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     await deleteTransactions()
     await deleteItem(BACKUP_DONE)
     await deleteItem(BACKUP_DISMISSED)
-    updateWalletAddress(null);
+    updateWalletAddress(null)
   }
 
   /**
@@ -130,11 +128,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
    * @param skipAuth for Test screen.
    * @returns mnemonic
    */
-  const getMnemonic = async ({
-    skipAuth = false,
-  }: {
-    skipAuth?: boolean
-  }) => {
+  const getMnemonic = async ({ skipAuth = false }: { skipAuth?: boolean }) => {
     if (!skipAuth) {
       const { success } = await LocalAuthentication.authenticateAsync()
       if (!success) throw new Error("Authentication needed")

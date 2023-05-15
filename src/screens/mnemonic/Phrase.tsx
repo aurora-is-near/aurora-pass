@@ -37,10 +37,10 @@ const Phrase = () => {
   const [checked, setChecked] = useState(false)
   const [didCopy, setDidCopy] = useState(false)
   const [mnemonic, setMnemonic] = useState<string[]>([])
-  const { getMnemonic } = useWallet();
+  const { getMnemonic } = useWallet()
 
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       try {
         const mnemonic = await getMnemonic({})
         setMnemonic(mnemonic.split(" "))
@@ -114,7 +114,7 @@ const Phrase = () => {
             <View style={styles.copyIcon}>
               {didCopy ? (
                 <CheckIcon
-                  color={COLORS.gray[600]}
+                  color={COLORS.gray[900]}
                   style={{
                     height: 18,
                     width: 18,
@@ -122,7 +122,7 @@ const Phrase = () => {
                 />
               ) : (
                 <CopyIcon
-                  color={COLORS.gray[600]}
+                  color={COLORS.gray[900]}
                   style={{
                     height: 28,
                     width: 28,
@@ -177,7 +177,7 @@ export default Phrase
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
     marginTop: SIZES.sm,
-    color: COLORS.gray[700],
+    color: COLORS.gray[900],
   },
   infoContainer: {
     backgroundColor: COLORS.yellow[400],
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   mnemonicBox: {
     width: "100%",
     marginTop: SIZES.md,
-    backgroundColor: COLORS.gray[500],
+    backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.lg,
     padding: SIZES.xl,
     flexDirection: "row",
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   mnemonicNumber: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray[600],
+    color: COLORS.gray[900],
     width: 30,
   },
   copyButton: {
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   copyText: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray[600],
+    color: COLORS.gray[900],
     marginLeft: SIZES.sm,
   },
   checkBoxButton: {

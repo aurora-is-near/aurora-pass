@@ -18,7 +18,7 @@ import { logger } from "../../logger"
 import { toError } from "../../utils/errors"
 import { useAnalytics } from "../../hooks/useAnalytics"
 
-const ADD_TOKEN_TEXT = 'Add token';
+const ADD_TOKEN_TEXT = "Add token"
 
 const CustomToken = () => {
   const [address, setAddress] = useState("")
@@ -38,7 +38,7 @@ const CustomToken = () => {
   }
 
   const addToken = async () => {
-    analytics.logEvent('button_click', { click_text: ADD_TOKEN_TEXT })
+    analytics.logEvent("button_click", { click_text: ADD_TOKEN_TEXT })
     logger.log("add token")
   }
 
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     paddingHorizontal: SIZES.xl,
     paddingTop: 25,
   },
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray[600],
+    color: COLORS.gray[900],
     marginBottom: SIZES.xs,
   },
   input: {

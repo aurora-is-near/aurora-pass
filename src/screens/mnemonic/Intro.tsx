@@ -28,7 +28,7 @@ export default Intro
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.gray[400],
+    backgroundColor: COLORS.gray[100],
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
@@ -46,6 +46,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     maxWidth: 280,
     marginTop: SIZES.sm,
-    color: COLORS.gray[700],
+    color: COLORS.gray[900],
   },
 })

@@ -13,7 +13,7 @@ const TransactionInfo = ({
   <View
     style={{
       padding: SIZES.lg,
-      borderBottomColor: COLORS.gray[400],
+      borderBottomColor: COLORS.gray[100],
       borderBottomWidth: hideBorder ? 0 : 1,
     }}
   >
@@ -21,7 +21,7 @@ const TransactionInfo = ({
       style={{
         ...FONTS.md,
         fontWeight: FONTWEIGHTS.normal,
-        color: COLORS.gray[600],
+        color: COLORS.gray[900],
       }}
     >
       {title}
