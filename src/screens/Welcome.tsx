@@ -1,89 +1,67 @@
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native"
-import { Keyboard } from "react-native"
+import { Image, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
-import { navigate } from "../utils/RootNavigation"
-import { ReactNode, useState } from "react"
-import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated"
-import Logo from "../components/Logo"
-import FileIcon from "../icons/FileIcon"
+import ShieldIcon from "../icons/ShieldIcon"
+import WalletIcon from "../icons/WalletIcon"
+import { NativeStackScreenProps } from "@react-navigation/native-stack"
+import { RootStackParamList } from "../components/Screens"
 
-const Info = ({
-  iconSrc,
-  children,
-}: {
-  iconSrc: string
-  children: ReactNode
-}) => <View></View>
+type Props = NativeStackScreenProps<RootStackParamList, "Welcome">
 
-const Welcome = () => {
-  const [step, setStep] = useState(0)
-
-  const next = () => setStep((prev) => Math.min(Math.max(prev + 1, 0), 2))
+const Welcome = ({ route }: Props) => {
+  const { hideWelcome } = route.params
 
   return (
     <SafeAreaView style={styles.container}>
-      <View>
-        {step === 0 && (
-          <Animated.View exiting={FadeOutLeft}>
-            <Logo>
-              <FileIcon color={COLORS.white} />
-            </Logo>
-            <Text style={styles.heading}>Step 0</Text>
-          </Animated.View>
-        )}
-        {step === 1 && (
-          <Animated.View
-            exiting={FadeOutLeft}
-            entering={FadeInRight.delay(100)}
-          >
-            <Text>Step 1</Text>
-          </Animated.View>
-        )}
-        {step === 2 && (
-          <Animated.View entering={FadeInRight.delay(100)}>
-            <Text>Step 2</Text>
-          </Animated.View>
-        )}
-      </View>
-
-      <View>
-        <View
+      <View style={styles.contentContainer}>
+        <Image
+          source={require("../images/AuroraTriangleLarge.png")}
           style={{
-            flexDirection: "row",
-            justifyContent: "center",
+            height: 80,
+            width: 80,
+            resizeMode: "contain",
           }}
-        >
-          {[0, 1, 2].map((i) => {
-            const active = i === step
+        />
 
-            return (
-              <View
-                key={i}
-                style={{
-                  height: SIZES.md,
-                  width: SIZES.md,
-                  marginHorizontal: SIZES.xs,
-                  borderRadius: SIZES.full,
-                  backgroundColor: active
-                    ? COLORS.green[500]
-                    : COLORS.gray[300],
-                }}
-              />
-            )
-          })}
+        <Text style={styles.heading}>Welcome to Aurora Pass</Text>
+        <Text
+          style={[
+            styles.paragraph,
+            {
+              marginTop: SIZES.lg,
+            },
+          ]}
+        >
+          With Aurora Pass, you can send and receive digital assets, and access
+          the decentralised world.
+        </Text>
+        <View style={styles.iconsContainer}>
+          <View style={styles.iconItem}>
+            <ShieldIcon color={COLORS.gray[900]} style={styles.icon} />
+            <Text style={[styles.paragraph, { marginLeft: SIZES.sm }]}>
+              Secure
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.iconItem,
+              {
+                marginLeft: SIZES["2xl"],
+              },
+            ]}
+          >
+            <WalletIcon color={COLORS.gray[900]} style={styles.icon} />
+            <Text style={[styles.paragraph, { marginLeft: SIZES.sm }]}>
+              Non-custodial
+            </Text>
+          </View>
         </View>
-        <Button style={{ marginTop: SIZES["2xl"] }} onPress={next}>
-          Next
-        </Button>
       </View>
+
+      <Button style={{ alignSelf: "flex-end" }} onPress={hideWelcome}>
+        Get started
+      </Button>
     </SafeAreaView>
   )
 }
@@ -91,39 +69,39 @@ const Welcome = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // alignItems: "center",
+    alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: COLORS.gray[100],
     paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
+    paddingBottom: SIZES["4xl"],
+    paddingTop: SIZES["4xl"] * 2,
+  },
+  contentContainer: {
+    alignItems: "center",
   },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES.xl,
-    fontWeight: FONTWEIGHTS.normal,
+    marginTop: SIZES["2xl"],
+    fontWeight: FONTWEIGHTS.medium,
+    textAlign: "center",
   },
   paragraph: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
     color: COLORS.gray[900],
-    maxWidth: 250,
+    textAlign: "center",
   },
-  inputContainer: {
-    width: "100%",
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.lg,
-    borderWidth: 1,
-    borderColor: COLORS.gray[300],
-    height: 200,
+  iconsContainer: {
+    flexDirection: "row",
     marginTop: SIZES.xl,
-    paddingHorizontal: SIZES.md,
-    paddingVertical: SIZES.sm,
   },
-  input: {
-    ...FONTS.md,
-    height: "100%",
-    width: "100%",
+  iconItem: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  icon: {
+    height: 16,
+    width: 16,
   },
 })
 

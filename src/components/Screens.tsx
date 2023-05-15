@@ -32,6 +32,7 @@ import { useUserProfile } from "../hooks/useUserProfile"
 import ChangeEmail from "../screens/ChangeEmail"
 import { useEffect, useState } from "react"
 import Welcome from "../screens/Welcome"
+import { WELCOME_SHOWN } from "../utils/constants"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -56,7 +57,7 @@ export type RootStackParamList = {
   ReceiveModal: undefined
   SendModal: undefined
   ChangeEmail: undefined
-  Welcome: { onComplete: () => Promise<void> }
+  Welcome: { hideWelcome: () => Promise<void> }
 }
 
 export type SendStackParamList = {
@@ -184,32 +185,30 @@ const SendStackView = () => (
 const Screens = () => {
   const { walletAddress } = useWallet()
   const { isUserProfileComplete } = useUserProfile()
-  const [showOnboarding, setShowOnboarding] = useState(false)
-  console.log("showOnboarding: " + showOnboarding)
+  const [showWelcome, setShowWelcome] = useState(false)
 
   useEffect(() => {
     ;(async () => {
-      const onboardingComplete = JSON.parse(
-        (await getItemAsync("onboardingComplete")) ?? "false"
+      const welcomeShown = JSON.parse(
+        (await getItemAsync(WELCOME_SHOWN)) ?? "false"
       )
 
-      setShowOnboarding(!onboardingComplete)
+      setShowWelcome(!welcomeShown)
     })()
   }, [])
 
-  const completeOnboarding = async () => {
-    return console.log("completeOnboarding")
-    await setItemAsync("onboardingComplete", "true")
-    setShowOnboarding(false)
+  const hideWelcome = async () => {
+    await setItemAsync(WELCOME_SHOWN, "true")
+    setShowWelcome(false)
   }
 
   return (
     <RootStack.Navigator>
-      {showOnboarding ? (
+      {showWelcome ? (
         <RootStack.Screen
           name="Welcome"
           component={Welcome}
-          initialParams={{ onComplete: completeOnboarding }}
+          initialParams={{ hideWelcome }}
           options={{ headerShown: false }}
         />
       ) : !isUserProfileComplete ? (
