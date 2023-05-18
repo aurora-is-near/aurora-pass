@@ -7,8 +7,6 @@ const getFeaturedApps = async (): Promise<FeaturedApp[]> => {
     .from('featured_apps')
     .select('*')
 
-    console.log('fetched', error, data)
-
   if (error) {
     throw new Error(error.message)
   }
