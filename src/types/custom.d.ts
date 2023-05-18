@@ -76,3 +76,11 @@ export type UserProfile = {
   wallet_address: string | null;
   borealis_api_token: string | null;
 }
+
+export type FeaturedApp = {
+  id: number
+  created_at: number
+  name: string
+  url: string
+  logo_url: string
+}
