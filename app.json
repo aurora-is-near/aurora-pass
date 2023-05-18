@@ -31,7 +31,8 @@
           "message",
           "ms-outlook"
         ]
-      }
+      },
+      "buildNumber": "3"
     },
     "android": {
       "package": "aurora.pass.android.app",
