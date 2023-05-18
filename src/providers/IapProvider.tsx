@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { Product } from 'react-native-iap';
 
 interface IIapContext {
@@ -27,3 +27,13 @@ export const IapProvider: React.FC<IapProviderProps> = ({
     <IapContext.Provider value={value}>{children}</IapContext.Provider>
   );
 };
+
+export const useIap = () => {
+  const context = useContext(IapContext)
+
+  if (!context) {
+    throw new Error("useIap must be used within IapContext")
+  }
+
+  return context
+}

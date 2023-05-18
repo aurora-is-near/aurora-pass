@@ -1,12 +1,14 @@
 import { Pressable, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { AnimatedCircularProgress } from "react-native-circular-progress"
+import { useIap } from "../../providers/IapProvider"
 
 const totalTransactions: number = 50
 const transactionsRemaining: number = 32
 
 const TransactionsCount = () => {
   const percentage = (transactionsRemaining / totalTransactions) * 100
+  const { products } = useIap()
 
   const hasFreeTransactions = transactionsRemaining > 0
 
@@ -80,29 +82,31 @@ const TransactionsCount = () => {
           </Text>
         </View>
       </View>
-      <Pressable
-        style={{
-          backgroundColor: hasFreeTransactions
-            ? COLORS.gray[300]
-            : COLORS.auroraDark,
-          borderRadius: SIZES.sm,
-          paddingHorizontal: 15,
-          paddingVertical: 7,
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Text
+      {!!products.length && (
+        <Pressable
           style={{
-            ...FONTS.sm,
-            fontWeight: FONTWEIGHTS.normal,
-            color: hasFreeTransactions ? COLORS.black : COLORS.white,
+            backgroundColor: hasFreeTransactions
+              ? COLORS.gray[300]
+              : COLORS.auroraDark,
+            borderRadius: SIZES.sm,
+            paddingHorizontal: 15,
+            paddingVertical: 7,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
-          Get more
-        </Text>
-      </Pressable>
+          <Text
+            style={{
+              ...FONTS.sm,
+              fontWeight: FONTWEIGHTS.normal,
+              color: hasFreeTransactions ? COLORS.black : COLORS.white,
+            }}
+          >
+            Get more
+          </Text>
+        </Pressable>
+      )}
     </View>
   )
 }
