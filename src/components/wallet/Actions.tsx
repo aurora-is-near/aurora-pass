@@ -9,7 +9,6 @@ import Button from "../Button"
 import { useEffect, useState } from "react"
 import { BACKUP_DISMISSED, BACKUP_DONE } from "../../utils/constants"
 import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
-import { logger } from "../../logger"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -126,18 +125,6 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
               onPress={() => navigate("Mnemonic")}
             >
               Backup now
-            </Button>
-            <Button
-              type="secondary"
-              size="sm"
-              fontSize="sm"
-              style={{
-                backgroundColor: COLORS.transparentBlack(200),
-                marginLeft: 10,
-              }}
-              onPress={() => logger.log("learn more")}
-            >
-              Learn more
             </Button>
           </View>
         </View>

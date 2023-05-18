@@ -87,7 +87,7 @@ const SendStack = createNativeStackNavigator<SendStackParamList>()
 const MnemonicStackView = () => (
   <MnemonicStack.Navigator
     screenOptions={{
-      headerTitle: "Backup Phrase",
+      headerTitle: "Recovery Phrase",
       headerShadowVisible: false,
       headerStyle: {
         backgroundColor: COLORS.gray[100],

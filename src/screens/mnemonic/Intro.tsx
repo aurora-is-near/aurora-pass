@@ -1,22 +1,26 @@
-import { StyleSheet, Text, View } from "react-native"
+import { Image, StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { navigate } from "../../utils/RootNavigation"
 import Button from "../../components/Button"
-import FileIcon from "../../icons/FileIcon"
 import { SafeAreaView } from "react-native-safe-area-context"
-import Logo from "../../components/Logo"
 
 const Intro = () => (
   <SafeAreaView style={styles.container}>
-    <View />
     <View style={{ alignItems: "center" }}>
-      <Logo>
-        <FileIcon color={COLORS.white} />
-      </Logo>
+      <Image
+        source={require("../../images/BackupIntro.png")}
+        style={{
+          height: 200,
+          width: 200,
+          resizeMode: "contain",
+        }}
+      />
+
       <Text style={styles.heading}>Recovery phrase backup</Text>
       <Text style={styles.paragraph}>
-        Find a safe and private place. Get a pen and some paper to write down
-        your recovery phrase.
+        The seed phrase is a readable version of your private key which enables
+        wallet recovery and gives full access to your digital assets. Keep it
+        private, write it down, and store securely.
       </Text>
     </View>
     <Button onPress={() => navigate("MnemonicPhrase")}>Ready</Button>
@@ -32,20 +36,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
-    paddingBottom: 25,
+    paddingBottom: SIZES["2xl"],
   },
   heading: {
-    ...FONTS.xl,
+    ...FONTS["2xl"],
     fontWeight: FONTWEIGHTS.medium,
     textAlign: "center",
     marginTop: SIZES["2xl"],
   },
   paragraph: {
     ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
-    maxWidth: 280,
-    marginTop: SIZES.sm,
+    marginTop: SIZES.xl,
     color: COLORS.gray[900],
   },
 })
