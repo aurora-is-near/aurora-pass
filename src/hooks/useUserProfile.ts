@@ -34,7 +34,7 @@ const getProfile = async (userId?: string): Promise<UserProfile> => {
 const updateProfile = async (
   profile: PartialProfile,
   userId?: string,
-): Promise<any> => {
+): Promise<UserProfile> => {
   if (!userId) {
     throw new Error('A user GUID must be provided to update their profile');
   }
@@ -50,7 +50,7 @@ const updateProfile = async (
     throw new Error(error.message);
   }
 
-  return data;
+  return data as UserProfile;
 }
 
 export const useUserProfile = () => {
