@@ -32,7 +32,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
       fromAmount: "",
       toToken: {
         symbol: "ETH",
-        address: "0x146404dad847b163df5e8d62146aa793a48013712f16bd9c7696958d4eb4921d",
+        address: "0x8BEc47865aDe3B172A928df8f990Bc7f2A3b9f79",
         name: "",
         decimals: 18,
         logoURI: "",
@@ -40,7 +40,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
       toAmount: "543200000000000000",
       status: "failed",
       date: new Date().toISOString(),
-      tx: {} as WalletTransaction,
+      tx: { chainId: 1313161556 } as WalletTransaction,
     },
     {
       hash: "0x2",
@@ -53,9 +53,10 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
         logoURI: "",
       },
       amount: "1000000000000000000000",
+      recipient: "0x8BEc47865aDe3B172A928df8f990Bc7f2A3b9f79",
       status: "succeded",
       date: new Date().toISOString(),
-      tx: {} as WalletTransaction,
+      tx: { chainId: 1313161556 } as WalletTransaction,
     },
     {
       hash: "0x3",
@@ -70,7 +71,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
       },
       toToken: {
         symbol: "AURORA",
-        address: "0x592684f1998db796cd93a7d7a923b282ae09aa66c16f5851a0e7554e3fcf1ad0",
+        address: "0x8BEc47865aDe3B172A928df8f990Bc7f2A3b9f79",
         name: "",
         decimals: 18,
         logoURI: "",
@@ -78,7 +79,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
       toAmount: "100432000000000000000",
       status: "succeded",
       date: new Date().toISOString(),
-      tx: {} as WalletTransaction,
+      tx: { chainId: 1313161556 } as WalletTransaction,
     },
     {
       hash: "0x4",
@@ -93,14 +94,18 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
       amount: "500000000000000000000",
       status: "succeded",
       date: new Date().toISOString(),
-      tx: {} as WalletTransaction,
+      tx: { chainId: 1313161556 } as WalletTransaction,
     },
     {
       hash: "0x5",
       type: "dapp",
       status: "succeded",
       date: new Date().toISOString(),
-      tx: { to: "0x5" } as WalletTransaction,
+      tx: {
+        chainId: 1313161556,
+        to: "0x8BEc47865aDe3B172A928df8f990Bc7f2A3b9f79",
+        nonce: 5,
+      } as WalletTransaction,
       dappName: "Web2 app name",
       dappUrl: "https://web2.com",
       dappIcon:
@@ -111,7 +116,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
 }
 
 export const getTransaction = async (hash: string) => {
-  const transactions = await getTransactions();
+  const transactions = await getTransactions()
 
-  return transactions.find((transaction) => transaction.hash === hash);
+  return transactions.find((transaction) => transaction.hash === hash)
 }

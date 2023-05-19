@@ -180,6 +180,7 @@ const SendToken = ({ route }: Props) => {
       date: new Date().toISOString(),
       tx,
       amount: amountBigNumber.toString(),
+      recipient: toAddress,
     })
     setTxHash(hash)
     await refetch()
