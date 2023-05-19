@@ -27,7 +27,7 @@ const Balance = () => {
         </Text>
       </View>
       <View style={styles.buttonsContainer}>
-        <Pressable style={styles.button}>
+        {/* <Pressable style={styles.button}>
           <NotificationIcon
             color={COLORS.black}
             style={{
@@ -38,7 +38,7 @@ const Balance = () => {
           <View style={styles.notificationCircleContainer}>
             <View style={styles.notificationCircle} />
           </View>
-        </Pressable>
+        </Pressable> */}
         <Pressable
           onPress={() => navigate("Settings")}
           style={[
