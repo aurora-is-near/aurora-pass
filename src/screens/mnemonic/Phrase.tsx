@@ -36,7 +36,7 @@ const MnemonicPhrase = ({
 const Phrase = () => {
   const [checked, setChecked] = useState(false)
   const [didCopy, setDidCopy] = useState(false)
-  const [mnemonic, setMnemonic] = useState<string[]>([])
+  const [mnemonic, setMnemonic] = useState<string[]>(Array(12).fill(""))
   const { getMnemonic } = useWallet()
 
   useEffect(() => {
@@ -71,8 +71,6 @@ const Phrase = () => {
         alwaysBounceVertical={false}
         contentContainerStyle={styles.container}
       >
-        <View />
-
         <View>
           <Text style={styles.heading}>Your recovery phrase</Text>
           <Text style={styles.paragraph}>
@@ -97,14 +95,14 @@ const Phrase = () => {
           <View style={styles.mnemonicBox}>
             <View style={styles.mnemonicHalf}>
               {mnemonic.slice(0, 6).map((word: string, index) => (
-                <MnemonicPhrase key={word} number={index + 1}>
+                <MnemonicPhrase key={index} number={index + 1}>
                   {word}
                 </MnemonicPhrase>
               ))}
             </View>
             <View style={styles.mnemonicHalf}>
               {mnemonic.slice(6, 12).map((word: string, index) => (
-                <MnemonicPhrase key={word} number={index + 7}>
+                <MnemonicPhrase key={index} number={index + 7}>
                   {word}
                 </MnemonicPhrase>
               ))}
@@ -181,16 +179,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
-    paddingBottom: 25,
+    paddingVertical: SIZES["2xl"],
   },
   heading: {
-    ...FONTS.xl,
+    ...FONTS["2xl"],
     fontWeight: FONTWEIGHTS.medium,
     textAlign: "center",
   },
   paragraph: {
     ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
     marginTop: SIZES.sm,
     color: COLORS.gray[900],
@@ -201,7 +198,7 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.lg,
     paddingVertical: SIZES.sm,
     paddingHorizontal: SIZES.md,
-    marginTop: SIZES.md,
+    marginTop: SIZES.xl,
     flexDirection: "row",
   },
   infoText: {
@@ -212,7 +209,7 @@ const styles = StyleSheet.create({
   },
   mnemonicBox: {
     width: "100%",
-    marginTop: SIZES.md,
+    marginTop: SIZES.xl,
     backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.lg,
     padding: SIZES.xl,

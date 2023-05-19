@@ -74,16 +74,16 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
       return silosTokenList
     }
   )
-  const tokenLists = useMemo(() => {
-    if (!auroraMainnetTokenList || !silosTokenList) return null
-    return {
+  const tokenLists = useMemo(
+    () => ({
       ...silosTokenList,
       "eip155:1313161554": [
-        ...auroraMainnetTokenList,
-        ...(silosTokenList["eip155:1313161554"] ?? []),
+        ...(auroraMainnetTokenList ?? []),
+        ...(silosTokenList ? silosTokenList["eip155:1313161554"] ?? [] : []),
       ],
-    }
-  }, [auroraMainnetTokenList, silosTokenList])
+    }),
+    [auroraMainnetTokenList, silosTokenList]
+  )
 
   const fetchTokenBalances = useCallback(async () => {
     if (!address || !tokenLists) return
@@ -104,7 +104,11 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
             return tokens
           } catch (error) {
             logger.error(
-              new Error(`Failed to query chain ${chain} balances: ${toError(error).message}`)
+              new Error(
+                `Failed to query chain ${chain} balances: ${
+                  toError(error).message
+                }`
+              )
             )
             return []
           }

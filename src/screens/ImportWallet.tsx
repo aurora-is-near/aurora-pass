@@ -10,7 +10,6 @@ import {
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
-import { navigate } from "../utils/RootNavigation"
 import { Keyboard } from "react-native"
 
 const ImportWallet = () => {
@@ -25,7 +24,6 @@ const ImportWallet = () => {
 
     try {
       await importWallet(cleanedMnemonic)
-      navigate("Wallet", { backupDone: true })
     } catch (error) {
       Alert.alert(
         "Import failed",

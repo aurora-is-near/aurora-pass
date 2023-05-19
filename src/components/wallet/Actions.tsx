@@ -7,9 +7,13 @@ import XIcon from "../../icons/XIcon"
 import useBalances from "../../hooks/useBalances"
 import Button from "../Button"
 import { useEffect, useState } from "react"
-import { BACKUP_DISMISSED, BACKUP_DONE } from "../../utils/constants"
+import {
+  BACKUP_DISMISSED,
+  BACKUP_DONE,
+  RECEIVE_ASSETS_INTRO_SHOWN,
+  SEND_ASSETS_INTRO_SHOWN,
+} from "../../utils/constants"
 import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
-import { logger } from "../../logger"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -17,7 +21,19 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
   const { balances } = useBalances()
   const noTokens = balances.length === 0
   const [showBackupPrompt, setShowBackupPrompt] = useState(false)
-  const { getItem, setItem } = useSecureUserStorage()
+  const { getItem, setItem, deleteItem } = useSecureUserStorage()
+
+  const openReceiveModal = async () => {
+    const savedValue = await getItem(RECEIVE_ASSETS_INTRO_SHOWN)
+    const showIntro = savedValue ? !JSON.parse(savedValue) : true
+    navigate("ReceiveModal", { showIntro })
+  }
+
+  const openSendModal = async () => {
+    const savedValue = await getItem(SEND_ASSETS_INTRO_SHOWN)
+    const showIntro = savedValue ? !JSON.parse(savedValue) : true
+    navigate("SendModal", { showIntro })
+  }
 
   const dismissBackupPrompt = async () => {
     await setItem(BACKUP_DISMISSED, Date.now().toString())
@@ -41,7 +57,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
     <View style={styles.container}>
       <View style={styles.buttonRow}>
         <Button
-          onPress={() => navigate("ReceiveModal")}
+          onPress={openReceiveModal}
           size="sm"
           fontSize="md"
           type="secondary"
@@ -59,7 +75,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
           Receive
         </Button>
         <Button
-          onPress={() => navigate("SendModal")}
+          onPress={openSendModal}
           size="sm"
           fontSize="md"
           type="secondary"
@@ -126,18 +142,6 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
               onPress={() => navigate("Mnemonic")}
             >
               Backup now
-            </Button>
-            <Button
-              type="secondary"
-              size="sm"
-              fontSize="sm"
-              style={{
-                backgroundColor: COLORS.transparentBlack(200),
-                marginLeft: 10,
-              }}
-              onPress={() => logger.log("learn more")}
-            >
-              Learn more
             </Button>
           </View>
         </View>
