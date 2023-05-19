@@ -1,19 +1,19 @@
 import { useEffect, useState } from "react"
 import { View, StyleSheet, Text, Share } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import QRCode from "react-native-qrcode-svg"
 import * as Clipboard from "expo-clipboard"
-import useWallet from "../hooks/useWallet"
-import Button from "../components/Button"
-import ShareIcon from "../icons/ShareIcon"
-import CheckIcon from "../icons/CheckIcon"
-import PullTab from "../components/PullTab"
-import { useAnalytics } from "../hooks/useAnalytics"
-import { useShare } from "../hooks/useShare"
+import useWallet from "../../hooks/useWallet"
+import Button from "../../components/Button"
+import ShareIcon from "../../icons/ShareIcon"
+import CheckIcon from "../../icons/CheckIcon"
+import PullTab from "../../components/PullTab"
+import { useAnalytics } from "../../hooks/useAnalytics"
+import { useShare } from "../../hooks/useShare"
 
 const COPY_ADDRESS_TEXT = "Copy address"
 
-const ReceiveModal = () => {
+const ReceiveAssets = () => {
   const [didCopy, setDidCopy] = useState(false)
   const { walletAddress: address } = useWallet()
   const analytics = useAnalytics()
@@ -91,7 +91,7 @@ const ReceiveModal = () => {
   )
 }
 
-export default ReceiveModal
+export default ReceiveAssets
 
 const styles = StyleSheet.create({
   container: {

@@ -14,7 +14,7 @@ const Welcome = ({ route }: Props) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.contentContainer}>
+      <View style={{ alignItems: "center" }}>
         <Image
           source={require("../images/AuroraTriangleLarge.png")}
           style={{
@@ -75,9 +75,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SIZES.xl,
     paddingBottom: SIZES["4xl"],
     paddingTop: SIZES["4xl"] * 2,
-  },
-  contentContainer: {
-    alignItems: "center",
   },
   heading: {
     ...FONTS["2xl"],

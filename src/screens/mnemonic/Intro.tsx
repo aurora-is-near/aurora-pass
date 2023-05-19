@@ -15,7 +15,6 @@ const Intro = () => (
           resizeMode: "contain",
         }}
       />
-
       <Text style={styles.heading}>Recovery phrase backup</Text>
       <Text style={styles.paragraph}>
         The seed phrase is a readable version of your private key which enables
