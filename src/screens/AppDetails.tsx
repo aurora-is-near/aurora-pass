@@ -1,19 +1,9 @@
 import { StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
+import { RouteProp, useRoute } from "@react-navigation/native"
 import { RootStackParamList } from "../components/Screens"
-import { useEffect, useState } from "react"
-import { SavedTransaction } from "../types/custom"
-import { getTransaction } from "../utils/localTransactions"
-import { TransactionIcon } from "../components/wallet/TransactionIcon"
-import { TransactionTypeText } from "../components/wallet/TransactionTypeText"
-import { TransactionStatusText } from "../components/wallet/TransactionStatusText"
 import PullTab from "../components/PullTab"
-import { TransactionAmount } from "../components/wallet/TransactionAmount"
-import { getTransactionSymbol } from "../utils/helpers"
-import { TransactionAmountContainer } from "../components/wallet/TransactionAmountContainer"
-import TransactionRow from "../components/wallet/TransactionRow"
 import Icon from "../components/Icon"
 
 type AppDetailsRouteProp = RouteProp<RootStackParamList, "AppDetails">
@@ -103,11 +93,5 @@ const styles = StyleSheet.create({
     height: 100,
     width: 100,
     borderRadius: 26,
-  },
-  details: {
-    borderRadius: SIZES.lg,
-    overflow: "hidden",
-    marginTop: SIZES["2xl"],
-    width: "100%",
   },
 })
