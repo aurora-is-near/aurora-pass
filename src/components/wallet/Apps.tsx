@@ -112,7 +112,9 @@ const Apps = () => {
         icon: pairing.peer.metadata.icons[0],
         name: pairing.peer.metadata.name,
         label: pairing.acknowledged ? '' : 'Inactive',
-        onPress: () => { console.log('open app details') }
+        onPress: () => {
+          navigate("AppDetails", { pairing })
+        }
       }))} />
       {noPairings && (
         <View

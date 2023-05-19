@@ -22,7 +22,8 @@ const signInViaBrowser = async (provider: 'google') => {
   let result: AuthSession.AuthSessionResult;
 
   const { href: authUrl } = new URL(
-    `/auth/v1/authorize?provider=${provider}&redirect_to=${AUTH_CALLBACK_URL}`,
+    `/authorize?provider=google&redirect_to=bbcgoodfood://callback`,
+
     SUPABASE_URL,
   );
 
