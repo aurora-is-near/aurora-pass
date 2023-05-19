@@ -77,6 +77,8 @@ export const UseWalletConnectProvider = ({
   )
   const url = Linking.useURL()
 
+  console.log(WALLETCONNECT_PROJECT_ID);
+
   useEffect(() => {
     (async () => {
       const core = new Core({
@@ -98,8 +100,9 @@ export const UseWalletConnectProvider = ({
     })()
   }, [])
 
-  const updatePairings = () =>
+  const updatePairings = () => {
     setPairings(Object.values(client?.getActiveSessions() || {}))
+  }
 
   const deleteAllPairings = async () => {
     await Promise.all(
@@ -137,11 +140,14 @@ export const UseWalletConnectProvider = ({
 
   const onSessionProposal = (
     proposal: SignClientTypes.EventArguments["session_proposal"]
-  ) =>
+  ) => {
+    console.log('proposal', proposal);
+
     setPendingNavigate(
       () => () =>
         navigate("Connection", { screen: "Proposal", params: { proposal } })
     )
+  }
 
   const onSessionRequest = async (
     requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -204,16 +210,21 @@ export const UseWalletConnectProvider = ({
 
   // Connect wallet using Deep Linking.
   useEffect(() => {
+
     if (!url || !client) return
     const { queryParams } = Linking.parse(decodeURIComponent(url))
     if (!queryParams) return
     const { symKey, uri } = queryParams as { symKey: string; uri: string }
     if (!symKey || !uri) return
     if (!isValidUri(uri)) return alert("Invalid URI.")
+
     // Process WalletConnect DeepLink only once.
     if (url === processedDeepLink) return
+
     setProcessedDeepLink(url)
     // Start pairing, prompt Proposal after app is unlocked.
+
+
     client.core.pairing.pair({ uri: `${uri}&symKey=${symKey}` })
   }, [url, client])
 

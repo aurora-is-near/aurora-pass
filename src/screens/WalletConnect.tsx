@@ -8,6 +8,7 @@ const WalletConnect = () => {
   const pair = async (uri: string) => {
     if (!client) return
     if (!isValidUri(uri)) return alert("Invalid URI.")
+    console.log('pairing');
     await client.core.pairing.pair({ uri })
   }
 

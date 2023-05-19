@@ -1,15 +1,14 @@
-import { Pressable, ScrollView, Text, View } from "react-native"
+import { Pressable, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWalletConnect from "../../hooks/useWalletConnect"
-import { SessionTypes } from "@walletconnect/types"
-import PairingPlaceholder from "../PairingPlaceholder"
 import { navigate } from "../../utils/RootNavigation"
 import * as Linking from "expo-linking"
 import QRCodeIcon from "../../icons/QRCodeIcon"
-import Icon from "../Icon"
 import Button from "../Button"
 import { useCallback } from "react"
 import { useAnalytics } from "../../hooks/useAnalytics"
+import { AppsList } from "./AppsList"
+import { useFeaturedApps } from "../../hooks/useFeaturedApps"
 
 const EXPLORE_ECOSYSTEM_TEXT = "Explore ecosystem"
 const CONNECT_TO_APP_TEXT = "Connect to app"
@@ -17,12 +16,8 @@ const CONNECT_TO_APP_TEXT = "Connect to app"
 const Apps = () => {
   const { pairings } = useWalletConnect()
   const analytics = useAnalytics()
-
+  const { featuredApps } = useFeaturedApps()
   const noPairings = !pairings.length
-
-  const renderPairings: SessionTypes.Struct[] | undefined[] = noPairings
-    ? [...Array(4)]
-    : pairings
 
   const onExploreEcosystemPress = useCallback(() => {
     analytics.logEvent("button_click", { click_text: EXPLORE_ECOSYSTEM_TEXT })
@@ -45,6 +40,30 @@ const Apps = () => {
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
+        }}
+      >
+        <Text
+          style={{
+            ...FONTS.xl,
+            fontWeight: FONTWEIGHTS.medium,
+          }}
+        >
+          Featured apps
+        </Text>
+      </View>
+      <AppsList items={featuredApps.map((featuredApp) => ({
+        key: featuredApp.id,
+        icon: featuredApp.logo_url,
+        name: featuredApp.name,
+        onPress: () => {
+          Linking.openURL(featuredApp.url)
+        }
+      }))} />
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          marginTop: SIZES["2xl"],
         }}
       >
         <Text
@@ -88,64 +107,15 @@ const Apps = () => {
           </Pressable>
         )}
       </View>
-      <ScrollView
-        horizontal={true}
-        style={{
-          marginTop: SIZES.lg,
-          marginHorizontal: -SIZES.lg,
-          paddingLeft: SIZES.lg,
-        }}
-      >
-        {renderPairings.map((pairing, index) => {
-          if (!pairing) return <PairingPlaceholder key={index} />
-
-          return (
-            <View
-              key={pairing.topic}
-              style={{
-                alignItems: "center",
-                marginRight: 10,
-                width: 80,
-              }}
-            >
-              <Icon
-                style={{
-                  height: 80,
-                  width: "100%",
-                  borderRadius: 26,
-                }}
-                url={pairing.peer.metadata.icons[0]}
-                iconSize={50}
-              />
-              <Text
-                style={{
-                  ...FONTS.sm,
-                  fontWeight: FONTWEIGHTS.medium,
-                  marginTop: 5,
-                }}
-                numberOfLines={1}
-              >
-                {pairing.peer.metadata.name}
-              </Text>
-              <Text
-                style={{
-                  ...FONTS.sm,
-                  fontWeight: FONTWEIGHTS.medium,
-                  color: COLORS.red[400],
-                  opacity: pairing.acknowledged ? 0 : 1,
-                }}
-              >
-                Inactive
-              </Text>
-            </View>
-          )
-        })}
-        <View
-          style={{
-            width: 20,
-          }}
-        />
-      </ScrollView>
+      <AppsList items={pairings.map((pairing) => ({
+        key: pairing.topic,
+        icon: pairing.peer.metadata.icons[0],
+        name: pairing.peer.metadata.name,
+        label: pairing.acknowledged ? '' : 'Inactive',
+        onPress: () => {
+          navigate("AppDetails", { pairing })
+        }
+      }))} />
       {noPairings && (
         <View
           style={{

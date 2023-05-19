@@ -36,6 +36,7 @@ import ChangeEmail from "../screens/ChangeEmail"
 import { useEffect, useState } from "react"
 import Welcome from "../screens/Welcome"
 import { WELCOME_SHOWN } from "../utils/constants"
+import AppDetails from "../screens/AppDetails"
 import SendIntro from "../screens/send/SendIntro"
 import ReceiveIntro from "../screens/receive/ReceiveIntro"
 
@@ -62,6 +63,7 @@ export type RootStackParamList = {
   ReceiveModal: { showIntro: boolean }
   SendModal: { showIntro: boolean }
   ChangeEmail: undefined
+  AppDetails: { pairing: SessionTypes.Struct }
   Welcome: { hideWelcome: () => Promise<void> }
 }
 
@@ -302,6 +304,7 @@ const Screens = () => {
             />
             <RootStack.Screen name="SendModal" component={SendStackView} />
             <RootStack.Screen name="Transaction" component={Transaction} />
+            <RootStack.Screen name="AppDetails" component={AppDetails} />
           </RootStack.Group>
         </>
       )}
