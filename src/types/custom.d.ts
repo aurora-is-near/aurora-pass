@@ -62,6 +62,7 @@ export type SavedTransaction = {
   // Send
   token?: TokenInfo
   amount?: string
+  recipient?: string
   // WC
   dappName?: string
   dappUrl?: string

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Pressable,
   SafeAreaView,
@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Text,
   View,
+  Animated,
 } from "react-native"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
@@ -20,6 +21,30 @@ const Test = () => {
   const [mnemonic, setMnemonic] = useState<string[]>([])
   const { getMnemonic } = useWallet()
   const { setItem } = useSecureUserStorage()
+  const shakeTranslate = useRef(new Animated.Value(0))
+
+  const shake = useCallback(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(shakeTranslate.current, {
+          toValue: -4,
+          duration: 40,
+          useNativeDriver: true,
+        }),
+        Animated.timing(shakeTranslate.current, {
+          toValue: 4,
+          duration: 40,
+          useNativeDriver: true,
+        }),
+        Animated.timing(shakeTranslate.current, {
+          toValue: 0,
+          duration: 40,
+          useNativeDriver: true,
+        }),
+      ]),
+      { iterations: 2 }
+    ).start()
+  }, [])
 
   useEffect(() => {
     ;(async () => {
@@ -66,6 +91,7 @@ const Test = () => {
     if (mnemonic[correctWordIndex] === word) {
       setSelectedWords((prev) => [...prev, word])
     } else {
+      shake()
       regenerateTest()
     }
   }
@@ -81,7 +107,12 @@ const Test = () => {
           To be sure you wrote down your recovery phrase correctly, please
           select the correct words in the fields below.
         </Text>
-        <View style={styles.mnemonicBox}>
+        <Animated.View
+          style={[
+            styles.mnemonicBox,
+            { transform: [{ translateX: shakeTranslate.current }] },
+          ]}
+        >
           {mnemonicIndexes.map((key, index) => {
             const active = selectedWords.length === index
 
@@ -106,7 +137,7 @@ const Test = () => {
               </View>
             )
           })}
-        </View>
+        </Animated.View>
         <View style={styles.mnemonicButtonContainer}>
           {shuffledMnemonic.map((word) => {
             const disabled = selectedWords.includes(word)
@@ -118,16 +149,7 @@ const Test = () => {
                 onPress={() => handleWordSelect(word)}
                 disabled={disabled}
               >
-                <Text
-                  style={{
-                    ...FONTS.md,
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-                    color: COLORS.white,
-                  }}
-                >
-                  {word}
-                </Text>
+                <Text style={styles.mnemonicButtonText}>{word}</Text>
               </Pressable>
             )
           })}
@@ -145,10 +167,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray[100],
     alignItems: "center",
     paddingHorizontal: SIZES.xl,
-    paddingBottom: 25,
+    paddingVertical: SIZES["2xl"],
   },
   heading: {
-    ...FONTS.xl,
+    ...FONTS["2xl"],
     fontWeight: FONTWEIGHTS.medium,
     textAlign: "center",
   },
@@ -161,7 +183,7 @@ const styles = StyleSheet.create({
   },
   mnemonicBox: {
     width: "100%",
-    marginTop: SIZES.xl,
+    marginTop: SIZES["2xl"],
     backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.lg,
     padding: SIZES.xl,
@@ -188,7 +210,7 @@ const styles = StyleSheet.create({
     width: 30,
   },
   mnemonicButtonContainer: {
-    marginTop: SIZES.xl,
+    marginTop: SIZES["2xl"],
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
@@ -198,5 +220,12 @@ const styles = StyleSheet.create({
     marginTop: SIZES.sm,
     marginLeft: SIZES.sm,
     backgroundColor: COLORS.auroraDark,
+  },
+  mnemonicButtonText: {
+    ...FONTS.md,
+    fontWeight: FONTWEIGHTS.normal,
+    paddingHorizontal: 17,
+    paddingVertical: 12,
+    color: COLORS.white,
   },
 })
