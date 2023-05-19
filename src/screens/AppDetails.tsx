@@ -22,8 +22,6 @@ const AppDetails = () => {
   const route = useRoute<AppDetailsRouteProp>()
   const { pairing } = route.params;
 
-  console.log(pairing, route.params);
-
   if (!pairing) {
     return null
   }
@@ -32,20 +30,19 @@ const AppDetails = () => {
     <SafeAreaView style={styles.container}>
       <PullTab />
       <View style={styles.header}>
-        <Icon
-          style={{
-            height: 80,
-            width: "100%",
-            borderRadius: 26,
-          }}
-          url={pairing.peer.metadata.icons[0]}
-          iconSize={50}
-        />
-
-        {/* {transaction && <TransactionIcon isLarge transaction={transaction} />} */}
-        {/* <Text style={styles.transactionTypeTextContainer}>
-          <TransactionTypeText isLarge transaction={transaction} />
-        </Text> */}
+        <View style={styles.iconContainer}>
+          <Icon
+            style={styles.icon}
+            url={pairing.peer.metadata.icons[0]}
+            iconSize={50}
+          />
+        </View>
+        <Text style={styles.nameText}>
+          {pairing.peer.metadata.name}
+        </Text>
+        <Text style={styles.descriptionText}>
+        {pairing.peer.metadata.description}
+        </Text>
       </View>
       {/* <View style={styles.details}>
         {transaction.type !== "dapp" && (
@@ -86,8 +83,26 @@ const styles = StyleSheet.create({
   header: {
     alignItems: "center",
   },
-  transactionTypeTextContainer: {
-    marginTop: SIZES.xl,
+  nameText: {
+    ...FONTS.xl,
+    marginTop: SIZES.lg,
+    fontWeight: FONTWEIGHTS.normal,
+  },
+  descriptionText: {
+    ...FONTS.md,
+    marginTop: SIZES.lg,
+    fontWeight: FONTWEIGHTS.normal,
+    color: COLORS.gray[900],
+  },
+  iconContainer: {
+    alignItems: "center",
+    height: 100,
+    width: 100,
+  },
+  icon: {
+    height: 100,
+    width: 100,
+    borderRadius: 26,
   },
   details: {
     borderRadius: SIZES.lg,
