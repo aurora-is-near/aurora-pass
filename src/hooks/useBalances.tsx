@@ -86,7 +86,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   )
 
   const fetchTokenBalances = useCallback(async () => {
-    if (!address || !tokenLists) return console.log("here")
+    if (!address || !tokenLists) return
     try {
       const tokenBalancesArray = await Promise.all(
         AURORA_CHAINS.map(async (chain) => {
