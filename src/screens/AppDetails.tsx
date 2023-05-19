@@ -34,27 +34,6 @@ const AppDetails = () => {
         {pairing.peer.metadata.description}
         </Text>
       </View>
-      {/* <View style={styles.details}>
-        {transaction.type !== "dapp" && (
-          <TransactionRow
-            title="Amount"
-            value={<TransactionAmount transaction={transaction} />}
-          >
-            <TransactionAmountContainer transaction={transaction}>
-              {getTransactionSymbol(transaction)}
-            </TransactionAmountContainer>
-          </TransactionRow>
-        )}
-        {transaction.toToken?.address && (
-          <TransactionRow
-            title="Recipient"
-            value={[
-              transaction.toToken.address.slice(0, 6),
-              transaction.toToken.address.slice(-4),
-            ].join("...")}
-          />
-        )}
-      </View> */}
     </SafeAreaView>
   )
 }
