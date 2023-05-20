@@ -1,4 +1,4 @@
-import { Alert, StyleSheet } from "react-native"
+import { Alert, Platform, StyleSheet } from "react-native"
 import analytics from '@react-native-firebase/analytics'
 import { SIZES, COLORS } from "../constants/theme"
 import Button from "./Button"
@@ -111,20 +111,26 @@ const signInWithApple = async () => {
   analytics().logLogin({ method: 'apple' });
 };
 
-const AppleLoginButton = () => (
-  <Button
-    style={{
-      marginBottom: SIZES.md,
-    }}
-    type="black"
-    onPress={signInWithApple}
-    icon={
-      <AppleIcon style={styles.buttonIcon} color={COLORS.white} />
-    }
-  >
-    Sign in with Apple
-  </Button>
-)
+const AppleLoginButton = () => {
+  if (Platform.OS !== 'ios') {
+    return null
+  }
+
+  return (
+    <Button
+      style={{
+        marginBottom: SIZES.md,
+      }}
+      type="black"
+      onPress={signInWithApple}
+      icon={
+        <AppleIcon style={styles.buttonIcon} color={COLORS.white} />
+      }
+    >
+      Sign in with Apple
+    </Button>
+  )
+}
 
 export default AppleLoginButton
 
