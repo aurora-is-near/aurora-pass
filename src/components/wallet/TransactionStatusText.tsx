@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
   transactionStatusText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
-    lineHeight: 0,
+    lineHeight: FONTS.sm.fontSize,
     color: COLORS.gray[900],
   },
 })

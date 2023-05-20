@@ -216,7 +216,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  buttonText: { ...FONTS.lg, fontWeight: FONTWEIGHTS.normal, lineHeight: 0 },
+  buttonText: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.normal,
+    lineHeight: FONTS.lg.fontSize,
+  },
   subheading: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,

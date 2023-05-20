@@ -97,7 +97,7 @@ const Apps = () => {
             <Text
               style={{
                 ...FONTS.sm,
-                lineHeight: 0,
+                lineHeight: FONTS.sm.fontSize,
                 marginLeft: 4,
                 color: COLORS.black,
               }}

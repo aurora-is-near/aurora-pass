@@ -52,7 +52,7 @@ const TransactionsCount = () => {
               style={{
                 color: COLORS.yellow[500],
                 fontSize: 18,
-                lineHeight: 0,
+                lineHeight: 18,
                 fontWeight: "800",
                 textAlign: "center",
               }}
@@ -73,7 +73,7 @@ const TransactionsCount = () => {
             style={{
               ...FONTS.sm,
               color: COLORS.gray[900],
-              lineHeight: 0,
+              lineHeight: FONTS.sm.fontSize,
             }}
           >
             {transactionsRemaining}/{totalTransactions} remaining
