@@ -85,3 +85,11 @@ export type FeaturedApp = {
   url: string
   logo_url: string
 }
+
+export type IapProductDetails = {
+  sku: string
+  name: string
+  label: string
+  price: string
+  localizedPrice: string
+}

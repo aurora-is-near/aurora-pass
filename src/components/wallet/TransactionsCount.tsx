@@ -1,14 +1,15 @@
 import { Pressable, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { AnimatedCircularProgress } from "react-native-circular-progress"
-
-const totalTransactions: number = 50
-const transactionsRemaining: number = 32
+import { useIap } from "../../providers/IapProvider"
+import { navigate } from "../../utils/RootNavigation"
+import { TOTAL_TRANSACTIONS, TRANSACTIONS_REMAINING } from "../../utils/constants"
 
 const TransactionsCount = () => {
-  const percentage = (transactionsRemaining / totalTransactions) * 100
+  const percentage = (TRANSACTIONS_REMAINING / TOTAL_TRANSACTIONS) * 100
+  const { iapProducts } = useIap()
 
-  const hasFreeTransactions = transactionsRemaining > 0
+  const hasFreeTransactions = TRANSACTIONS_REMAINING > 0
 
   return (
     <View
@@ -76,33 +77,36 @@ const TransactionsCount = () => {
               lineHeight: FONTS.sm.fontSize,
             }}
           >
-            {transactionsRemaining}/{totalTransactions} remaining
+            {TRANSACTIONS_REMAINING}/{TOTAL_TRANSACTIONS} remaining
           </Text>
         </View>
       </View>
-      <Pressable
-        style={{
-          backgroundColor: hasFreeTransactions
-            ? COLORS.gray[300]
-            : COLORS.auroraDark,
-          borderRadius: SIZES.sm,
-          paddingHorizontal: 15,
-          paddingVertical: 7,
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Text
+      {!!iapProducts.length && (
+        <Pressable
+          onPress={() => { navigate('IapProducts')}}
           style={{
-            ...FONTS.sm,
-            fontWeight: FONTWEIGHTS.normal,
-            color: hasFreeTransactions ? COLORS.black : COLORS.white,
+            backgroundColor: hasFreeTransactions
+              ? COLORS.gray[300]
+              : COLORS.auroraDark,
+            borderRadius: SIZES.sm,
+            paddingHorizontal: 15,
+            paddingVertical: 7,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
-          Get more
-        </Text>
-      </Pressable>
+          <Text
+            style={{
+              ...FONTS.sm,
+              fontWeight: FONTWEIGHTS.normal,
+              color: hasFreeTransactions ? COLORS.black : COLORS.white,
+            }}
+          >
+            Get more
+          </Text>
+        </Pressable>
+      )}
     </View>
   )
 }
