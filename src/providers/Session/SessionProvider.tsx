@@ -101,6 +101,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     const authType = hashParams.get('type');
     const error = hashParams.get('error');
     const errorDescription = hashParams.get('error_description');
+    const tokenType = hashParams.get('token_type');
 
     setAuthErrorMessage(undefined);
 
@@ -111,8 +112,9 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     }
 
     // Only magic links are handled in this way. Social Oauth goes through a
-    // different flow.
-    if (authType !== 'magiclink') {
+    // different flow. Strangely, on the initial signup we will have
+    // `token_type=bearer`, on subsequent logins we will have `type=magiclink`
+    if (authType !== 'magiclink' && tokenType !== 'bearer') {
       return;
     }
 
