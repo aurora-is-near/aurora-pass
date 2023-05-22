@@ -2,15 +2,14 @@ import { Pressable, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { AnimatedCircularProgress } from "react-native-circular-progress"
 import { useIap } from "../../providers/IapProvider"
-
-const totalTransactions: number = 50
-const transactionsRemaining: number = 32
+import { navigate } from "../../utils/RootNavigation"
+import { TOTAL_TRANSACTIONS, TRANSACTIONS_REMAINING } from "../../utils/constants"
 
 const TransactionsCount = () => {
-  const percentage = (transactionsRemaining / totalTransactions) * 100
-  const { products } = useIap()
+  const percentage = (TRANSACTIONS_REMAINING / TOTAL_TRANSACTIONS) * 100
+  const { iapProducts } = useIap()
 
-  const hasFreeTransactions = transactionsRemaining > 0
+  const hasFreeTransactions = TRANSACTIONS_REMAINING > 0
 
   return (
     <View
@@ -78,12 +77,13 @@ const TransactionsCount = () => {
               lineHeight: 0,
             }}
           >
-            {transactionsRemaining}/{totalTransactions} remaining
+            {TRANSACTIONS_REMAINING}/{TOTAL_TRANSACTIONS} remaining
           </Text>
         </View>
       </View>
-      {!!products.length && (
+      {!!iapProducts.length && (
         <Pressable
+          onPress={() => { navigate('IapProducts')}}
           style={{
             backgroundColor: hasFreeTransactions
               ? COLORS.gray[300]

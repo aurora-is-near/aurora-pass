@@ -1,27 +1,37 @@
-import React, { useContext, useMemo } from 'react';
-import { Product } from 'react-native-iap';
+import React, { useCallback, useContext, useMemo } from 'react';
+import { IapProductDetails } from '../types/custom';
+import { requestPurchase } from 'react-native-iap';
 
 interface IIapContext {
-  products: Product[];
+  iapProducts: IapProductDetails[]
+  purchase: (sku: string) => void
 }
 
 type IapProviderProps = {
-  children: React.ReactNode;
-  products: Product[];
+  children: React.ReactNode
+  iapProducts: IapProductDetails[]
 };
 
 export const IapContext = React.createContext<IIapContext>({
-  products: [],
+  iapProducts: [],
+  purchase: () => {},
 });
 
 export const IapProvider: React.FC<IapProviderProps> = ({
   children,
-  products,
+  iapProducts,
 }) => {
+  const purchase = useCallback(async (sku: string) => {
+    await requestPurchase({
+      sku,
+      andDangerouslyFinishTransactionAutomaticallyIOS: false,
+    })
+  }, [])
+
   const value = useMemo(
-    (): IIapContext => ({ products }),
-    [products],
-  );
+    (): IIapContext => ({ iapProducts, purchase }),
+    [iapProducts, purchase],
+  )
 
   return (
     <IapContext.Provider value={value}>{children}</IapContext.Provider>

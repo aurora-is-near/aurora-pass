@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import {
   Product,
@@ -7,18 +7,27 @@ import {
 } from 'react-native-iap';
 import { toError } from '../utils/errors';
 import { useNetInfo } from '@react-native-community/netinfo';
+import { logger } from '../logger';
+import { IapProductDetails } from '../types/custom';
 
 const FETCH_PRODUCTS_RETRY_COUNT = 2;
 const CONNECT_TIMEOUT = __DEV__ ? 1000 : 5000;
-const SKUS = Platform.select({
-  ios: ['transactions_500'],
+
+const PRODUCT_DETAILS = Platform.select({
+  ios: [
+    {
+      sku: 'transactions_500',
+      name: '500 Transactions',
+      label: 'Value Pack',
+    },
+  ],
   default: [],
 });
 
 export const useIapProducts = () => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [iapProducts, setIapProducts] = useState<IapProductDetails[]>([]);
   const { isConnected } = useNetInfo();
+  const skus = PRODUCT_DETAILS.map(({ sku }) => sku);
 
   /**
    * Retrieves the product details from the stores.
@@ -28,23 +37,18 @@ export const useIapProducts = () => {
       retryCount = 0,
     }: {
       retryCount?: number;
-    } = {}): Promise<Product[]> => {
-      let results: Product[] | undefined;
+    } = {}): Promise<IapProductDetails[]> => {
+      let products: Product[] | undefined;
       let errorMessage;
 
       try {
-        results = await getProducts({
-          skus: Platform.select({
-            ios: SKUS,
-            default: [],
-          }),
-        });
+        products = await getProducts({ skus });
       } catch (error) {
         errorMessage = toError(error).message;
       }
 
-      const returnedProductIds = results?.map((item) => item.productId);
-      const allProductsReturned = !!(SKUS ?? []).every((productId) =>
+      const returnedProductIds = products?.map((product) => product.productId);
+      const allProductsReturned = !!(skus ?? []).every((productId) =>
         returnedProductIds?.includes(productId),
       );
 
@@ -54,26 +58,27 @@ export const useIapProducts = () => {
         }
 
         if (errorMessage) {
-          console.error(errorMessage);
+          logger.error(errorMessage);
 
           return [];
         }
-
-        if (!allProductsReturned) {
-          console.error(
-            'All of the configured products were not returned. ' +
-              `Expected "${SKUS?.join(
-                ', ',
-              )}" received "${returnedProductIds?.join(', ')}"`,
-          );
-        }
       }
 
-      return (
-        products.sort(
-          (a, b) => SKUS.indexOf(b.productId) - SKUS.indexOf(a.productId),
-        ) ?? []
-      );
+      // Combine our base product details with the prices returned from the stores.
+      return PRODUCT_DETAILS.map((productDetails) => {
+        const product = products?.find(({ productId }) => productId === productDetails.sku);
+
+        if (!product) {
+          logger.error(`No product was returned for SKU: ${productDetails.sku}`);
+          return null
+        }
+
+        return {
+          ...productDetails,
+          price: product.price,
+          localizedPrice: product.localizedPrice,
+        }
+      }).filter((item): item is IapProductDetails => !!item);
     },
     [],
   );
@@ -105,12 +110,10 @@ export const useIapProducts = () => {
 
   useEffect(() => {
     if (!isConnected) {
-      setIsLoading(false);
-
       return;
     }
 
-    if (!SKUS) {
+    if (!skus) {
       return;
     }
 
@@ -122,19 +125,20 @@ export const useIapProducts = () => {
         // isn't installed then the call will time out, and the Play Store is
         // never installed on a simulator.
         if (!(__DEV__ && Platform.OS === 'android')) {
-          console.error(err);
+          logger.error(err);
         }
-
-        setIsLoading(false);
 
         return;
       }
 
-      setProducts(await fetchProducts());
-      setIsLoading(false);
+      try {
+        setIapProducts(await fetchProducts());
+      } catch (err) {
+        logger.error(err);
+      }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isConnected]);
 
-  return { isLoading, products };
+  return { iapProducts };
 };

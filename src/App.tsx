@@ -26,6 +26,7 @@ import { logger } from "./logger"
 import { Toast } from "./components/Toast"
 import { NavigationContainer } from "./components/NavigationContainer"
 import { useIapProducts } from "./hooks/useIapProducts"
+import { IapProvider } from "./providers/IapProvider"
 
 const queryClient = new QueryClient()
 
@@ -56,8 +57,7 @@ Notifications.setNotificationHandler({
 const App = () => {
   const appState = useRef(AppState.currentState)
   const [unlocked, setUnlocked, unlockedRef] = useStateRef(false)
-  const [isAppReady, setAppReady] = useState(false);
-  const { products, isLoading: isLoadingIapProducts } = useIapProducts();
+  const { iapProducts } = useIapProducts()
 
   const unlock = async () => {
     if (unlockedRef.current) return
@@ -90,14 +90,6 @@ const App = () => {
   }, [])
 
   useEffect(() => {
-    if (!unlocked || isLoadingIapProducts) {
-      return;
-    }
-
-    setAppReady(true);
-  }, [isLoadingIapProducts]);
-
-  useEffect(() => {
     const subscription = AppState.addEventListener(
       "change",
       async (nextAppState) => {
@@ -126,17 +118,19 @@ const App = () => {
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
           <NavigationContainer>
-            <UseWalletProvider>
-              <UseBalancesProvider>
-                <UseWalletConnectProvider unlocked={unlocked}>
-                  <SplashScreen hide={unlocked}>
-                    <StatusBar hidden={!unlocked} style="dark" />
-                    <Screens />
-                    <Toast />
-                  </SplashScreen>
-                </UseWalletConnectProvider>
-              </UseBalancesProvider>
-            </UseWalletProvider>
+            <IapProvider iapProducts={iapProducts}>
+              <UseWalletProvider>
+                <UseBalancesProvider>
+                  <UseWalletConnectProvider unlocked={unlocked}>
+                    <SplashScreen hide={unlocked}>
+                      <StatusBar hidden={!unlocked} style="dark" />
+                      <Screens />
+                      <Toast />
+                    </SplashScreen>
+                  </UseWalletConnectProvider>
+                </UseBalancesProvider>
+              </UseWalletProvider>
+            </IapProvider>
           </NavigationContainer>
         </SessionProvider>
       </QueryClientProvider>
