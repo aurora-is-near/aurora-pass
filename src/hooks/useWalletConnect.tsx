@@ -77,8 +77,6 @@ export const UseWalletConnectProvider = ({
   )
   const url = Linking.useURL()
 
-  console.log(WALLETCONNECT_PROJECT_ID);
-
   useEffect(() => {
     (async () => {
       const core = new Core({
@@ -141,8 +139,6 @@ export const UseWalletConnectProvider = ({
   const onSessionProposal = (
     proposal: SignClientTypes.EventArguments["session_proposal"]
   ) => {
-    console.log('proposal', proposal);
-
     setPendingNavigate(
       () => () =>
         navigate("Connection", { screen: "Proposal", params: { proposal } })

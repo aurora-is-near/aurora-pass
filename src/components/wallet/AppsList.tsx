@@ -17,6 +17,7 @@ type AppsListProps = {
 export const AppsList = ({ items, numberOfPlaceholderItems = 4 }: AppsListProps) => (
   <ScrollView
     horizontal
+    showsHorizontalScrollIndicator={false}
     style={{
       marginTop: SIZES.lg,
       marginHorizontal: -SIZES.lg,

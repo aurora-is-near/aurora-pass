@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   buttonText: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
-    lineHeight: 0,
+    lineHeight: FONTS.lg.fontSize,
   },
 })
 

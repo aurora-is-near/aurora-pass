@@ -55,6 +55,6 @@ const styles = StyleSheet.create({
   searchText: {
     ...FONTS.md,
     padding: SIZES.sm,
-    lineHeight: 0,
+    lineHeight: FONTS.md.fontSize,
   },
 })

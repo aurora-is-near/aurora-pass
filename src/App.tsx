@@ -59,9 +59,10 @@ const App = () => {
   const unlock = async () => {
     if (unlockedRef.current) return
 
-    let success
+    let res: LocalAuthentication.LocalAuthenticationResult;
+
     try {
-      ;({ success } = await LocalAuthentication.authenticateAsync())
+      res = await LocalAuthentication.authenticateAsync()
     } catch (err) {
       logger.error(err)
 
@@ -70,9 +71,13 @@ const App = () => {
       if (__DEV__) {
         setUnlocked(true)
       }
+
+      return;
     }
 
-    if (success) setUnlocked(true)
+    // As above, don't lock ourselves out if the auth library does not throw but
+    // returns an error in dev mode.
+    if (res.success || (res.error && __DEV__)) setUnlocked(true)
   }
 
   useEffect(() => {
@@ -81,8 +86,6 @@ const App = () => {
   }, [])
 
   useEffect(() => {
-    if (unlockedRef.current) return
-
     unlock()
   }, [])
 
