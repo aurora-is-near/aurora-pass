@@ -6,6 +6,7 @@ import { RootStackParamList } from "../components/Screens"
 import EmailIcon from "../icons/EmailIcon"
 import Logo from "../components/Logo"
 import { useEffect, useState } from "react"
+import { useSession } from "../providers/Session/SessionProvider"
 
 type Props = NativeStackScreenProps<RootStackParamList, "EmailSent">
 
@@ -34,6 +35,7 @@ const EmailSent = ({ route }: Props) => {
   const [availableEmailProviders, setAvailableEmailProviders] = useState<
     EmailProvider[]
   >([])
+  const { authErrorMessage } = useSession()
 
   const loadEmailProviders = async () => {
     const providers: EmailProvider[] = []
@@ -51,6 +53,12 @@ const EmailSent = ({ route }: Props) => {
 
   useEffect(() => {
     void loadEmailProviders()
+  }, [])
+
+  useEffect(() => {
+    if (authErrorMessage) {
+      navigate('Login')
+    }
   }, [])
 
   return (

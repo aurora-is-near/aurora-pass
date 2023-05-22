@@ -30,7 +30,7 @@ const Login = () => {
   const [sending, setSending] = useState(false)
   const keyboardVisible = useKeyboardVisible()
   const { height } = useWindowDimensions()
-  const { authErrorMessage } = useSession()
+  const { authErrorMessage, setAuthErrorMessage } = useSession()
   const smallScreen = height < 700
 
   const initialPaddingTop = smallScreen ? 25 : 75
@@ -63,6 +63,7 @@ const Login = () => {
 
   const sendMagicLink = async () => {
     setSending(true)
+    setAuthErrorMessage(undefined)
 
     if (!isValidEmail(email)) {
       Alert.alert(

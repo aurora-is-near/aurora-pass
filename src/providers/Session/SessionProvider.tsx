@@ -1,5 +1,5 @@
 import type { Session, User } from '@supabase/supabase-js';
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { Dispatch, SetStateAction, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { useQueryClient } from 'react-query';
 import analytics from '@react-native-firebase/analytics'
@@ -12,6 +12,7 @@ interface ISessionContext {
   session: Session | null;
   user?: User | null | undefined;
   authErrorMessage?: string;
+  setAuthErrorMessage: Dispatch<SetStateAction<string | undefined>>
   refreshSession: () => Promise<Session | null>;
   endSession: () => Promise<void>;
 }
@@ -40,6 +41,7 @@ export const SessionContext = React.createContext<ISessionContext>({
     new Promise((resolve) => {
       resolve();
     }),
+  setAuthErrorMessage: () => {}
 });
 
 export const SessionProvider: React.FC<SessionProviderProps> = ({
@@ -92,7 +94,6 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     setSession(data.session);
   }, []);
 
-
   const handleAuthCallback = async (url: string) => {
     const hashParams = new URLSearchParams(url.split('#')[1]);
     const accessToken = hashParams.get('access_token');
@@ -120,11 +121,6 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
 
       return;
     }
-
-    const { error: sessionError } = await supabase.auth.setSession({
-      access_token: accessToken,
-      refresh_token: refreshToken,
-    })
 
     await supabase.auth.setSession({
       access_token: accessToken,
@@ -172,6 +168,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       endSession,
       user: session?.user,
       authErrorMessage,
+      setAuthErrorMessage,
     }),
     [session, refreshSession, endSession, authErrorMessage],
   );
