@@ -120,7 +120,7 @@ const Login = () => {
               marginTop: SIZES.sm,
             }}
           >
-            Lorem ipsum dolor sit amet, consectetuer adipiscing elit
+            Explore the decentralized{"\n"} web today
           </Text>
 
           {authErrorMessage && (

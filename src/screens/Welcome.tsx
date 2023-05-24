@@ -6,6 +6,7 @@ import ShieldIcon from "../icons/ShieldIcon"
 import WalletIcon from "../icons/WalletIcon"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
+import GlobeIcon from "../icons/GlobeIcon"
 
 type Props = NativeStackScreenProps<RootStackParamList, "Welcome">
 
@@ -29,12 +30,16 @@ const Welcome = ({ route }: Props) => {
           style={[
             styles.paragraph,
             {
-              marginTop: SIZES.lg,
+              marginVertical: SIZES.lg,
             },
           ]}
         >
-          With Aurora Pass, you can send and receive digital assets, and access
-          the decentralised world.
+          Aurora Pass is the secure and easy way to access the decentralized
+          web.
+        </Text>
+        <Text style={[styles.paragraph]}>
+          With Aurora Pass, you can send and receive digital assets, log in into
+          decentralized applications and sign transactions easily and securely.
         </Text>
         <View style={styles.iconsContainer}>
           <View style={styles.iconItem}>
@@ -54,6 +59,25 @@ const Welcome = ({ route }: Props) => {
             <WalletIcon color={COLORS.gray[900]} style={styles.icon} />
             <Text style={[styles.paragraph, { marginLeft: SIZES.sm }]}>
               Non-custodial
+            </Text>
+          </View>
+          <View
+            style={{
+              flexBasis: "100%",
+              height: 0,
+            }}
+          />
+          <View
+            style={[
+              styles.iconItem,
+              {
+                marginTop: SIZES.md,
+              },
+            ]}
+          >
+            <GlobeIcon color={COLORS.gray[900]} style={styles.icon} />
+            <Text style={[styles.paragraph, { marginLeft: SIZES.sm }]}>
+              Accessible
             </Text>
           </View>
         </View>
@@ -91,6 +115,8 @@ const styles = StyleSheet.create({
   iconsContainer: {
     flexDirection: "row",
     marginTop: SIZES.xl,
+    flexWrap: "wrap",
+    justifyContent: "center",
   },
   iconItem: {
     flexDirection: "row",
