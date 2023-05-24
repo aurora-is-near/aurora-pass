@@ -40,6 +40,7 @@ import AppDetails from "../screens/AppDetails"
 import SendIntro from "../screens/send/SendIntro"
 import ReceiveIntro from "../screens/receive/ReceiveIntro"
 import IapProducts from "../screens/IapProducts"
+import TransactionsExplainer from "../screens/TransactionsExplainer"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -67,6 +68,7 @@ export type RootStackParamList = {
   AppDetails: { pairing: SessionTypes.Struct }
   Welcome: { hideWelcome: () => Promise<void> }
   IapProducts: undefined
+  TransactionsExplainer: undefined
 }
 
 export type ReceiveStackParamList = {
@@ -308,6 +310,10 @@ const Screens = () => {
             <RootStack.Screen name="Transaction" component={Transaction} />
             <RootStack.Screen name="AppDetails" component={AppDetails} />
             <RootStack.Screen name="IapProducts" component={IapProducts} />
+            <RootStack.Screen
+              name="TransactionsExplainer"
+              component={TransactionsExplainer}
+            />
           </RootStack.Group>
         </>
       )}
