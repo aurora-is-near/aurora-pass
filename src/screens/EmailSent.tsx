@@ -42,8 +42,9 @@ const emailProviders: EmailProvider[] = [
 
 const EmailSent = ({ route }: Props) => {
   const { email } = route.params
-  const [availableEmailProviders, setAvailableEmailProviders] =
-    useState<EmailProvider[]>(emailProviders)
+  const [availableEmailProviders, setAvailableEmailProviders] = useState<
+    EmailProvider[]
+  >([])
   const { authErrorMessage } = useSession()
 
   const loadEmailProviders = async () => {
@@ -60,9 +61,9 @@ const EmailSent = ({ route }: Props) => {
     setAvailableEmailProviders(providers)
   }
 
-  // useEffect(() => {
-  //   void loadEmailProviders()
-  // }, [])
+  useEffect(() => {
+    void loadEmailProviders()
+  }, [])
 
   useEffect(() => {
     if (authErrorMessage) {
