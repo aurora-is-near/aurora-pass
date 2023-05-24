@@ -4,6 +4,7 @@ import { AnimatedCircularProgress } from "react-native-circular-progress"
 import { useIap } from "../../providers/IapProvider"
 import { navigate } from "../../utils/RootNavigation"
 import { TOTAL_TRANSACTIONS, TRANSACTIONS_REMAINING } from "../../utils/constants"
+import { featureFlags } from "../../feature-flags"
 
 const TransactionsCount = () => {
   const percentage = (TRANSACTIONS_REMAINING / TOTAL_TRANSACTIONS) * 100
@@ -81,7 +82,7 @@ const TransactionsCount = () => {
           </Text>
         </View>
       </View>
-      {!!iapProducts.length && (
+      {!!iapProducts.length && featureFlags.getAsBoolean('transactions_enabled') && (
         <Pressable
           onPress={() => { navigate('IapProducts')}}
           style={{

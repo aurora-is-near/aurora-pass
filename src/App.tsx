@@ -17,7 +17,7 @@ import {
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
 import { Platform, AppState, AppStateStatus } from "react-native"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import useStateRef from "./hooks/useStateRef"
 import { StatusBar } from "expo-status-bar"
 import { SessionProvider } from "./providers/Session/SessionProvider"
@@ -27,6 +27,7 @@ import { Toast } from "./components/Toast"
 import { NavigationContainer } from "./components/NavigationContainer"
 import { useIapProducts } from "./hooks/useIapProducts"
 import { IapProvider } from "./providers/IapProvider"
+import { featureFlags } from "./feature-flags"
 
 const queryClient = new QueryClient()
 
@@ -86,6 +87,10 @@ const App = () => {
   useEffect(() => {
     const subscription = AppState.addEventListener("change", onAppStateChange)
     return () => subscription.remove()
+  }, [])
+
+  useEffect(() => {
+    void featureFlags.init()
   }, [])
 
   useEffect(() => {
