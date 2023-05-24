@@ -5,13 +5,21 @@ import {
   RootStackParamList,
 } from "../components/Screens"
 
-export const navigationRef = createNavigationContainerRef<any>()
+type ParamList = RootStackParamList & MnemonicStackParamList & ConnectionStackParamList;
 
-export const navigate = (
-  name:
-    | keyof RootStackParamList
-    | keyof MnemonicStackParamList
-    | keyof ConnectionStackParamList,
-  params?: any
-) =>
-  navigationRef.isReady() ? navigationRef.navigate(name, params) : undefined
+export const navigationRef = createNavigationContainerRef<ParamList>()
+
+export const navigate = <RouteName extends keyof ParamList>(
+  name: RouteName,
+  params?: ParamList[RouteName]
+) => {
+  if (!navigationRef.isReady()) {
+    return
+  }
+
+  // Getting the types working here is proving a little tricky. We should
+  // probably be using the `useNavigation` hook anyway, then the whole `isReady`
+  // thing is redundant.
+  // @ts-ignore
+  navigationRef.navigate(name, params)
+}

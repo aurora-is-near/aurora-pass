@@ -41,10 +41,11 @@ import SendIntro from "../screens/send/SendIntro"
 import ReceiveIntro from "../screens/receive/ReceiveIntro"
 import IapProducts from "../screens/IapProducts"
 import TransactionsExplainer from "../screens/TransactionsExplainer"
+import { NavigatorScreenParams } from "@react-navigation/native"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
-  requestSession: SessionTypes.Struct
+  requestSession?: SessionTypes.Struct
 }
 
 export type RootStackParamList = {
@@ -52,18 +53,18 @@ export type RootStackParamList = {
   Notifications: undefined
   Login: undefined
   EmailSent: { email: string }
-  Wallet: { backupDone?: boolean }
+  Wallet?: { backupDone?: boolean }
   WalletConnect: undefined
-  Mnemonic: undefined
-  Connection: undefined
+  Mnemonic: NavigatorScreenParams<MnemonicStackParamList>
+  Connection: NavigatorScreenParams<ConnectionStackParamList>
   SignModal: SessionRequestParams
   SendTransaction: SessionRequestParams
   Transaction: { hash: string }
   CreateWallet: undefined
   ImportWallet: undefined
   Settings: undefined
-  ReceiveModal: { showIntro: boolean }
-  SendModal: { showIntro: boolean }
+  ReceiveModal: NavigatorScreenParams<ReceiveStackParamList> | { showIntro: boolean }
+  SendModal: NavigatorScreenParams<SendStackParamList> | { showIntro: boolean }
   ChangeEmail: undefined
   AppDetails: { pairing: SessionTypes.Struct }
   Welcome: { hideWelcome: () => Promise<void> }
@@ -78,7 +79,7 @@ export type ReceiveStackParamList = {
 
 export type SendStackParamList = {
   SendIntro: undefined
-  ChooseToken: { toAddress?: string }
+  ChooseToken?: { toAddress?: string }
   SendToken: { token: Token; toAddress?: string }
   CustomToken: undefined
   ReadAddress: { token: Token }
@@ -173,7 +174,8 @@ const ConnectionStackView = () => (
 const ReceiveStackView = ({
   route,
 }: NativeStackScreenProps<RootStackParamList, "ReceiveModal">) => {
-  const showIntro = route?.params?.showIntro ?? false
+  const params = route?.params ?? {};
+  const showIntro = 'showIntro' in params ? !!params.showIntro : false;
 
   return (
     <ReceiveStack.Navigator
@@ -192,7 +194,8 @@ const ReceiveStackView = ({
 const SendStackView = ({
   route,
 }: NativeStackScreenProps<RootStackParamList, "SendModal">) => {
-  const showIntro = route?.params?.showIntro ?? false
+  const params = route?.params ?? {};
+  const showIntro = 'showIntro' in params ? !!params.showIntro : false;
 
   return (
     <SendStack.Navigator

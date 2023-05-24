@@ -3,10 +3,8 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { AnimatedCircularProgress } from "react-native-circular-progress"
 import { useIap } from "../../providers/IapProvider"
 import { navigate } from "../../utils/RootNavigation"
-import {
-  TOTAL_TRANSACTIONS,
-  TRANSACTIONS_REMAINING,
-} from "../../utils/constants"
+import { TOTAL_TRANSACTIONS, TRANSACTIONS_REMAINING } from "../../utils/constants"
+import { featureFlags } from "../../feature-flags"
 import InfoIconSmall from "../../icons/InfoIconSmall"
 
 const TransactionsCount = () => {
@@ -101,7 +99,7 @@ const TransactionsCount = () => {
           </Text>
         </Pressable>
       </View>
-      {!!iapProducts.length && (
+      {!!iapProducts.length && featureFlags.getAsBoolean('transactions_enabled') && (
         <Pressable
           onPress={() => {
             navigate("IapProducts")

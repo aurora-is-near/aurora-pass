@@ -20,9 +20,7 @@ const ReceiveIntro = () => {
     } else {
       await setItem(RECEIVE_ASSETS_INTRO_SHOWN, "true")
 
-      return navigate("ReceiveModal", {
-        screen: "ChooseToken",
-      })
+      return navigate("ReceiveModal")
     }
   }
 
