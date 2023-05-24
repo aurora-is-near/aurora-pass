@@ -84,7 +84,7 @@ const TransactionsCount = () => {
             <InfoIconSmall
               color={COLORS.gray[400]}
               style={{
-                marginLeft: SIZES.xs,
+                marginLeft: 6,
                 height: 18,
                 width: 18,
               }}
