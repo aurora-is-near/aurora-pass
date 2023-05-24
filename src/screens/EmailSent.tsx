@@ -1,10 +1,16 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import { Text, View, StyleSheet, Pressable, Linking } from "react-native"
+import {
+  Text,
+  View,
+  StyleSheet,
+  Pressable,
+  Linking,
+  Image,
+  ImageSourcePropType,
+} from "react-native"
 import { RootStackParamList } from "../components/Screens"
-import EmailIcon from "../icons/EmailIcon"
-import Logo from "../components/Logo"
 import { useEffect, useState } from "react"
 import { useSession } from "../providers/Session/SessionProvider"
 
@@ -13,20 +19,24 @@ type Props = NativeStackScreenProps<RootStackParamList, "EmailSent">
 type EmailProvider = {
   name: string
   scheme: string
+  iconSrc: ImageSourcePropType
 }
 
 const emailProviders: EmailProvider[] = [
   {
     name: "Mail",
     scheme: "message://",
+    iconSrc: require("../images/AppleMail.png"),
   },
   {
     name: "Gmail",
     scheme: "googlegmail://",
+    iconSrc: require("../images/Gmail.png"),
   },
   {
     name: "Outlook",
     scheme: "ms-outlook://",
+    iconSrc: require("../images/Outlook.png"),
   },
 ]
 
@@ -57,56 +67,46 @@ const EmailSent = ({ route }: Props) => {
 
   useEffect(() => {
     if (authErrorMessage) {
-      navigate('Login')
+      navigate("Login")
     }
   }, [])
 
   return (
     <View style={styles.container}>
-      <View
+      <Image
+        source={require("../images/Envelope.png")}
         style={{
-          position: "relative",
+          height: 150,
+          width: 150,
+          resizeMode: "contain",
         }}
-      >
-        <Logo>
-          <EmailIcon color={COLORS.white} />
-        </Logo>
-        <View style={styles.logoDecoration}>
-          <View style={styles.logoCircle} />
-        </View>
-      </View>
-      <Text
-        style={{
-          ...FONTS.xl,
-          fontWeight: FONTWEIGHTS.medium,
-          marginTop: SIZES["2xl"],
-          textAlign: "center",
-        }}
-      >
-        Check your email.
-      </Text>
-      <Text
-        style={{
-          ...FONTS.lg,
-          fontWeight: FONTWEIGHTS.light,
-          textAlign: "center",
-          maxWidth: 260,
-          marginTop: SIZES.sm,
-        }}
-      >
+      />
+      <Text style={styles.heading}>Check your email.</Text>
+      <Text style={styles.paragraph}>
         Follow the link sent to {email.toLowerCase()}.
       </Text>
-      {availableEmailProviders.map((emailProvider) => (
-        <Pressable
-          key={emailProvider.name}
-          onPress={() => {
-            Linking.openURL(emailProvider.scheme)
-          }}
-          style={styles.button}
-        >
-          <Text style={styles.buttonText}>Open {emailProvider.name}</Text>
-        </Pressable>
-      ))}
+      {!!availableEmailProviders.length && (
+        <View style={styles.buttonsContainer}>
+          {availableEmailProviders.map((emailProvider) => (
+            <Pressable
+              key={emailProvider.name}
+              onPress={() => Linking.openURL(emailProvider.scheme)}
+              style={styles.button}
+            >
+              <Image
+                source={emailProvider.iconSrc}
+                style={{
+                  height: 40,
+                  width: 40,
+                  resizeMode: "contain",
+                  flexShrink: 0,
+                }}
+              />
+              <Text style={styles.buttonText}>Open {emailProvider.name}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       <Pressable
         onPress={() => navigate("Login")}
         style={{
@@ -137,36 +137,39 @@ const styles = StyleSheet.create({
     paddingTop: 100,
     paddingBottom: SIZES["4xl"],
   },
-  logoDecoration: {
-    position: "absolute",
-    top: -6,
-    right: -6,
-    backgroundColor: COLORS.gray[100],
-    height: 28,
-    width: 28,
-    padding: SIZES.xs,
-    borderRadius: 9999,
+  heading: {
+    ...FONTS.xl,
+    fontWeight: FONTWEIGHTS.medium,
+    marginTop: SIZES["2xl"],
+    textAlign: "center",
   },
-  logoCircle: {
-    height: "100%",
-    width: "100%",
-    backgroundColor: COLORS.red[500],
-    borderRadius: 9999,
+  paragraph: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.light,
+    textAlign: "center",
+    maxWidth: 260,
+    marginTop: SIZES.sm,
+  },
+  buttonsContainer: {
+    flexDirection: "column",
+    rowGap: SIZES.md,
+    marginTop: SIZES.xl,
   },
   button: {
     backgroundColor: COLORS.white,
-    padding: SIZES.md,
-    flexDirection: "row",
+    paddingVertical: SIZES.md,
     alignItems: "center",
-    justifyContent: "center",
-    marginTop: SIZES.xl,
+    flexDirection: "row",
     borderRadius: SIZES.lg,
-    width: 200,
+    paddingHorizontal: SIZES.lg,
   },
   buttonText: {
-    ...FONTS.lg,
+    ...FONTS.md,
+    paddingLeft: SIZES.md,
+    textAlign: "center",
     fontWeight: FONTWEIGHTS.normal,
     lineHeight: FONTS.lg.fontSize,
+    color: COLORS.gray[900],
   },
 })
 

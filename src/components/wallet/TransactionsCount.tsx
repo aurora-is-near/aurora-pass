@@ -5,6 +5,7 @@ import { useIap } from "../../providers/IapProvider"
 import { navigate } from "../../utils/RootNavigation"
 import { TOTAL_TRANSACTIONS, TRANSACTIONS_REMAINING } from "../../utils/constants"
 import { featureFlags } from "../../feature-flags"
+import InfoIconSmall from "../../icons/InfoIconSmall"
 
 const TransactionsCount = () => {
   const percentage = (TRANSACTIONS_REMAINING / TOTAL_TRANSACTIONS) * 100
@@ -63,14 +64,30 @@ const TransactionsCount = () => {
             </Text>
           </View>
         )}
-        <View
+        <Pressable
           style={{
-            marginLeft: 10,
+            paddingHorizontal: SIZES.sm,
           }}
+          onPress={() => navigate("TransactionsExplainer")}
         >
-          <Text style={[FONTS.md, { fontWeight: FONTWEIGHTS.normal }]}>
-            Free transactions
-          </Text>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+            }}
+          >
+            <Text style={[FONTS.md, { fontWeight: FONTWEIGHTS.normal }]}>
+              Free transactions
+            </Text>
+            <InfoIconSmall
+              color={COLORS.gray[400]}
+              style={{
+                marginLeft: 6,
+                height: 18,
+                width: 18,
+              }}
+            />
+          </View>
           <Text
             style={{
               ...FONTS.sm,
@@ -80,11 +97,13 @@ const TransactionsCount = () => {
           >
             {TRANSACTIONS_REMAINING}/{TOTAL_TRANSACTIONS} remaining
           </Text>
-        </View>
+        </Pressable>
       </View>
       {!!iapProducts.length && featureFlags.getAsBoolean('transactions_enabled') && (
         <Pressable
-          onPress={() => { navigate('IapProducts')}}
+          onPress={() => {
+            navigate("IapProducts")
+          }}
           style={{
             backgroundColor: hasFreeTransactions
               ? COLORS.gray[300]
