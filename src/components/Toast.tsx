@@ -48,6 +48,7 @@ const ThemedToast: FunctionComponent<ThemedToastProps> = ({
           borderLeftWidth: 1,
           borderLeftColor: color,
           padding: SIZES.sm,
+          display: !!(text1 ?? text2) ? 'flex' : 'none',
         }}
       />
 
