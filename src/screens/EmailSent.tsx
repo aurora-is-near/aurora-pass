@@ -83,7 +83,10 @@ const EmailSent = ({ route }: Props) => {
       />
       <Text style={styles.heading}>Check your email.</Text>
       <Text style={styles.paragraph}>
-        Follow the link sent to {email.toLowerCase()}.
+        We send a link to {email.toLowerCase()}.
+      </Text>
+      <Text style={styles.paragraph}>
+        Click the link in the email to login.
       </Text>
       {!!availableEmailProviders.length && (
         <View style={styles.buttonsContainer}>
@@ -148,7 +151,7 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
     maxWidth: 260,
-    marginTop: SIZES.sm,
+    marginTop: SIZES.md,
   },
   buttonsContainer: {
     flexDirection: "column",
