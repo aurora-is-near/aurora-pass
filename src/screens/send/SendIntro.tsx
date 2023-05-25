@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text } from "react-native"
+import { Image, Platform, StyleSheet, Text } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { SafeAreaView } from "react-native-safe-area-context"
 import Button from "../../components/Button"
@@ -86,6 +86,9 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray[100],
     paddingHorizontal: SIZES.xl,
     paddingBottom: SIZES["2xl"],
+    paddingTop: Platform.select({
+      android: SIZES["4xl"],
+    }),
   },
   heading: {
     ...FONTS["2xl"],
