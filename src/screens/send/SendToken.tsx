@@ -40,6 +40,7 @@ import useBalances from "../../hooks/useBalances"
 import { useUserProfile } from "../../hooks/useUserProfile"
 import { toError } from "../../utils/errors"
 import { logger } from "../../logger"
+import ModalScreen from "../../components/ModalScreen"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -241,131 +242,132 @@ const SendToken = ({ route }: Props) => {
         behavior="padding"
         keyboardVerticalOffset={keyboardVerticalOffset}
       >
-        <PullTab />
-        <View style={{ width: "100%" }}>
-          <Text style={styles.heading}>Send assets</Text>
+        <ModalScreen>
+          <View style={{ width: "100%" }}>
+            <Text style={styles.heading}>Send assets</Text>
 
-          {network && (
-            <View style={styles.networkContainer}>
-              <Text style={styles.networkText}>{network}</Text>
-            </View>
-          )}
+            {network && (
+              <View style={styles.networkContainer}>
+                <Text style={styles.networkText}>{network}</Text>
+              </View>
+            )}
 
-          <Pressable
-            onPress={focusInput}
-            style={{
-              ...styles.inputContainer,
-              marginTop: SIZES["2xl"],
-            }}
-          >
-            <Text style={styles.inputLabel}>Send to</Text>
-            <TextInput
-              multiline={true}
-              autoCapitalize="none"
-              onChangeText={setToAddress}
-              value={toAddress}
-              style={styles.toInput}
-              ref={toInputRef}
-            />
-            <View style={styles.toInputButtons}>
-              <Pressable style={styles.toInputButton} onPress={pasteToAddress}>
-                <Text style={styles.pasteButtonText}>Paste</Text>
-              </Pressable>
-              <Pressable
-                style={styles.toInputButton}
-                onPress={() =>
-                  navigate("SendModal", {
-                    screen: "ReadAddress",
-                    params: { token },
-                  })
-                }
-              >
-                <QRCodeIcon
-                  style={{ height: 16, width: 16 }}
-                  color={COLORS.auroraDark}
-                />
-              </Pressable>
-            </View>
-          </Pressable>
-
-          <View style={styles.inputContainer}>
-            <View
+            <Pressable
+              onPress={focusInput}
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
+                ...styles.inputContainer,
+                marginTop: SIZES["2xl"],
               }}
             >
-              <Text style={styles.inputLabel}>Amount</Text>
-              <Text style={styles.inputLabel}>
-                Balance:{" "}
-                <Text>
-                  <TokenAmount
-                    amount={token.balance}
-                    decimals={token.decimals}
-                    digits={
-                      token.balance.lt(parseUnits("0.0001", token.decimals))
-                        ? 6
-                        : undefined
-                    }
-                  />
-                </Text>
-              </Text>
-            </View>
-            <View
-              style={{
-                paddingTop: SIZES.xs,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
+              <Text style={styles.inputLabel}>Send to</Text>
               <TextInput
-                keyboardType="numeric"
-                style={styles.amountInput}
-                onChangeText={(value) => {
-                  if (value === ".") {
-                    setAmount("0.")
-                  } else if (value === ",") {
-                    setAmount("0,")
-                  } else {
-                    setAmount(value.replace(/[^\d.,]/g, ""))
-                  }
-                }}
-                value={amount}
+                multiline={true}
+                autoCapitalize="none"
+                onChangeText={setToAddress}
+                value={toAddress}
+                style={styles.toInput}
+                ref={toInputRef}
               />
-              <Pressable
-                style={styles.tokenSelector}
-                onPress={() =>
-                  navigate("SendModal", {
-                    screen: "ChooseToken",
-                    params: { toAddress },
-                  })
-                }
+              <View style={styles.toInputButtons}>
+                <Pressable style={styles.toInputButton} onPress={pasteToAddress}>
+                  <Text style={styles.pasteButtonText}>Paste</Text>
+                </Pressable>
+                <Pressable
+                  style={styles.toInputButton}
+                  onPress={() =>
+                    navigate("SendModal", {
+                      screen: "ReadAddress",
+                      params: { token },
+                    })
+                  }
+                >
+                  <QRCodeIcon
+                    style={{ height: 16, width: 16 }}
+                    color={COLORS.auroraDark}
+                  />
+                </Pressable>
+              </View>
+            </Pressable>
+
+            <View style={styles.inputContainer}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
               >
-                <View style={styles.iconContainer}>
-                  <TokenIcon token={token} />
-                </View>
-                <Text style={styles.tokenSelectorText}>{token.symbol}</Text>
-                <ChevronDownIcon
-                  color={COLORS.black}
-                  style={{
-                    height: 8,
-                    width: 8,
-                    marginLeft: 4,
-                    marginRight: 6,
+                <Text style={styles.inputLabel}>Amount</Text>
+                <Text style={styles.inputLabel}>
+                  Balance:{" "}
+                  <Text>
+                    <TokenAmount
+                      amount={token.balance}
+                      decimals={token.decimals}
+                      digits={
+                        token.balance.lt(parseUnits("0.0001", token.decimals))
+                          ? 6
+                          : undefined
+                      }
+                    />
+                  </Text>
+                </Text>
+              </View>
+              <View
+                style={{
+                  paddingTop: SIZES.xs,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
+                <TextInput
+                  keyboardType="numeric"
+                  style={styles.amountInput}
+                  onChangeText={(value) => {
+                    if (value === ".") {
+                      setAmount("0.")
+                    } else if (value === ",") {
+                      setAmount("0,")
+                    } else {
+                      setAmount(value.replace(/[^\d.,]/g, ""))
+                    }
                   }}
+                  value={amount}
                 />
-              </Pressable>
+                <Pressable
+                  style={styles.tokenSelector}
+                  onPress={() =>
+                    navigate("SendModal", {
+                      screen: "ChooseToken",
+                      params: { toAddress },
+                    })
+                  }
+                >
+                  <View style={styles.iconContainer}>
+                    <TokenIcon token={token} />
+                  </View>
+                  <Text style={styles.tokenSelectorText}>{token.symbol}</Text>
+                  <ChevronDownIcon
+                    color={COLORS.black}
+                    style={{
+                      height: 8,
+                      width: 8,
+                      marginLeft: 4,
+                      marginRight: 6,
+                    }}
+                  />
+                </Pressable>
+              </View>
             </View>
           </View>
-        </View>
 
-        <SwipeConfirm
-          disabled={!isValid}
-          prompt="Slide to send"
-          onComplete={sendTokens}
-        />
+          <SwipeConfirm
+            disabled={!isValid}
+            prompt="Slide to send"
+            onComplete={sendTokens}
+          />
+        </ModalScreen>
       </KeyboardAvoidingView>
     </TouchableWithoutFeedback>
   )

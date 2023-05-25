@@ -9,13 +9,13 @@ import { getTransaction } from "../utils/localTransactions"
 import { TransactionIcon } from "../components/wallet/TransactionIcon"
 import { TransactionTypeText } from "../components/wallet/TransactionTypeText"
 import { TransactionStatusText } from "../components/wallet/TransactionStatusText"
-import PullTab from "../components/PullTab"
 import { TransactionAmount } from "../components/wallet/TransactionAmount"
 import { getTransactionSymbol, midTruncate } from "../utils/helpers"
 import { TransactionAmountContainer } from "../components/wallet/TransactionAmountContainer"
 import TransactionRow from "../components/wallet/TransactionRow"
 import Button from "../components/Button"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
+import ModalScreen from "../components/ModalScreen"
 
 type TransactionRouteProp = RouteProp<RootStackParamList, "Transaction">
 
@@ -43,8 +43,7 @@ const Transaction = () => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <PullTab />
+    <ModalScreen>
       <View style={styles.header}>
         {transaction && <TransactionIcon isLarge transaction={transaction} />}
         <Text style={styles.transactionTypeTextContainer}>
@@ -102,26 +101,19 @@ const Transaction = () => {
       </View>
       {explorerLink && (
         <Button
-          style={{ marginTop: SIZES.xl }}
+          style={{ marginTop: 'auto' }}
           onPress={() => Linking.openURL(explorerLink)}
         >
           View on explorer
         </Button>
       )}
-    </SafeAreaView>
+    </ModalScreen>
   )
 }
 
 export default Transaction
 
 const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: SIZES.xl,
-    paddingTop: SIZES.xl,
-    paddingBottom: 25,
-  },
   header: {
     alignItems: "center",
   },
@@ -133,5 +125,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     marginTop: SIZES["2xl"],
     width: "100%",
+    flex: 1,
   },
 })

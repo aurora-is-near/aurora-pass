@@ -7,9 +7,9 @@ import useWallet from "../../hooks/useWallet"
 import Button from "../../components/Button"
 import ShareIcon from "../../icons/ShareIcon"
 import CheckIcon from "../../icons/CheckIcon"
-import PullTab from "../../components/PullTab"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import { useShare } from "../../hooks/useShare"
+import ModalScreen from "../../components/ModalScreen"
 
 const COPY_ADDRESS_TEXT = "Copy address"
 
@@ -42,8 +42,7 @@ const ReceiveAssets = () => {
   }
 
   return (
-    <View style={styles.container}>
-      <PullTab />
+    <ModalScreen>
       <View style={{ width: "100%" }}>
         <Text style={styles.heading}>Receive</Text>
         <Text style={styles.paragraph}>
@@ -61,7 +60,7 @@ const ReceiveAssets = () => {
         </View>
       </View>
 
-      <View style={{ width: "100%" }}>
+      <View style={{ width: "100%", marginTop: 'auto' }}>
         <Button
           onPress={shareAddress}
           style={{ marginTop: SIZES.xl }}
@@ -87,22 +86,13 @@ const ReceiveAssets = () => {
           {didCopy ? "Copied" : COPY_ADDRESS_TEXT}
         </Button>
       </View>
-    </View>
+    </ModalScreen>
   )
 }
 
 export default ReceiveAssets
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    position: "relative",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: COLORS.gray[100],
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: 25,
-  },
   heading: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,

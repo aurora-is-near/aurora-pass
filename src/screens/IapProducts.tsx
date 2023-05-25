@@ -1,17 +1,15 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import { SafeAreaView } from "react-native-safe-area-context"
-import PullTab from "../components/PullTab"
 import { useIap } from "../providers/IapProvider"
 import { TRANSACTIONS_REMAINING } from "../utils/constants"
 import { ScrollView } from "react-native-gesture-handler"
+import ModalScreen from "../components/ModalScreen"
 
 const IapProducts = () => {
   const { iapProducts, purchase } = useIap()
 
   return (
-    <SafeAreaView style={styles.container}>
-      <PullTab />
+    <ModalScreen>
       <ScrollView contentContainerStyle={styles.header}>
         <Text style={styles.titleText}>
           Get more transactions!
@@ -37,21 +35,13 @@ const IapProducts = () => {
           ))}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </ModalScreen>
   )
 }
 
 export default IapProducts
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: COLORS.gray[100],
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: SIZES.xl,
-    paddingTop: SIZES.xl,
-    paddingBottom: 25,
-  },
   header: {
     alignItems: "center",
   },

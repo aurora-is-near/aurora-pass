@@ -3,7 +3,7 @@ import { View, StyleSheet, Image, Pressable, Text } from "react-native"
 import { BarCodeScanner } from "expo-barcode-scanner"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import * as Clipboard from "expo-clipboard"
-import PullTab from "../components/PullTab"
+import ModalScreen from "../components/ModalScreen"
 
 const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
   <View
@@ -44,7 +44,7 @@ const QRReader = ({
   }
 
   return (
-    <View style={styles.container}>
+    <ModalScreen dark fullWidth style={styles.container}>
       {hasPermission && (
         <BarCodeScanner
           onBarCodeScanned={scanned ? undefined : handleRead}
@@ -53,7 +53,6 @@ const QRReader = ({
       )}
 
       <View style={styles.backgroundContainer}>
-        <PullTab light={true} />
         <ShadedView />
         <View>
           <ShadedView />
@@ -71,7 +70,7 @@ const QRReader = ({
           <Text style={styles.buttonText}>Paste</Text>
         </Pressable>
       </View>
-    </View>
+    </ModalScreen>
   )
 }
 
@@ -81,10 +80,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     position: "relative",
-    backgroundColor: COLORS.gray[100],
   },
   backgroundContainer: {
-    position: "absolute",
     height: "100%",
     width: "100%",
     flexDirection: "row",

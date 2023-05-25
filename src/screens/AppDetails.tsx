@@ -1,10 +1,9 @@
 import { StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import { SafeAreaView } from "react-native-safe-area-context"
 import { RouteProp, useRoute } from "@react-navigation/native"
 import { RootStackParamList } from "../components/Screens"
-import PullTab from "../components/PullTab"
 import Icon from "../components/Icon"
+import ModalScreen from "../components/ModalScreen"
 
 type AppDetailsRouteProp = RouteProp<RootStackParamList, "AppDetails">
 
@@ -17,8 +16,7 @@ const AppDetails = () => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <PullTab />
+    <ModalScreen>
       <View style={styles.header}>
         <View style={styles.iconContainer}>
           <Icon
@@ -34,21 +32,13 @@ const AppDetails = () => {
         {pairing.peer.metadata.description}
         </Text>
       </View>
-    </SafeAreaView>
+    </ModalScreen>
   )
 }
 
 export default AppDetails
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: COLORS.gray[100],
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: SIZES.xl,
-    paddingTop: SIZES.xl,
-    paddingBottom: 25,
-  },
   header: {
     alignItems: "center",
   },
