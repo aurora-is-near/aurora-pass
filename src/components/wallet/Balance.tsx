@@ -14,7 +14,7 @@ const Balance = () => {
   return (
     <View style={styles.container}>
       <View>
-        <Text style={[FONTS.sm, { fontWeight: FONTWEIGHTS.normal }]}>
+        <Text style={[FONTS.sm, { fontWeight: FONTWEIGHTS.normal, marginBottom: SIZES.xs }]}>
           Portfolio balance
         </Text>
         <Text style={{ height: FONTS["4xl"].lineHeight }}>
