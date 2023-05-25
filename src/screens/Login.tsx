@@ -159,7 +159,7 @@ const Login = () => {
               disabled={sending}
               loading={sending}
             >
-              Continue with email
+              Send magic link
             </Button>
             <View style={styles.dividerContainer}>
               <View style={styles.divider} />
