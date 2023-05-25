@@ -9,9 +9,9 @@ import {
   Keyboard,
 } from "react-native"
 import { useState } from "react"
+import * as Yup from "yup"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import { isValidEmail } from "../utils/validation"
 import useKeyboardVisible from "../hooks/useKeyboardVisible"
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
 import { navigate } from "../utils/RootNavigation"
@@ -24,6 +24,7 @@ import { useSession } from "../providers/Session/SessionProvider"
 import { logger } from "../logger"
 import TextInput from "../components/TextInput"
 import ErrorText from "../components/ErrorText"
+import { useFormValidation } from "../hooks/useFormValidation"
 
 const Login = () => {
   const [email, setEmail] = useState("")
@@ -31,6 +32,18 @@ const Login = () => {
   const keyboardVisible = useKeyboardVisible()
   const { height } = useWindowDimensions()
   const { authErrorMessage, setAuthErrorMessage } = useSession()
+  const {
+    formErrors,
+    isFormValid,
+    resetFormErrors,
+  } = useFormValidation(
+    Yup.object().shape({
+      email: Yup.string()
+        .email("That does not look like a valid email address")
+        .required("Email is required"),
+    })
+  )
+
   const smallScreen = height < 700
 
   const initialPaddingTop = smallScreen ? 25 : 75
@@ -65,15 +78,12 @@ const Login = () => {
     setSending(true)
     setAuthErrorMessage(undefined)
 
-    if (!isValidEmail(email)) {
-      Alert.alert(
-        "Email doesn't seem valid.",
-        "Please double check your email address."
-      )
+    const isValid = await isFormValid({ email });
 
+    if (!isValid) {
       setSending(false)
 
-      return
+      return;
     }
 
     const { data, error } = await supabase.auth.signInWithOtp({
@@ -137,12 +147,12 @@ const Login = () => {
             autoCapitalize="none"
             value={email}
             setValue={setEmail}
+            onChange={resetFormErrors}
+            errorMessage={formErrors.email}
           />
 
           <View
-            style={{
-              width: "100%",
-            }}
+            style={styles.buttonContainer}
           >
             <Button
               onPress={sendMagicLink}
@@ -205,4 +215,8 @@ const styles = StyleSheet.create({
     paddingTop: SIZES.xl,
     paddingBottom: SIZES.sm,
   },
+  buttonContainer: {
+    paddingTop: SIZES.lg,
+    width: "100%",
+  }
 })
