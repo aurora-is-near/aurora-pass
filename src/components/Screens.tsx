@@ -1,4 +1,4 @@
-import { Button } from "react-native"
+import { Button, Platform } from "react-native"
 import {
   NativeStackScreenProps,
   createNativeStackNavigator,
@@ -106,7 +106,7 @@ const SendStack = createNativeStackNavigator<SendStackParamList>()
 const MnemonicStackView = () => (
   <MnemonicStack.Navigator
     screenOptions={{
-      headerTitle: "Recovery Phrase",
+      headerTitle: "",
       headerShadowVisible: false,
       headerStyle: {
         backgroundColor: COLORS.gray[100],
@@ -118,9 +118,9 @@ const MnemonicStackView = () => (
       component={Intro}
       options={{
         presentation: "modal",
-        headerLeft: () => (
+        headerLeft: Platform.OS === 'ios' ? () => (
           <Button onPress={navigationRef.goBack} title="Cancel" />
-        ),
+        ) : undefined,
       }}
     />
     <MnemonicStack.Screen
