@@ -130,10 +130,7 @@ const Settings = () => {
           onPress={() => Linking.openURL("https://aurora.dev/")}
           showBorder
         >
-          About Aurora
-        </SettingsButton>
-        <SettingsButton onPress={() => Linking.openURL("https://aurora.plus/")}>
-          Aurora+
+          Visit Aurora.dev
         </SettingsButton>
       </View>
 
