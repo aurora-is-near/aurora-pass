@@ -37,7 +37,7 @@ const Welcome = ({ route }: Props) => {
           Aurora Pass is the secure and easy way to access the decentralized
           web.
         </Text>
-        <Text style={[styles.paragraph]}>
+        <Text style={styles.paragraph}>
           With Aurora Pass, you can send and receive digital assets, log in into
           decentralized applications and sign transactions easily and securely.
         </Text>

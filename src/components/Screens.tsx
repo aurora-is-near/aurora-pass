@@ -292,7 +292,7 @@ const Screens = () => {
           <RootStack.Screen
             name="ChangeEmail"
             component={ChangeEmail}
-            options={{ title: "Change Email" }}
+            options={{ title: "Change email" }}
           />
 
           <RootStack.Group

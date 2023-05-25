@@ -57,7 +57,8 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.lg,
     width: "100%",
     paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES.lg,
+    paddingTop: SIZES.md,
+    paddingBottom: SIZES.lg,
     marginTop: SIZES.lg,
     marginBottom: SIZES.sm,
   },
@@ -73,6 +74,6 @@ const styles = StyleSheet.create({
     color: COLORS.black,
   },
   errorTextContainer: {
-    paddingHorizontal: SIZES.sm,
+    paddingHorizontal: SIZES.lg,
   },
 })

@@ -2,7 +2,7 @@ import { StyleSheet, Text } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS } from "../constants/theme"
 
 type ErrorTextProps = {
-  children: string;
+  children: string
 }
 
 const ErrorText = ({ children }: ErrorTextProps) => (
@@ -15,6 +15,6 @@ const styles = StyleSheet.create({
   text: {
     ...FONTS.md,
     color: COLORS.red[500],
-    fontWeight: FONTWEIGHTS.semibold,
-  }
+    fontWeight: FONTWEIGHTS.normal,
+  },
 })
