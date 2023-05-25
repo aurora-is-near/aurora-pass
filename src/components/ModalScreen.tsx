@@ -1,11 +1,10 @@
-import { Platform, Pressable, StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from "react-native"
+import { Platform, StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from "react-native"
 import { COLORS, SIZES } from "../constants/theme"
 import { ReactNode } from "react"
-import Constants from 'expo-constants';
 import XIcon from "../icons/XIcon";
-import { navigate } from "../utils/RootNavigation";
 import { useNavigation } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Toast } from "./Toast";
 
 type ModalScreenProps = {
   dark?: boolean
@@ -67,6 +66,11 @@ const ModalScreen = ({
         </View>
       )}
       {children}
+      {/*
+        Include an instance of the Toast component to show toasts within modals.
+        https://github.com/calintamas/react-native-toast-message/blob/HEAD/docs/modal-usage.md
+      */}
+      <Toast />
     </SafeAreaView>
   )
 }

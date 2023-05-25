@@ -25,6 +25,7 @@ import {
 } from "../utils/borealisAuthTokens"
 import { isValidUri } from "../utils/validation"
 import { logger } from "../logger"
+import Toast from "react-native-toast-message"
 
 type ClientState = Client | undefined
 
@@ -212,7 +213,13 @@ export const UseWalletConnectProvider = ({
     if (!queryParams) return
     const { symKey, uri } = queryParams as { symKey: string; uri: string }
     if (!symKey || !uri) return
-    if (!isValidUri(uri)) return alert("Invalid URI.")
+    if (!isValidUri(uri)) {
+      Toast.show({
+        type: "error",
+        text1: "Invalid URI",
+        text2: "Please check and try again",
+      })
+    }
 
     // Process WalletConnect DeepLink only once.
     if (url === processedDeepLink) return

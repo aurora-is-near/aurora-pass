@@ -1,3 +1,4 @@
+import Toast from "react-native-toast-message"
 import useWalletConnect from "../hooks/useWalletConnect"
 import { isValidUri } from "../utils/validation"
 import QRReader from "./QRReader"
@@ -7,7 +8,16 @@ const WalletConnect = () => {
 
   const pair = async (uri: string) => {
     if (!client) return
-    if (!isValidUri(uri)) return alert("Invalid URI.")
+    if (!isValidUri(uri)) {
+      Toast.show({
+        type: "error",
+        text1: "Invalid URI",
+        text2: "Please check and try again",
+      })
+
+      return;
+    }
+
     await client.core.pairing.pair({ uri })
   }
 
