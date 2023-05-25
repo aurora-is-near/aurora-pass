@@ -21,6 +21,10 @@ const WalletCreated = () => {
         <Text style={styles.heading}>Wallet created!</Text>
         <Text style={styles.paragraph}>{half1}</Text>
         <Text style={styles.paragraph}>{half2}</Text>
+        <Text style={styles.description}>
+          Your wallet address is your public identifier. It is used to receive
+          digital assets or to log into decentralized applications.
+        </Text>
       </View>
 
       <View style={{ width: "100%" }}>
@@ -61,5 +65,12 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: COLORS.gray[900],
     maxWidth: 250,
+  },
+  description: {
+    ...FONTS.md,
+    marginTop: SIZES['3xl'],
+    fontWeight: FONTWEIGHTS.light,
+    textAlign: "center",
+    maxWidth: 300,
   },
 })
