@@ -15,17 +15,17 @@ import { useAnalytics } from "../hooks/useAnalytics"
 const UPDATE_TEXT = "Update"
 
 const ChangeEmail = () => {
-  const { user, refreshSession } = useSession()
   const analytics = useAnalytics()
-
-  if (!user) return null
-
+  const navigate = useNavigation()
+  const { user, refreshSession } = useSession()
+  const [loading, setLoading] = useState(false)
   const [email, setEmail] = useState("")
   const [confirmEmail, setConfirmEmail] = useState("")
   const [errorMessages, setErrorMessages] = useState<{ [x: string]: string }>(
     {}
   )
-  const navigate = useNavigation()
+
+  if (!user) return null
 
   const validationSchema = Yup.object().shape({
     email: Yup.string()
@@ -38,58 +38,66 @@ const ChangeEmail = () => {
   })
 
   const onUpdatePress = useCallback(async () => {
-    analytics.logEvent("button_click", { click_text: UPDATE_TEXT })
+    try {
+      setLoading(true)
 
-    const errors = await validateSchema(validationSchema, {
-      email,
-      confirmEmail,
-    })
+      analytics.logEvent("button_click", { click_text: UPDATE_TEXT })
 
-    if (Object.keys(errors).length) {
-      setErrorMessages(errors)
-
-      return
-    }
-
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.updateUser({ email })
-
-    if (error) {
-      Toast.show({
-        type: "error",
-        text1: "Sorry, something went wrong",
-        text2: toError(error).message,
+      const errors = await validateSchema(validationSchema, {
+        email,
+        confirmEmail,
       })
 
-      return
-    }
+      if (Object.keys(errors).length) {
+        setErrorMessages(errors)
+        throw errors
+      }
 
-    navigate.goBack()
-    refreshSession()
-    Toast.show({
-      type: "success",
-      text1: "Email updated",
-      text2:
-        user?.email !== user?.new_email
-          ? "A confirmation link has been sent"
-          : undefined,
-    })
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.updateUser({ email })
+
+      if (error) {
+        Toast.show({
+          type: "error",
+          text1: "Sorry, something went wrong",
+          text2: toError(error).message,
+        })
+
+        throw error
+      }
+
+      setLoading(false)
+      navigate.goBack()
+      await refreshSession()
+      Toast.show({
+        type: "success",
+        text1: "Confirmation emails sent",
+        text2:
+          user?.email !== user?.new_email
+            ? "Please confirm the change by clicking the links in the emails."
+            : undefined,
+      })
+    } catch (error) {
+      setLoading(false)
+    }
   }, [email, confirmEmail, analytics])
 
   // Reset error messages when input values change
-  useEffect(() => {
-    setErrorMessages({})
-  }, [email, confirmEmail])
+  useEffect(() => setErrorMessages({}), [email, confirmEmail])
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.descriptionText}>
-        Enter your new email address below.
+    <ScrollView
+      alwaysBounceVertical={false}
+      contentContainerStyle={styles.container}
+    >
+      <Text style={styles.heading}>Enter your new email address below</Text>
+      <Text style={styles.paragraph}>
+        We will send a confirmation link to both your old and new email address.
       </Text>
       <TextInput
-        label="Email address"
+        label="New email address"
         autoComplete="email"
         keyboardType="email-address"
         textContentType="emailAddress"
@@ -99,7 +107,7 @@ const ChangeEmail = () => {
         errorMessage={errorMessages.email}
       />
       <TextInput
-        label="Confirm Email address"
+        label="Confirm new email address"
         autoComplete="email"
         keyboardType="email-address"
         textContentType="emailAddress"
@@ -108,7 +116,12 @@ const ChangeEmail = () => {
         setValue={setConfirmEmail}
         errorMessage={errorMessages.confirmEmail}
       />
-      <Button onPress={onUpdatePress} style={styles.button}>
+      <Button
+        disabled={loading}
+        loading={loading}
+        onPress={onUpdatePress}
+        style={styles.button}
+      >
         {UPDATE_TEXT}
       </Button>
     </ScrollView>
@@ -121,16 +134,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: COLORS.gray[100],
     paddingHorizontal: SIZES.xl,
-    paddingTop: SIZES["4xl"],
+    paddingTop: SIZES["2xl"],
     paddingBottom: 60,
   },
-  descriptionText: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    marginBottom: SIZES.md,
+  heading: {
+    ...FONTS["xl"],
+    fontWeight: FONTWEIGHTS.medium,
+    textAlign: "center",
   },
-  errorTextContainer: {
-    paddingVertical: SIZES.sm,
+  paragraph: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.light,
+    color: COLORS.gray[900],
+    textAlign: "center",
+    marginVertical: SIZES.lg,
   },
   button: {
     marginTop: "auto",

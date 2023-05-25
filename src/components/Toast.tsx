@@ -1,111 +1,163 @@
-import React, { FunctionComponent, useState } from 'react';
-import ToastMessage, { BaseToast, BaseToastProps } from 'react-native-toast-message';
-import { ScreenReaderOnlyText } from './ScreenReaderOnlyText';
-import { COLORS, SIZES } from '../constants/theme';
+import React, { FunctionComponent, useState } from "react"
+import ToastMessage, {
+  BaseToast,
+  ToastShowParams,
+  ToastType,
+} from "react-native-toast-message"
+import { ScreenReaderOnlyText } from "./ScreenReaderOnlyText"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { StyleSheet, Text, View } from "react-native"
+import XIcon from "../icons/XIcon"
+import CheckIcon from "../icons/CheckIcon"
 
 type ThemedToastProps = {
-  backgroundColor: string;
-  color: string;
-  showLiveRegion: boolean;
-  accessibilityLiveRegion?: 'assertive' | 'none' | 'polite';
-  text1?: string;
-  text2?: string;
-};
+  showLiveRegion: boolean
+  accessibilityLiveRegion?: "assertive" | "none" | "polite"
+  text1?: string
+  text2?: string
+  type?: ToastType
+}
+
+const getIcon = (type?: ToastType): (() => JSX.Element) => {
+  switch (type) {
+    case "success":
+      return () => (
+        <View
+          style={[
+            styles.iconContainer,
+            {
+              backgroundColor: COLORS.green[300],
+            },
+          ]}
+        >
+          <CheckIcon color={COLORS.green[500]} style={styles.icon} />
+        </View>
+      )
+    case "error":
+      return () => (
+        <View
+          style={[
+            styles.iconContainer,
+            {
+              backgroundColor: COLORS.red[300],
+            },
+          ]}
+        >
+          <XIcon color={COLORS.red[500]} style={styles.icon} />
+        </View>
+      )
+    case "warning":
+      return () => (
+        <View
+          style={[
+            styles.iconContainer,
+            {
+              backgroundColor: COLORS.yellow[400],
+            },
+          ]}
+        >
+          <Text
+            style={{
+              ...FONTS.xl,
+              fontWeight: FONTWEIGHTS.medium,
+              color: COLORS.yellow[700],
+            }}
+          >
+            !
+          </Text>
+        </View>
+      )
+    default:
+      return () => <></>
+  }
+}
 
 const ThemedToast: FunctionComponent<ThemedToastProps> = ({
-  backgroundColor,
-  color,
   showLiveRegion,
-  accessibilityLiveRegion = 'assertive',
+  accessibilityLiveRegion = "assertive",
   text1,
   text2,
-  ...restProps
+  type,
+  ...rest
 }) => {
   // to make the liveRegion read the content when the same modal is shown multiple times
-  const text = showLiveRegion ? [text1, text2].join(' ') : '';
+  const text = showLiveRegion ? [text1, text2].join(" ") : ""
 
   return (
     <>
       <BaseToast
-        {...restProps}
+        {...rest}
         text1={text1}
         text2={text2}
-        // eslint-disable-next-line react-native/no-inline-styles
-        contentContainerStyle={{
-          paddingHorizontal: 10,
-          paddingVertical: 5,
-        }}
-        text1Style={{ color }}
-        text2Style={{ color }}
+        contentContainerStyle={styles.toastContent}
+        text1Style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.normal }}
+        text2Style={{ ...FONTS.md, color: COLORS.gray[700] }}
         text1NumberOfLines={2}
         text2NumberOfLines={2}
-
-        style={{
-          alignItems: 'center',
-          backgroundColor,
-          borderColor: color,
-          borderWidth: 1,
-          borderLeftWidth: 1,
-          borderLeftColor: color,
-          padding: SIZES.sm,
-        }}
+        renderLeadingIcon={getIcon(type)}
+        style={styles.toast}
       />
-
-      <ScreenReaderOnlyText
-        accessibilityLiveRegion={accessibilityLiveRegion}>
+      <ScreenReaderOnlyText accessibilityLiveRegion={accessibilityLiveRegion}>
         {text}
       </ScreenReaderOnlyText>
     </>
-  );
-};
+  )
+}
 
 export const Toast: FunctionComponent = () => {
-  const [showLiveRegion, setShowLiveRegion] = useState(false);
+  const [showLiveRegion, setShowLiveRegion] = useState(false)
 
   const toastConfig = {
-    success: (props: BaseToastProps) => (
+    success: (props: ToastShowParams) => (
       <ThemedToast
         {...props}
         showLiveRegion={showLiveRegion}
-        text1={props.text1}
-        text2={props.text2}
-        backgroundColor={COLORS.green[300]}
-        color={COLORS.green[700]}
         accessibilityLiveRegion="polite"
       />
     ),
-    warning: (props: BaseToastProps) => (
-      <ThemedToast
-        {...props}
-        showLiveRegion={showLiveRegion}
-        text1={props.text1}
-        text2={props.text2}
-        backgroundColor={COLORS.yellow[300]}
-        color={COLORS.yellow[600]}
-      />
+    warning: (props: ToastShowParams) => (
+      <ThemedToast {...props} showLiveRegion={showLiveRegion} />
     ),
-    error: (props: BaseToastProps) => (
-      <ThemedToast
-        {...props}
-        showLiveRegion={showLiveRegion}
-        text1={props.text1}
-        text2={props.text2}
-        backgroundColor={COLORS.red[300]}
-        color={COLORS.red[700]}
-      />
+    error: (props: ToastShowParams) => (
+      <ThemedToast {...props} showLiveRegion={showLiveRegion} />
     ),
-  };
+  }
 
   return (
     <ToastMessage
       config={toastConfig}
       position="bottom"
-      onHide={() => {
-        setShowLiveRegion(false);
-      }}
-      onShow={() => {
-        setShowLiveRegion(true);
-      }}
+      onHide={() => setShowLiveRegion(false)}
+      onShow={() => setShowLiveRegion(true)}
     />
-  );
-};
+  )
+}
+
+const styles = StyleSheet.create({
+  iconContainer: {
+    height: SIZES["3xl"],
+    width: SIZES["3xl"],
+    borderRadius: SIZES.full,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  icon: {
+    height: SIZES.lg,
+    width: SIZES.lg,
+  },
+  toast: {
+    alignItems: "center",
+    borderLeftWidth: 0,
+    paddingRight: SIZES.lg,
+    paddingLeft: SIZES.md,
+    paddingVertical: SIZES.md,
+    borderRadius: SIZES.lg,
+    height: "auto",
+    marginHorizontal: SIZES.lg,
+  },
+  toastContent: {
+    paddingHorizontal: SIZES.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+})
