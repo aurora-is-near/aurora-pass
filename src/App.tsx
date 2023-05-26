@@ -8,7 +8,6 @@ import { SafeAreaProvider } from "react-native-safe-area-context"
 import { UseWalletProvider } from "./hooks/useWallet"
 import { UseBalancesProvider } from "./hooks/useBalances"
 import * as Notifications from "expo-notifications"
-import * as LocalAuthentication from "expo-local-authentication"
 import {
   QueryClient,
   QueryClientProvider,
@@ -28,6 +27,8 @@ import { NavigationContainer } from "./components/NavigationContainer"
 import { useIapProducts } from "./hooks/useIapProducts"
 import { IapProvider } from "./providers/IapProvider"
 import { featureFlags } from "./feature-flags"
+import { useLocalAuthentication } from "./hooks/useLocalAuthentication"
+import { LocalAuthenticationResult } from "expo-local-authentication"
 
 const queryClient = new QueryClient()
 
@@ -59,14 +60,15 @@ const App = () => {
   const appState = useRef(AppState.currentState)
   const [unlocked, setUnlocked, unlockedRef] = useStateRef(false)
   const { iapProducts } = useIapProducts()
+  const { authenticate } = useLocalAuthentication()
 
   const unlock = async () => {
     if (unlockedRef.current) return
 
-    let res: LocalAuthentication.LocalAuthenticationResult;
+    let res: LocalAuthenticationResult;
 
     try {
-      res = await LocalAuthentication.authenticateAsync()
+      res = await authenticate()
     } catch (err) {
       logger.error(err)
 

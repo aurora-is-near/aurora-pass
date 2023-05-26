@@ -6,7 +6,6 @@ import {
   useEffect,
 } from "react"
 import { utils, Wallet } from "ethers"
-import * as LocalAuthentication from "expo-local-authentication"
 import {
   BACKUP_DISMISSED,
   BACKUP_DONE,
@@ -18,6 +17,7 @@ import { deleteNonces } from "../utils/localNonces"
 import { deleteTransactions } from "../utils/localTransactions"
 import { useSecureUserStorage } from "./useSecureUserStorage"
 import { useUserProfile } from "./useUserProfile"
+import { useLocalAuthentication } from "./useLocalAuthentication"
 
 type UseWalletContextType = {
   walletAddress: string | null | undefined
@@ -48,6 +48,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const [creatingWallet, setCreatingWallet] = useState(false)
   const { getItem, setItem, deleteItem } = useSecureUserStorage()
   const { updateUserProfile, userProfile } = useUserProfile()
+  const { authenticate } = useLocalAuthentication()
 
   const updateWalletAddress = (walletAddress: string | null) => {
     updateUserProfile({ wallet_address: walletAddress })
@@ -114,7 +115,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     skipAuth?: boolean
   }) => {
     if (!skipAuth) {
-      const { success } = await LocalAuthentication.authenticateAsync()
+      const { success } = await authenticate()
       if (!success) throw new Error("Authentication needed")
     }
     const walletData = await getItem(PRIVATE_KEYS)
@@ -130,7 +131,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
    */
   const getMnemonic = async ({ skipAuth = false }: { skipAuth?: boolean }) => {
     if (!skipAuth) {
-      const { success } = await LocalAuthentication.authenticateAsync()
+      const { success } = await authenticate()
       if (!success) throw new Error("Authentication needed")
     }
     const mnemonic = await getItem(MNEMONIC)
