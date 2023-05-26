@@ -130,6 +130,10 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     return mnemonic
   }
 
+  // useEffect(() => {
+  //   deleteWallet()
+  // }, [])
+
   return (
     <UseWalletContext.Provider
       value={{
