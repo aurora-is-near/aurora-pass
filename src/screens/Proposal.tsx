@@ -95,7 +95,7 @@ const Proposal = ({ route, navigation }: Props) => {
   if (!proposal) return null
 
   const {
-    params: { proposer, requiredNamespaces },
+    params: { proposer },
   } = proposal
 
   return (
@@ -111,28 +111,8 @@ const Proposal = ({ route, navigation }: Props) => {
 
         <View style={styles.infoContainer}>
           <Text style={{ ...FONTS.md, fontWeight: FONTWEIGHTS.medium }}>
-            Session Proposal
+            {proposer.metadata.name} wants to establish a connection
           </Text>
-          {Object.keys(requiredNamespaces).map((chain) => (
-            <View key={chain}>
-              {requiredNamespaces[chain].methods?.length > 0 ? (
-                <>
-                  <Text style={styles.keyText}>Methods</Text>
-                  <Text style={styles.valueText}>
-                    {requiredNamespaces[chain].methods.join(", ")}
-                  </Text>
-                </>
-              ) : null}
-              {requiredNamespaces[chain].events?.length > 0 ? (
-                <>
-                  <Text style={styles.keyText}>Events</Text>
-                  <Text style={styles.valueText}>
-                    {requiredNamespaces[chain].events.join(", ")}
-                  </Text>
-                </>
-              ) : null}
-            </View>
-          ))}
         </View>
       </View>
 
@@ -180,6 +160,7 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     width: "100%",
+    alignItems: "center",
     backgroundColor: COLORS.white,
     borderRadius: SIZES.lg,
     paddingHorizontal: SIZES.xl,
