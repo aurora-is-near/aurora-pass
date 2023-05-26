@@ -18,7 +18,6 @@ import { navigate } from "../../utils/RootNavigation"
 import { Token } from "../../types/custom"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { SendStackParamList } from "../../components/Screens"
-import PullTab from "../../components/PullTab"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import ModalScreen from "../../components/ModalScreen"
 
