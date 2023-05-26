@@ -237,13 +237,13 @@ const SendToken = ({ route }: Props) => {
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-      <KeyboardAvoidingView
-        style={styles.container}
-        behavior="padding"
-        keyboardVerticalOffset={keyboardVerticalOffset}
-      >
-        <ModalScreen>
-          <View style={{ width: "100%" }}>
+      <ModalScreen>
+        <KeyboardAvoidingView
+          style={styles.container}
+          behavior="padding"
+          keyboardVerticalOffset={keyboardVerticalOffset}
+        >
+          <View style={{ width: "100%", flex: 1 }}>
             <Text style={styles.heading}>Send assets</Text>
 
             {network && (
@@ -367,8 +367,8 @@ const SendToken = ({ route }: Props) => {
             prompt="Slide to send"
             onComplete={sendTokens}
           />
-        </ModalScreen>
-      </KeyboardAvoidingView>
+        </KeyboardAvoidingView>
+      </ModalScreen>
     </TouchableWithoutFeedback>
   )
 }
@@ -384,13 +384,7 @@ LogBox.ignoreLogs([
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    position: "relative",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: COLORS.gray[100],
-    paddingHorizontal: SIZES.xl,
-    paddingTop: 25,
-    marginBottom: SIZES["4xl"],
+    width: "100%",
   },
   heading: {
     ...FONTS.lg,
