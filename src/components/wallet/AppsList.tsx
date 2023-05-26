@@ -48,8 +48,9 @@ export const AppsList = ({ items, numberOfPlaceholderItems = 4 }: AppsListProps)
             ...FONTS.sm,
             fontWeight: FONTWEIGHTS.medium,
             marginTop: 5,
+            textAlign: 'center',
           }}
-          numberOfLines={1}
+          numberOfLines={2}
         >
           {item.name}
         </Text>
