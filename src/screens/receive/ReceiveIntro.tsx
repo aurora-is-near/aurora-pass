@@ -55,18 +55,11 @@ const ReceiveIntro = () => {
           />
           <Text style={styles.heading}>Wallet restrictions</Text>
           <Text style={styles.paragraph}>
-            Remember that you can only receive assets that are on the Aurora
-            chain.
+            Remember that your wallet can only interact with the Aurora networks.
           </Text>
           <Text style={styles.paragraph}>
-            If you need to receive assets from another chain, you can use the{" "}
-            <Text
-              style={styles.link}
-              onPress={() => Linking.openURL("https://rainbowbridge.app/")}
-            >
-              Rainbow Bridge
-            </Text>
-            .
+            If you need to receive assets, ensure that the other party selects
+            the Aurora network when proceeding.
           </Text>
         </Animated.View>
       )}

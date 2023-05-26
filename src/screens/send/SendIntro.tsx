@@ -57,7 +57,7 @@ const SendIntro = () => {
           />
           <Text style={styles.heading}>Wallet restrictions</Text>
           <Text style={styles.paragraph}>
-            Remember that you can only send assets that are on the Aurora chain.
+            Remember that your wallet can only interact with the Aurora networks.
           </Text>
           <Text style={styles.paragraph}>
             If you need to send assets from another chain, you can use the{" "}
