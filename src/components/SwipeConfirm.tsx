@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { Platform, StyleSheet, Text, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   useAnimatedStyle,
@@ -10,6 +10,7 @@ import ArrowRightIcon from "../icons/ArrowRightIcon"
 import { COLORS, FONTS } from "../constants/theme"
 import Spinner from "./Spinner"
 import usePrevious from "../hooks/usePrevious"
+import Button from "./Button"
 
 export const BUTTON_WIDTH = 64
 
@@ -77,16 +78,27 @@ const SwipeConfirm = ({
         <Spinner color={COLORS.white} />
       ) : (
         <>
-          <View>
-            <Text style={FONTS.xl}>{prompt}</Text>
-          </View>
-          <GestureDetector gesture={gesture}>
-            <Animated.View style={[styles.circle, animatedStyle]}>
-              <View style={styles.iconContainer}>
-                <ArrowRightIcon color={COLORS.white} style={styles.icon} />
+          {/* The swipe gesture doesn't seem to work on Android. For now show a button instead. */}
+          {Platform.OS === 'android' ? (
+            <Button
+              onPress={onComplete}
+            >
+              Send transaction
+            </Button>
+          ) : (
+            <>
+              <View>
+                <Text style={FONTS.xl}>{prompt}</Text>
               </View>
-            </Animated.View>
-          </GestureDetector>
+              <GestureDetector gesture={gesture}>
+                <Animated.View style={[styles.circle, animatedStyle]}>
+                  <View style={styles.iconContainer}>
+                    <ArrowRightIcon color={COLORS.white} style={styles.icon} />
+                  </View>
+                </Animated.View>
+              </GestureDetector>
+            </>
+          )}
         </>
       )}
     </View>
