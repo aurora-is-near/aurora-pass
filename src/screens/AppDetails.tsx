@@ -4,6 +4,8 @@ import { RouteProp, useRoute } from "@react-navigation/native"
 import { RootStackParamList } from "../components/Screens"
 import Icon from "../components/Icon"
 import ModalScreen from "../components/ModalScreen"
+import Button from "../components/Button"
+import * as Linking from 'expo-linking';
 
 type AppDetailsRouteProp = RouteProp<RootStackParamList, "AppDetails">
 
@@ -13,6 +15,10 @@ const AppDetails = () => {
 
   if (!pairing) {
     return null
+  }
+
+  const onOpenPress = () => {
+    Linking.openURL(pairing.peer.metadata.url)
   }
 
   return (
@@ -29,8 +35,11 @@ const AppDetails = () => {
           {pairing.peer.metadata.name}
         </Text>
         <Text style={styles.descriptionText}>
-        {pairing.peer.metadata.description}
+          {pairing.peer.metadata.description}
         </Text>
+      </View>
+      <View style={styles.buttonContainer}>
+        <Button onPress={onOpenPress}>Open app</Button>
       </View>
     </ModalScreen>
   )
@@ -52,6 +61,7 @@ const styles = StyleSheet.create({
     marginTop: SIZES.lg,
     fontWeight: FONTWEIGHTS.normal,
     color: COLORS.gray[900],
+    textAlign: "center",
   },
   iconContainer: {
     alignItems: "center",
@@ -62,5 +72,9 @@ const styles = StyleSheet.create({
     height: 100,
     width: 100,
     borderRadius: 26,
+  },
+  buttonContainer: {
+    marginTop: 'auto',
+    width: '100%',
   },
 })
