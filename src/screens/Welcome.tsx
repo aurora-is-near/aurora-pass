@@ -38,7 +38,7 @@ const Welcome = ({ route }: Props) => {
           web.
         </Text>
         <Text style={styles.paragraph}>
-          With Aurora Pass, you can send and receive digital assets, log in into
+          With Aurora Pass, you can send and receive digital assets, connect to
           decentralized applications and sign transactions easily and securely.
         </Text>
         <View style={styles.iconsContainer}>

@@ -23,7 +23,7 @@ const WalletCreated = () => {
         <Text style={styles.paragraph}>{half2}</Text>
         <Text style={styles.description}>
           Your wallet address is your public identifier. It is used to receive
-          digital assets or to log into decentralized applications.
+          digital assets or to connect to decentralized applications.
         </Text>
       </View>
 
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   },
   description: {
     ...FONTS.md,
-    marginTop: SIZES['3xl'],
+    marginTop: SIZES["3xl"],
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
     maxWidth: 300,
