@@ -84,6 +84,7 @@ export type FeaturedApp = {
   name: string
   url: string
   logo_url: string
+  order: number | null
 }
 
 export type IapProductDetails = {

@@ -55,6 +55,7 @@ const Apps = () => {
         key: featuredApp.id,
         icon: featuredApp.logo_url,
         name: featuredApp.name,
+        order: featuredApp.order,
         onPress: () => {
           Linking.openURL(featuredApp.url)
         }

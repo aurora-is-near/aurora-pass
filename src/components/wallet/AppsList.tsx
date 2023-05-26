@@ -9,6 +9,7 @@ type AppsListProps = {
     name: string
     icon: string
     label?: string
+    order?: number | null
     onPress: () => void
   }[]
   numberOfPlaceholderItems?: number
@@ -24,7 +25,7 @@ export const AppsList = ({ items, numberOfPlaceholderItems = 4 }: AppsListProps)
       paddingLeft: SIZES.lg,
     }}
   >
-    {items.map((item) => (
+    {items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((item) => (
       <Pressable
         onPress={item.onPress}
         key={item.key}
