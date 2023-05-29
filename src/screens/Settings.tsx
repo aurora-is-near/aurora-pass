@@ -16,7 +16,7 @@ import { navigate } from "../utils/RootNavigation"
 import { BACKUP_DONE } from "../utils/constants"
 import * as Linking from "expo-linking"
 import Logo from "../components/Logo"
-import { useSession } from "../providers/Session/SessionProvider"
+import { useSession } from "../providers/SessionProvider"
 import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
 
 const SettingsButton = ({
@@ -61,7 +61,10 @@ const Settings = () => {
         "Wallet not backed up!",
         "You must back up your wallet before resetting it.",
         [
-          { text: "Backup wallet", onPress: () => navigate("Mnemonic") },
+          {
+            text: "Backup wallet",
+            onPress: () => navigate("Mnemonic")
+          },
           {
             text: "Cancel",
             style: "cancel",
@@ -76,6 +79,7 @@ const Settings = () => {
       [
         {
           text: "Continue",
+          style: 'destructive',
           onPress: () => {
             deleteAllPairings()
             deleteWallet()

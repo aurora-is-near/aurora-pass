@@ -4,7 +4,7 @@ import {
   getItemAsync,
   setItemAsync,
 } from "expo-secure-store"
-import { useSession } from "../providers/Session/SessionProvider";
+import { useSession } from "../providers/SessionProvider";
 import { useCallback } from "react";
 
 export const useSecureUserStorage = () => {

@@ -12,7 +12,7 @@ import {
 } from "react-native"
 import { RootStackParamList } from "../components/Screens"
 import { useEffect, useState } from "react"
-import { useSession } from "../providers/Session/SessionProvider"
+import { useSession } from "../providers/SessionProvider"
 
 type Props = NativeStackScreenProps<RootStackParamList, "EmailSent">
 

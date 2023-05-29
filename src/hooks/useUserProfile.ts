@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useContext, useEffect } from 'react';
-import { SessionContext } from '../providers/Session/SessionProvider';
+import { SessionContext } from '../providers/SessionProvider';
 import { supabase } from '../supabase';
 import { UserProfile } from '../types/custom';
 

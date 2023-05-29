@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import { useSession } from "../providers/Session/SessionProvider"
+import { useSession } from "../providers/SessionProvider"
 import TextInput from "../components/TextInput"
 import { useCallback, useEffect, useState } from "react"
 import Button from "../components/Button"
