@@ -9,6 +9,7 @@ import { useCallback } from "react"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import { AppsList } from "./AppsList"
 import { useFeaturedApps } from "../../hooks/useFeaturedApps"
+import { SafeAreaView } from "react-native-safe-area-context"
 
 const EXPLORE_ECOSYSTEM_TEXT = "Explore ecosystem"
 const CONNECT_TO_APP_TEXT = "Connect to app"
@@ -30,27 +31,21 @@ const Apps = () => {
   }, [analytics])
 
   return (
-    <View
+    <SafeAreaView
+      edges={["bottom"]}
       style={{
-        marginTop: SIZES["2xl"],
         paddingHorizontal: SIZES.lg,
+        marginTop: SIZES["2xl"],
       }}
     >
-      <View
+      <Text
         style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
+          ...FONTS.xl,
+          fontWeight: FONTWEIGHTS.medium,
         }}
       >
-        <Text
-          style={{
-            ...FONTS.xl,
-            fontWeight: FONTWEIGHTS.medium,
-          }}
-        >
-          Featured apps
-        </Text>
-      </View>
+        Featured apps
+      </Text>
       <AppsList items={featuredApps.map((featuredApp) => ({
         key: featuredApp.id,
         icon: featuredApp.logo_url,
@@ -62,9 +57,7 @@ const Apps = () => {
       }))} />
       <View
         style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginTop: SIZES["2xl"],
+          marginTop: SIZES.xl,
         }}
       >
         <Text
@@ -110,9 +103,9 @@ const Apps = () => {
       </View>
       <AppsList items={pairings.map((pairing) => ({
         key: pairing.topic,
-        icon: pairing.peer.metadata.icons[0],
-        name: pairing.peer.metadata.name,
-        label: pairing.acknowledged ? '' : 'Inactive',
+        icon: pairing.peerMetadata?.icons[0],
+        name: pairing.peerMetadata?.name,
+        label: pairing.active ? '' : 'Inactive',
         onPress: () => {
           navigate("AppDetails", { pairing })
         }
@@ -158,7 +151,7 @@ const Apps = () => {
           </Pressable>
         </View>
       )}
-    </View>
+    </SafeAreaView>
   )
 }
 

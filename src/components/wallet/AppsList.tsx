@@ -6,8 +6,8 @@ import Icon from "../Icon"
 type AppsListProps = {
   items: {
     key: string | number
-    name: string
-    icon: string
+    name?: string
+    icon?: string
     label?: string
     order?: number | null
     onPress: () => void

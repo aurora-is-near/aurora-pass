@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
 import { TRANSACTIONS } from "./constants"
+import { featureFlags } from "../feature-flags"
 
 export const saveTransaction = async (transaction: SavedTransaction) => {
   const transactions = JSON.parse(
@@ -18,6 +19,11 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
   const transactions = JSON.parse(
     (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
   )
+
+  if (!featureFlags.getAsBoolean('example_transactions')) {
+    return transactions
+  }
+
   const exampleTransactions: SavedTransaction[] = [
     {
       hash: "0x1",
@@ -112,6 +118,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
         "https://rainbow-bridge-next-testnet-git-pa-wc-v2-auroraisnear.vercel.app/static/apple-icon-180x180.png",
     },
   ]
+
   return [...exampleTransactions, ...transactions]
 }
 

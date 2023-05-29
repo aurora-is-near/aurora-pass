@@ -6,10 +6,10 @@ import {
   Text,
   View,
 } from "react-native"
+import Constants from 'expo-constants';
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ChevronRightIcon from "../icons/ChevronRightIcon"
 import ProfileIcon from "../icons/ProfileIcon"
-import appInfo from "../../app.json"
 import useWalletConnect from "../hooks/useWalletConnect"
 import useWallet from "../hooks/useWallet"
 import { navigate } from "../utils/RootNavigation"
@@ -53,7 +53,7 @@ const Settings = () => {
 
   if (!user) return null
 
-  const version = appInfo.expo.version
+  const version = Constants.manifest?.version
 
   const resetWallet = async () => {
     const backupDone = await getItem(BACKUP_DONE)
@@ -77,9 +77,10 @@ const Settings = () => {
       return;
     }
 
+  const showResetAlert = () => {
     Alert.alert(
       "Are you sure you want to reset your wallet?",
-      "Your Aurora Pass will be completely reset.",
+      "Your wallet, accounts and assets will be removed from this app permanently. This cannot be undone.",
       [
         {
           text: "Continue",
@@ -89,6 +90,37 @@ const Settings = () => {
             deleteWallet()
             endSession()
           },
+        },
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+      ]
+    )
+  }
+
+  const resetWallet = async () => {
+    const backupDone = await getItem(BACKUP_DONE)
+
+    if (backupDone) {
+      showResetAlert()
+
+      return
+    }
+
+    Alert.alert(
+      "Wallet not backed up!",
+      "You can only recover the wallet with your Secret Recovery Phrase. Aurora Pass does not have your Secret Recovery Phrase.",
+      [
+        {
+          text: "Continue",
+          style: "destructive",
+          onPress: showResetAlert,
+        },
+        {
+          text: "Backup wallet",
+          style: "default",
+          onPress: () => { navigate("Mnemonic") },
         },
         {
           text: "Cancel",

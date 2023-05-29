@@ -5,7 +5,7 @@ import Button from "./Button"
 import GoogleIcon from "../icons/GoogleIcon";
 import * as AuthSession from 'expo-auth-session';
 import { supabase } from "../supabase";
-import { SUPABASE_URL } from "@env";
+import { env } from "../env";
 import { AUTH_CALLBACK_URL } from "../utils/constants";
 import { logger } from "../logger";
 
@@ -23,8 +23,7 @@ const signInViaBrowser = async (provider: 'google') => {
 
   const { href: authUrl } = new URL(
     `/auth/v1/authorize?provider=${provider}&redirect_to=${AUTH_CALLBACK_URL}`,
-
-    SUPABASE_URL,
+    env.SUPABASE_URL,
   );
 
   try {

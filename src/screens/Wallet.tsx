@@ -1,5 +1,5 @@
-import { ScrollView, View } from "react-native"
-import { useEffect } from "react"
+import { ScrollView, View, RefreshControl } from "react-native"
+import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { navigate } from "../utils/RootNavigation"
 import { allowsNotifications } from "../utils/notifications"
@@ -14,16 +14,23 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import useBalances from "../hooks/useBalances"
-import Success from "../components/Success"
 import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
+import { featureFlags } from "../feature-flags"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
 type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
 
 const Wallet = ({ route }: Props) => {
+  const [refreshing, setRefreshing] = useState(false)
   const { refetch } = useBalances()
   const { getItem } = useSecureUserStorage()
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true)
+    await refetch()
+    setRefreshing(false)
+  }, [])
 
   useEffect(() => {
     ;(async () => {
@@ -54,6 +61,9 @@ const Wallet = ({ route }: Props) => {
           backgroundColor: COLORS.gray[100],
           width: "100%",
         }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
       >
         <View
           style={{
@@ -64,7 +74,9 @@ const Wallet = ({ route }: Props) => {
           <Balance />
           <Actions isBackupDone={route.params?.backupDone} />
           <Tokens />
-          <TransactionsCount />
+          {featureFlags.getAsBoolean('transactions_enabled') && (
+            <TransactionsCount />
+          )}
         </View>
         <Apps />
         <Transactions />

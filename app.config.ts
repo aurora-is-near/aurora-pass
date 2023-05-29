@@ -1,0 +1,91 @@
+import type { ExpoConfig } from "expo/config";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const config: ExpoConfig = {
+  scheme: "aurora-pass",
+  name: "Aurora Pass",
+  slug: "aurora-pass",
+  owner: "auroralabs",
+  version: "1.0.7",
+  orientation: "portrait",
+  icon: "./assets/app-icon.png",
+  userInterfaceStyle: "light",
+  splash: {
+    "image": "./assets/splash.png",
+    "resizeMode": "contain",
+    "backgroundColor": "#0F1821",
+  },
+  updates: {
+    "fallbackToCacheTimeout": 0,
+  },
+  assetBundlePatterns: [
+    "**/*",
+  ],
+  ios: {
+    bundleIdentifier: "aurora.pass.app",
+    buildNumber: "7",
+    googleServicesFile: process.env.FIREBASE_ENV === "production"
+      ? "./firebase/GoogleService-Info.plist"
+      : "./firebase/GoogleService-Info-Uat.plist",
+    supportsTablet: true,
+    infoPlist: {
+      "NSFaceIDUsageDescription": "This app uses Face ID and Touch ID to verify the user's identity.",
+      "NSCameraUsageDescription": "This app uses the camera to read QR codes.",
+      "LSApplicationQueriesSchemes": [
+        "googlegmail",
+        "message",
+        "ms-outlook",
+      ],
+    },
+  },
+  android: {
+    package: "aurora.pass.android.app",
+    versionCode: 7,
+    googleServicesFile: process.env.FIREBASE_ENV === "production"
+      ? "./firebase/google-services.json"
+      : "./firebase/google-services-uat.json",
+    adaptiveIcon: {
+      backgroundImage: "./assets/ic_launcher_background.png",
+      foregroundImage: "./assets/ic_launcher_foreground.png",
+      backgroundColor: "#212F3F",
+    },
+    permissions: [
+      "CAMERA"
+    ],
+  },
+  plugins: [
+    "@react-native-firebase/app",
+    "@react-native-firebase/crashlytics",
+    "expo-apple-authentication",
+    [
+      "expo-notifications",
+      {
+        "icon": "./assets/notification.png",
+        "color": "#212F3F"
+      },
+    ],
+    [
+      "expo-build-properties",
+      {
+        "ios": {
+          "useFrameworks": "static"
+        },
+      },
+    ],
+    "react-native-iap"
+  ],
+  extra: {
+    SUPABASE_URL: process.env.SUPABASE_URL ?? "https://fxaswgyrcqnnzibvrvme.supabase.co",
+    SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY ?? "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4YXN3Z3lyY3FubnppYnZydm1lIiwicm9sZSI6ImFub24iLCJpYXQiOjE2ODExMjU3NzMsImV4cCI6MTk5NjcwMTc3M30.gnJGKZN1FEkU8ReBIfQDKaHitH-dwIa0RSA6fHNrGgM",
+    APP_ENV: process.env.APP_ENV ?? "testnet",
+    WALLETCONNECT_PROJECT_ID: process.env.WALLETCONNECT_PROJECT_ID ?? "97759fb422ac761dea95179fffbf541c",
+    AURORA_PLUS_API_URL: process.env.AURORA_PLUS_API_URL ?? "https://aurora.plus/api",
+    eas: {
+      projectId: "1bec8fff-241b-4728-a194-604cc530392d"
+    },
+  },
+}
+
+export default config;

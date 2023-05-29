@@ -1,12 +1,30 @@
-import { StyleSheet, Text, View } from "react-native"
+import { useEffect, useState } from "react"
+import { Pressable, StyleSheet, Text, View } from "react-native"
+import * as Clipboard from "expo-clipboard"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import useWallet from "../hooks/useWallet"
 import Button from "../components/Button"
 import Logo from "../components/Logo"
+import CheckIcon from "../icons/CheckIcon"
+import CopyIcon from "../icons/CopyIcon"
 
 const WalletCreated = () => {
   const { walletAddress: address } = useWallet()
+  const [didCopy, setDidCopy] = useState(false)
+
+  useEffect(() => {
+    if (didCopy) {
+      const timeout = setTimeout(() => setDidCopy(false), 1000)
+      return () => clearTimeout(timeout)
+    }
+  }, [didCopy])
+
+  const copyAddress = async () => {
+    if (!address) return
+    await Clipboard.setStringAsync(address)
+    setDidCopy(true)
+  }
 
   if (!address) return null
 
@@ -19,12 +37,37 @@ const WalletCreated = () => {
       <View style={{ alignItems: "center" }}>
         <Logo />
         <Text style={styles.heading}>Wallet created!</Text>
-        <Text style={styles.paragraph}>{half1}</Text>
-        <Text style={styles.paragraph}>{half2}</Text>
         <Text style={styles.description}>
           Your wallet address is your public identifier. It is used to receive
-          digital assets or to log into decentralized applications.
+          digital assets or to connect to decentralized applications.
         </Text>
+
+        <Pressable onPress={copyAddress} style={styles.addressContainer}>
+          <View>
+            <Text style={styles.addressLine}>{half1}</Text>
+            <Text style={styles.addressLine}>{half2}</Text>
+          </View>
+          <View
+            style={{
+              alignItems: "center",
+              justifyContent: "center",
+              height: 22,
+              width: 22,
+            }}
+          >
+            {didCopy ? (
+              <CheckIcon
+                color={COLORS.gray[900]}
+                style={{ width: 18, height: 18 }}
+              />
+            ) : (
+              <CopyIcon
+                color={COLORS.gray[900]}
+                style={{ width: 22, height: 22 }}
+              />
+            )}
+          </View>
+        </Pressable>
       </View>
 
       <View style={{ width: "100%" }}>
@@ -59,18 +102,26 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
   },
-  paragraph: {
+  description: {
+    ...FONTS.lg,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.light,
+    textAlign: "center",
+  },
+  addressContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    columnGap: SIZES.lg,
+    backgroundColor: COLORS.gray[200],
+    marginTop: SIZES.xl,
+    paddingVertical: SIZES.md,
+    paddingHorizontal: SIZES.xl,
+    borderRadius: SIZES.md,
+  },
+  addressLine: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
     color: COLORS.gray[900],
-    maxWidth: 250,
-  },
-  description: {
-    ...FONTS.md,
-    marginTop: SIZES['3xl'],
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-    maxWidth: 300,
   },
 })

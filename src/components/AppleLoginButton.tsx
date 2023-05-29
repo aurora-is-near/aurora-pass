@@ -7,7 +7,7 @@ import { getErrorCode, toError } from "../utils/errors";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { supabase } from "../supabase";
 import { JwtTokenSet } from "../types/jwt";
-import { SUPABASE_ANON_KEY } from "@env";
+import { env } from "../env";
 import { logger } from "../logger";
 
 /**
@@ -23,7 +23,7 @@ const exchangeSupabaseIdToken = async (
 ): Promise<JwtTokenSet> => {
   const url = new URL(
     '/auth/v1/token?grant_type=id_token',
-    process.env.SUPABASE_URL
+    env.SUPABASE_URL
   );
 
   const res = await fetch(url.href, {
@@ -31,7 +31,7 @@ const exchangeSupabaseIdToken = async (
     body: JSON.stringify({ id_token: identityToken, provider: 'apple' }),
     headers: {
       'Content-Type': 'application/json',
-      apikey: SUPABASE_ANON_KEY,
+      apikey: env.SUPABASE_ANON_KEY,
     },
   });
 
