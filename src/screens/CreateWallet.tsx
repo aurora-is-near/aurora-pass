@@ -8,6 +8,7 @@ import Logo from "../components/Logo"
 import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
 import { useState } from "react"
+import { useAlertModal } from "../providers/AlertModalProvider"
 
 const IMPORT_WALLET_TEXT = "Recover existing wallet"
 const CREATE_WALLET_TEXT = "Create wallet"
@@ -16,6 +17,7 @@ const CreateWallet = () => {
   const [loading, setLoading] = useState(false)
   const { createWallet } = useWallet()
   const analytics = useAnalytics()
+  const { showAlertModal } = useAlertModal()
 
   const handleCreateWallet = async () => {
     analytics.logEvent("button_click", { click_text: CREATE_WALLET_TEXT })
@@ -28,7 +30,14 @@ const CreateWallet = () => {
     } catch (err) {
       setLoading(false)
       logger.error(err)
-      Alert.alert("Something went wrong.", "Wallet could not be created.")
+      showAlertModal(
+        "Something went wrong.",
+        "Wallet could not be created.",
+        [
+          { text: 'Try again', onPress: handleCreateWallet },
+          { text: 'Cancel', style: 'cancel' },
+        ]
+      )
     }
   }
 

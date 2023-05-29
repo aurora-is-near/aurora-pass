@@ -11,11 +11,13 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
 import { Keyboard } from "react-native"
+import { useAlertModal } from "../providers/AlertModalProvider"
 
 const ImportWallet = () => {
   const { importWallet } = useWallet()
   const [loading, setLoading] = useState(false)
   const [mnemonic, setMnemonic] = useState("")
+  const { showAlertModal } = useAlertModal()
 
   const submit = async () => {
     setLoading(true)
@@ -25,7 +27,7 @@ const ImportWallet = () => {
     try {
       await importWallet(cleanedMnemonic)
     } catch (error) {
-      Alert.alert(
+      showAlertModal(
         "Import failed",
         "Please make sure you entered the recovery phrase correctly."
       )
