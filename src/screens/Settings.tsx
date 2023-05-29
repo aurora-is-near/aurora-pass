@@ -58,50 +58,6 @@ const Settings = () => {
   const resetWallet = async () => {
     const backupDone = await getItem(BACKUP_DONE)
 
-    if (!backupDone) {
-      showAlert(
-        "Wallet not backed up!",
-        "You must back up your wallet before resetting it.",
-        [
-          {
-            text: "Backup wallet",
-            onPress: () => navigate("Mnemonic")
-          },
-          {
-            text: "Cancel",
-            style: "cancel",
-          },
-        ]
-      )
-
-      return;
-    }
-
-  const showResetAlert = () => {
-    Alert.alert(
-      "Are you sure you want to reset your wallet?",
-      "Your wallet, accounts and assets will be removed from this app permanently. This cannot be undone.",
-      [
-        {
-          text: "Continue",
-          style: 'destructive',
-          onPress: () => {
-            deleteAllPairings()
-            deleteWallet()
-            endSession()
-          },
-        },
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-      ]
-    )
-  }
-
-  const resetWallet = async () => {
-    const backupDone = await getItem(BACKUP_DONE)
-
     if (backupDone) {
       showResetAlert()
 
@@ -121,6 +77,28 @@ const Settings = () => {
           text: "Backup wallet",
           style: "default",
           onPress: () => { navigate("Mnemonic") },
+        },
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+      ]
+    )
+  }
+
+  const showResetAlert = () => {
+    Alert.alert(
+      "Are you sure you want to reset your wallet?",
+      "Your wallet, accounts and assets will be removed from this app permanently. This cannot be undone.",
+      [
+        {
+          text: "Continue",
+          style: 'destructive',
+          onPress: () => {
+            deleteAllPairings()
+            deleteWallet()
+            endSession()
+          },
         },
         {
           text: "Cancel",
