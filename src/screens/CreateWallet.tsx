@@ -7,20 +7,26 @@ import { COLORS, SIZES } from "../constants/theme"
 import Logo from "../components/Logo"
 import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
+import { useState } from "react"
 
 const IMPORT_WALLET_TEXT = "Recover existing wallet"
 const CREATE_WALLET_TEXT = "Create wallet"
 
 const CreateWallet = () => {
-  const { createWallet, creatingWallet } = useWallet()
+  const [loading, setLoading] = useState(false)
+  const { createWallet } = useWallet()
   const analytics = useAnalytics()
 
   const handleCreateWallet = async () => {
     analytics.logEvent("button_click", { click_text: CREATE_WALLET_TEXT })
     try {
+      setLoading(true)
+      await new Promise((r) => setTimeout(r, 100))
       await createWallet()
+      setLoading(false)
       navigate("WalletCreated")
     } catch (err) {
+      setLoading(false)
       logger.error(err)
       Alert.alert("Something went wrong.", "Wallet could not be created.")
     }
@@ -41,14 +47,15 @@ const CreateWallet = () => {
         }}
       >
         <Button
-          disabled={creatingWallet}
-          loading={creatingWallet}
+          disabled={loading}
+          loading={loading}
           onPress={handleCreateWallet}
         >
           {CREATE_WALLET_TEXT}
         </Button>
         <Button
           type="transparent"
+          disabled={loading}
           onPress={handleImportWallet}
           style={{
             marginTop: SIZES.md,

@@ -1,10 +1,4 @@
-import {
-  useState,
-  createContext,
-  useContext,
-  ReactNode,
-  useEffect,
-} from "react"
+import { createContext, useContext, ReactNode, useEffect } from "react"
 import { utils, Wallet } from "ethers"
 import {
   BACKUP_DISMISSED,
@@ -24,7 +18,6 @@ type UseWalletContextType = {
   createWallet: () => Promise<void>
   importWallet: (mnemonic: string) => Promise<void>
   deleteWallet: () => Promise<void>
-  creatingWallet: boolean
   getSignerWallet: (opts: {
     address: string
     skipAuth?: boolean
@@ -45,7 +38,6 @@ const useWallet = () => {
 }
 
 export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
-  const [creatingWallet, setCreatingWallet] = useState(false)
   const { getItem, setItem, deleteItem } = useSecureUserStorage()
   const { updateUserProfile, userProfile } = useUserProfile()
   const { authenticate } = useLocalAuthentication()
@@ -55,7 +47,6 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const saveWallet = async (mnemonic: string, path?: string): Promise<void> => {
-    setCreatingWallet(true)
     const wallet = Wallet.fromMnemonic(mnemonic, path ?? DEFAULT_PATH)
 
     const walletAddress = utils.getAddress(wallet.address)
@@ -76,7 +67,6 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     )
 
     updateWalletAddress(walletAddress)
-    setCreatingWallet(false)
   }
 
   const importWallet = async (mnemonic: string): Promise<void> => {
@@ -147,7 +137,6 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
         createWallet,
         importWallet,
         deleteWallet,
-        creatingWallet,
         getSignerWallet,
         getMnemonic,
       }}
