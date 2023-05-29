@@ -18,6 +18,7 @@ import * as Linking from "expo-linking"
 import Logo from "../components/Logo"
 import { useSession } from "../providers/SessionProvider"
 import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
+import { useAlert } from "../providers/AlertProvider"
 
 const SettingsButton = ({
   children,
@@ -48,6 +49,7 @@ const Settings = () => {
   const { deleteAllPairings } = useWalletConnect()
   const { deleteWallet } = useWallet()
   const { getItem } = useSecureUserStorage()
+  const { showAlert } = useAlert()
 
   if (!user) return null
 
@@ -57,7 +59,7 @@ const Settings = () => {
     const backupDone = await getItem(BACKUP_DONE)
 
     if (!backupDone) {
-      return Alert.alert(
+      showAlert(
         "Wallet not backed up!",
         "You must back up your wallet before resetting it.",
         [
@@ -71,6 +73,8 @@ const Settings = () => {
           },
         ]
       )
+
+      return;
     }
 
     Alert.alert(

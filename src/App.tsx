@@ -29,6 +29,7 @@ import { IapProvider } from "./providers/IapProvider"
 import { featureFlags } from "./feature-flags"
 import { useLocalAuthentication } from "./hooks/useLocalAuthentication"
 import { LocalAuthenticationResult } from "expo-local-authentication"
+import { AlertProvider } from "./providers/AlertProvider"
 
 const queryClient = new QueryClient()
 
@@ -127,21 +128,23 @@ const App = () => {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
-          <NavigationContainer>
-            <IapProvider iapProducts={iapProducts}>
-              <UseWalletProvider>
-                <UseBalancesProvider>
-                  <UseWalletConnectProvider unlocked={unlocked}>
-                    <SplashScreen hide={unlocked}>
-                      <StatusBar hidden={!unlocked} style="dark" />
-                      <Screens />
-                      <Toast />
-                    </SplashScreen>
-                  </UseWalletConnectProvider>
-                </UseBalancesProvider>
-              </UseWalletProvider>
-            </IapProvider>
-          </NavigationContainer>
+          <AlertProvider>
+            <NavigationContainer>
+              <IapProvider iapProducts={iapProducts}>
+                <UseWalletProvider>
+                  <UseBalancesProvider>
+                    <UseWalletConnectProvider unlocked={unlocked}>
+                      <SplashScreen hide={unlocked}>
+                        <StatusBar hidden={!unlocked} style="dark" />
+                        <Screens />
+                        <Toast />
+                      </SplashScreen>
+                    </UseWalletConnectProvider>
+                  </UseBalancesProvider>
+                </UseWalletProvider>
+              </IapProvider>
+            </NavigationContainer>
+          </AlertProvider>
         </SessionProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
