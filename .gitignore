@@ -18,7 +18,3 @@ web-build/
 .DS_Store
 .env
 .env.*
-
-# Firebase
-GoogleService-Info.plist
-google-services.json
