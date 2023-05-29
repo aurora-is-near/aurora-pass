@@ -29,6 +29,10 @@ const Transactions = () => {
     }, [])
   )
 
+  if (!transactions.length) {
+    return null
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Recent transactions</Text>
