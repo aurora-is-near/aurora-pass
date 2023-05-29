@@ -1,17 +1,22 @@
 import { StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import { RouteProp, useRoute } from "@react-navigation/native"
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
 import { RootStackParamList } from "../components/Screens"
 import Icon from "../components/Icon"
 import ModalScreen from "../components/ModalScreen"
 import Button from "../components/Button"
 import * as Linking from 'expo-linking';
+import { useAnalytics } from "../hooks/useAnalytics"
 
 type AppDetailsRouteProp = RouteProp<RootStackParamList, "AppDetails">
+
+const OPEN_APP_TEXT = 'Open app'
+const DISCONNECT_TEXT = 'Disconnect'
 
 const AppDetails = () => {
   const route = useRoute<AppDetailsRouteProp>()
   const { pairing } = route.params;
+  const { logEvent } = useAnalytics()
 
   if (!pairing) {
     return null
@@ -19,6 +24,10 @@ const AppDetails = () => {
 
   const onOpenPress = () => {
     Linking.openURL(pairing.peer.metadata.url)
+    logEvent('button_click', {
+      click_text: OPEN_APP_TEXT,
+      click_url: pairing.peer.metadata.url,
+    })
   }
 
   return (
@@ -39,7 +48,7 @@ const AppDetails = () => {
         </Text>
       </View>
       <View style={styles.buttonContainer}>
-        <Button onPress={onOpenPress}>Open app</Button>
+        <Button onPress={onOpenPress}>{OPEN_APP_TEXT}</Button>
       </View>
     </ModalScreen>
   )
