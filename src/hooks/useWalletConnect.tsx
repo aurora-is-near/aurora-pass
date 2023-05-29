@@ -6,12 +6,11 @@ import {
   ReactNode,
 } from "react"
 import * as Linking from "expo-linking"
-import { getSdkError } from "@walletconnect/utils"
-import { PairingTypes, SessionTypes, SignClientTypes } from "@walletconnect/types"
+import { PairingTypes, SignClientTypes } from "@walletconnect/types"
 import { Core } from "@walletconnect/core"
 import Client from "@walletconnect/web3wallet"
 import * as Notifications from "expo-notifications"
-import { WALLETCONNECT_PROJECT_ID } from "@env"
+import { env } from "../env"
 import { navigate } from "../utils/RootNavigation"
 import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
 import {
@@ -81,7 +80,7 @@ export const UseWalletConnectProvider = ({
   useEffect(() => {
     (async () => {
       const core = new Core({
-        projectId: WALLETCONNECT_PROJECT_ID,
+        projectId: env.WALLETCONNECT_PROJECT_ID,
         // relayUrl: "wss://relay.walletconnect.com",
       })
 

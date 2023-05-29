@@ -6,10 +6,10 @@ import {
   Text,
   View,
 } from "react-native"
+import Constants from 'expo-constants';
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ChevronRightIcon from "../icons/ChevronRightIcon"
 import ProfileIcon from "../icons/ProfileIcon"
-import appInfo from "../../app.json"
 import useWalletConnect from "../hooks/useWalletConnect"
 import useWallet from "../hooks/useWallet"
 import { navigate } from "../utils/RootNavigation"
@@ -51,7 +51,7 @@ const Settings = () => {
 
   if (!user) return null
 
-  const version = appInfo.expo.version
+  const version = Constants.manifest?.version
 
   const showResetAlert = () => {
     Alert.alert(

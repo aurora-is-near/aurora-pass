@@ -1,8 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@env"
+import { env } from "./env"
 import { createClient } from "@supabase/supabase-js"
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+export const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
   auth: {
     detectSessionInUrl: false,
     storageKey: 'aurorapass',

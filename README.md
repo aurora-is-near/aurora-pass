@@ -93,8 +93,17 @@ eas build -p android --profile production
 eas build -p ios --profile production
 ```
 
-Note that whenever we build for production the version number will be
-incremented automatically in the `app.json` file. This change should be committed.
+Once you have built for production you should increment the following properties
+in the `app.config.ts` file:
+
+```ts
+version
+ios.buildNumber
+android.versionCode
+```
+
+Then **commit this change**. See [App version management](https://docs.expo.dev/build-reference/app-versions/)
+for more details.
 
 ## Authentication
 

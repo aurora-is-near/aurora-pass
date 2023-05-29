@@ -8,7 +8,7 @@ import {
   useState,
 } from "react"
 import { useQuery } from "react-query"
-import { AURORA_PLUS_API_URL } from "@env"
+import { env } from "../env"
 import { Token, TokenInfo } from "../types/custom"
 import coingeckoTokensMap from "../utils/coingeckoTokensMap"
 import useTokenPrices from "./useTokenPrices"
@@ -26,7 +26,7 @@ import { toError } from "../utils/errors"
 
 const auroraTokenListUrl =
   "https://raw.githubusercontent.com/aurora-is-near/bridge-assets/master/assets/aurora.tokenlist.json"
-const silosTokenListUrl = `${AURORA_PLUS_API_URL}/ap/silo-tokens`
+const silosTokenListUrl = `${env.AURORA_PLUS_API_URL}/ap/silo-tokens`
 
 type TokenListsType = { [key in TEIP155Chain]?: TokenInfo[] } | null
 
