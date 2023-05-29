@@ -9,6 +9,7 @@ import { useCallback } from "react"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import { AppsList } from "./AppsList"
 import { useFeaturedApps } from "../../hooks/useFeaturedApps"
+import { SafeAreaView } from "react-native-safe-area-context"
 
 const EXPLORE_ECOSYSTEM_TEXT = "Explore ecosystem"
 const CONNECT_TO_APP_TEXT = "Connect to app"
@@ -30,7 +31,7 @@ const Apps = () => {
   }, [analytics])
 
   return (
-    <View
+    <SafeAreaView
       style={{
         marginTop: SIZES["2xl"],
         paddingHorizontal: SIZES.lg,
@@ -158,7 +159,7 @@ const Apps = () => {
           </Pressable>
         </View>
       )}
-    </View>
+    </SafeAreaView>
   )
 }
 
