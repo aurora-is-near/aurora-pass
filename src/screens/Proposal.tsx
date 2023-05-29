@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from "react"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ConnectionStackParamList } from "../components/Screens"
+import Constants from 'expo-constants';
 import { View, StyleSheet, Text } from "react-native"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
@@ -14,6 +15,8 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { logger } from "../logger"
 import { toError } from "../utils/errors"
 import { useAnalytics } from "../hooks/useAnalytics"
+import CheckIcon from "../icons/CheckIcon"
+import XIcon from "../icons/XIcon";
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
@@ -109,10 +112,34 @@ const Proposal = ({ route, navigation }: Props) => {
         <Text style={styles.heading}>{proposer.metadata.name}</Text>
         <Text style={styles.paragraph}>{proposer.metadata.url}</Text>
 
-        <View style={styles.infoContainer}>
-          <Text style={{ ...FONTS.md, fontWeight: FONTWEIGHTS.medium }}>
-            {proposer.metadata.name} wants to establish a connection
+        <View style={styles.infoBox}>
+          <Text style={styles.infoBoxTitle}>
+            {Constants.manifest?.name} wants permission to:
           </Text>
+          {[
+            'View your wallet address',
+            'Check your account balance and activity',
+            'Suggest transactions to approve',
+          ].map((text) => (
+            <View key={text} style={styles.infoBoxRow}>
+              <CheckIcon width={16} height={16} color={COLORS.green[500]} />
+              <Text style={styles.infoBoxRowText}>
+                {text}
+              </Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.infoBox}>
+          <Text style={styles.infoBoxTitle}>
+            {Constants.manifest?.name} will not be able to:
+          </Text>
+          <View style={styles.infoBoxRow}>
+            <XIcon width={16} height={16} color={COLORS.red[500]} />
+            <Text style={styles.infoBoxRowText}>
+              Transfer assets without your consent
+            </Text>
+          </View>
         </View>
       </View>
 
@@ -158,14 +185,26 @@ const styles = StyleSheet.create({
     marginTop: SIZES.md,
     color: COLORS.gray[900],
   },
-  infoContainer: {
+  infoBox: {
     width: "100%",
-    alignItems: "center",
     backgroundColor: COLORS.white,
     borderRadius: SIZES.lg,
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES.lg,
     marginTop: SIZES["2xl"],
+  },
+  infoBoxTitle: {
+    ...FONTS.md,
+    fontWeight: FONTWEIGHTS.medium,
+    textAlign: 'center',
+  },
+  infoBoxRow: {
+    marginTop: SIZES.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  infoBoxRowText: {
+    marginLeft: SIZES.sm,
   },
   keyText: {
     ...FONTS.sm,
