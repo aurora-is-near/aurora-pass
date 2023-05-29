@@ -53,29 +53,10 @@ const Settings = () => {
 
   const version = appInfo.expo.version
 
-  const resetWallet = async () => {
-    const backupDone = await getItem(BACKUP_DONE)
-
-    if (!backupDone) {
-      return Alert.alert(
-        "Wallet not backed up!",
-        "You must back up your wallet before resetting it.",
-        [
-          {
-            text: "Backup wallet",
-            onPress: () => navigate("Mnemonic")
-          },
-          {
-            text: "Cancel",
-            style: "cancel",
-          },
-        ]
-      )
-    }
-
+  const showResetAlert = () => {
     Alert.alert(
       "Are you sure you want to reset your wallet?",
-      "Your Aurora Pass will be completely reset.",
+      "Your wallet, accounts and assets will be removed from this app permanently. This cannot be undone.",
       [
         {
           text: "Continue",
@@ -85,6 +66,37 @@ const Settings = () => {
             deleteWallet()
             endSession()
           },
+        },
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+      ]
+    )
+  }
+
+  const resetWallet = async () => {
+    const backupDone = await getItem(BACKUP_DONE)
+
+    if (backupDone) {
+      showResetAlert()
+
+      return
+    }
+
+    Alert.alert(
+      "Wallet not backed up!",
+      "You can only recover the wallet with your Secret Recovery Phrase. Aurora Pass does not have your Secret Recovery Phrase.",
+      [
+        {
+          text: "Continue",
+          style: "destructive",
+          onPress: showResetAlert,
+        },
+        {
+          text: "Backup wallet",
+          style: "default",
+          onPress: () => { navigate("Mnemonic") },
         },
         {
           text: "Cancel",
