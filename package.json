@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
+    "eas-build-post-install": "",
     "start": "APP_ENV=mainnet expo start",
     "start_testnet": "APP_ENV=testnet expo start",
     "android": "APP_ENV=mainnet expo start --android",
