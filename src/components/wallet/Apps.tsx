@@ -32,26 +32,20 @@ const Apps = () => {
 
   return (
     <SafeAreaView
+      edges={["bottom"]}
       style={{
-        marginTop: SIZES["2xl"],
         paddingHorizontal: SIZES.lg,
+        marginTop: SIZES["2xl"],
       }}
     >
-      <View
+      <Text
         style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
+          ...FONTS.xl,
+          fontWeight: FONTWEIGHTS.medium,
         }}
       >
-        <Text
-          style={{
-            ...FONTS.xl,
-            fontWeight: FONTWEIGHTS.medium,
-          }}
-        >
-          Featured apps
-        </Text>
-      </View>
+        Featured apps
+      </Text>
       <AppsList items={featuredApps.map((featuredApp) => ({
         key: featuredApp.id,
         icon: featuredApp.logo_url,
@@ -63,9 +57,7 @@ const Apps = () => {
       }))} />
       <View
         style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginTop: SIZES["2xl"],
+          marginTop: SIZES.xl,
         }}
       >
         <Text
