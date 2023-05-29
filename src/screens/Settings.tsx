@@ -18,7 +18,7 @@ import * as Linking from "expo-linking"
 import Logo from "../components/Logo"
 import { useSession } from "../providers/SessionProvider"
 import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
-import { useAlert } from "../providers/AlertProvider"
+import { useAlert, useAlertModal } from "../providers/AlertModalProvider"
 
 const SettingsButton = ({
   children,
@@ -49,7 +49,7 @@ const Settings = () => {
   const { deleteAllPairings } = useWalletConnect()
   const { deleteWallet } = useWallet()
   const { getItem } = useSecureUserStorage()
-  const { showAlert } = useAlert()
+  const { showAlertModal } = useAlertModal()
 
   if (!user) return null
 
@@ -64,7 +64,7 @@ const Settings = () => {
       return
     }
 
-    Alert.alert(
+    showAlertModal(
       "Wallet not backed up!",
       "You can only recover the wallet with your Secret Recovery Phrase. Aurora Pass does not have your Secret Recovery Phrase.",
       [
@@ -87,7 +87,7 @@ const Settings = () => {
   }
 
   const showResetAlert = () => {
-    Alert.alert(
+    showAlertModal(
       "Are you sure you want to reset your wallet?",
       "Your wallet, accounts and assets will be removed from this app permanently. This cannot be undone.",
       [
