@@ -8,7 +8,7 @@ const Icon = ({
   style,
   iconSize,
 }: {
-  url: string | undefined
+  url?: string
   style?: ViewStyle
   iconSize: number
 }) => {

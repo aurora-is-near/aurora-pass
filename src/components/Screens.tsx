@@ -3,7 +3,7 @@ import {
   NativeStackScreenProps,
   createNativeStackNavigator,
 } from "@react-navigation/native-stack"
-import { SessionTypes, SignClientTypes } from "@walletconnect/types"
+import { PairingTypes, SessionTypes, SignClientTypes } from "@walletconnect/types"
 import { navigationRef } from "../utils/RootNavigation"
 import { getItemAsync, setItemAsync } from "expo-secure-store"
 import Wallet from "../screens/Wallet"
@@ -66,7 +66,7 @@ export type RootStackParamList = {
   ReceiveModal: NavigatorScreenParams<ReceiveStackParamList> | { showIntro: boolean }
   SendModal: NavigatorScreenParams<SendStackParamList> | { showIntro: boolean }
   ChangeEmail: undefined
-  AppDetails: { pairing: SessionTypes.Struct }
+  AppDetails: { pairing: PairingTypes.Struct }
   Welcome: { hideWelcome: () => Promise<void> }
   IapProducts: undefined
   TransactionsExplainer: undefined

@@ -7,7 +7,7 @@ import {
 } from "react"
 import * as Linking from "expo-linking"
 import { getSdkError } from "@walletconnect/utils"
-import { SessionTypes, SignClientTypes } from "@walletconnect/types"
+import { PairingTypes, SessionTypes, SignClientTypes } from "@walletconnect/types"
 import { Core } from "@walletconnect/core"
 import Client from "@walletconnect/web3wallet"
 import * as Notifications from "expo-notifications"
@@ -30,7 +30,7 @@ import Toast from "react-native-toast-message"
 type ClientState = Client | undefined
 
 type UseWalletConnectContextType = {
-  pairings: SessionTypes.Struct[]
+  pairings: PairingTypes.Struct[]
   deletePairing: (topic: string) => Promise<void>
   deleteAllPairings: () => Promise<void>
   updatePairings: () => void
@@ -69,7 +69,7 @@ export const UseWalletConnectProvider = ({
   children: ReactNode
 }) => {
   const [client, setClient] = useState<ClientState>()
-  const [pairings, setPairings] = useState<SessionTypes.Struct[]>([])
+  const [pairings, setPairings] = useState<PairingTypes.Struct[]>([])
   const [pendingNavigate, setPendingNavigate] = useState<(() => void) | null>(
     null
   )
@@ -99,23 +99,29 @@ export const UseWalletConnectProvider = ({
     })()
   }, [])
 
-  const updatePairings = () => {
-    setPairings(Object.values(client?.getActiveSessions() || {}))
+  const updatePairings = async () => {
+    setPairings((await client?.core.pairing.getPairings()) ?? [])
   }
 
   const deleteAllPairings = async () => {
+    const pairings = await client?.core.pairing.getPairings()
+
+    if (!pairings) {
+      return
+    }
+
     await Promise.all(
-      Object.keys(client?.getActiveSessions() || {}).map(async (topic) => {
+      pairings.map(async ({ topic }) => {
         try {
-          await client?.disconnectSession({
+          await client?.core.pairing.disconnect({
             topic,
-            reason: getSdkError("USER_DISCONNECTED"),
           })
         } catch (error) {
           logger.error(error)
         }
       })
     )
+
     await deleteAllBorealisAuthTokens()
     updatePairings()
   }
@@ -123,10 +129,7 @@ export const UseWalletConnectProvider = ({
   const deletePairing = async (topic: string) => {
     try {
       await deleteBorealisAuthToken(topic)
-      await client?.disconnectSession({
-        topic,
-        reason: getSdkError("USER_DISCONNECTED"),
-      })
+      await client?.core.pairing.disconnect({ topic })
     } catch (error) {
       logger.error(error)
     }

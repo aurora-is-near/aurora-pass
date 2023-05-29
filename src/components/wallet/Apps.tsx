@@ -110,9 +110,9 @@ const Apps = () => {
       </View>
       <AppsList items={pairings.map((pairing) => ({
         key: pairing.topic,
-        icon: pairing.peer.metadata.icons[0],
-        name: pairing.peer.metadata.name,
-        label: pairing.acknowledged ? '' : 'Inactive',
+        icon: pairing.peerMetadata?.icons[0],
+        name: pairing.peerMetadata?.name,
+        label: pairing.active ? '' : 'Inactive',
         onPress: () => {
           navigate("AppDetails", { pairing })
         }

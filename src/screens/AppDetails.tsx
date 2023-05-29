@@ -6,6 +6,7 @@ import Icon from "../components/Icon"
 import ModalScreen from "../components/ModalScreen"
 import Button from "../components/Button"
 import * as Linking from 'expo-linking';
+import useWalletConnect from "../hooks/useWalletConnect"
 import { useAnalytics } from "../hooks/useAnalytics"
 
 type AppDetailsRouteProp = RouteProp<RootStackParamList, "AppDetails">
@@ -16,6 +17,8 @@ const DISCONNECT_TEXT = 'Disconnect'
 const AppDetails = () => {
   const route = useRoute<AppDetailsRouteProp>()
   const { pairing } = route.params;
+  const { client, deletePairing } = useWalletConnect()
+  const navigation = useNavigation()
   const { logEvent } = useAnalytics()
 
   if (!pairing) {
@@ -23,32 +26,53 @@ const AppDetails = () => {
   }
 
   const onOpenPress = () => {
-    Linking.openURL(pairing.peer.metadata.url)
+    if (!pairing.peerMetadata?.url) {
+      return
+    }
+
+    Linking.openURL(pairing.peerMetadata.url)
     logEvent('button_click', {
       click_text: OPEN_APP_TEXT,
-      click_url: pairing.peer.metadata.url,
+      click_url: pairing.peerMetadata.url,
     })
+  }
+
+  const disconnect = async () => {
+    navigation.goBack()
+    logEvent('button_click', { click_text: DISCONNECT_TEXT })
+    deletePairing(pairing.topic)
   }
 
   return (
     <ModalScreen>
       <View style={styles.header}>
-        <View style={styles.iconContainer}>
-          <Icon
-            style={styles.icon}
-            url={pairing.peer.metadata.icons[0]}
-            iconSize={50}
-          />
-        </View>
+        {!!pairing.peerMetadata?.icons.length && (
+          <View style={styles.iconContainer}>
+            <Icon
+              style={styles.icon}
+              url={pairing.peerMetadata.icons[0]}
+              iconSize={50}
+            />
+          </View>
+        )}
         <Text style={styles.nameText}>
-          {pairing.peer.metadata.name}
+          {pairing.peerMetadata?.name ?? 'Unknown app'}
         </Text>
-        <Text style={styles.descriptionText}>
-          {pairing.peer.metadata.description}
-        </Text>
+        {!!pairing.peerMetadata?.description && (
+          <Text style={styles.descriptionText}>
+            {pairing.peerMetadata.description}
+          </Text>
+        )}
       </View>
       <View style={styles.buttonContainer}>
         <Button onPress={onOpenPress}>{OPEN_APP_TEXT}</Button>
+          <Button
+            style={{ marginTop: SIZES.md }}
+            onPress={disconnect}
+            type="transparent"
+          >
+            {DISCONNECT_TEXT}
+          </Button>
       </View>
     </ModalScreen>
   )
