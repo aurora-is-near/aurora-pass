@@ -1,4 +1,4 @@
-import { Alert, StyleSheet } from "react-native"
+import { StyleSheet } from "react-native"
 import Constants from 'expo-constants';
 import analytics from '@react-native-firebase/analytics'
 import Button from "./Button"
@@ -8,10 +8,7 @@ import { supabase } from "../supabase";
 import { env } from "../env";
 import { AUTH_CALLBACK_URL } from "../utils/constants";
 import { logger } from "../logger";
-
-const showFailedAlert = () => {
-  Alert.alert('Sign in failed', 'Please try again');
-};
+import { useAlertModal } from "../providers/AlertModalProvider";
 
 const signInViaBrowser = async (provider: 'google') => {
   if (Constants.manifest) {
@@ -19,22 +16,12 @@ const signInViaBrowser = async (provider: 'google') => {
       `@${Constants.manifest.owner}/${Constants.manifest.slug}`;
   }
 
-  let result: AuthSession.AuthSessionResult;
-
   const { href: authUrl } = new URL(
     `/auth/v1/authorize?provider=${provider}&redirect_to=${AUTH_CALLBACK_URL}`,
     env.SUPABASE_URL,
   );
 
-  try {
-    result = await AuthSession.startAsync({ authUrl, returnUrl: AUTH_CALLBACK_URL });
-  } catch (error) {
-    logger.error(error);
-    showFailedAlert();
-
-    return;
-  }
-
+  const result = await AuthSession.startAsync({ authUrl, returnUrl: AUTH_CALLBACK_URL });
   const stringifiedResult = JSON.stringify(result);
 
   if (['dismiss', 'cancel'].includes(result.type)) {
@@ -42,20 +29,13 @@ const signInViaBrowser = async (provider: 'google') => {
   }
 
   if (result.type !== 'success') {
-    logger.error(`Sign in result: ${result.type} ${stringifiedResult}`);
-    showFailedAlert();
-
-    return;
+    throw new Error(`Sign in result: ${result.type} ${stringifiedResult}`);
   }
 
   if (!result.params?.refresh_token) {
-    logger.error(
+    throw new Error(
       `No refresh_token was returned with the token set ${stringifiedResult}`,
     );
-
-    showFailedAlert();
-
-    return;
   }
 
   const { error: sessionError } = await supabase.auth.setSession({
@@ -64,28 +44,34 @@ const signInViaBrowser = async (provider: 'google') => {
   });
 
   if (sessionError) {
-    logger.error(`${sessionError.message} ${stringifiedResult}`);
-    showFailedAlert();
-
-    return;
+    throw new Error(`${sessionError.message} ${stringifiedResult}`);
   }
 
   analytics().logLogin({ method: 'google' });
 };
 
-const signInWithGoogle = async () => {
-  signInViaBrowser('google');
-};
+const GoogleLoginButton = () => {
+  const { showAlertModal } = useAlertModal()
 
-const GoogleLoginButton = () => (
-  <Button
-    type="white"
-    onPress={signInWithGoogle}
-    icon={<GoogleIcon style={styles.buttonIcon} />}
-  >
-    Sign in with Google
-  </Button>
-)
+  const signInWithGoogle = async () => {
+    try {
+      signInViaBrowser('google')
+    } catch (err) {
+      logger.error(err)
+      showAlertModal('Sign in failed', 'Please try again')
+    }
+  }
+
+  return (
+    <Button
+      type="white"
+      onPress={signInWithGoogle}
+      icon={<GoogleIcon style={styles.buttonIcon} />}
+    >
+      Sign in with Google
+    </Button>
+  )
+}
 
 export default GoogleLoginButton
 

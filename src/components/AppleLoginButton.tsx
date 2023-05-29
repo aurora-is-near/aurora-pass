@@ -1,4 +1,4 @@
-import { Alert, Platform, StyleSheet } from "react-native"
+import { Platform, StyleSheet } from "react-native"
 import analytics from '@react-native-firebase/analytics'
 import { SIZES, COLORS } from "../constants/theme"
 import Button from "./Button"
@@ -9,6 +9,7 @@ import { supabase } from "../supabase";
 import { JwtTokenSet } from "../types/jwt";
 import { env } from "../env";
 import { logger } from "../logger";
+import { useAlertModal } from "../providers/AlertModalProvider"
 
 /**
  * Exchange an identity token for a full token set.
@@ -44,10 +45,6 @@ const exchangeSupabaseIdToken = async (
   return (res.json() as unknown as JwtTokenSet);
 }
 
-const showFailedAlert = () => {
-  Alert.alert('Sign in failed', 'Please try again');
-};
-
 const signInWithApple = async () => {
   let credential: AppleAuthentication.AppleAuthenticationCredential;
 
@@ -63,37 +60,19 @@ const signInWithApple = async () => {
       return;
     }
 
-    logger.error(`[${getErrorCode(error)}]: ${toError(error).message}`)
-    showFailedAlert()
-
-    return;
+    throw new Error(`[${getErrorCode(error)}]: ${toError(error).message}`)
   }
 
   const { identityToken } = credential
 
   if (!identityToken) {
-    logger.error('No identity token provided with returned credentials')
-    showFailedAlert()
-
-    return;
+    throw new Error('No identity token provided with returned credentials')
   }
 
-  let tokenSet: JwtTokenSet;
-
-  try {
-    tokenSet = await exchangeSupabaseIdToken(identityToken);
-  } catch (err) {
-    logger.error(err)
-    showFailedAlert()
-
-    return
-  }
+  const tokenSet = await exchangeSupabaseIdToken(identityToken);
 
   if (!tokenSet.refresh_token) {
-    logger.error('No refresh_token was returned with the token set')
-    showFailedAlert()
-
-    return;
+    throw new Error('No refresh_token was returned with the token set')
   }
 
   const { error: sessionError } = await supabase.auth.setSession({
@@ -102,18 +81,26 @@ const signInWithApple = async () => {
   });
 
   if (sessionError) {
-    logger.error(sessionError.message);
-    showFailedAlert();
-
-    return;
+    throw new Error(sessionError.message);
   }
 
   analytics().logLogin({ method: 'apple' });
 };
 
 const AppleLoginButton = () => {
+  const { showAlertModal } = useAlertModal()
+
   if (Platform.OS !== 'ios') {
     return null
+  }
+
+  const signIn = async () => {
+    try {
+      signInWithApple()
+    } catch (err) {
+      logger.error(err)
+      showAlertModal('Sign in failed', 'Please try again')
+    }
   }
 
   return (
@@ -122,7 +109,7 @@ const AppleLoginButton = () => {
         marginBottom: SIZES.md,
       }}
       type="black"
-      onPress={signInWithApple}
+      onPress={signIn}
       icon={
         <AppleIcon style={styles.buttonIcon} color={COLORS.white} />
       }

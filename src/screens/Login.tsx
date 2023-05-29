@@ -25,12 +25,14 @@ import { logger } from "../logger"
 import TextInput from "../components/TextInput"
 import ErrorText from "../components/ErrorText"
 import { useFormValidation } from "../hooks/useFormValidation"
+import { useAlertModal } from "../providers/AlertModalProvider"
 
 const Login = () => {
   const [email, setEmail] = useState("")
   const [sending, setSending] = useState(false)
   const keyboardVisible = useKeyboardVisible()
   const { height } = useWindowDimensions()
+  const { showAlertModal } = useAlertModal()
   const { authErrorMessage, setAuthErrorMessage } = useSession()
   const {
     formErrors,
@@ -95,7 +97,7 @@ const Login = () => {
 
     if (error) {
       logger.error(error)
-      Alert.alert(
+      showAlertModal(
         "Something went wrong",
         "Please try again. If problem persists, please contact support."
       )
