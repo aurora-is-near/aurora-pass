@@ -18,7 +18,7 @@ import * as Linking from "expo-linking"
 import Logo from "../components/Logo"
 import { useSession } from "../providers/SessionProvider"
 import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
-import { useAlert, useAlertModal } from "../providers/AlertModalProvider"
+import { useAlertModal } from "../providers/AlertModalProvider"
 
 const SettingsButton = ({
   children,
