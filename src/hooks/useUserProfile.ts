@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { useContext, useEffect } from 'react';
-import { SessionContext } from '../providers/SessionProvider';
+import { useEffect } from 'react';
+import { useSession } from '../providers/SessionProvider';
 import { supabase } from '../supabase';
 import { UserProfile } from '../types/custom';
+import useWalletConnect from './useWalletConnect';
+import useWallet from './useWallet';
 
 type PartialProfile = {
   wallet_address?: string | null;
@@ -53,11 +55,30 @@ const updateProfile = async (
   return data as UserProfile;
 }
 
+const deleteProfile = async (
+  userId?: string,
+): Promise<void> => {
+  if (!userId) {
+    throw new Error('A user GUID must be provided to update their profile');
+  }
+
+  const { error, data } = await supabase
+    .from('profile')
+    .delete()
+    .eq('user_guid', userId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
 export const useUserProfile = () => {
-  const { session } = useContext(SessionContext);
+  const { session, endSession } = useSession()
   const { id } = session?.user ?? {};
   const cacheKey = ['user-profile', id];
   const queryClient = useQueryClient();
+  const { deleteAllPairings } = useWalletConnect()
+  const { deleteWallet } = useWallet()
 
   const query = useQuery(cacheKey, () => getProfile(id), {
     enabled: !!id,
@@ -67,11 +88,20 @@ export const useUserProfile = () => {
   const isUserProfileComplete = userProfile && userProfile.borealis_api_token;
 
   const { mutate: updateUserProfile } = useMutation((profile: PartialProfile) =>
-  updateProfile(profile, id), {
+    updateProfile(profile, id), {
       onSuccess: (data: UserProfile) => {
         queryClient.setQueryData(cacheKey, data);
       }
     });
+
+  const { mutate: deleteUserProfile } = useMutation(() => deleteProfile(id), {
+    onSuccess: () => {
+      queryClient.removeQueries(cacheKey)
+      deleteAllPairings()
+      deleteWallet()
+      endSession()
+    }
+  });
 
   useEffect(() => {
     if (!userProfile || isUserProfileComplete) {
@@ -90,6 +120,7 @@ export const useUserProfile = () => {
     userProfile,
     isUserProfileComplete,
     updateUserProfile,
+    deleteUserProfile,
     query,
   };
 };

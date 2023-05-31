@@ -10,8 +10,6 @@ import Constants from 'expo-constants';
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ChevronRightIcon from "../icons/ChevronRightIcon"
 import ProfileIcon from "../icons/ProfileIcon"
-import useWalletConnect from "../hooks/useWalletConnect"
-import useWallet from "../hooks/useWallet"
 import { navigate } from "../utils/RootNavigation"
 import { BACKUP_DONE } from "../utils/constants"
 import * as Linking from "expo-linking"
@@ -19,6 +17,7 @@ import Logo from "../components/Logo"
 import { useSession } from "../providers/SessionProvider"
 import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
 import { useAlertModal } from "../providers/AlertModalProvider"
+import { useUserProfile } from "../hooks/useUserProfile";
 
 const SettingsButton = ({
   children,
@@ -46,8 +45,7 @@ const SettingsButton = ({
 
 const Settings = () => {
   const { user, endSession } = useSession()
-  const { deleteAllPairings } = useWalletConnect()
-  const { deleteWallet } = useWallet()
+  const { deleteUserProfile } = useUserProfile()
   const { getItem } = useSecureUserStorage()
   const { showAlertModal } = useAlertModal()
 
@@ -66,7 +64,7 @@ const Settings = () => {
 
     showAlertModal(
       "Wallet not backed up!",
-      "You can only recover the wallet with your Secret Recovery Phrase. Aurora Pass does not have your Secret Recovery Phrase.",
+      "You can only recover your wallet with your Secret Recovery Phrase. Aurora Pass does not have your Secret Recovery Phrase.",
       [
         {
           text: "Continue",
@@ -95,9 +93,7 @@ const Settings = () => {
           text: "Continue",
           style: 'destructive',
           onPress: () => {
-            deleteAllPairings()
-            deleteWallet()
-            endSession()
+            deleteUserProfile()
           },
         },
         {
