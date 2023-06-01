@@ -58,6 +58,7 @@ const Apps = () => {
       <View
         style={{
           marginTop: SIZES.xl,
+          flexDirection: 'row',
         }}
       >
         <Text
@@ -78,6 +79,7 @@ const Apps = () => {
               paddingHorizontal: SIZES.sm,
               borderRadius: SIZES.sm,
               backgroundColor: COLORS.gray[300],
+              marginLeft: SIZES.md,
             }}
             onPress={() => navigate("Connection", { screen: "WalletConnect" })}
           >
