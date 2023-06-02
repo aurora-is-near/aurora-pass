@@ -21,6 +21,13 @@ const PRODUCT_DETAILS = Platform.select({
       label: 'Value Pack',
     },
   ],
+  android: [
+    {
+      sku: 'transactions_500',
+      name: '500 Transactions',
+      label: 'Value Pack',
+    },
+  ],
   default: [],
 });
 
