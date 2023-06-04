@@ -115,7 +115,7 @@ const Login = () => {
   }
 
   return (
-    <SafeAreaView style={{ backgroundColor: COLORS.gray[100] }}>
+    <SafeAreaView style={styles.mainContainer}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <Animated.View style={[styles.container, animatedPaddingTop]}>
           <Animated.View style={animatedLogoSize}>
@@ -179,6 +179,10 @@ const Login = () => {
 export default Login
 
 const styles = StyleSheet.create({
+  mainContainer: {
+    backgroundColor: COLORS.gray[100],
+    flex: 1
+  },
   container: {
     backgroundColor: COLORS.gray[100],
     alignItems: "center",
