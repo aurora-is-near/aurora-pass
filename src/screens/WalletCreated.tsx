@@ -8,6 +8,7 @@ import Button from "../components/Button"
 import Logo from "../components/Logo"
 import CheckIcon from "../icons/CheckIcon"
 import CopyIcon from "../icons/CopyIcon"
+import { BaseContainer } from "../components/BaseContainer"
 
 const WalletCreated = () => {
   const { walletAddress: address } = useWallet()
@@ -34,7 +35,7 @@ const WalletCreated = () => {
   return (
     <View style={styles.container}>
       <View />
-      <View style={{ alignItems: "center" }}>
+      <BaseContainer size="small" style={{ alignItems: "center" }}>
         <Logo />
         <Text style={styles.heading}>Wallet created!</Text>
         <Text style={styles.description}>
@@ -68,7 +69,7 @@ const WalletCreated = () => {
             )}
           </View>
         </Pressable>
-      </View>
+      </BaseContainer>
 
       <View style={{ width: "100%" }}>
         <Button onPress={() => navigate("Wallet")}>Continue</Button>

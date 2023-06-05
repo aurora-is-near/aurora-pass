@@ -18,6 +18,7 @@ import { useSession } from "../providers/SessionProvider"
 import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { useUserProfile } from "../hooks/useUserProfile";
+import { BaseContainer } from "../components/BaseContainer";
 
 const SettingsButton = ({
   children,
@@ -108,93 +109,97 @@ const Settings = () => {
     <ScrollView
       contentContainerStyle={styles.container}
       alwaysBounceVertical={false}
-    >
-      <View style={styles.iconContainer}>
-        <ProfileIcon
-          color="#AFBFBA"
-          style={{
-            height: "100%",
-            width: "100%",
-          }}
-        />
-      </View>
-      <Text style={styles.emailText}>{user.email}</Text>
-
-      <View style={{ marginTop: SIZES.md }} />
-
-      {/* Show change email button unless social OAuth was used to sign in. */}
-      {user?.app_metadata?.provider === "email" && (
-        <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
-          <SettingsButton onPress={() => navigate("ChangeEmail")}>
-            Change email
-          </SettingsButton>
-        </View>
-      )}
-
-      <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
-        <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
-          Back up wallet
-        </SettingsButton>
-        <SettingsButton onPress={resetWallet}>Reset wallet</SettingsButton>
-      </View>
-
-      <Text style={styles.subheading}>Find out more</Text>
-      <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
-        <SettingsButton
-          onPress={() => Linking.openURL("https://aurora.dev/")}
-          showBorder
-        >
-          Visit Aurora.dev
-        </SettingsButton>
-      </View>
-
-      <Logo size={40} style={{ marginTop: SIZES["4xl"] }} />
-
-      <Text
-        style={{
-          ...FONTS.sm,
-          marginTop: SIZES.lg,
-          fontWeight: FONTWEIGHTS.normal,
-        }}
       >
-        Aurora Pass v{version}
-      </Text>
-      <Text
-        style={{
-          ...FONTS.sm,
-          color: COLORS.gray[900],
-          marginTop: SIZES.xs,
-          fontWeight: FONTWEIGHTS.normal,
-        }}
-      >
-        &copy; Aurora Labs. All Rights Reserved.
-      </Text>
-      <View style={[styles.smallButtonContainer, { marginTop: SIZES.xl }]}>
-        <Pressable
-          style={[
-            styles.button,
-            {
-              paddingVertical: SIZES.md,
-              paddingHorizontal: SIZES.xl,
-            },
-          ]}
-          onPress={endSession}
-        >
-          <Text>Sign out</Text>
-        </Pressable>
-      </View>
-    </ScrollView>
+        <BaseContainer style={styles.innerContainer} size="large">
+          <View style={styles.iconContainer}>
+            <ProfileIcon
+              color="#AFBFBA"
+              style={{
+                height: "100%",
+                width: "100%",
+              }}
+            />
+          </View>
+          <Text style={styles.emailText}>{user.email}</Text>
+
+          <View style={{ marginTop: SIZES.md }} />
+
+          {/* Show change email button unless social OAuth was used to sign in. */}
+          {user?.app_metadata?.provider === "email" && (
+            <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
+              <SettingsButton onPress={() => navigate("ChangeEmail")}>
+                Change email
+              </SettingsButton>
+            </View>
+          )}
+
+          <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
+            <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
+              Back up wallet
+            </SettingsButton>
+            <SettingsButton onPress={resetWallet}>Reset wallet</SettingsButton>
+          </View>
+
+          <Text style={styles.subheading}>Find out more</Text>
+          <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
+            <SettingsButton
+              onPress={() => Linking.openURL("https://aurora.dev/")}
+              showBorder
+            >
+              Visit Aurora.dev
+            </SettingsButton>
+          </View>
+
+          <Logo size={40} style={{ marginTop: SIZES["4xl"] }} />
+
+          <Text
+            style={{
+              ...FONTS.sm,
+              marginTop: SIZES.lg,
+              fontWeight: FONTWEIGHTS.normal,
+            }}
+          >
+            Aurora Pass v{version}
+          </Text>
+          <Text
+            style={{
+              ...FONTS.sm,
+              color: COLORS.gray[900],
+              marginTop: SIZES.xs,
+              fontWeight: FONTWEIGHTS.normal,
+            }}
+          >
+            &copy; Aurora Labs. All Rights Reserved.
+          </Text>
+          <View style={[styles.smallButtonContainer, { marginTop: SIZES.xl }]}>
+            <Pressable
+              style={[
+                styles.button,
+                {
+                  paddingVertical: SIZES.md,
+                  paddingHorizontal: SIZES.xl,
+                },
+              ]}
+              onPress={endSession}
+            >
+              <Text>Sign out</Text>
+            </Pressable>
+          </View>
+    </BaseContainer>
+      </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    alignItems: "center",
     backgroundColor: COLORS.gray[100],
-    paddingHorizontal: SIZES.xl,
     paddingTop: SIZES["4xl"],
     paddingBottom: 60,
+  },
+  innerContainer: {
+    flexGrow: 1,
+    alignItems: "center",
   },
   iconContainer: {
     height: 80,

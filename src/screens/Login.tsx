@@ -26,6 +26,7 @@ import TextInput from "../components/TextInput"
 import ErrorText from "../components/ErrorText"
 import { useFormValidation } from "../hooks/useFormValidation"
 import { useAlertModal } from "../providers/AlertModalProvider"
+import { BaseContainer } from "../components/BaseContainer"
 
 const Login = () => {
   const [email, setEmail] = useState("")
@@ -117,60 +118,62 @@ const Login = () => {
   return (
     <SafeAreaView style={styles.mainContainer}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-        <Animated.View style={[styles.container, animatedPaddingTop]}>
-          <Animated.View style={animatedLogoSize}>
-            <Logo />
-          </Animated.View>
+        <BaseContainer size="medium">
+          <Animated.View style={[styles.container, animatedPaddingTop]}>
+            <Animated.View style={animatedLogoSize}>
+              <Logo />
+            </Animated.View>
 
-          <Text style={styles.heading}>Get your pass to Aurora</Text>
-          <Text
-            style={{
-              ...FONTS.lg,
-              fontWeight: FONTWEIGHTS.light,
-              textAlign: "center",
-              maxWidth: 260,
-              marginTop: SIZES.sm,
-            }}
-          >
-            Explore the decentralized{"\n"} web today
-          </Text>
-
-          {authErrorMessage && (
-            <View style={styles.errorTextContainer}>
-              <ErrorText>{authErrorMessage}</ErrorText>
-            </View>
-          )}
-
-          <TextInput
-            label="Email address"
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-            autoCapitalize="none"
-            value={email}
-            setValue={setEmail}
-            onChange={resetFormErrors}
-            errorMessage={formErrors.email}
-          />
-
-          <View
-            style={styles.buttonContainer}
-          >
-            <Button
-              onPress={sendMagicLink}
-              disabled={sending}
-              loading={sending}
+            <Text style={styles.heading}>Get your pass to Aurora</Text>
+            <Text
+              style={{
+                ...FONTS.lg,
+                fontWeight: FONTWEIGHTS.light,
+                textAlign: "center",
+                maxWidth: 260,
+                marginTop: SIZES.sm,
+              }}
             >
-              Send magic link
-            </Button>
-            <View style={styles.dividerContainer}>
-              <View style={styles.divider} />
-              <Text style={styles.dividerText}>or</Text>
+              Explore the decentralized{"\n"} web today
+            </Text>
+
+            {authErrorMessage && (
+              <View style={styles.errorTextContainer}>
+                <ErrorText>{authErrorMessage}</ErrorText>
+              </View>
+            )}
+
+            <TextInput
+              label="Email address"
+              autoComplete="email"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              autoCapitalize="none"
+              value={email}
+              setValue={setEmail}
+              onChange={resetFormErrors}
+              errorMessage={formErrors.email}
+            />
+
+            <View
+              style={styles.buttonContainer}
+            >
+              <Button
+                onPress={sendMagicLink}
+                disabled={sending}
+                loading={sending}
+              >
+                Send magic link
+              </Button>
+              <View style={styles.dividerContainer}>
+                <View style={styles.divider} />
+                <Text style={styles.dividerText}>or</Text>
+              </View>
+              <AppleLoginButton />
+              <GoogleLoginButton />
             </View>
-            <AppleLoginButton />
-            <GoogleLoginButton />
-          </View>
-        </Animated.View>
+          </Animated.View>
+        </BaseContainer>
       </TouchableWithoutFeedback>
     </SafeAreaView>
   )
@@ -181,13 +184,13 @@ export default Login
 const styles = StyleSheet.create({
   mainContainer: {
     backgroundColor: COLORS.gray[100],
-    flex: 1
+    flex: 1,
+    justifyContent: "center",
   },
   container: {
     backgroundColor: COLORS.gray[100],
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: SIZES.xl,
     paddingBottom: 100,
   },
   heading: {
