@@ -186,8 +186,6 @@ const SendToken = ({ route }: Props) => {
     await refetch()
   }, [walletAddress, token, amountBigNumber, toAddress, userProfile, refetch])
 
-  const keyboardVerticalOffset = Platform.OS === "ios" ? 100 : 0
-
   const network = EIP155_CHAINS[token.chain]?.name
 
   if (error === "topUpFreeTx") {
@@ -239,8 +237,8 @@ const SendToken = ({ route }: Props) => {
       <ModalScreen>
         <KeyboardAvoidingView
           style={styles.container}
-          behavior="padding"
-          keyboardVerticalOffset={keyboardVerticalOffset}
+          behavior={Platform.OS == "ios" ? "padding" : "height"}
+          keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 20}
         >
           <View style={{ width: "100%", flex: 1 }}>
             <Text style={styles.heading}>Send assets</Text>
