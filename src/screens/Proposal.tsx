@@ -44,8 +44,6 @@ const Proposal = ({ route, navigation }: Props) => {
     } = proposal
 
     try {
-      // TODO: allow connecting to Ethereum and Goerli only for Rainbow Bridge,
-      // const isRainbowBridge = proposal.params.proposer.metadata.name === "Rainbow Bridge"
       const namespaces: SessionTypes.Namespaces = {}
       const accounts = AURORA_CHAINS.map((chain) => `${chain}:${walletAddress}`)
       namespaces.eip155 = {
