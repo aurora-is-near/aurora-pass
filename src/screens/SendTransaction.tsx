@@ -48,6 +48,7 @@ import { useUserProfile } from "../hooks/useUserProfile"
 import { logger } from "../logger"
 import { toError } from "../utils/errors"
 import { useAnalytics } from "../hooks/useAnalytics"
+import BridgeWarning from "../components/BridgeWarning"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
@@ -427,6 +428,9 @@ const SendTransaction = ({ route, navigation }: Props) => {
             iconSize={45}
           />
           <Text style={styles.heading}>Review transaction</Text>
+          {requestSession.peer.metadata.name === "Rainbow Bridge" && (
+            <BridgeWarning />
+          )}
           <View style={styles.detailsContainer}>
             {!transaction.value.isZero() && (
               <TransactionInfo

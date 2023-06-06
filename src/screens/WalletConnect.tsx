@@ -12,7 +12,7 @@ const WalletConnect = () => {
       Toast.show({
         type: "error",
         text1: "Invalid URI",
-        text2: "Please check and try again",
+        text2: `"${uri}"`,
       })
 
       return;
