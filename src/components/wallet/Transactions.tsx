@@ -28,7 +28,9 @@ const Transactions = () => {
         const transactions = await getTransactions()
         setTransactions(
           transactions.filter(
-            (t) => t.tx.from.toLowerCase() === walletAddress?.toLowerCase()
+            (t) =>
+              !t.tx.from ||
+              t.tx.from.toLowerCase() === walletAddress?.toLowerCase()
           )
         )
       })()
