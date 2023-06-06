@@ -54,11 +54,11 @@ const Settings = () => {
 
   const version = Constants.manifest?.version
 
-  const resetWallet = async () => {
+  const deleteAccount = async () => {
     const backupDone = await getItem(BACKUP_DONE)
 
     if (backupDone) {
-      showResetAlert()
+      showDeleteAlert()
 
       return
     }
@@ -70,7 +70,7 @@ const Settings = () => {
         {
           text: "Continue",
           style: "destructive",
-          onPress: showResetAlert,
+          onPress: showDeleteAlert,
         },
         {
           text: "Backup wallet",
@@ -85,9 +85,9 @@ const Settings = () => {
     )
   }
 
-  const showResetAlert = () => {
+  const showDeleteAlert = () => {
     showAlertModal(
-      "Are you sure you want to reset your wallet?",
+      "Are you sure you want to delete your account?",
       "Your wallet, accounts and assets will be removed from this app permanently. This cannot be undone.",
       [
         {
@@ -137,7 +137,7 @@ const Settings = () => {
             <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
               Back up wallet
             </SettingsButton>
-            <SettingsButton onPress={resetWallet}>Reset wallet</SettingsButton>
+            <SettingsButton onPress={deleteAccount}>Delete account</SettingsButton>
           </View>
 
           <Text style={styles.subheading}>Find out more</Text>
