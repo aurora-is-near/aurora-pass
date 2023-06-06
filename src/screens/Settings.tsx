@@ -137,7 +137,7 @@ const Settings = () => {
             <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
               Back up wallet
             </SettingsButton>
-            <SettingsButton onPress={deleteAccount}>Delete account</SettingsButton>
+            <SettingsButton onPress={deleteAccount}>Delete wallet</SettingsButton>
           </View>
 
           <Text style={styles.subheading}>Find out more</Text>
