@@ -4,10 +4,10 @@ import { FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 const BridgeWarning = () => {
   return (
     <Text style={styles.warningText}>
-      WARNING: Aurora Pass can only send transactions on Aurora Networks.
+      WARNING: Aurora Pass can only interract with the Aurora Networks.
       {"\n"}
       Do not bridge assets to your wallet address on Ethereum or other L2s
-      unless you control the address with a compatible wallet.
+      unless you also control the address with a compatible wallet.
     </Text>
   )
 }
@@ -16,9 +16,8 @@ export default BridgeWarning
 
 const styles = StyleSheet.create({
   warningText: {
-    ...FONTS.md,
+    ...FONTS.sm,
     fontWeight: FONTWEIGHTS.medium,
-    lineHeight: 25,
     marginTop: SIZES.lg,
   },
 })
