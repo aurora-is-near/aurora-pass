@@ -150,11 +150,11 @@ const styles = StyleSheet.create({
   },
   button: {
     borderWidth: 1,
-    borderRadius: SIZES.xl,
+    borderRadius: SIZES.full,
     borderColor: COLORS.gray[900],
     marginTop: SIZES.lg,
     width: '100%',
-    padding: SIZES.md,
+    padding: SIZES.lg,
   },
   buttonText: {
     ...FONTS.md,
@@ -162,8 +162,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   buttonDestructive: {
-    borderColor: COLORS.red['500'],
-    backgroundColor: COLORS.red['500'],
+    borderColor: COLORS.red['600'],
+    backgroundColor: COLORS.red['600'],
     color: COLORS.white,
   },
   buttonDestructiveText: {
