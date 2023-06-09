@@ -144,6 +144,11 @@ const Settings = () => {
             <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
               Back up wallet
             </SettingsButton>
+            <SettingsButton
+              type="destructive"
+              onPress={deleteAccount}>
+              Delete account
+            </SettingsButton>
           </View>
 
           <Text style={styles.subheading}>Find out more</Text>
@@ -153,14 +158,6 @@ const Settings = () => {
               showBorder
             >
               Visit Aurora.dev
-            </SettingsButton>
-          </View>
-
-          <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
-            <SettingsButton
-              type="destructive"
-              onPress={deleteAccount}>
-              Delete account
             </SettingsButton>
           </View>
 
