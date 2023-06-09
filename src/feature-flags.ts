@@ -4,6 +4,7 @@ type Flags = {
   transactions_enabled: boolean;
   notifications_enabled: boolean;
   example_transactions: boolean;
+  featured_apps: boolean;
 };
 
 type FlagKeys = keyof Flags;
@@ -15,6 +16,7 @@ const productionDefaults: Flags = {
   transactions_enabled: false,
   notifications_enabled: false,
   example_transactions: false,
+  featured_apps: false,
 };
 
 // If you want to override a particular flag for local development you can do

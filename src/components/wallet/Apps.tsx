@@ -10,6 +10,7 @@ import { useAnalytics } from "../../hooks/useAnalytics"
 import { AppsList } from "./AppsList"
 import { useFeaturedApps } from "../../hooks/useFeaturedApps"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { featureFlags } from "../../feature-flags"
 
 const EXPLORE_ECOSYSTEM_TEXT = "Explore ecosystem"
 const CONNECT_TO_APP_TEXT = "Connect to app"
@@ -38,23 +39,27 @@ const Apps = () => {
         marginTop: SIZES["2xl"],
       }}
     >
-      <Text
-        style={{
-          ...FONTS.xl,
-          fontWeight: FONTWEIGHTS.medium,
-        }}
-      >
-        Featured apps
-      </Text>
-      <AppsList items={featuredApps.map((featuredApp) => ({
-        key: featuredApp.id,
-        icon: featuredApp.logo_url,
-        name: featuredApp.name,
-        order: featuredApp.order,
-        onPress: () => {
-          Linking.openURL(featuredApp.url)
-        }
-      }))} />
+      {featureFlags.getAsBoolean('featured_apps') && (
+        <>
+          <Text
+            style={{
+              ...FONTS.xl,
+              fontWeight: FONTWEIGHTS.medium,
+            }}
+          >
+            Featured apps
+          </Text>
+          <AppsList items={featuredApps.map((featuredApp) => ({
+            key: featuredApp.id,
+            icon: featuredApp.logo_url,
+            name: featuredApp.name,
+            order: featuredApp.order,
+            onPress: () => {
+              Linking.openURL(featuredApp.url)
+            }
+          }))} />
+        </>
+      )}
       <View
         style={{
           marginTop: SIZES.xl,
