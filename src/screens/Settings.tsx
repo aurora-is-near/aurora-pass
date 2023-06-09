@@ -24,10 +24,12 @@ const SettingsButton = ({
   children,
   showBorder,
   onPress,
+  type,
 }: {
   children: string
   showBorder?: boolean
   onPress: () => void
+  type?: 'default' | 'destructive'
 }) => (
   <Pressable
     onPress={onPress}
@@ -36,7 +38,12 @@ const SettingsButton = ({
       showBorder && { borderBottomWidth: 1, borderColor: COLORS.gray[300] },
     ]}
   >
-    <Text style={styles.buttonText}>{children}</Text>
+    <Text
+      style={[
+        styles.buttonText, type === 'destructive' && styles.destructiveButtonText
+      ]}>
+        {children}
+      </Text>
     <ChevronRightIcon
       color={COLORS.gray[900]}
       style={{ width: SIZES.md, height: SIZES.md }}
@@ -137,7 +144,6 @@ const Settings = () => {
             <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
               Back up wallet
             </SettingsButton>
-            <SettingsButton onPress={deleteAccount}>Delete wallet</SettingsButton>
           </View>
 
           <Text style={styles.subheading}>Find out more</Text>
@@ -147,6 +153,14 @@ const Settings = () => {
               showBorder
             >
               Visit Aurora.dev
+            </SettingsButton>
+          </View>
+
+          <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
+            <SettingsButton
+              type="destructive"
+              onPress={deleteAccount}>
+              Delete account
             </SettingsButton>
           </View>
 
@@ -236,6 +250,9 @@ const styles = StyleSheet.create({
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
     lineHeight: FONTS.lg.fontSize,
+  },
+  destructiveButtonText: {
+    color: COLORS.red['600']
   },
   subheading: {
     ...FONTS.md,
