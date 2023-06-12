@@ -39,6 +39,9 @@ const config: ExpoConfig = {
         "ms-outlook",
       ],
     },
+    config: {
+      usesNonExemptEncryption: false,
+    },
   },
   android: {
     package: "aurora.pass.android.app",

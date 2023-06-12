@@ -136,7 +136,13 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     void loadInitialSession();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
-      void SecureStore.setItemAsync(KEYCHAIN_KEY, JSON.stringify(newSession));
+      void SecureStore.setItemAsync(
+        KEYCHAIN_KEY,
+        JSON.stringify(newSession), {
+          keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+          requireAuthentication: true,
+        });
+
       analytics().setUserId(newSession?.user.id ?? null);
     });
 

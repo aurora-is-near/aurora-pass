@@ -1,5 +1,7 @@
 import {
   SecureStoreOptions,
+  WHEN_PASSCODE_SET_THIS_DEVICE_ONLY,
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY,
   deleteItemAsync,
   getItemAsync,
   setItemAsync,
@@ -23,7 +25,11 @@ export const useSecureUserStorage = () => {
   ), [getUserKey]);
 
   const setItem = useCallback((key: string, value: string, options?: SecureStoreOptions) => (
-    setItemAsync(getUserKey(key), value, options)
+    setItemAsync(getUserKey(key), value, {
+      ...options,
+      keychainAccessible: WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+      requireAuthentication: true,
+    })
   ), [getUserKey]);
 
   const deleteItem = useCallback(async (key: string, options?: SecureStoreOptions) => (
