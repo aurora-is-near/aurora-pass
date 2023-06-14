@@ -14,6 +14,7 @@ import useWallet from "../../hooks/useWallet"
 import { BACKUP_DONE } from "../../utils/constants"
 import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
 import { logger } from "../../logger"
+import { SecureScreen } from "../../components/SecureScreen"
 
 const Test = () => {
   const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
@@ -97,65 +98,67 @@ const Test = () => {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <ScrollView
-        alwaysBounceVertical={false}
-        contentContainerStyle={styles.container}
-      >
-        <Text style={styles.heading}>Confirm your recovery phrase</Text>
-        <Text style={styles.paragraph}>
-          To be sure you wrote down your recovery phrase correctly, please
-          select the correct words in the fields below.
-        </Text>
-        <Animated.View
-          style={[
-            styles.mnemonicBox,
-            { transform: [{ translateX: shakeTranslate.current }] },
-          ]}
+    <SecureScreen>
+      <SafeAreaView style={{ flex: 1 }}>
+        <ScrollView
+          alwaysBounceVertical={false}
+          contentContainerStyle={styles.container}
         >
-          {mnemonicIndexes.map((key, index) => {
-            const active = selectedWords.length === index
+          <Text style={styles.heading}>Confirm your recovery phrase</Text>
+          <Text style={styles.paragraph}>
+            To be sure you wrote down your recovery phrase correctly, please
+            select the correct words in the fields below.
+          </Text>
+          <Animated.View
+            style={[
+              styles.mnemonicBox,
+              { transform: [{ translateX: shakeTranslate.current }] },
+            ]}
+          >
+            {mnemonicIndexes.map((key, index) => {
+              const active = selectedWords.length === index
 
-            return (
-              <View key={key} style={styles.mnemonicPhraseContainer}>
-                <View
-                  style={[
-                    styles.mnemonicPhrase,
-                    { borderColor: active ? COLORS.gray[900] : "transparent" },
-                  ]}
-                >
-                  <Text style={styles.mnemonicNumber}>{key + 1}</Text>
-                  <Text style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.medium }}>
-                    {selectedWords[index]}
-                  </Text>
+              return (
+                <View key={key} style={styles.mnemonicPhraseContainer}>
+                  <View
+                    style={[
+                      styles.mnemonicPhrase,
+                      { borderColor: active ? COLORS.gray[900] : "transparent" },
+                    ]}
+                  >
+                    <Text style={styles.mnemonicNumber}>{key + 1}</Text>
+                    <Text style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.medium }}>
+                      {selectedWords[index]}
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      width: SIZES.xl,
+                    }}
+                  />
                 </View>
-                <View
-                  style={{
-                    width: SIZES.xl,
-                  }}
-                />
-              </View>
-            )
-          })}
-        </Animated.View>
-        <View style={styles.mnemonicButtonContainer}>
-          {shuffledMnemonic.map((word) => {
-            const disabled = selectedWords.includes(word)
+              )
+            })}
+          </Animated.View>
+          <View style={styles.mnemonicButtonContainer}>
+            {shuffledMnemonic.map((word) => {
+              const disabled = selectedWords.includes(word)
 
-            return (
-              <Pressable
-                key={word}
-                style={[styles.mnemonicButton, { opacity: disabled ? 0.5 : 1 }]}
-                onPress={() => handleWordSelect(word)}
-                disabled={disabled}
-              >
-                <Text style={styles.mnemonicButtonText}>{word}</Text>
-              </Pressable>
-            )
-          })}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+              return (
+                <Pressable
+                  key={word}
+                  style={[styles.mnemonicButton, { opacity: disabled ? 0.5 : 1 }]}
+                  onPress={() => handleWordSelect(word)}
+                  disabled={disabled}
+                >
+                  <Text style={styles.mnemonicButtonText}>{word}</Text>
+                </Pressable>
+              )
+            })}
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </SecureScreen>
   )
 }
 
