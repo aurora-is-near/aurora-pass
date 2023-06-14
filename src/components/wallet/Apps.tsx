@@ -45,6 +45,7 @@ const Apps = () => {
             style={{
               ...FONTS.xl,
               fontWeight: FONTWEIGHTS.medium,
+              marginBottom: SIZES.xl,
             }}
           >
             Featured apps
@@ -62,7 +63,6 @@ const Apps = () => {
       )}
       <View
         style={{
-          marginTop: SIZES.xl,
           flexDirection: 'row',
         }}
       >
