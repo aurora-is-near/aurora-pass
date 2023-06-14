@@ -17,6 +17,7 @@ import InfoIcon from "../../icons/InfoIcon"
 import CopyIcon from "../../icons/CopyIcon"
 import CheckIcon from "../../icons/CheckIcon"
 import { logger } from "../../logger"
+import { SecureScreen } from "../../components/SecureScreen"
 
 const MnemonicPhrase = ({
   children,
@@ -66,107 +67,109 @@ const Phrase = () => {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <ScrollView
-        alwaysBounceVertical={false}
-        contentContainerStyle={styles.container}
-      >
-        <View>
-          <Text style={styles.heading}>Your recovery phrase</Text>
-          <Text style={styles.paragraph}>
-            Write down your recovery phrase in the correct order and store it in
-            a safe place.
-          </Text>
-
-          <View style={styles.infoContainer}>
-            <InfoIcon
-              color="#62563D"
-              style={{
-                height: 24,
-                width: 24,
-                flex: 1,
-                marginRight: SIZES.sm,
-              }}
-            />
-            <Text style={styles.infoText}>
-              Never share your recovery phrase with anyone, store it securely!
-            </Text>
-          </View>
-          <View style={styles.mnemonicBox}>
-            <View style={styles.mnemonicHalf}>
-              {mnemonic.slice(0, 6).map((word: string, index) => (
-                <MnemonicPhrase key={index} number={index + 1}>
-                  {word}
-                </MnemonicPhrase>
-              ))}
-            </View>
-            <View style={styles.mnemonicHalf}>
-              {mnemonic.slice(6, 12).map((word: string, index) => (
-                <MnemonicPhrase key={index} number={index + 7}>
-                  {word}
-                </MnemonicPhrase>
-              ))}
-            </View>
-          </View>
-          <Pressable onPress={copyMnemonic} style={styles.copyButton}>
-            <View style={styles.copyIcon}>
-              {didCopy ? (
-                <CheckIcon
-                  color={COLORS.gray[900]}
-                  style={{
-                    height: 18,
-                    width: 18,
-                  }}
-                />
-              ) : (
-                <CopyIcon
-                  color={COLORS.gray[900]}
-                  style={{
-                    height: 28,
-                    width: 28,
-                  }}
-                />
-              )}
-            </View>
-            <Text style={styles.copyText}>Copy</Text>
-          </Pressable>
-        </View>
-
-        <View
-          style={{
-            width: "100%",
-          }}
+    <SecureScreen>
+      <SafeAreaView style={{ flex: 1 }}>
+        <ScrollView
+          alwaysBounceVertical={false}
+          contentContainerStyle={styles.container}
         >
-          <View
-            style={{
-              flexDirection: "row",
-              marginTop: SIZES.md,
-            }}
-          >
-            <Checkbox
-              style={{ marginTop: SIZES.xs }}
-              value={checked}
-              onValueChange={toggleCheckbox}
-            />
-            <Pressable style={styles.checkBoxButton} onPress={toggleCheckbox}>
-              <Text style={styles.checkBoxText}>
-                I understand that if I lose my recovery phrase, I will lose
-                access to my funds
+          <View>
+            <Text style={styles.heading}>Your recovery phrase</Text>
+            <Text style={styles.paragraph}>
+              Write down your recovery phrase in the correct order and store it in
+              a safe place.
+            </Text>
+
+            <View style={styles.infoContainer}>
+              <InfoIcon
+                color="#62563D"
+                style={{
+                  height: 24,
+                  width: 24,
+                  flex: 1,
+                  marginRight: SIZES.sm,
+                }}
+              />
+              <Text style={styles.infoText}>
+                Never share your recovery phrase with anyone, store it securely!
               </Text>
+            </View>
+            <View style={styles.mnemonicBox}>
+              <View style={styles.mnemonicHalf}>
+                {mnemonic.slice(0, 6).map((word: string, index) => (
+                  <MnemonicPhrase key={index} number={index + 1}>
+                    {word}
+                  </MnemonicPhrase>
+                ))}
+              </View>
+              <View style={styles.mnemonicHalf}>
+                {mnemonic.slice(6, 12).map((word: string, index) => (
+                  <MnemonicPhrase key={index} number={index + 7}>
+                    {word}
+                  </MnemonicPhrase>
+                ))}
+              </View>
+            </View>
+            <Pressable onPress={copyMnemonic} style={styles.copyButton}>
+              <View style={styles.copyIcon}>
+                {didCopy ? (
+                  <CheckIcon
+                    color={COLORS.gray[900]}
+                    style={{
+                      height: 18,
+                      width: 18,
+                    }}
+                  />
+                ) : (
+                  <CopyIcon
+                    color={COLORS.gray[900]}
+                    style={{
+                      height: 28,
+                      width: 28,
+                    }}
+                  />
+                )}
+              </View>
+              <Text style={styles.copyText}>Copy</Text>
             </Pressable>
           </View>
-          <Button
-            disabled={!checked || !mnemonic.length}
+
+          <View
             style={{
-              marginTop: SIZES.lg,
+              width: "100%",
             }}
-            onPress={() => navigate("MnemonicTest")}
           >
-            Continue
-          </Button>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+            <View
+              style={{
+                flexDirection: "row",
+                marginTop: SIZES.md,
+              }}
+            >
+              <Checkbox
+                style={{ marginTop: SIZES.xs }}
+                value={checked}
+                onValueChange={toggleCheckbox}
+              />
+              <Pressable style={styles.checkBoxButton} onPress={toggleCheckbox}>
+                <Text style={styles.checkBoxText}>
+                  I understand that if I lose my recovery phrase, I will lose
+                  access to my funds
+                </Text>
+              </Pressable>
+            </View>
+            <Button
+              disabled={!checked || !mnemonic.length}
+              style={{
+                marginTop: SIZES.lg,
+              }}
+              onPress={() => navigate("MnemonicTest")}
+            >
+              Continue
+            </Button>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </SecureScreen>
   )
 }
 
