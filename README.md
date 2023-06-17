@@ -67,7 +67,7 @@ See the [Expo CLI docs](https://docs.expo.dev/more/expo-cli/) for more details.
 ## Remote builds
 
 The easiest way to trigger a remote builds is via the GitHub Actions
-(Release workflow)[https://github.com/aurora-is-near/aurora-pass/actions/workflows/release.yml].
+[Release App workflow](https://github.com/aurora-is-near/aurora-pass/actions/workflows/release.yml).
 
 Select **Run Workflow** and choose the platform and profile.
 
@@ -151,21 +151,6 @@ Stop the supabase stack:
 yarn supabase stop
 ```
 
-### Aurora Pass API
-
-There is a simple API for Aurora Pass, powered by
-[Supabase Edge Functions](https://supabase.com/docs/guides/functions). Use the
-following guide if you want to work with this locally.
-
-To start the Functions watcher:
-
-```sh
-yarn supabase functions serve
-```
-
-The functions serve command has hot-reloading capabilities. It will watch for
-any changes to your files and restart the Deno server.
-
 ### Deno integration
 
 Follow [this setup guide](https://deno.land/manual/getting_started/setup_your_environment)
@@ -175,6 +160,27 @@ to integrate the Deno language server with your IDE.
 
 To login via magic links you can use [Inbucket](https://inbucket.org/), which
 will receive any emails and can be reached via <http://localhost:54324/>.
+
+## Aurora Pass API
+
+There is a simple API for Aurora Pass, powered by
+[Supabase Edge Functions](https://supabase.com/docs/guides/functions). Use the
+following guide if you want to work with this locally.
+
+To work with this locally follow the guide to [setup Supabase locally](#local-supabase),
+then to start the Functions watcher:
+
+```sh
+yarn supabase functions serve
+```
+
+The functions serve command has hot-reloading capabilities. It will watch for
+any changes to your files and restart the Deno server.
+
+### Deployment
+
+To deploy the API to production trigger the GitHub Actions
+[Deploy API workflow](https://github.com/aurora-is-near/aurora-pass/actions/workflows/deploy-api.yml).
 
 ## Authentication
 
