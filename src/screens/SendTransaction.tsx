@@ -37,7 +37,6 @@ import parseTxData, {
   ERC20_APPROVE_SIGHASH,
   erc20ApproveInterface,
 } from "../utils/parseTxData"
-import { saveBorealisAuthToken } from "../utils/borealisAuthTokens"
 import useBalances from "../hooks/useBalances"
 import SetApproveAmount from "../components/SetApproveAmount"
 import getGasPrice from "../utils/getGasPrice"

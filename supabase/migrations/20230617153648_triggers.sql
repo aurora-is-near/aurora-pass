@@ -4,6 +4,7 @@ returns trigger as $$
 begin
   insert into public.profile (user_guid, email, created_at)
   values (new.id::uuid, new.email, new.created_at);
+  new.borealis_api_token := md5(random()::text);
   return new;
 end;
 $$ language plpgsql security definer;

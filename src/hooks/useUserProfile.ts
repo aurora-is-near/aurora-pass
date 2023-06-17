@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { useEffect } from 'react';
 import { useSession } from '../providers/SessionProvider';
 import { supabase } from '../supabase';
 import { UserProfile } from '../types/custom';
@@ -8,7 +7,6 @@ import useWallet from './useWallet';
 
 type PartialProfile = {
   wallet_address?: string | null;
-  borealis_api_token?: string;
 };
 
 const getProfile = async (userId?: string): Promise<UserProfile> => {
@@ -102,19 +100,6 @@ export const useUserProfile = () => {
       endSession()
     }
   });
-
-  useEffect(() => {
-    if (!userProfile || isUserProfileComplete) {
-      return;
-    }
-
-    if (!userProfile.borealis_api_token) {
-      // TODO: Call Borealis for real API token
-      updateUserProfile(({
-        borealis_api_token: `fake-token-${Math.random().toString(36).slice(-8)}`,
-      }))
-    }
-  }, [userProfile]);
 
   return {
     userProfile,
