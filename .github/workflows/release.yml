@@ -11,7 +11,7 @@ on:
           - all
           - android
           - ios
-          profile:
+      profile:
         description: Profile
         type: choice
         default: internal
