@@ -20,7 +20,7 @@ on:
           - production
 
 jobs:
-  prepare:
+  release:
     runs-on: self-hosted
     timeout-minutes: 10
     steps:
