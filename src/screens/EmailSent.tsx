@@ -69,7 +69,7 @@ const EmailSent = ({ route }: Props) => {
     if (authErrorMessage) {
       navigate("Login")
     }
-  }, [])
+  }, [authErrorMessage])
 
   return (
     <View style={styles.container}>
