@@ -36,7 +36,7 @@ serve(async (req: Request) => {
 
   // TODO: Validate receipt and call the Proxy API
 
-  return new Response(JSON.stringify({ user, data }), {
+  return new Response(JSON.stringify({ message: 'Free transactions assigned!' }), {
     headers: { 'Content-Type': 'application/json' },
     status: 200,
   })

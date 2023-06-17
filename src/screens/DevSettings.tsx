@@ -1,33 +1,19 @@
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native"
-import Constants from 'expo-constants';
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import ChevronRightIcon from "../icons/ChevronRightIcon"
-import ProfileIcon from "../icons/ProfileIcon"
-import { navigate } from "../utils/RootNavigation"
-import { BACKUP_DONE } from "../utils/constants"
-import * as Linking from "expo-linking"
-import Logo from "../components/Logo"
-import { useSession } from "../providers/SessionProvider"
-import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
-import { useAlertModal } from "../providers/AlertModalProvider"
-import { useUserProfile } from "../hooks/useUserProfile";
+import { ScrollView, StyleSheet, View } from "react-native"
+import { COLORS, SIZES } from "../constants/theme"
 import { BaseContainer } from "../components/BaseContainer";
 import { SettingsButton } from "../components/SettingsButton";
 import { useAuroraPassApi } from "../hooks/useAuroraPassApi";
 import { useCallback } from "react";
+import { useAlertModal } from "../providers/AlertModalProvider";
 
 const DevSettings = () => {
   const { purchaseTransactionPack } = useAuroraPassApi()
+  const { showAlertModal } = useAlertModal()
 
-  const onPurchaseTransactionPackPress = useCallback(() => {
-    purchaseTransactionPack('transactions_500')
+  const onPurchaseTransactionPackPress = useCallback(async () => {
+    const data = await purchaseTransactionPack('transactions_500')
+
+    showAlertModal('Success', data.message, [{ text: 'Yay!' }])
   }, [])
 
   return (
