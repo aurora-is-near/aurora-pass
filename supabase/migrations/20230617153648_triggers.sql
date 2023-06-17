@@ -2,9 +2,8 @@
 create or replace function public.handle_new_auth_user()
 returns trigger as $$
 begin
-  insert into public.profile (user_guid, email, created_at)
-  values (new.id::uuid, new.email, new.created_at);
-  new.borealis_api_token := md5(random()::text);
+  insert into public.profile (user_guid, email, created_at, borealis_api_token)
+  values (new.id::uuid, new.email, new.created_at, md5(random()::text));
   return new;
 end;
 $$ language plpgsql security definer;
