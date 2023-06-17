@@ -165,7 +165,7 @@ to integrate the Deno language server with your IDE.
 ### Authentication
 
 To login via magic links you can use [Inbucket](https://inbucket.org/), which
-will receive any emails and cal be reached via <http://localhost:54324/>.
+will receive any emails and can be reached via <http://localhost:54324/>.
 
 ## Authentication
 
