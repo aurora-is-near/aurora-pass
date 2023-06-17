@@ -13,17 +13,15 @@ serve(async (req: Request) => {
     { global: { headers: { Authorization: req.headers.get('Authorization')! } } }
   )
 
-  console.log(supabaseClient);
-
   const {
     data: { user },
   } = await supabaseClient.auth.getUser()
 
-  console.log(user, req.body)
-
-  // TODO: Do something with the user
-
-  const { data, error } = await supabaseClient.from('users').select('*')
+  const { data, error } = await supabaseClient
+    .from('profile')
+    .select()
+    .eq('user_guid', user.id)
+    .single();
 
   if (error) {
     return new Response(JSON.stringify({ error: error.message }), {
@@ -31,6 +29,12 @@ serve(async (req: Request) => {
       status: 500,
     })
   }
+
+  const borealisApiToken = data.borealis_api_token;
+
+  console.log('borealisApiToken', borealisApiToken);
+
+  // TODO: Validate receipt and call the Proxy API
 
   return new Response(JSON.stringify({ user, data }), {
     headers: { 'Content-Type': 'application/json' },
