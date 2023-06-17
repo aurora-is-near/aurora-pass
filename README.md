@@ -64,47 +64,6 @@ Launch the Expo dev server with:
 npx expo start --dev-client
 ```
 
-## Aurora Pass API
-
-There is a simple API for Aurora Pass, powered by
-[Supabase Edge Functions](https://supabase.com/docs/guides/functions).
-
-To start the Supabase stack:
-
-```sh
-yarn supabase start
-```
-
-Create a local `.env` file:
-
-```sh
-cp .env.template .env
-```
-
-You will need to fill in various secrets by referring to the project in Supabase
-(or you can ask someone for a copy of their `.env` file if that's easier).
-
-Start the Functions watcher:
-
-```sh
-yarn supabase functions serve
-```
-
-The functions serve command has hot-reloading capabilities. It will watch for
-any changes to your files and restart the Deno server.
-
-Stop the supabase stack:
-
-```sh
-yarn supabase stop
-```
-
-Follow [this setup guide](https://deno.land/manual/getting_started/setup_your_environment)
-to integrate the Deno language server with your IDE.
-
-To login via magic links you can use [Inbucket](https://inbucket.org/), which
-you can reach via <http://localhost:54324/>.
-
 ## Remote builds
 
 To build with [Expo Application Services (EAS)](https://expo.dev/eas) you will
@@ -151,6 +110,62 @@ android.versionCode
 
 Then **commit this change**. See [App version management](https://docs.expo.dev/build-reference/app-versions/)
 for more details.
+
+## Local Supabase
+
+By default the application will be pointed at the remote Supabase db. If you
+want to run a local variant of Supabase (e.g. when working on the API) follow
+the guide below.
+
+### Setup
+
+Create a local `.env` file:
+
+```sh
+cp .env.template .env
+```
+
+You will need to fill in various secrets by referring to the project in Supabase
+(or you can ask someone for a copy of their `.env` file if that's easier).
+
+### Run
+
+Start the Supabase stack:
+
+```sh
+yarn supabase start
+```
+
+Stop the supabase stack:
+
+```sh
+yarn supabase stop
+```
+
+### Aurora Pass API
+
+There is a simple API for Aurora Pass, powered by
+[Supabase Edge Functions](https://supabase.com/docs/guides/functions). Use the
+following guide if you want to work with this locally.
+
+To start the Functions watcher:
+
+```sh
+yarn supabase functions serve
+```
+
+The functions serve command has hot-reloading capabilities. It will watch for
+any changes to your files and restart the Deno server.
+
+### Deno integration
+
+Follow [this setup guide](https://deno.land/manual/getting_started/setup_your_environment)
+to integrate the Deno language server with your IDE.
+
+### Authentication
+
+To login via magic links you can use [Inbucket](https://inbucket.org/), which
+will receive any emails and cal be reached via <http://localhost:54324/>.
 
 ## Authentication
 
