@@ -1,20 +1,28 @@
+# Dependencies
 node_modules/
+
+# Build
 .expo/
 dist/
-npm-debug.*
-*.jks
-*.p8
-*.p12
-*.key
 *.mobileprovision
 *.orig.*
 web-build/
 *.tar.gz
 *.apk
 *.app
+
+# Secret keys
+*.jks
+*.p8
+*.p12
+*.key
+
+# Logs
+npm-debug.*
 *.log
 
 # macOS
 .DS_Store
+
+# Local env
 .env
-.env.*

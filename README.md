@@ -2,7 +2,9 @@
 
 Built with [React Native](https://reactnative.dev/) and [Expo](https://expo.dev).
 
-## Getting started
+## Setup
+
+### Installation
 
 Install dependencies using [yarn]:
 
@@ -16,23 +18,8 @@ Install the [EAS CLI](https://github.com/expo/eas-cli) globally:
 yarn global add eas-cli
 ```
 
-Create a development build for your chosen platform (see the builds section, below).
-Then launch the Expo dev server with:
-
-```txt
-npx expo start --dev-client
-```
-
-## Builds
-
-To build with EAS you will need to be added to the Aurora Labs organisation at
-[expo.dev](https://expo.dev/), then install the EAS CLI as a global dependency:
-
-And login using:
-
-```txt
-eas login
-```
+If you want to work with the [Aurora Pass API](#aurora-pass-api) stack locally
+you will also need to install [Docker](https://www.docker.com/).
 
 ### Development builds
 
@@ -68,6 +55,66 @@ eas build -p android --profile development
 
 Once complete, you can download the build by visiting the URL from a web browser
 on your device.
+
+### Launch
+
+Launch the Expo dev server with:
+
+```txt
+npx expo start --dev-client
+```
+
+## Aurora Pass API
+
+There is a simple API for Aurora Pass, powered by
+[Supabase Edge Functions](https://supabase.com/docs/guides/functions).
+
+To start the Supabase stack:
+
+```sh
+yarn supabase start
+```
+
+Create a local `.env` file:
+
+```sh
+cp .env.template .env
+```
+
+You will need to fill in various secrets by referring to the project in Supabase
+(or you can ask someone for a copy of their `.env` file if that's easier).
+
+Start the Functions watcher:
+
+```sh
+yarn supabase functions serve
+```
+
+The functions serve command has hot-reloading capabilities. It will watch for
+any changes to your files and restart the Deno server.
+
+Stop the supabase stack:
+
+```sh
+yarn supabase stop
+```
+
+Follow [this setup guide](https://deno.land/manual/getting_started/setup_your_environment)
+to integrate the Deno language server with your IDE.
+
+To login via magic links you can use [Inbucket](https://inbucket.org/), which
+you can reach via <http://localhost:54324/>.
+
+## Remote builds
+
+To build with [Expo Application Services (EAS)](https://expo.dev/eas) you will
+need to be added to the Aurora Labs organisation.
+
+Then, install the EAS CLI as a global dependency and login using:
+
+```txt
+eas login
+```
 
 ### Internal builds
 
