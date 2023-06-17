@@ -66,6 +66,15 @@ See the [Expo CLI docs](https://docs.expo.dev/more/expo-cli/) for more details.
 
 ## Remote builds
 
+The easiest way to trigger a remote builds is via the GitHub Actions
+(Release workflow)[https://github.com/aurora-is-near/aurora-pass/actions/workflows/release.yml].
+
+Select **Run Workflow** and choose the platform and profile.
+
+Alternatively, you can build from the command line using EAS (see below).
+
+### EAS
+
 To build with [Expo Application Services (EAS)](https://expo.dev/eas) you will
 need to be added to the Aurora Labs organisation.
 
@@ -75,7 +84,7 @@ Then, install the EAS CLI as a global dependency and login using:
 eas login
 ```
 
-### Internal builds
+#### Internal builds
 
 Internal builds can be used to create shareable URLs for other members of the
 team to more easily consume and test the app.
@@ -90,7 +99,7 @@ some hoops to setup a new device each time. See the
 [Expo Internal Distribution docs](https://docs.expo.dev/build/internal-distribution/)
 for more details.
 
-### Production builds
+#### Production builds
 
 Run the following commands to build for production:
 
