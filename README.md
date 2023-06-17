@@ -2,11 +2,9 @@
 
 Built with [React Native](https://reactnative.dev/) and [Expo](https://expo.dev).
 
-## Setup
+## Installation
 
-### Installation
-
-Install dependencies using [yarn]:
+Install dependencies using [yarn](https://yarnpkg.com/):
 
 ```txt
 yarn install
@@ -18,10 +16,10 @@ Install the [EAS CLI](https://github.com/expo/eas-cli) globally:
 yarn global add eas-cli
 ```
 
-If you want to work with the [Aurora Pass API](#aurora-pass-api) stack locally
+If you want to work with the [Aurora Pass API](#aurora-pass-api) locally
 you will also need to install [Docker](https://www.docker.com/).
 
-### Development builds
+## Development builds
 
 Before you start working on the app for the first time you will need a development
 build.
@@ -30,7 +28,7 @@ We will need to build a new development client whenever we add new native
 dependencies. Otherwise there shouldn't be any need. For more details see
 the [Expo docs](https://docs.expo.dev/develop/development-builds/introduction/).
 
-#### Simulators
+### Simulators
 
 To install the app on a simulator run the following command to build locally:
 
@@ -43,7 +41,7 @@ Launch a simulator and drag the file output from the above command onto it to
 install. For Android this will be an `.apk` file, whereas for iOS it will be
 a `.tar.gz` file (which will need to be decompressed first).
 
-#### Real devices
+### Real devices
 
 To install the app on a real device run the following command to trigger a remote
 build via EAS
@@ -56,13 +54,15 @@ eas build -p android --profile development
 Once complete, you can download the build by visiting the URL from a web browser
 on your device.
 
-### Launch
+## Run
 
 Launch the Expo dev server with:
 
 ```txt
 npx expo start --dev-client
 ```
+
+See the [Expo CLI docs](https://docs.expo.dev/more/expo-cli/) for more details.
 
 ## Remote builds
 
