@@ -42,6 +42,7 @@ import ReceiveIntro from "../screens/receive/ReceiveIntro"
 import IapProducts from "../screens/IapProducts"
 import TransactionsExplainer from "../screens/TransactionsExplainer"
 import { NavigatorScreenParams } from "@react-navigation/native"
+import DevSettings from "../screens/DevSettings"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -63,6 +64,7 @@ export type RootStackParamList = {
   CreateWallet: undefined
   ImportWallet: undefined
   Settings: undefined
+  DevSettings: undefined
   ReceiveModal: NavigatorScreenParams<ReceiveStackParamList> | { showIntro: boolean }
   SendModal: NavigatorScreenParams<SendStackParamList> | { showIntro: boolean }
   ChangeEmail: undefined
@@ -289,6 +291,7 @@ const Screens = () => {
           </RootStack.Group>
 
           <RootStack.Screen name="Settings" component={Settings} />
+          <RootStack.Screen name="DevSettings" component={DevSettings} />
           <RootStack.Screen
             name="ChangeEmail"
             component={ChangeEmail}

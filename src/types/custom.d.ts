@@ -87,8 +87,10 @@ export type FeaturedApp = {
   order: number | null
 }
 
+export type IapProductSku = 'transactions_500'
+
 export type IapProductDetails = {
-  sku: string
+  sku: IapProductSku
   name: string
   label: string
   price: string

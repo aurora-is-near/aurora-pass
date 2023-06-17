@@ -5,6 +5,7 @@ type Flags = {
   notifications_enabled: boolean;
   example_transactions: boolean;
   featured_apps: boolean;
+  dev_settings_enabled: boolean;
 };
 
 type FlagKeys = keyof Flags;
@@ -17,14 +18,17 @@ const productionDefaults: Flags = {
   notifications_enabled: false,
   example_transactions: false,
   featured_apps: false,
+  dev_settings_enabled: false,
 };
 
 // If you want to override a particular flag for local development you can do
 // that here.
-const devModeOverrides: Partial<Flags> = {
+const devModeOverrides: Flags = {
+  dev_settings_enabled: true,
   transactions_enabled: false,
   notifications_enabled: false,
   example_transactions: false,
+  featured_apps: false,
 }
 
 const getValue = (key: FlagKeys) => {

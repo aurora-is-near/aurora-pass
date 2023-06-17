@@ -19,37 +19,9 @@ import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { useUserProfile } from "../hooks/useUserProfile";
 import { BaseContainer } from "../components/BaseContainer";
-
-const SettingsButton = ({
-  children,
-  showBorder,
-  onPress,
-  type,
-}: {
-  children: string
-  showBorder?: boolean
-  onPress: () => void
-  type?: 'default' | 'destructive'
-}) => (
-  <Pressable
-    onPress={onPress}
-    style={[
-      styles.button,
-      showBorder && { borderBottomWidth: 1, borderColor: COLORS.gray[300] },
-    ]}
-  >
-    <Text
-      style={[
-        styles.buttonText, type === 'destructive' && styles.destructiveButtonText
-      ]}>
-        {children}
-      </Text>
-    <ChevronRightIcon
-      color={COLORS.gray[900]}
-      style={{ width: SIZES.md, height: SIZES.md }}
-    />
-  </Pressable>
-)
+import { useCallback } from "react";
+import { SettingsButton } from "../components/SettingsButton";
+import { featureFlags } from "../feature-flags";
 
 const Settings = () => {
   const { user, endSession } = useSession()
@@ -112,6 +84,12 @@ const Settings = () => {
     )
   }
 
+  const openDevSettings = useCallback(() => {
+    if (featureFlags.getAsBoolean('dev_settings_enabled')) {
+      navigate('DevSettings')
+    }
+  }, [])
+
   return (
     <ScrollView
       contentContainerStyle={styles.container}
@@ -161,27 +139,32 @@ const Settings = () => {
             </SettingsButton>
           </View>
 
-          <Logo size={40} style={{ marginTop: SIZES["4xl"] }} />
+          <Pressable
+            style={styles.logoArea}
+            onLongPress={openDevSettings}
+          >
+            <Logo size={40} style={{ marginTop: SIZES["4xl"] }} />
+            <Text
+              style={{
+                ...FONTS.sm,
+                marginTop: SIZES.lg,
+                fontWeight: FONTWEIGHTS.normal,
+              }}
+            >
+              Aurora Pass v{version}
+            </Text>
+            <Text
+              style={{
+                ...FONTS.sm,
+                color: COLORS.gray[900],
+                marginTop: SIZES.xs,
+                fontWeight: FONTWEIGHTS.normal,
+              }}
+            >
+              &copy; Aurora Labs. All Rights Reserved.
+            </Text>
+          </Pressable>
 
-          <Text
-            style={{
-              ...FONTS.sm,
-              marginTop: SIZES.lg,
-              fontWeight: FONTWEIGHTS.normal,
-            }}
-          >
-            Aurora Pass v{version}
-          </Text>
-          <Text
-            style={{
-              ...FONTS.sm,
-              color: COLORS.gray[900],
-              marginTop: SIZES.xs,
-              fontWeight: FONTWEIGHTS.normal,
-            }}
-          >
-            &copy; Aurora Labs. All Rights Reserved.
-          </Text>
           <View style={[styles.smallButtonContainer, { marginTop: SIZES.xl }]}>
             <Pressable
               style={[
@@ -243,14 +226,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  buttonText: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    lineHeight: FONTS.lg.fontSize,
-  },
-  destructiveButtonText: {
-    color: COLORS.red['600']
-  },
   subheading: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
@@ -259,6 +234,9 @@ const styles = StyleSheet.create({
     paddingLeft: SIZES.md,
     color: COLORS.gray[900],
   },
+  logoArea: {
+    alignItems: 'center'
+  }
 })
 
 export default Settings

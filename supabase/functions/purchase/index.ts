@@ -13,25 +13,27 @@ serve(async (req: Request) => {
     { global: { headers: { Authorization: req.headers.get('Authorization')! } } }
   )
 
-  console.log(Deno.env.get('SUPABASE_URL'))
+  console.log(supabaseClient);
 
   const {
     data: { user },
   } = await supabaseClient.auth.getUser()
 
-  try {
-    // And we can run queries in the context of our authenticated user
-    const { data, error } = await supabaseClient.from('users').select('*')
-    if (error) throw error
+  console.log(user, req.body)
 
-    return new Response(JSON.stringify({ user, data }), {
-      headers: { 'Content-Type': 'application/json' },
-      status: 200,
-    })
-  } catch (error) {
+  // TODO: Do something with the user
+
+  const { data, error } = await supabaseClient.from('users').select('*')
+
+  if (error) {
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { 'Content-Type': 'application/json' },
-      status: 400,
+      status: 500,
     })
   }
+
+  return new Response(JSON.stringify({ user, data }), {
+    headers: { 'Content-Type': 'application/json' },
+    status: 200,
+  })
 })

@@ -8,12 +8,16 @@ import {
 import { toError } from '../utils/errors';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { logger } from '../logger';
-import { IapProductDetails } from '../types/custom';
+import { IapProductDetails, IapProductSku } from '../types/custom';
 
 const FETCH_PRODUCTS_RETRY_COUNT = 2;
 const CONNECT_TIMEOUT = __DEV__ ? 1000 : 5000;
 
-const PRODUCT_DETAILS = Platform.select({
+const PLATFORM_PRODUCT_DETAILS: Partial<Record<typeof Platform.OS, {
+  sku: IapProductSku
+  name: string
+  label: string
+}[]>> = {
   ios: [
     {
       sku: 'transactions_500',
@@ -28,6 +32,10 @@ const PRODUCT_DETAILS = Platform.select({
       label: 'Value Pack',
     },
   ],
+};
+
+const PRODUCT_DETAILS = Platform.select({
+  ...PLATFORM_PRODUCT_DETAILS,
   default: [],
 });
 
