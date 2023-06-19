@@ -26,3 +26,4 @@ npm-debug.*
 
 # Local env
 .env
+.env.local

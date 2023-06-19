@@ -177,6 +177,31 @@ yarn supabase functions serve
 The functions serve command has hot-reloading capabilities. It will watch for
 any changes to your files and restart the Deno server.
 
+### Secrets
+
+For the functions to work locally you will need to create a `.env.local` file:
+
+```sh
+cp ./supabase/.env.template ./supabase/.env.local
+```
+
+Then fill in the values (ask around for the Proxy API key).
+
+To push secrets to production first run the same command to create a `.env` file:
+
+```sh
+cp ./supabase/.env.template ./supabase/.env
+```
+
+And the following command to push to production:
+
+```sh
+supabase secrets set --env-file ./supabase/.env
+```
+
+See [Managing Secrets and Environment Variables](https://supabase.com/docs/guides/functions/secrets)
+for more details.
+
 ### Deployment
 
 To deploy the API to production trigger the GitHub Actions
