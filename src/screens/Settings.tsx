@@ -132,10 +132,10 @@ const Settings = () => {
           <Text style={styles.subheading}>Find out more</Text>
           <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
             <SettingsButton
-              onPress={() => Linking.openURL("https://aurora.dev/")}
+              onPress={() => Linking.openURL("https://auroracloud.dev/")}
               showBorder
             >
-              Visit Aurora.dev
+              Visit Aurora Cloud
             </SettingsButton>
           </View>
 
