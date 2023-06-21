@@ -19,4 +19,3 @@ export const AUTH_CALLBACK_PATH = "auth-callback"
 export const AUTH_CALLBACK_URL = `${Constants.manifest?.scheme}://${AUTH_CALLBACK_PATH}`
 
 export const TOTAL_TRANSACTIONS = 50
-export const TRANSACTIONS_REMAINING = 32

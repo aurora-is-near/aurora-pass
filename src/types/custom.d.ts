@@ -97,3 +97,8 @@ export type IapProductDetails = {
   localizedPrice: string
   numberOfTransactions: number
 }
+
+export type RemainingTransactionsResponse = {
+  freeTransactions: number;
+  prepaidTransactions: number;
+}

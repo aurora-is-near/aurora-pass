@@ -3,15 +3,18 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { AnimatedCircularProgress } from "react-native-circular-progress"
 import { useIap } from "../../providers/IapProvider"
 import { navigate } from "../../utils/RootNavigation"
-import { TOTAL_TRANSACTIONS, TRANSACTIONS_REMAINING } from "../../utils/constants"
+import { TOTAL_TRANSACTIONS } from "../../utils/constants"
 import { featureFlags } from "../../feature-flags"
 import InfoIconSmall from "../../icons/InfoIconSmall"
+import { useRemainingTransactions } from "../../hooks/useRemainingTransactions"
 
 const TransactionsCount = () => {
-  const percentage = (TRANSACTIONS_REMAINING / TOTAL_TRANSACTIONS) * 100
+  const { remainingTransactions, isLoading } = useRemainingTransactions()
+  const { freeTransactions } = remainingTransactions;
+  const percentage = (freeTransactions / TOTAL_TRANSACTIONS) * 100
   const { iapProducts } = useIap()
 
-  const hasFreeTransactions = TRANSACTIONS_REMAINING > 0
+  const hasFreeTransactions = freeTransactions > 0
 
   return (
     <View
@@ -30,7 +33,7 @@ const TransactionsCount = () => {
           flex: 1,
         }}
       >
-        {hasFreeTransactions ? (
+        {(hasFreeTransactions || isLoading) ? (
           <AnimatedCircularProgress
             size={30}
             width={3}
@@ -95,7 +98,7 @@ const TransactionsCount = () => {
               lineHeight: FONTS.sm.fontSize,
             }}
           >
-            {TRANSACTIONS_REMAINING}/{TOTAL_TRANSACTIONS} remaining
+            {freeTransactions}/{TOTAL_TRANSACTIONS} remaining
           </Text>
         </Pressable>
       </View>

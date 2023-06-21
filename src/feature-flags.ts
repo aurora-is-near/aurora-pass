@@ -25,7 +25,7 @@ const productionDefaults: Flags = {
 // that here.
 const devModeOverrides: Flags = {
   dev_settings_enabled: true,
-  transactions_enabled: false,
+  transactions_enabled: true,
   notifications_enabled: false,
   example_transactions: false,
   featured_apps: false,

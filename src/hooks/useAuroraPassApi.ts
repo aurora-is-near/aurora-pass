@@ -1,6 +1,6 @@
 import { useCallback } from "react"
 import { supabase } from "../supabase"
-import { IapProductDetails, IapProductSku } from "../types/custom"
+import { IapProductDetails, IapProductSku, RemainingTransactionsResponse } from "../types/custom"
 import { useAlertModal } from "../providers/AlertModalProvider"
 
 export const useAuroraPassApi = () => {
@@ -48,10 +48,9 @@ export const useAuroraPassApi = () => {
     return data
   }, [])
 
-  const getRemainingTransactions = useCallback(async (): Promise<{
-    freeTransactions: number;
-    prepaidTransactions: number;
-  }> => {
+  const getRemainingTransactions = useCallback(async (): Promise<
+    RemainingTransactionsResponse
+  > => {
     const { data, error } = await supabase.functions.invoke('get-remaining-transactions')
 
     if (error) {
