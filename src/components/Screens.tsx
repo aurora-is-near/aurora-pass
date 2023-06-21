@@ -43,6 +43,7 @@ import IapProducts from "../screens/IapProducts"
 import TransactionsExplainer from "../screens/TransactionsExplainer"
 import { NavigatorScreenParams } from "@react-navigation/native"
 import DevSettings from "../screens/DevSettings"
+import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -233,7 +234,8 @@ const SendStackView = ({
 
 const Screens = () => {
   const { walletAddress } = useWallet()
-  const { isUserProfileComplete } = useUserProfile()
+  const { isUserProfileComplete, userProfile } = useUserProfile()
+  const { initialiseUser } = useAuroraPassApi()
   const [showWelcome, setShowWelcome] = useState(false)
 
   useEffect(() => {
@@ -245,6 +247,14 @@ const Screens = () => {
       setShowWelcome(!welcomeShown)
     })()
   }, [])
+
+  useEffect(() => {
+    if (!userProfile) {
+      return;
+    }
+
+    void initialiseUser()
+  }, [userProfile]);
 
   const hideWelcome = async () => {
     await setItemAsync(WELCOME_SHOWN, "true")
