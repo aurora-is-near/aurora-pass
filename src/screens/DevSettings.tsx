@@ -5,15 +5,53 @@ import { SettingsButton } from "../components/SettingsButton";
 import { useAuroraPassApi } from "../hooks/useAuroraPassApi";
 import { useCallback } from "react";
 import { useAlertModal } from "../providers/AlertModalProvider";
+import { toError } from "../utils/errors";
 
 const DevSettings = () => {
-  const { purchaseTransactionPack } = useAuroraPassApi()
+  const {
+    purchaseTransactionPack,
+    initialiseUser,
+    getRemainingTransactions,
+  } = useAuroraPassApi()
   const { showAlertModal } = useAlertModal()
 
-  const onPurchaseTransactionPackPress = useCallback(async () => {
-    const data = await purchaseTransactionPack('transactions_500')
+  const showSuccessModal = useCallback((
+    data: Record<string, string | number>
+  ) => {
+    showAlertModal('Success', JSON.stringify(data, null, 2), [{ text: 'Yay!' }])
+  }, [])
 
-    showAlertModal('Success', data.message, [{ text: 'Yay!' }])
+  const showErrorModal = useCallback((message: string) => {
+    showAlertModal('Uh oh', message, [{ text: 'OK' }])
+  }, [])
+
+  const handleRequest = useCallback(async (
+    callback: Promise<Record<string, string | number>>
+  ) => {
+    try {
+      showSuccessModal(await callback)
+    } catch (err) {
+      showErrorModal(toError(err).message);
+    }
+}, [])
+
+  const onInitialiseUserPress = useCallback(async () => {
+    handleRequest(initialiseUser())
+  }, [])
+
+  const onGetRemainingTransactionsPress = useCallback(async () => {
+    handleRequest(getRemainingTransactions())
+  }, [])
+
+  const onPurchaseTransactionPackPress = useCallback(async () => {
+    handleRequest(purchaseTransactionPack({
+      sku: 'transactions_500',
+      name: '500 Transactions',
+      label: 'Value Pack',
+      numberOfTransactions: 50,
+      price: '4.99',
+      localizedPrice: '£4.99',
+    }))
   }, [])
 
   return (
@@ -22,6 +60,16 @@ const DevSettings = () => {
       alwaysBounceVertical={false}
     >
       <BaseContainer style={styles.innerContainer} size="large">
+        <View style={[styles.buttonContainer]}>
+          <SettingsButton onPress={onInitialiseUserPress}>
+            Initialise user
+          </SettingsButton>
+        </View>
+        <View style={[styles.buttonContainer]}>
+          <SettingsButton onPress={onGetRemainingTransactionsPress}>
+            Get Remaining Transactions
+          </SettingsButton>
+        </View>
         <View style={[styles.buttonContainer]}>
           <SettingsButton onPress={onPurchaseTransactionPackPress}>
             Purchase transaction pack
@@ -45,6 +93,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     borderRadius: SIZES.lg,
+    marginBottom: SIZES.xl,
     overflow: "hidden",
     width: "100%",
   },

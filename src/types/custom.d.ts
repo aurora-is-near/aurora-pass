@@ -95,4 +95,5 @@ export type IapProductDetails = {
   label: string
   price: string
   localizedPrice: string
+  numberOfTransactions: number
 }

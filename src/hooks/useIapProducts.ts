@@ -17,12 +17,14 @@ const PLATFORM_PRODUCT_DETAILS: Partial<Record<typeof Platform.OS, {
   sku: IapProductSku
   name: string
   label: string
+  numberOfTransactions: number
 }[]>> = {
   ios: [
     {
       sku: 'transactions_500',
       name: '500 Transactions',
       label: 'Value Pack',
+      numberOfTransactions: 500,
     },
   ],
   android: [
@@ -30,6 +32,7 @@ const PLATFORM_PRODUCT_DETAILS: Partial<Record<typeof Platform.OS, {
       sku: 'transactions_500',
       name: '500 Transactions',
       label: 'Value Pack',
+      numberOfTransactions: 500,
     },
   ],
 };

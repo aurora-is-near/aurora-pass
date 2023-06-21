@@ -163,37 +163,34 @@ will receive any emails and can be reached via <http://localhost:54324/>.
 
 ## Aurora Pass API
 
-There is a simple API for Aurora Pass, powered by
-[Supabase Edge Functions](https://supabase.com/docs/guides/functions). Use the
-following guide if you want to work with this locally.
+There an API for Aurora Pass, powered by
+[Supabase Edge Functions](https://supabase.com/docs/guides/functions).
 
 To work with this locally follow the guide to [setup Supabase locally](#local-supabase),
-then to start the Functions watcher:
-
-```sh
-yarn supabase functions serve
-```
-
-The functions serve command has hot-reloading capabilities. It will watch for
-any changes to your files and restart the Deno server.
-
-### Secrets
-
-For the functions to work locally you will need to create a `.env.local` file:
+then create a `.env.local` file:
 
 ```sh
 cp ./supabase/.env.template ./supabase/.env.local
 ```
 
-Then fill in the values (ask around for the Proxy API key).
+And fill in the required values (ask around for the Proxy API key).
 
-To push secrets to production first run the same command to create a `.env` file:
+You can then to start the Functions watcher:
+
+```sh
+supabase functions serve --env-file ./supabase/.env.local
+```
+
+The functions serve command has hot-reloading capabilities. It will watch for
+any changes to your files and restart the Deno server.
+
+To push secrets to production create a `.env` file:
 
 ```sh
 cp ./supabase/.env.template ./supabase/.env
 ```
 
-And the following command to push to production:
+And run the following command to push to production:
 
 ```sh
 supabase secrets set --env-file ./supabase/.env
