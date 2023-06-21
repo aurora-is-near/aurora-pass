@@ -178,22 +178,18 @@ And fill in the required values (ask around for the Proxy API key).
 You can then to start the Functions watcher:
 
 ```sh
-supabase functions serve --env-file ./supabase/.env.local
+yarn supabase functions serve --env-file ./supabase/.env.local
 ```
 
 The functions serve command has hot-reloading capabilities. It will watch for
 any changes to your files and restart the Deno server.
 
-To push secrets to production create a `.env` file:
-
-```sh
-cp ./supabase/.env.template ./supabase/.env
-```
+To push secrets to production:
 
 And run the following command to push to production:
 
 ```sh
-supabase secrets set --env-file ./supabase/.env
+yarn supabase secrets set --env-file ./supabase/.env.local
 ```
 
 See [Managing Secrets and Environment Variables](https://supabase.com/docs/guides/functions/secrets)
