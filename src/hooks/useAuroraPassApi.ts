@@ -1,16 +1,21 @@
 import { useCallback } from "react"
 import { supabase } from "../supabase"
-import { IapProductDetails, IapProductSku, RemainingTransactionsResponse } from "../types/custom"
+import { IapProductDetails, RemainingTransactionsResponse } from "../types/custom"
 import { useAlertModal } from "../providers/AlertModalProvider"
+import { Purchase } from "react-native-iap"
 
 export const useAuroraPassApi = () => {
   const { showAlertModal } = useAlertModal()
 
   const purchaseTransactionPack = useCallback(async (
-    productDetails: IapProductDetails
+    productDetails: IapProductDetails,
+    transactionReceipt: Purchase['transactionReceipt'],
   ) => {
     const { data, error } = await supabase.functions.invoke('purchase', {
-      body: { numberOfTransactions: productDetails.numberOfTransactions },
+      body: {
+        numberOfTransactions: productDetails.numberOfTransactions,
+        transactionReceipt,
+      },
     })
 
     if (error) {
@@ -22,7 +27,7 @@ export const useAuroraPassApi = () => {
             text: "Try again",
             style: "default",
             onPress: () => {
-              void purchaseTransactionPack(productDetails)
+              void purchaseTransactionPack(productDetails, transactionReceipt)
             },
           },
           {

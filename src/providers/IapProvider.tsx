@@ -138,7 +138,15 @@ export const IapProvider: React.FC<IapProviderProps> = ({
   }, [userProfile?.id])
 
   const { mutate: updatePrepaidTransactions } = useMutation(
-    (purchase: Purchase) => purchaseTransactionPack(purchase),
+    (
+      data: {
+        product: IapProductDetails,
+        purchase: Purchase,
+      }
+    ) => purchaseTransactionPack(
+      data.product,
+      data.purchase.transactionReceipt,
+    ),
   )
 
   const processPurchase = useCallback<
@@ -178,7 +186,10 @@ export const IapProvider: React.FC<IapProviderProps> = ({
         return;
       }
 
-      updatePrepaidTransactions(purchase, {
+      updatePrepaidTransactions({
+        product,
+        purchase,
+      }, {
         onSettled: async () => {
           await finishTransaction({ purchase, isConsumable: true })
         },

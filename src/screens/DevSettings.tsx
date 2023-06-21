@@ -51,7 +51,9 @@ const DevSettings = () => {
       numberOfTransactions: 50,
       price: '4.99',
       localizedPrice: '£4.99',
-    }))
+    },
+    'fake-reciept'
+    ))
   }, [])
 
   return (
