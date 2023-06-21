@@ -1,12 +1,13 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { useIap } from "../providers/IapProvider"
-import { TRANSACTIONS_REMAINING } from "../utils/constants"
 import { ScrollView } from "react-native-gesture-handler"
 import ModalScreen from "../components/ModalScreen"
+import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 
 const IapProducts = () => {
-  const { iapProducts, purchase } = useIap()
+  const { iapProducts, purchase, isProcessingPurchase } = useIap()
+  const { remainingTransactions } = useRemainingTransactions()
 
   return (
     <ModalScreen>
@@ -15,13 +16,14 @@ const IapProducts = () => {
           Get more transactions!
         </Text>
         <Text style={styles.descriptionText}>
-          You have {TRANSACTIONS_REMAINING} free transactions remaining. Get a
-          value pack as a backup to ensure a smooth and uninterrupted experience.
+          You have {remainingTransactions.freeTransactions} free transactions remaining.
+          Get a value pack as a backup to ensure a smooth and uninterrupted experience.
         </Text>
         <View style={styles.products}>
           {iapProducts.map((product) => (
             <TouchableOpacity
               key={product.sku}
+              disabled={isProcessingPurchase}
               onPress={() => { purchase(product.sku); }}
               style={styles.product}>
               <View style={styles.productLabelContainer}>

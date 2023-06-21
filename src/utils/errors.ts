@@ -1,4 +1,4 @@
-const isError = (error: unknown): error is Error => {
+export const isError = (error: unknown): error is Error => {
   return (
     typeof error === 'object' &&
     error !== null &&
