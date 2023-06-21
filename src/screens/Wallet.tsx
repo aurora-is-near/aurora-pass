@@ -15,7 +15,6 @@ import { RootStackParamList } from "../components/Screens"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import useBalances from "../hooks/useBalances"
 import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
-import { featureFlags } from "../feature-flags"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
