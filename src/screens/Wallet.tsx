@@ -74,9 +74,7 @@ const Wallet = ({ route }: Props) => {
           <Balance />
           <Actions isBackupDone={route.params?.backupDone} />
           <Tokens />
-          {featureFlags.getAsBoolean('transactions_enabled') && (
-            <TransactionsCount />
-          )}
+          <TransactionsCount />
         </View>
         <Apps />
         <Transactions />

@@ -102,7 +102,7 @@ const TransactionsCount = () => {
           </Text>
         </Pressable>
       </View>
-      {!!iapProducts.length && featureFlags.getAsBoolean('transactions_enabled') && (
+      {!!iapProducts.length && (
         <Pressable
           onPress={() => {
             navigate("IapProducts")

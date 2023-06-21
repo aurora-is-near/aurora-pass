@@ -1,7 +1,6 @@
 import remoteConfig from '@react-native-firebase/remote-config';
 
 type Flags = {
-  transactions_enabled: boolean;
   notifications_enabled: boolean;
   example_transactions: boolean;
   featured_apps: boolean;
@@ -14,7 +13,6 @@ type FlagKeys = keyof Flags;
 // flags. So the pattern is that a partially complete feature will be disabled
 // by default, unless specifically enabled in a given environment.
 const productionDefaults: Flags = {
-  transactions_enabled: false,
   notifications_enabled: false,
   example_transactions: false,
   featured_apps: false,
@@ -25,7 +23,6 @@ const productionDefaults: Flags = {
 // that here.
 const devModeOverrides: Flags = {
   dev_settings_enabled: true,
-  transactions_enabled: true,
   notifications_enabled: false,
   example_transactions: false,
   featured_apps: false,
