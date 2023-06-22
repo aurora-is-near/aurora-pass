@@ -15,16 +15,24 @@ import { TransactionTypeText } from "./TransactionTypeText"
 import { TransactionStatusText } from "./TransactionStatusText"
 import { TransactionAmount } from "./TransactionAmount"
 import { TransactionAmountContainer } from "./TransactionAmountContainer"
+import useWallet from "../../hooks/useWallet"
 
 const Transactions = () => {
   const [transactions, setTransactions] = useState<SavedTransaction[]>([])
   const navigation = useNavigation<NavigationProp<RootStackParamList>>()
+  const { walletAddress } = useWallet()
 
   useFocusEffect(
     useCallback(() => {
       ;(async () => {
         const transactions = await getTransactions()
-        setTransactions(transactions)
+        setTransactions(
+          transactions.filter(
+            (t) =>
+              !t.tx.from ||
+              t.tx.from.toLowerCase() === walletAddress?.toLowerCase()
+          )
+        )
       })()
     }, [])
   )
