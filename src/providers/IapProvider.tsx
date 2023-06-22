@@ -195,10 +195,7 @@ export const IapProvider: React.FC<IapProviderProps> = ({
         },
         onSuccess: async () => {
           queryClient.invalidateQueries(['remaining-transactions'])
-          Toast.show({
-            type: "success",
-            text1: "Purchase complete",
-          })
+          showAlertModal("You're all set", 'You purchase was successful')
           navigation.goBack()
         },
         onError: async (error) => {
