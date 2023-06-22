@@ -6,7 +6,6 @@ import analytics from '@react-native-firebase/analytics'
 import { supabase } from '../supabase';
 import { deleteNonces } from '../utils/localNonces';
 import * as Linking from 'expo-linking';
-import { logger } from '../logger';
 
 interface ISessionContext {
   session: Session | null;
