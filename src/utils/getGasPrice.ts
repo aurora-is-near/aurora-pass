@@ -14,10 +14,14 @@ const getGasPrice = async (
       return gasPrice
     } else {
       // NOTE: only free transactions available on Aurora (topup with apple/google pay)
+      // Always set to 0 because the user may have run out of free transactions but the
+      // contract being called pays for the user's gas and eth_gasPrice cannot be aware of it.
       return BigNumber.from(0)
     }
   } catch (error) {
-    logger.error(new Error(`Failed to query gasPrice: ${toError(error).message}`))
+    logger.error(
+      new Error(`Failed to query gasPrice: ${toError(error).message}`)
+    )
 
     return BigNumber.from(0)
   }
