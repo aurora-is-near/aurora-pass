@@ -1,20 +1,38 @@
+import { ReactNode } from "react"
 import { Pressable, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { AnimatedCircularProgress } from "react-native-circular-progress"
 import { useIap } from "../../providers/IapProvider"
 import { navigate } from "../../utils/RootNavigation"
-import { TOTAL_TRANSACTIONS } from "../../utils/constants"
-import { featureFlags } from "../../feature-flags"
 import InfoIconSmall from "../../icons/InfoIconSmall"
-import { useRemainingTransactions } from "../../hooks/useRemainingTransactions"
 
-const TransactionsCount = () => {
-  const { remainingTransactions, isLoading } = useRemainingTransactions()
-  const { freeTransactions } = remainingTransactions;
-  const percentage = (freeTransactions / TOTAL_TRANSACTIONS) * 100
+type TransactionsCountProps = {
+  remainingTransactions: number
+  totalTransactions?: number
+  showGetMore?: boolean
+  showInfoIcon?: boolean
+  title: string
+  isLoading: boolean
+  isEmpty?: boolean
+  ProgressIcon?: ReactNode
+  progressColor?: string
+}
+
+const TransactionsCount = ({
+  remainingTransactions,
+  totalTransactions,
+  showGetMore,
+  showInfoIcon,
+  title,
+  isLoading,
+  isEmpty,
+  ProgressIcon,
+  progressColor,
+}: TransactionsCountProps) => {
   const { iapProducts } = useIap()
-
-  const hasFreeTransactions = freeTransactions > 0
+  const percentage = (
+    remainingTransactions / (totalTransactions ?? remainingTransactions)
+  ) * 100
 
   return (
     <View
@@ -33,40 +51,16 @@ const TransactionsCount = () => {
           flex: 1,
         }}
       >
-        {(hasFreeTransactions || isLoading) ? (
-          <AnimatedCircularProgress
-            size={30}
-            width={3}
-            rotation={0}
-            fill={percentage}
-            tintColor={COLORS.auroraDark}
-            backgroundColor={COLORS.gray[300]}
-          />
-        ) : (
-          <View
-            style={{
-              height: 30,
-              width: 30,
-              borderWidth: 3,
-              borderColor: COLORS.yellow[500],
-              borderRadius: 9999,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text
-              style={{
-                color: COLORS.yellow[500],
-                fontSize: 18,
-                lineHeight: 18,
-                fontWeight: "800",
-                textAlign: "center",
-              }}
-            >
-              !
-            </Text>
-          </View>
-        )}
+        <AnimatedCircularProgress
+          size={30}
+          width={3}
+          rotation={0}
+          fill={isLoading ? 0 : percentage}
+          tintColor={progressColor ?? COLORS.auroraDark}
+          backgroundColor={COLORS.gray[300]}
+        >
+          {() => <>{ProgressIcon}</>}
+        </AnimatedCircularProgress>
         <Pressable
           style={{
             paddingHorizontal: SIZES.sm,
@@ -80,16 +74,18 @@ const TransactionsCount = () => {
             }}
           >
             <Text style={[FONTS.md, { fontWeight: FONTWEIGHTS.normal }]}>
-              Free transactions
+              {title}
             </Text>
-            <InfoIconSmall
-              color={COLORS.gray[400]}
-              style={{
-                marginLeft: 6,
-                height: 18,
-                width: 18,
-              }}
-            />
+            {showInfoIcon && (
+              <InfoIconSmall
+                color={COLORS.gray[400]}
+                style={{
+                  marginLeft: 6,
+                  height: 18,
+                  width: 18,
+                }}
+              />
+            )}
           </View>
           <Text
             style={{
@@ -98,19 +94,21 @@ const TransactionsCount = () => {
               lineHeight: FONTS.sm.fontSize,
             }}
           >
-            {freeTransactions}/{TOTAL_TRANSACTIONS} remaining
+            {remainingTransactions}
+            {totalTransactions ? `/${totalTransactions} ` : ' '}
+            remaining
           </Text>
         </Pressable>
       </View>
-      {!!iapProducts.length && (
+      {!!iapProducts.length && showGetMore && (
         <Pressable
           onPress={() => {
             navigate("IapProducts")
           }}
           style={{
-            backgroundColor: hasFreeTransactions
-              ? COLORS.gray[300]
-              : COLORS.auroraDark,
+            backgroundColor: isEmpty
+              ? COLORS.auroraDark
+              : COLORS.gray[300],
             borderRadius: SIZES.sm,
             paddingHorizontal: 15,
             paddingVertical: 7,
@@ -123,7 +121,7 @@ const TransactionsCount = () => {
             style={{
               ...FONTS.sm,
               fontWeight: FONTWEIGHTS.normal,
-              color: hasFreeTransactions ? COLORS.black : COLORS.white,
+              color: isEmpty ? COLORS.white : COLORS.black,
             }}
           >
             Get more

@@ -1,4 +1,4 @@
-import { ScrollView, View, RefreshControl } from "react-native"
+import { ScrollView, View, RefreshControl, StyleSheet } from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { navigate } from "../utils/RootNavigation"
@@ -15,6 +15,9 @@ import { RootStackParamList } from "../components/Screens"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import useBalances from "../hooks/useBalances"
 import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
+import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
+import StarIcon from "../icons/StarIcon"
+import ExclamationIcon from "../icons/ExclamationIcon"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -24,6 +27,12 @@ const Wallet = ({ route }: Props) => {
   const [refreshing, setRefreshing] = useState(false)
   const { refetch } = useBalances()
   const { getItem } = useSecureUserStorage()
+  const {
+    remainingTransactions,
+    isLoading: isLoadingTransactions
+  } = useRemainingTransactions()
+
+  const { freeTransactions, prepaidTransactions } = remainingTransactions
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true)
@@ -73,7 +82,38 @@ const Wallet = ({ route }: Props) => {
           <Balance />
           <Actions isBackupDone={route.params?.backupDone} />
           <Tokens />
-          <TransactionsCount />
+          <TransactionsCount
+            showInfoIcon
+            isEmpty
+            title="Free transactions"
+            showGetMore={!prepaidTransactions}
+            remainingTransactions={freeTransactions}
+            isLoading={isLoadingTransactions}
+            totalTransactions={50}
+            ProgressIcon={
+              !freeTransactions && (
+                <ExclamationIcon
+                  color={COLORS.yellow[500]}
+                  style={styles.progressIcon}
+                />
+              )
+            }
+            progressColor={!freeTransactions ? COLORS.yellow[500] : undefined}
+          />
+          {prepaidTransactions && (
+            <TransactionsCount
+              showGetMore
+              title="Value pack"
+              isLoading={isLoadingTransactions}
+              remainingTransactions={prepaidTransactions}
+              ProgressIcon={(
+                <StarIcon
+                  color={COLORS.auroraDark}
+                  style={styles.progressIcon}
+                />
+              )}
+            />
+          )}
         </View>
         <Apps />
         <Transactions />
@@ -81,5 +121,12 @@ const Wallet = ({ route }: Props) => {
     </SafeAreaView>
   )
 }
+
+const styles = StyleSheet.create({
+  progressIcon: {
+    width: 20,
+    height: 20,
+  }
+})
 
 export default Wallet
