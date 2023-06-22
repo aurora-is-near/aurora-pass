@@ -1,3 +1,4 @@
+
 import { ScrollView, View, RefreshControl, StyleSheet } from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -86,7 +87,7 @@ const Wallet = ({ route }: Props) => {
             showInfoIcon
             isEmpty
             title="Free transactions"
-            showGetMore={!prepaidTransactions}
+            showGetMore={!isLoadingTransactions && !prepaidTransactions}
             remainingTransactions={freeTransactions}
             isLoading={isLoadingTransactions}
             totalTransactions={50}
