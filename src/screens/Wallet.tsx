@@ -101,7 +101,7 @@ const Wallet = ({ route }: Props) => {
             }
             progressColor={!freeTransactions ? COLORS.yellow[500] : undefined}
           />
-          {prepaidTransactions && (
+          {!!prepaidTransactions && (
             <TransactionsCount
               showGetMore
               title="Value pack"
