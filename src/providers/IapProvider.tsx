@@ -218,6 +218,7 @@ export const IapProvider: React.FC<IapProviderProps> = ({
       });
     },
     [
+      iapProducts,
       isConnected,
       userProfile?.id,
       updatePrepaidTransactions,
