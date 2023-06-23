@@ -1,11 +1,17 @@
 import { Button, Platform } from "react-native"
 import {
-  NativeStackScreenProps,
   createNativeStackNavigator,
+  NativeStackScreenProps,
 } from "@react-navigation/native-stack"
-import { PairingTypes, SessionTypes, SignClientTypes } from "@walletconnect/types"
-import { navigationRef } from "../utils/RootNavigation"
+import {
+  PairingTypes,
+  SessionTypes,
+  SignClientTypes,
+} from "@walletconnect/types"
 import { getItemAsync, setItemAsync } from "expo-secure-store"
+import { useEffect, useState } from "react"
+import { NavigatorScreenParams } from "@react-navigation/native"
+import { navigationRef } from "../utils/RootNavigation"
 import Wallet from "../screens/Wallet"
 import WalletConnect from "../screens/WalletConnect"
 import Proposal from "../screens/Proposal"
@@ -33,7 +39,6 @@ import ReadAddress from "../screens/send/ReadAddress"
 import Transaction from "../screens/Transaction"
 import { useUserProfile } from "../hooks/useUserProfile"
 import ChangeEmail from "../screens/ChangeEmail"
-import { useEffect, useState } from "react"
 import Welcome from "../screens/Welcome"
 import { WELCOME_SHOWN } from "../utils/constants"
 import AppDetails from "../screens/AppDetails"
@@ -41,7 +46,6 @@ import SendIntro from "../screens/send/SendIntro"
 import ReceiveIntro from "../screens/receive/ReceiveIntro"
 import IapProducts from "../screens/IapProducts"
 import TransactionsExplainer from "../screens/TransactionsExplainer"
-import { NavigatorScreenParams } from "@react-navigation/native"
 import DevSettings from "../screens/DevSettings"
 import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
 
@@ -66,7 +70,9 @@ export type RootStackParamList = {
   ImportWallet: undefined
   Settings: undefined
   DevSettings: undefined
-  ReceiveModal: NavigatorScreenParams<ReceiveStackParamList> | { showIntro: boolean }
+  ReceiveModal:
+    | NavigatorScreenParams<ReceiveStackParamList>
+    | { showIntro: boolean }
   SendModal: NavigatorScreenParams<SendStackParamList> | { showIntro: boolean }
   ChangeEmail: undefined
   AppDetails: { pairing: PairingTypes.Struct }
@@ -121,9 +127,10 @@ const MnemonicStackView = () => (
       component={Intro}
       options={{
         presentation: "modal",
-        headerLeft: Platform.OS === 'ios' ? () => (
-          <Button onPress={navigationRef.goBack} title="Cancel" />
-        ) : undefined,
+        headerLeft:
+          Platform.OS === "ios"
+            ? () => <Button onPress={navigationRef.goBack} title="Cancel" />
+            : undefined,
       }}
     />
     <MnemonicStack.Screen
@@ -177,8 +184,8 @@ const ConnectionStackView = () => (
 const ReceiveStackView = ({
   route,
 }: NativeStackScreenProps<RootStackParamList, "ReceiveModal">) => {
-  const params = route?.params ?? {};
-  const showIntro = 'showIntro' in params ? !!params.showIntro : false;
+  const params = route?.params ?? {}
+  const showIntro = "showIntro" in params ? !!params.showIntro : false
 
   return (
     <ReceiveStack.Navigator
@@ -197,8 +204,8 @@ const ReceiveStackView = ({
 const SendStackView = ({
   route,
 }: NativeStackScreenProps<RootStackParamList, "SendModal">) => {
-  const params = route?.params ?? {};
-  const showIntro = 'showIntro' in params ? !!params.showIntro : false;
+  const params = route?.params ?? {}
+  const showIntro = "showIntro" in params ? !!params.showIntro : false
 
   return (
     <SendStack.Navigator
@@ -250,11 +257,11 @@ const Screens = () => {
 
   useEffect(() => {
     if (!userProfile) {
-      return;
+      return
     }
 
     void initialiseUser()
-  }, [userProfile]);
+  }, [userProfile])
 
   const hideWelcome = async () => {
     await setItemAsync(WELCOME_SHOWN, "true")

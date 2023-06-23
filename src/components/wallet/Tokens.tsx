@@ -12,6 +12,7 @@ const Tokens = () => {
 
   const visibleTokens =
     !showAllTokens && balances.length > 3 ? balances.slice(0, 3) : balances
+
   const hiddenTokens = balances.length > 3 ? balances.slice(3) : []
 
   return (

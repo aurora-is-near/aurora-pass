@@ -1,7 +1,7 @@
 import { providers, utils } from "ethers"
 import {
-  ReactNode,
   createContext,
+  ReactNode,
   useCallback,
   useContext,
   useMemo,
@@ -26,6 +26,7 @@ import { toError } from "../utils/errors"
 
 const auroraTokenListUrl =
   "https://raw.githubusercontent.com/aurora-is-near/bridge-assets/master/assets/aurora.tokenlist.json"
+
 const silosTokenListUrl = `${env.AURORA_PLUS_API_URL}/ap/silo-tokens`
 
 type TokenListsType = { [key in TEIP155Chain]?: TokenInfo[] } | null
@@ -41,9 +42,11 @@ const UseBalancesContext = createContext({} as UseBalancesContextType)
 
 const useBalances = () => {
   const context = useContext(UseBalancesContext)
+
   if (!context) {
     throw new Error("useBalances must be used within useBalancesContext")
   }
+
   return context
 }
 
@@ -52,28 +55,41 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   const [balancesByChain, setBalancesByChain] = useState<
     { [key in TEIP155Chain]?: Token[] } | null
   >(null)
+
   const tokenPrices = useTokenPrices()
   const { data: auroraMainnetTokenList } = useQuery(
     "auroraMainnetTokenList",
     async (): Promise<TokenInfo[]> => {
       const auroraTokenListResponse = await fetch(auroraTokenListUrl)
-      if (!auroraTokenListResponse.ok) return []
+
+      if (!auroraTokenListResponse.ok) {
+        return []
+      }
+
       const { tokens } = await auroraTokenListResponse.json()
       const auroraMainnetTokenList = tokens.filter(
         (token: TokenInfo) => token.symbol !== "ETH"
       )
+
       return auroraMainnetTokenList
     }
   )
+
   const { data: silosTokenList } = useQuery(
     "silosTokenList",
     async (): Promise<TokenListsType> => {
       const silosTokenListResponse = await fetch(silosTokenListUrl)
-      if (!silosTokenListResponse.ok) return {}
+
+      if (!silosTokenListResponse.ok) {
+        return {}
+      }
+
       const silosTokenList = await silosTokenListResponse.json()
+
       return silosTokenList
     }
   )
+
   const tokenLists = useMemo(
     () => ({
       ...silosTokenList,
@@ -86,7 +102,10 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   )
 
   const fetchTokenBalances = useCallback(async () => {
-    if (!address || !tokenLists) return
+    if (!address || !tokenLists) {
+      return
+    }
+
     try {
       const tokenBalancesArray = await Promise.all(
         AURORA_CHAINS.map(async (chain) => {
@@ -94,6 +113,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
             const provider = new providers.JsonRpcBatchProvider(
               EIP155_CHAINS[chain].rpc
             )
+
             const tokens = await getTokenBalances(
               address,
               tokenLists[chain] ?? [],
@@ -101,6 +121,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
               EIP155_CHAINS[chain].nativeCurrency,
               chain
             )
+
             return tokens
           } catch (error) {
             logger.error(
@@ -110,11 +131,14 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
                 }`
               )
             )
+
             return []
           }
         })
       )
+
       const chainTokenBalances: { [key in AuroraChain]?: Token[] } = {}
+
       AURORA_CHAINS.forEach((chainId, i) => {
         chainTokenBalances[chainId] = tokenBalancesArray[i]
       })
@@ -125,7 +149,10 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   }, [address, tokenLists])
 
   const totalPortfolioValue = useMemo(() => {
-    if (!balancesByChain || !tokenPrices) return 0
+    if (!balancesByChain || !tokenPrices) {
+      return 0
+    }
+
     return Object.values(balancesByChain)
       .flat()
       .filter((token) => !TESTNET_CHAINS.includes(token.chain))
@@ -134,7 +161,11 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
           tokenPrices[
             coingeckoTokensMap[token.symbol as keyof typeof coingeckoTokensMap]
           ]?.usd
-        if (!price) return total
+
+        if (!price) {
+          return total
+        }
+
         return (
           total +
           Number(price) *
@@ -144,10 +175,17 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   }, [balancesByChain, tokenPrices])
 
   const balances = useMemo(() => {
-    if (!balancesByChain) return []
+    if (!balancesByChain) {
+      return []
+    }
+
     // TODO: Update after design decision for displaying tokens on multiple silos.
     const balances = Object.values(balancesByChain).flat()
-    if (!tokenPrices) return balances
+
+    if (!tokenPrices) {
+      return balances
+    }
+
     return balances.map((token) => ({
       ...token,
       price: TESTNET_CHAINS.includes(token.chain)

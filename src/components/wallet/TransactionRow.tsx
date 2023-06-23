@@ -22,21 +22,21 @@ export default TransactionRow
 
 const styles = StyleSheet.create({
   container: {
-    width: "100%",
     backgroundColor: COLORS.white,
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES.lg,
+    width: "100%",
   },
   row: {
+    alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
   },
   title: {
     ...FONTS.md,
-    marginBottom: SIZES.xs,
-    fontWeight: FONTWEIGHTS.normal,
     color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.normal,
+    marginBottom: SIZES.xs,
   },
   value: {
     ...FONTS["2xl"],

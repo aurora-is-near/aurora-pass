@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
+import { useEffect, useState } from "react"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { navigate } from "../../utils/RootNavigation"
 import ArrowDownIcon from "../../icons/ArrowDownIcon"
@@ -6,7 +7,6 @@ import ArrowUpIcon from "../../icons/ArrowUpIcon"
 import XIcon from "../../icons/XIcon"
 import useBalances from "../../hooks/useBalances"
 import Button from "../Button"
-import { useEffect, useState } from "react"
 import {
   BACKUP_DISMISSED,
   BACKUP_DONE,
@@ -26,12 +26,14 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
   const openReceiveModal = async () => {
     const savedValue = await getItem(RECEIVE_ASSETS_INTRO_SHOWN)
     const showIntro = savedValue ? !JSON.parse(savedValue) : true
+
     navigate("ReceiveModal", { showIntro })
   }
 
   const openSendModal = async () => {
     const savedValue = await getItem(SEND_ASSETS_INTRO_SHOWN)
     const showIntro = savedValue ? !JSON.parse(savedValue) : true
+
     navigate("SendModal", { showIntro })
   }
 
@@ -45,7 +47,9 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
       const backupDone = await getItem(BACKUP_DONE)
       const backupDismissed = await getItem(BACKUP_DISMISSED)
 
-      if (!!backupDone) return setShowBackupPrompt(false)
+      if (backupDone) {
+        return setShowBackupPrompt(false)
+      }
 
       if (Date.now() - Number(backupDismissed) > ONE_DAY) {
         setShowBackupPrompt(true)
@@ -153,42 +157,42 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
 export default Actions
 
 const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: SIZES.lg,
-    marginTop: 14,
+  backupPromptContainer: {
+    backgroundColor: COLORS.yellow[400],
+    borderRadius: SIZES.sm,
+    marginTop: SIZES.md,
+    padding: SIZES.lg,
+    position: "relative",
+  },
+  button: {
+    alignItems: "center",
+    backgroundColor: COLORS.gray[300],
+    borderRadius: SIZES.sm,
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "center",
+    paddingHorizontal: 15,
+    paddingVertical: 7,
   },
   buttonRow: {
     flexDirection: "row",
     justifyContent: "space-between",
   },
-  button: {
-    flex: 1,
-    backgroundColor: COLORS.gray[300],
-    borderRadius: SIZES.sm,
-    paddingHorizontal: 15,
-    paddingVertical: 7,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   buttonText: {
     ...FONTS.md,
-    marginLeft: 10,
     color: COLORS.green[700],
+    marginLeft: 10,
   },
-  backupPromptContainer: {
-    position: "relative",
-    borderRadius: SIZES.sm,
-    padding: SIZES.lg,
-    marginTop: SIZES.md,
-    backgroundColor: COLORS.yellow[400],
+  container: {
+    marginTop: 14,
+    paddingHorizontal: SIZES.lg,
   },
   dismissBackupButton: {
-    position: "absolute",
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
     padding: SIZES.sm,
-    top: SIZES.xs,
+    position: "absolute",
     right: SIZES.xs,
+    top: SIZES.xs,
   },
 })

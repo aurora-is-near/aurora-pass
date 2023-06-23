@@ -7,7 +7,9 @@ export const saveTransaction = async (transaction: SavedTransaction) => {
   const transactions = JSON.parse(
     (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
   )
+
   const allTransactions = [...transactions, transaction]
+
   await AsyncStorage.setItem(TRANSACTIONS, JSON.stringify(allTransactions))
 }
 
@@ -20,7 +22,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
     (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
   )
 
-  if (!featureFlags.getAsBoolean('example_transactions')) {
+  if (!featureFlags.getAsBoolean("example_transactions")) {
     return transactions
   }
 

@@ -1,6 +1,6 @@
 import { ReactNode } from "react"
 import { Pressable, StyleSheet, Text, View, ViewStyle } from "react-native"
-import { SIZES, COLORS, FONTS, FONTWEIGHTS } from "../constants/theme"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Spinner from "./Spinner"
 
 type Props = {
@@ -87,14 +87,14 @@ export default Button
 
 const styles = StyleSheet.create({
   button: {
-    position: "relative",
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
     overflow: "hidden",
+    position: "relative",
   },
   innerContainer: {
-    flexDirection: "row",
     alignItems: "center",
+    flexDirection: "row",
     justifyContent: "center",
   },
   spinnerContainer: {

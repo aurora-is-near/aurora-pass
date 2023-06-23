@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
+  Animated,
   Pressable,
   SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
-  Animated,
 } from "react-native"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
@@ -51,6 +51,7 @@ const Test = () => {
     ;(async () => {
       try {
         const mnemonic = await getMnemonic({ skipAuth: true })
+
         setMnemonic(mnemonic.split(" "))
       } catch (error) {
         logger.error(error)
@@ -72,7 +73,10 @@ const Test = () => {
   useEffect(() => regenerateTest(), [])
 
   useEffect(() => {
-    if (selectedWords.length !== 4) return
+    if (selectedWords.length !== 4) {
+      return
+    }
+
     ;(async () => {
       await setItem(BACKUP_DONE, "true")
       navigate("MnemonicComplete")
@@ -85,7 +89,9 @@ const Test = () => {
   )
 
   const handleWordSelect = (word: string) => {
-    if (selectedWords.length >= 4) return
+    if (selectedWords.length >= 4) {
+      return
+    }
 
     const correctWordIndex = mnemonicIndexes[selectedWords.length]
 
@@ -123,11 +129,15 @@ const Test = () => {
                   <View
                     style={[
                       styles.mnemonicPhrase,
-                      { borderColor: active ? COLORS.gray[900] : "transparent" },
+                      {
+                        borderColor: active ? COLORS.gray[900] : "transparent",
+                      },
                     ]}
                   >
                     <Text style={styles.mnemonicNumber}>{key + 1}</Text>
-                    <Text style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.medium }}>
+                    <Text
+                      style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.medium }}
+                    >
                       {selectedWords[index]}
                     </Text>
                   </View>
@@ -147,7 +157,10 @@ const Test = () => {
               return (
                 <Pressable
                   key={word}
-                  style={[styles.mnemonicButton, { opacity: disabled ? 0.5 : 1 }]}
+                  style={[
+                    styles.mnemonicButton,
+                    { opacity: disabled ? 0.5 : 1 },
+                  ]}
                   onPress={() => handleWordSelect(word)}
                   disabled={disabled}
                 >
@@ -166,9 +179,9 @@ export default Test
 
 const styles = StyleSheet.create({
   container: {
-    flexGrow: 1,
-    backgroundColor: COLORS.gray[100],
     alignItems: "center",
+    backgroundColor: COLORS.gray[100],
+    flexGrow: 1,
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES["2xl"],
   },
@@ -177,58 +190,58 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.medium,
     textAlign: "center",
   },
-  paragraph: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-    marginTop: SIZES.sm,
-    color: COLORS.gray[900],
-  },
   mnemonicBox: {
-    width: "100%",
-    marginTop: SIZES["2xl"],
     backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.lg,
-    padding: SIZES.xl,
-    paddingBottom: SIZES.xl - SIZES.md,
     flexDirection: "row",
     flexWrap: "wrap",
+    marginTop: SIZES["2xl"],
+    padding: SIZES.xl,
+    paddingBottom: SIZES.xl - SIZES.md,
+    width: "100%",
   },
-  mnemonicPhraseContainer: {
-    width: "50%",
-    flexDirection: "row",
-    marginBottom: SIZES.md,
-  },
-  mnemonicPhrase: {
-    flex: 1,
-    flexDirection: "row",
-    padding: SIZES.sm,
-    borderWidth: 2,
-    borderRadius: SIZES.sm,
-  },
-  mnemonicNumber: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray[900],
-    width: 30,
+  mnemonicButton: {
+    backgroundColor: COLORS.auroraDark,
+    borderRadius: SIZES.full,
+    marginLeft: SIZES.sm,
+    marginTop: SIZES.sm,
   },
   mnemonicButtonContainer: {
-    marginTop: SIZES["2xl"],
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
-  },
-  mnemonicButton: {
-    borderRadius: SIZES.full,
-    marginTop: SIZES.sm,
-    marginLeft: SIZES.sm,
-    backgroundColor: COLORS.auroraDark,
+    marginTop: SIZES["2xl"],
   },
   mnemonicButtonText: {
     ...FONTS.md,
+    color: COLORS.white,
     fontWeight: FONTWEIGHTS.normal,
     paddingHorizontal: 17,
     paddingVertical: 12,
-    color: COLORS.white,
+  },
+  mnemonicNumber: {
+    ...FONTS.lg,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.medium,
+    width: 30,
+  },
+  mnemonicPhrase: {
+    borderRadius: SIZES.sm,
+    borderWidth: 2,
+    flex: 1,
+    flexDirection: "row",
+    padding: SIZES.sm,
+  },
+  mnemonicPhraseContainer: {
+    flexDirection: "row",
+    marginBottom: SIZES.md,
+    width: "50%",
+  },
+  paragraph: {
+    ...FONTS.lg,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.light,
+    marginTop: SIZES.sm,
+    textAlign: "center",
   },
 })

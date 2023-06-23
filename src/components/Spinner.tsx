@@ -26,10 +26,10 @@ const Spinner = ({
         {
           rotate: withRepeat(
             withSequence(
-              withTiming(360 + "deg", {
+              withTiming(`${360}deg`, {
                 duration: 0,
               }),
-              withTiming(0 + "deg", { duration: 1000, easing: Easing.linear })
+              withTiming(`${0}deg`, { duration: 1000, easing: Easing.linear })
             ),
             -1,
             false

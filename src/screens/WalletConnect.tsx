@@ -7,7 +7,10 @@ const WalletConnect = () => {
   const { client } = useWalletConnect()
 
   const pair = async (uri: string) => {
-    if (!client) return
+    if (!client) {
+      return
+    }
+
     if (!isValidUri(uri)) {
       Toast.show({
         type: "error",
@@ -15,14 +18,16 @@ const WalletConnect = () => {
         text2: `"${uri}"`,
       })
 
-      return;
+      return
     }
 
     await client.core.pairing.pair({ uri })
   }
 
   const onSuccess = async (value: string) => {
-    if (!client) return
+    if (!client) {
+      return
+    }
 
     try {
       await pair(value)

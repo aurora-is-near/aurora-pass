@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native"
+import { ReactNode } from "react"
 import { SavedTransaction } from "../../types/custom"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import { ReactNode } from "react"
 
 type TransactionAmountContainerProps = {
   transaction: SavedTransaction
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
   },
   transactionAmountText: {
     ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.normal,
     color: COLORS.green[700],
+    fontWeight: FONTWEIGHTS.normal,
   },
 })

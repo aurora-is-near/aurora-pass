@@ -1,10 +1,10 @@
-import { useState, useCallback } from "react"
+import { useCallback, useState } from "react"
 import {
   NavigationProp,
   useFocusEffect,
   useNavigation,
 } from "@react-navigation/native"
-import { StyleSheet, Pressable, Text, View } from "react-native"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import ChevronRightIcon from "../../icons/ChevronRightIcon"
 import { getTransactions } from "../../utils/localTransactions"
@@ -26,6 +26,7 @@ const Transactions = () => {
     useCallback(() => {
       ;(async () => {
         const transactions = await getTransactions()
+
         setTransactions(
           transactions.filter(
             (t) =>
@@ -120,15 +121,15 @@ const styles = StyleSheet.create({
     ...FONTS.xl,
     fontWeight: FONTWEIGHTS.medium,
   },
+  transactionRow: {
+    alignItems: "center",
+    borderColor: COLORS.gray[300],
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: SIZES.md,
+  },
   transactionsContainer: {
     marginTop: SIZES.sm,
     paddingBottom: SIZES.md,
-  },
-  transactionRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: SIZES.md,
-    borderColor: COLORS.gray[300],
   },
 })

@@ -32,7 +32,10 @@ const Transaction = () => {
   }, [])
 
   const explorerLink = useMemo(() => {
-    if (!transaction) return null
+    if (!transaction) {
+      return null
+    }
+
     return `${
       EIP155_CHAINS[`eip155:${transaction.tx.chainId}` as TEIP155Chain].explorer
     }/tx/${transaction.hash}`
@@ -101,7 +104,7 @@ const Transaction = () => {
       </View>
       {explorerLink && (
         <Button
-          style={{ marginTop: 'auto' }}
+          style={{ marginTop: "auto" }}
           onPress={() => Linking.openURL(explorerLink)}
         >
           View on explorer
@@ -114,17 +117,17 @@ const Transaction = () => {
 export default Transaction
 
 const styles = StyleSheet.create({
+  details: {
+    borderRadius: SIZES.lg,
+    flex: 1,
+    marginTop: SIZES["2xl"],
+    overflow: "hidden",
+    width: "100%",
+  },
   header: {
     alignItems: "center",
   },
   transactionTypeTextContainer: {
     marginTop: SIZES.xl,
-  },
-  details: {
-    borderRadius: SIZES.lg,
-    overflow: "hidden",
-    marginTop: SIZES["2xl"],
-    width: "100%",
-    flex: 1,
   },
 })

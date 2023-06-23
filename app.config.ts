@@ -1,7 +1,7 @@
-import type { ExpoConfig } from "expo/config";
-import dotenv from "dotenv";
+import type { ExpoConfig } from "expo/config"
+import dotenv from "dotenv"
 
-dotenv.config();
+dotenv.config()
 
 const config: ExpoConfig = {
   scheme: "aurora-pass",
@@ -13,31 +13,27 @@ const config: ExpoConfig = {
   icon: "./assets/app-icon.png",
   userInterfaceStyle: "light",
   splash: {
-    "image": "./assets/splash.png",
-    "resizeMode": "contain",
-    "backgroundColor": "#0F1821",
+    image: "./assets/splash.png",
+    resizeMode: "contain",
+    backgroundColor: "#0F1821",
   },
   updates: {
-    "fallbackToCacheTimeout": 0,
+    fallbackToCacheTimeout: 0,
   },
-  assetBundlePatterns: [
-    "**/*",
-  ],
+  assetBundlePatterns: ["**/*"],
   ios: {
     bundleIdentifier: "aurora.pass.app",
     buildNumber: "15",
-    googleServicesFile: process.env.FIREBASE_ENV === "production"
-      ? "./firebase/GoogleService-Info.plist"
-      : "./firebase/GoogleService-Info-Uat.plist",
+    googleServicesFile:
+      process.env.FIREBASE_ENV === "production"
+        ? "./firebase/GoogleService-Info.plist"
+        : "./firebase/GoogleService-Info-Uat.plist",
     supportsTablet: true,
     infoPlist: {
-      "NSFaceIDUsageDescription": "This app uses Face ID and Touch ID to verify the user's identity.",
-      "NSCameraUsageDescription": "This app uses the camera to read QR codes.",
-      "LSApplicationQueriesSchemes": [
-        "googlegmail",
-        "message",
-        "ms-outlook",
-      ],
+      NSFaceIDUsageDescription:
+        "This app uses Face ID and Touch ID to verify the user's identity.",
+      NSCameraUsageDescription: "This app uses the camera to read QR codes.",
+      LSApplicationQueriesSchemes: ["googlegmail", "message", "ms-outlook"],
     },
     config: {
       usesNonExemptEncryption: false,
@@ -47,17 +43,16 @@ const config: ExpoConfig = {
     package: "aurora.pass.android.app",
     versionCode: 15,
     allowBackup: false,
-    googleServicesFile: process.env.FIREBASE_ENV === "production"
-      ? "./firebase/google-services.json"
-      : "./firebase/google-services-uat.json",
+    googleServicesFile:
+      process.env.FIREBASE_ENV === "production"
+        ? "./firebase/google-services.json"
+        : "./firebase/google-services-uat.json",
     adaptiveIcon: {
       backgroundImage: "./assets/ic_launcher_background.png",
       foregroundImage: "./assets/ic_launcher_foreground.png",
       backgroundColor: "#212F3F",
     },
-    permissions: [
-      "CAMERA"
-    ],
+    permissions: ["CAMERA"],
   },
   plugins: [
     "@react-native-firebase/app",
@@ -66,30 +61,36 @@ const config: ExpoConfig = {
     [
       "expo-notifications",
       {
-        "icon": "./assets/notification.png",
-        "color": "#212F3F"
+        icon: "./assets/notification.png",
+        color: "#212F3F",
       },
     ],
     [
       "expo-build-properties",
       {
-        "ios": {
-          "useFrameworks": "static"
+        ios: {
+          useFrameworks: "static",
         },
       },
     ],
-    "react-native-iap"
+    "react-native-iap",
   ],
   extra: {
-    SUPABASE_URL: process.env.SUPABASE_URL ?? "https://fxaswgyrcqnnzibvrvme.supabase.co",
-    SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY ?? "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4YXN3Z3lyY3FubnppYnZydm1lIiwicm9sZSI6ImFub24iLCJpYXQiOjE2ODExMjU3NzMsImV4cCI6MTk5NjcwMTc3M30.gnJGKZN1FEkU8ReBIfQDKaHitH-dwIa0RSA6fHNrGgM",
+    SUPABASE_URL:
+      process.env.SUPABASE_URL ?? "https://fxaswgyrcqnnzibvrvme.supabase.co",
+    SUPABASE_ANON_KEY:
+      process.env.SUPABASE_ANON_KEY ??
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4YXN3Z3lyY3FubnppYnZydm1lIiwicm9sZSI6ImFub24iLCJpYXQiOjE2ODExMjU3NzMsImV4cCI6MTk5NjcwMTc3M30.gnJGKZN1FEkU8ReBIfQDKaHitH-dwIa0RSA6fHNrGgM",
     APP_ENV: process.env.APP_ENV ?? "testnet",
-    WALLETCONNECT_PROJECT_ID: process.env.WALLETCONNECT_PROJECT_ID ?? "97759fb422ac761dea95179fffbf541c",
-    AURORA_PLUS_API_URL: process.env.AURORA_PLUS_API_URL ?? "https://aurora.plus/api",
+    WALLETCONNECT_PROJECT_ID:
+      process.env.WALLETCONNECT_PROJECT_ID ??
+      "97759fb422ac761dea95179fffbf541c",
+    AURORA_PLUS_API_URL:
+      process.env.AURORA_PLUS_API_URL ?? "https://aurora.plus/api",
     eas: {
-      projectId: "1bec8fff-241b-4728-a194-604cc530392d"
+      projectId: "1bec8fff-241b-4728-a194-604cc530392d",
     },
   },
 }
 
-export default config;
+export default config

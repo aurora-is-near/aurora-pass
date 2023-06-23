@@ -17,17 +17,23 @@ const WalletCreated = () => {
   useEffect(() => {
     if (didCopy) {
       const timeout = setTimeout(() => setDidCopy(false), 1000)
+
       return () => clearTimeout(timeout)
     }
   }, [didCopy])
 
   const copyAddress = async () => {
-    if (!address) return
+    if (!address) {
+      return
+    }
+
     await Clipboard.setStringAsync(address)
     setDidCopy(true)
   }
 
-  if (!address) return null
+  if (!address) {
+    return null
+  }
 
   const half1 = address.substring(0, address.length / 2)
   const half2 = address.substring(address.length / 2)
@@ -88,20 +94,29 @@ const WalletCreated = () => {
 export default WalletCreated
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  addressContainer: {
     alignItems: "center",
-    justifyContent: "space-between",
+    backgroundColor: COLORS.gray[200],
+    borderRadius: SIZES.md,
+    columnGap: SIZES.lg,
+    flexDirection: "row",
+    marginTop: SIZES.xl,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.md,
+  },
+  addressLine: {
+    ...FONTS.lg,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.light,
+    textAlign: "center",
+  },
+  container: {
+    alignItems: "center",
     backgroundColor: COLORS.gray[100],
+    flex: 1,
+    justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES["4xl"],
-  },
-  heading: {
-    ...FONTS["2xl"],
-    marginTop: SIZES.xl,
-    marginBottom: SIZES.md,
-    fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
   },
   description: {
     ...FONTS.lg,
@@ -109,20 +124,11 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
   },
-  addressContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    columnGap: SIZES.lg,
-    backgroundColor: COLORS.gray[200],
+  heading: {
+    ...FONTS["2xl"],
+    fontWeight: FONTWEIGHTS.normal,
+    marginBottom: SIZES.md,
     marginTop: SIZES.xl,
-    paddingVertical: SIZES.md,
-    paddingHorizontal: SIZES.xl,
-    borderRadius: SIZES.md,
-  },
-  addressLine: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
-    color: COLORS.gray[900],
   },
 })

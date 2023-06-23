@@ -1,38 +1,38 @@
-import analytics from '@react-native-firebase/analytics'
-import { useCallback } from "react";
+import analytics from "@react-native-firebase/analytics"
+import { useCallback } from "react"
 
 export type AnalyticsEvent = {
   screen_view: {
-    screen_name: string;
-    screen_class: string;
-  };
+    screen_name: string
+    screen_class: string
+  }
   button_click: {
-    click_text: string;
-    click_url?: string;
-  };
+    click_text: string
+    click_url?: string
+  }
   search: {
-    search_term: string;
-    search_type?: string;
-  };
+    search_term: string
+    search_type?: string
+  }
   select_content: {
-    content_type: string;
-    content_id: string;
-  };
+    content_type: string
+    content_id: string
+  }
   share: {
-    method: string;
-  };
-};
+    method: string
+  }
+}
 
 export const useAnalytics = () => {
   const logEvent = useCallback(
     <T extends keyof AnalyticsEvent>(
       eventName: T,
-      data?: AnalyticsEvent[T],
+      data?: AnalyticsEvent[T]
     ) => {
-      analytics().logEvent(eventName, data);
+      analytics().logEvent(eventName, data)
     },
-    [],
-  );
+    []
+  )
 
-  return { logEvent };
-};
+  return { logEvent }
+}

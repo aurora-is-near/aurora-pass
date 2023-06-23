@@ -5,7 +5,9 @@ import {
   RootStackParamList,
 } from "../components/Screens"
 
-type ParamList = RootStackParamList & MnemonicStackParamList & ConnectionStackParamList;
+type ParamList = RootStackParamList &
+  MnemonicStackParamList &
+  ConnectionStackParamList
 
 export const navigationRef = createNavigationContainerRef<ParamList>()
 

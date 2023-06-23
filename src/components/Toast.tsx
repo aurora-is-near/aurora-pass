@@ -4,9 +4,9 @@ import ToastMessage, {
   ToastShowParams,
   ToastType,
 } from "react-native-toast-message"
+import { StyleSheet, Text, View } from "react-native"
 import { ScreenReaderOnlyText } from "./ScreenReaderOnlyText"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import { StyleSheet, Text, View } from "react-native"
 import XIcon from "../icons/XIcon"
 import CheckIcon from "../icons/CheckIcon"
 
@@ -21,54 +21,62 @@ type ThemedToastProps = {
 const getIcon = (type?: ToastType): (() => JSX.Element) => {
   switch (type) {
     case "success":
-      return () => (
-        <View
-          style={[
-            styles.iconContainer,
-            {
-              backgroundColor: COLORS.green[300],
-            },
-          ]}
-        >
-          <CheckIcon color={COLORS.green[500]} style={styles.icon} />
-        </View>
-      )
-    case "error":
-      return () => (
-        <View
-          style={[
-            styles.iconContainer,
-            {
-              backgroundColor: COLORS.red[300],
-            },
-          ]}
-        >
-          <XIcon color={COLORS.red[500]} style={styles.icon} />
-        </View>
-      )
-    case "warning":
-      return () => (
-        <View
-          style={[
-            styles.iconContainer,
-            {
-              backgroundColor: COLORS.yellow[400],
-            },
-          ]}
-        >
-          <Text
-            style={{
-              ...FONTS.xl,
-              fontWeight: FONTWEIGHTS.medium,
-              color: COLORS.yellow[700],
-            }}
+      return function () {
+        return (
+          <View
+            style={[
+              styles.iconContainer,
+              {
+                backgroundColor: COLORS.green[300],
+              },
+            ]}
           >
-            !
-          </Text>
-        </View>
-      )
+            <CheckIcon color={COLORS.green[500]} style={styles.icon} />
+          </View>
+        )
+      }
+    case "error":
+      return function () {
+        return (
+          <View
+            style={[
+              styles.iconContainer,
+              {
+                backgroundColor: COLORS.red[300],
+              },
+            ]}
+          >
+            <XIcon color={COLORS.red[500]} style={styles.icon} />
+          </View>
+        )
+      }
+    case "warning":
+      return function () {
+        return (
+          <View
+            style={[
+              styles.iconContainer,
+              {
+                backgroundColor: COLORS.yellow[400],
+              },
+            ]}
+          >
+            <Text
+              style={{
+                ...FONTS.xl,
+                fontWeight: FONTWEIGHTS.medium,
+                color: COLORS.yellow[700],
+              }}
+            >
+              !
+            </Text>
+          </View>
+        )
+      }
     default:
-      return () => <></>
+      return function () {
+        return <></>
+      }
   }
 }
 
@@ -99,7 +107,7 @@ const ThemedToast: FunctionComponent<ThemedToastProps> = ({
           styles.toast,
           // Opening a web browser on Android for some reason causes an empty
           // toast to appear. For now hide it if no text content.
-          { display: !!(text1 ?? text2) ? 'flex' : 'none' },
+          { display: text1 ?? text2 ? "flex" : "none" },
         ]}
       />
       <ScreenReaderOnlyText accessibilityLiveRegion={accessibilityLiveRegion}>
@@ -139,30 +147,30 @@ export const Toast: FunctionComponent = () => {
 }
 
 const styles = StyleSheet.create({
-  iconContainer: {
-    height: SIZES["3xl"],
-    width: SIZES["3xl"],
-    borderRadius: SIZES.full,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   icon: {
     height: SIZES.lg,
     width: SIZES.lg,
   },
+  iconContainer: {
+    alignItems: "center",
+    borderRadius: SIZES.full,
+    height: SIZES["3xl"],
+    justifyContent: "center",
+    width: SIZES["3xl"],
+  },
   toast: {
     alignItems: "center",
     borderLeftWidth: 0,
-    paddingRight: SIZES.lg,
-    paddingLeft: SIZES.md,
-    paddingVertical: SIZES.md,
     borderRadius: SIZES.lg,
     height: "auto",
     marginHorizontal: SIZES.lg,
+    paddingLeft: SIZES.md,
+    paddingRight: SIZES.lg,
+    paddingVertical: SIZES.md,
   },
   toastContent: {
-    paddingHorizontal: SIZES.md,
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: SIZES.md,
   },
 })

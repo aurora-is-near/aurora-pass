@@ -14,7 +14,12 @@ const Balance = () => {
   return (
     <View style={styles.container}>
       <View>
-        <Text style={[FONTS.sm, { fontWeight: FONTWEIGHTS.normal, marginBottom: SIZES.xs }]}>
+        <Text
+          style={[
+            FONTS.sm,
+            { fontWeight: FONTWEIGHTS.normal, marginBottom: SIZES.xs },
+          ]}
+        >
           Portfolio balance
         </Text>
         <Text style={{ height: FONTS["4xl"].lineHeight }}>
@@ -64,34 +69,34 @@ const Balance = () => {
 export default Balance
 
 const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: SIZES.lg,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  buttonsContainer: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-  },
   button: {
     padding: SIZES.sm,
     position: "relative",
   },
-  notificationCircleContainer: {
-    borderRadius: 9999,
-    backgroundColor: COLORS.white,
-    height: 10,
-    width: 10,
-    position: "absolute",
-    top: 3,
-    right: 5,
-    alignItems: "center",
-    justifyContent: "center",
+  buttonsContainer: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+  },
+  container: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: SIZES.lg,
   },
   notificationCircle: {
     backgroundColor: "green",
+    borderRadius: 9999,
     height: 5,
     width: 5,
+  },
+  notificationCircleContainer: {
+    alignItems: "center",
+    backgroundColor: COLORS.white,
     borderRadius: 9999,
+    height: 10,
+    justifyContent: "center",
+    position: "absolute",
+    right: 5,
+    top: 3,
+    width: 10,
   },
 })

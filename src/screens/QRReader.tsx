@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
-import { View, StyleSheet, Image, Pressable, Text } from "react-native"
+import { Image, Pressable, StyleSheet, Text, View } from "react-native"
 import { BarCodeScanner } from "expo-barcode-scanner"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import * as Clipboard from "expo-clipboard"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ModalScreen from "../components/ModalScreen"
 
 const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
@@ -25,6 +25,7 @@ const QRReader = ({
   useEffect(() => {
     ;(async () => {
       const { status } = await BarCodeScanner.requestPermissionsAsync()
+
       setHasPermission(status === "granted")
     })()
   }, [])
@@ -37,6 +38,7 @@ const QRReader = ({
   const onPaste = async () => {
     try {
       const value = await Clipboard.getStringAsync()
+
       await handleRead({ data: value })
     } catch (error: unknown) {
       alert(error)
@@ -77,27 +79,10 @@ const QRReader = ({
 export default QRReader
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    position: "relative",
-  },
   backgroundContainer: {
+    flexDirection: "row",
     height: "100%",
     width: "100%",
-    flexDirection: "row",
-  },
-  qrImage: {
-    height: 320,
-    width: 320,
-    resizeMode: "contain",
-  },
-  buttonContainer: {
-    position: "absolute",
-    bottom: SIZES["4xl"],
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    justifyContent: "center",
   },
   button: {
     backgroundColor: COLORS.white,
@@ -105,8 +90,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES.sm,
   },
+  buttonContainer: {
+    bottom: SIZES["4xl"],
+    flexDirection: "row",
+    justifyContent: "center",
+    left: 0,
+    position: "absolute",
+    right: 0,
+  },
   buttonText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.semibold,
+  },
+  container: {
+    flex: 1,
+    position: "relative",
+  },
+  qrImage: {
+    height: 320,
+    resizeMode: "contain",
+    width: 320,
   },
 })

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import {
   Alert,
+  Keyboard,
   StyleSheet,
   Text,
   TextInput,
@@ -10,7 +11,6 @@ import {
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
-import { Keyboard } from "react-native"
 import { useAlertModal } from "../providers/AlertModalProvider"
 
 const ImportWallet = () => {
@@ -46,7 +46,7 @@ const ImportWallet = () => {
               onChangeText={setMnemonic}
               value={mnemonic}
               style={styles.input}
-              multiline={true}
+              multiline
               textAlignVertical="top"
               keyboardType="default"
             />
@@ -62,40 +62,40 @@ const ImportWallet = () => {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     alignItems: "center",
-    justifyContent: "space-between",
     backgroundColor: COLORS.gray[100],
+    flex: 1,
+    justifyContent: "space-between",
+    paddingBottom: SIZES["4xl"],
     paddingHorizontal: SIZES.xl,
     paddingTop: 25,
-    paddingBottom: SIZES["4xl"],
   },
   contentContainer: {
-    width: "100%",
     alignItems: "center",
-  },
-  paragraph: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-    color: COLORS.gray[900],
-    maxWidth: 250,
-  },
-  inputContainer: {
     width: "100%",
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.lg,
-    borderWidth: 1,
-    borderColor: COLORS.gray[300],
-    height: 200,
-    marginTop: SIZES.xl,
-    paddingHorizontal: SIZES.md,
-    paddingVertical: SIZES.sm,
   },
   input: {
     ...FONTS.md,
     height: "100%",
     width: "100%",
+  },
+  inputContainer: {
+    backgroundColor: COLORS.white,
+    borderColor: COLORS.gray[300],
+    borderRadius: SIZES.lg,
+    borderWidth: 1,
+    height: 200,
+    marginTop: SIZES.xl,
+    paddingHorizontal: SIZES.md,
+    paddingVertical: SIZES.sm,
+    width: "100%",
+  },
+  paragraph: {
+    ...FONTS.lg,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.light,
+    maxWidth: 250,
+    textAlign: "center",
   },
 })
 

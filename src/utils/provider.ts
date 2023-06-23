@@ -18,17 +18,17 @@ export const getBorealisProvider = async ({
   walletAuthToken?: string | null
 }): Promise<providers.JsonRpcProvider> => {
   if (!AURORA_CHAINS.includes(chainId as any)) {
-    return new providers.JsonRpcProvider(
-      EIP155_CHAINS[chainId as TEIP155Chain].rpc
-    )
+    return new providers.JsonRpcProvider(EIP155_CHAINS[chainId].rpc)
   }
+
   const dappAuthToken = await getBorealisAuthToken(topic)
   const provider = new providers.JsonRpcProvider(
-    `${EIP155_CHAINS[chainId as TEIP155Chain].rpc}${
+    `${EIP155_CHAINS[chainId].rpc}${
       walletAuthToken || dappAuthToken
         ? `/${dappAuthToken ?? walletAuthToken}`
         : ""
     }`
   )
+
   return provider
 }

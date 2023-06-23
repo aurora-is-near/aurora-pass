@@ -7,10 +7,10 @@ import {
   Text,
   View,
 } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import { navigate, navigationRef } from "../../utils/RootNavigation"
 import * as Clipboard from "expo-clipboard"
 import Checkbox from "expo-checkbox"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { navigate, navigationRef } from "../../utils/RootNavigation"
 import useWallet from "../../hooks/useWallet"
 import Button from "../../components/Button"
 import InfoIcon from "../../icons/InfoIcon"
@@ -44,6 +44,7 @@ const Phrase = () => {
     ;(async () => {
       try {
         const mnemonic = await getMnemonic({})
+
         setMnemonic(mnemonic.split(" "))
       } catch (error) {
         logger.error(error)
@@ -55,6 +56,7 @@ const Phrase = () => {
   useEffect(() => {
     if (didCopy) {
       const timeout = setTimeout(() => setDidCopy(false), 1000)
+
       return () => clearTimeout(timeout)
     }
   }, [didCopy])
@@ -76,8 +78,8 @@ const Phrase = () => {
           <View>
             <Text style={styles.heading}>Your recovery phrase</Text>
             <Text style={styles.paragraph}>
-              Write down your recovery phrase in the correct order and store it in
-              a safe place.
+              Write down your recovery phrase in the correct order and store it
+              in a safe place.
             </Text>
 
             <View style={styles.infoContainer}>
@@ -176,81 +178,6 @@ const Phrase = () => {
 export default Phrase
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    backgroundColor: COLORS.gray[100],
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["2xl"],
-  },
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.medium,
-    textAlign: "center",
-  },
-  paragraph: {
-    ...FONTS.lg,
-    textAlign: "center",
-    marginTop: SIZES.sm,
-    color: COLORS.gray[900],
-  },
-  infoContainer: {
-    backgroundColor: COLORS.yellow[400],
-    width: "100%",
-    borderRadius: SIZES.lg,
-    paddingVertical: SIZES.sm,
-    paddingHorizontal: SIZES.md,
-    marginTop: SIZES.xl,
-    flexDirection: "row",
-  },
-  infoText: {
-    ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.normal,
-    flexShrink: 1,
-    color: "#62563D",
-  },
-  mnemonicBox: {
-    width: "100%",
-    marginTop: SIZES.xl,
-    backgroundColor: COLORS.gray[300],
-    borderRadius: SIZES.lg,
-    padding: SIZES.xl,
-    flexDirection: "row",
-  },
-  mnemonicHalf: {
-    width: "50%",
-    marginBottom: -SIZES.md,
-  },
-  mnemonicPhraseContainer: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    marginBottom: SIZES.md,
-  },
-  mnemonicNumber: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray[900],
-    width: 30,
-  },
-  copyButton: {
-    alignSelf: "center",
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: SIZES.md,
-  },
-  copyIcon: {
-    height: 28,
-    width: 28,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  copyText: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.medium,
-    color: COLORS.gray[900],
-    marginLeft: SIZES.sm,
-  },
   checkBoxButton: {
     flex: 1,
     marginLeft: 10,
@@ -258,5 +185,80 @@ const styles = StyleSheet.create({
   checkBoxText: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
+  },
+  container: {
+    alignItems: "center",
+    backgroundColor: COLORS.gray[100],
+    flexGrow: 1,
+    justifyContent: "space-between",
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES["2xl"],
+  },
+  copyButton: {
+    alignItems: "center",
+    alignSelf: "center",
+    flexDirection: "row",
+    marginTop: SIZES.md,
+  },
+  copyIcon: {
+    alignItems: "center",
+    height: 28,
+    justifyContent: "center",
+    width: 28,
+  },
+  copyText: {
+    ...FONTS.lg,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.medium,
+    marginLeft: SIZES.sm,
+  },
+  heading: {
+    ...FONTS["2xl"],
+    fontWeight: FONTWEIGHTS.medium,
+    textAlign: "center",
+  },
+  infoContainer: {
+    backgroundColor: COLORS.yellow[400],
+    borderRadius: SIZES.lg,
+    flexDirection: "row",
+    marginTop: SIZES.xl,
+    paddingHorizontal: SIZES.md,
+    paddingVertical: SIZES.sm,
+    width: "100%",
+  },
+  infoText: {
+    ...FONTS.sm,
+    color: "#62563D",
+    flexShrink: 1,
+    fontWeight: FONTWEIGHTS.normal,
+  },
+  mnemonicBox: {
+    backgroundColor: COLORS.gray[300],
+    borderRadius: SIZES.lg,
+    flexDirection: "row",
+    marginTop: SIZES.xl,
+    padding: SIZES.xl,
+    width: "100%",
+  },
+  mnemonicHalf: {
+    marginBottom: -SIZES.md,
+    width: "50%",
+  },
+  mnemonicNumber: {
+    ...FONTS.lg,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.medium,
+    width: 30,
+  },
+  mnemonicPhraseContainer: {
+    alignItems: "flex-end",
+    flexDirection: "row",
+    marginBottom: SIZES.md,
+  },
+  paragraph: {
+    ...FONTS.lg,
+    color: COLORS.gray[900],
+    marginTop: SIZES.sm,
+    textAlign: "center",
   },
 })

@@ -1,9 +1,6 @@
-import { Wallet, utils } from "ethers"
-import { AURORA_CHAINS, TEIP155Chain } from "./EIP155Data"
-import AsyncStorage from "@react-native-async-storage/async-storage"
-import { SavedTransaction, WalletTransaction } from "../types/custom"
-import * as Linking from "expo-linking"
-import { NONCES_BY_CHAIN_ID, TRANSACTIONS } from "./constants"
+import { utils } from "ethers"
+import { AURORA_CHAINS } from "./EIP155Data"
+import { SavedTransaction } from "../types/custom"
 
 /**
  * Converts hex to utf8 string if it is valid bytes
@@ -47,10 +44,15 @@ export const capitalizeFirstLetter = (string: string) => {
 }
 
 export const midTruncate = (string = "", maxLength = 12) => {
-  if (!string) return string
-  if (string.length <= maxLength) return string
+  if (!string) {
+    return string
+  }
 
-  var charsToShow = maxLength - 3,
+  if (string.length <= maxLength) {
+    return string
+  }
+
+  const charsToShow = maxLength - 3,
     frontChars = Math.ceil(charsToShow / 2) + 1,
     backChars = Math.floor(charsToShow / 2)
 
@@ -59,6 +61,7 @@ export const midTruncate = (string = "", maxLength = 12) => {
 
 export const isAllowedChain = (chainId: string): boolean => {
   return true // Temporarily allow other chains for testing on https://react-app.walletconnect.com/
+
   return AURORA_CHAINS.includes(chainId as any)
 }
 

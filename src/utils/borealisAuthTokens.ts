@@ -8,6 +8,7 @@ const SIGN_MESSAGE_PATTERN = new RegExp(
 
 export const extractBorealisAuthToken = (message: string): string | null => {
   const match = message.match(SIGN_MESSAGE_PATTERN)
+
   return match ? match[1] : null
 }
 
@@ -18,6 +19,7 @@ export const saveBorealisAuthToken = async (
   const authTokens = JSON.parse(
     (await getItemAsync(BOREALIS_AUTH_TOKENS)) ?? "{}"
   )
+
   authTokens[topic] = borealisAuthToken
   await setItemAsync(BOREALIS_AUTH_TOKENS, JSON.stringify(authTokens))
 }
@@ -28,6 +30,7 @@ export const getBorealisAuthToken = async (
   const authTokens = JSON.parse(
     (await getItemAsync(BOREALIS_AUTH_TOKENS)) ?? "{}"
   )
+
   return authTokens[topic] ?? null
 }
 
@@ -35,6 +38,7 @@ export const deleteBorealisAuthToken = async (topic: string) => {
   const authTokens = JSON.parse(
     (await getItemAsync(BOREALIS_AUTH_TOKENS)) ?? "{}"
   )
+
   delete authTokens[topic]
   await setItemAsync(BOREALIS_AUTH_TOKENS, JSON.stringify(authTokens))
 }

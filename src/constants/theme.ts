@@ -3,7 +3,7 @@ type TransparentValue = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900
 export const COLORS = {
   black: "#000",
   white: "#fff",
-  auroraLight: '#D7FBDA',
+  auroraLight: "#D7FBDA",
   aurora: "#5DEB5A",
   auroraDark: "#1BC917",
   transparentWhite: (opacity: TransparentValue) =>
@@ -32,7 +32,7 @@ export const COLORS = {
     300: "#FCE6E6",
     400: "#EB5A5A",
     500: "#F63D3D",
-    600: '#D82122',
+    600: "#D82122",
     700: "#AB0C0C",
     800: "#590707",
   },

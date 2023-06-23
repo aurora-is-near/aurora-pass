@@ -1,24 +1,30 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { IapProductDetails } from '../types/custom';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react"
 import {
   ErrorCode,
+  finishTransaction,
   ProductPurchase,
   Purchase,
   PurchaseError,
-  finishTransaction,
   purchaseErrorListener,
   purchaseUpdatedListener,
   requestPurchase,
-} from 'react-native-iap';
-import { useUserProfile } from '../hooks/useUserProfile';
-import { logger } from '../logger';
-import { useAlertModal } from './AlertModalProvider';
-import { isError } from '../utils/errors';
-import { useNavigation } from '@react-navigation/native';
-import { useAuroraPassApi } from '../hooks/useAuroraPassApi';
-import { useMutation, useQueryClient } from 'react-query';
-import Toast from 'react-native-toast-message';
-import { useNetInfo } from '@react-native-community/netinfo';
+} from "react-native-iap"
+import { useNavigation } from "@react-navigation/native"
+import { useMutation, useQueryClient } from "react-query"
+import Toast from "react-native-toast-message"
+import { useNetInfo } from "@react-native-community/netinfo"
+import { IapProductDetails } from "../types/custom"
+import { useUserProfile } from "../hooks/useUserProfile"
+import { logger } from "../logger"
+import { useAlertModal } from "./AlertModalProvider"
+import { isError } from "../utils/errors"
+import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
 
 interface IIapContext {
   iapProducts: IapProductDetails[]
@@ -29,21 +35,21 @@ interface IIapContext {
 type IapProviderProps = {
   children: React.ReactNode
   iapProducts: IapProductDetails[]
-};
+}
 
 type IapAlertOptions = {
-  onCancelPress?: () => void;
-  onRetryPress?: () => void;
+  onCancelPress?: () => void
+  onRetryPress?: () => void
 }
 
 export const IapContext = React.createContext<IIapContext>({
   iapProducts: [],
   purchase: () => {},
-  isProcessingPurchase: false
-});
+  isProcessingPurchase: false,
+})
 
 const getErrorNameFromCode = (errorCode?: ErrorCode) =>
-  errorCode ? ErrorCode[errorCode] : 'Unknown Error';
+  errorCode ? ErrorCode[errorCode] : "Unknown Error"
 
 export const IapProvider: React.FC<IapProviderProps> = ({
   children,
@@ -58,164 +64,156 @@ export const IapProvider: React.FC<IapProviderProps> = ({
   const [isProcessingPurchase, setIsProcessingPurchase] = useState(false)
 
   const getRetryableAlert =
-  ({ onCancelPress, onRetryPress }: IapAlertOptions) =>
-  (title: string, message: string) => {
-    showAlertModal(title, message, [
-      {
-        text: 'Cancel',
-        style: 'cancel',
-        onPress: onCancelPress,
-      },
-      {
-        text: 'Retry',
-        onPress: onRetryPress,
-      },
-    ]);
-  };
+    ({ onCancelPress, onRetryPress }: IapAlertOptions) =>
+    (title: string, message: string) => {
+      showAlertModal(title, message, [
+        {
+          text: "Cancel",
+          style: "cancel",
+          onPress: onCancelPress,
+        },
+        {
+          text: "Retry",
+          onPress: onRetryPress,
+        },
+      ])
+    }
 
-  const handlePurchaseError = useCallback(
-    (error: PurchaseError | Error) => {
-      const errorCode = 'code' in error ? error.code : undefined;
+  const handlePurchaseError = useCallback((error: PurchaseError | Error) => {
+    const errorCode = "code" in error ? error.code : undefined
 
-      if (errorCode === ErrorCode.E_USER_CANCELLED) {
-        return;
+    if (errorCode === ErrorCode.E_USER_CANCELLED) {
+      return
+    }
+
+    if (errorCode === ErrorCode.E_DEFERRED_PAYMENT) {
+      showAlertModal(
+        "Purchase deferred",
+        "This purchase requires external approval before it can be completed."
+      )
+
+      return
+    }
+
+    const errorName = getErrorNameFromCode(errorCode)
+
+    logger.error(
+      `An error occurred processing an in-app payment: ${errorName} (error code ${errorCode})`
+    )
+
+    showAlertModal(
+      "Purchase unsuccessful",
+      "An error occurred while processing your in-app payment."
+    )
+  }, [])
+
+  const purchase = useCallback(
+    async (sku: string) => {
+      if (!userProfile?.id) {
+        throw new Error("Cannot make a purchase with no user")
       }
 
-      if (errorCode === ErrorCode.E_DEFERRED_PAYMENT) {
+      setIsProcessingPurchase(true)
+
+      try {
+        await requestPurchase({
+          sku,
+          andDangerouslyFinishTransactionAutomaticallyIOS: false,
+          obfuscatedAccountIdAndroid: String(userProfile.id),
+          obfuscatedProfileIdAndroid: "",
+        })
+      } catch (error) {
+        setIsProcessingPurchase(false)
+
+        if (isError(error)) {
+          handlePurchaseError(error)
+
+          return
+        }
+
+        logger.error(error)
         showAlertModal(
-          'Purchase deferred',
-          'This purchase requires external approval before it can be completed.',
-        );
-
-        return;
+          "Purchase unsuccessful",
+          "An error was encountered while making your purchase."
+        )
       }
 
-      const errorName = getErrorNameFromCode(errorCode);
-
-      logger.error(
-        `An error occurred processing an in-app payment: ${errorName} (error code ${errorCode})`,
-      );
-
-      showAlertModal(
-        'Purchase unsuccessful',
-        'An error occurred while processing your in-app payment.',
-      );
+      setIsProcessingPurchase(false)
     },
-    [],
-  );
-
-  const purchase = useCallback(async (sku: string) => {
-    if (!userProfile?.id) {
-      throw new Error('Cannot make a purchase with no user')
-    }
-
-    setIsProcessingPurchase(true);
-
-    try {
-      await requestPurchase({
-        sku,
-        andDangerouslyFinishTransactionAutomaticallyIOS: false,
-        obfuscatedAccountIdAndroid: String(userProfile.id),
-        obfuscatedProfileIdAndroid: '',
-      })
-    } catch (error) {
-      setIsProcessingPurchase(false);
-
-      if (isError(error)) {
-        handlePurchaseError(error);
-
-        return;
-      }
-
-      logger.error(error);
-      showAlertModal(
-        'Purchase unsuccessful',
-        'An error was encountered while making your purchase.',
-      );
-    }
-
-    setIsProcessingPurchase(false);
-  }, [userProfile?.id])
-
-  const { mutate: updatePrepaidTransactions } = useMutation(
-    (
-      data: {
-        product: IapProductDetails,
-        purchase: Purchase,
-      }
-    ) => purchaseTransactionPack(
-      data.product,
-      data.purchase.transactionReceipt,
-    ),
+    [userProfile?.id]
   )
 
-  const processPurchase = useCallback<
-    (purchase: Purchase) => void
-  >(
+  const { mutate: updatePrepaidTransactions } = useMutation(
+    (data: { product: IapProductDetails; purchase: Purchase }) =>
+      purchaseTransactionPack(data.product, data.purchase.transactionReceipt)
+  )
+
+  const processPurchase = useCallback<(purchase: Purchase) => void>(
     (purchase) => {
       const showRetryProcessPurchaseAlert = getRetryableAlert({
         onCancelPress: () => {
-          setIsProcessingPurchase(false);
+          setIsProcessingPurchase(false)
           navigation.goBack()
         },
         onRetryPress: () => {
-          void processPurchase(purchase);
+          void processPurchase(purchase)
         },
-      });
+      })
 
-      const product = iapProducts?.find(
-        ({ sku }) => sku === purchase.productId,
-      );
+      const product = iapProducts?.find(({ sku }) => sku === purchase.productId)
 
       if (!product) {
         logger.error(
-          `Error processing purchase, no product found with ID ${purchase.productId}`,
-        );
+          `Error processing purchase, no product found with ID ${purchase.productId}`
+        )
 
         showAlertModal(
-          'Processing failed',
-          'An error occurred while processing your purchase.',
-        );
+          "Processing failed",
+          "An error occurred while processing your purchase."
+        )
 
-        return;
+        return
       }
 
       if (!userProfile?.id) {
-        logger.error('Error adding entitlement, userId undefined');
+        logger.error("Error adding entitlement, userId undefined")
 
-        return;
+        return
       }
 
-      updatePrepaidTransactions({
-        product,
-        purchase,
-      }, {
-        onSettled: async () => {
-          await finishTransaction({ purchase, isConsumable: true })
+      updatePrepaidTransactions(
+        {
+          product,
+          purchase,
         },
-        onSuccess: async () => {
-          queryClient.invalidateQueries(['remaining-transactions'])
-          showAlertModal("You're all set", 'You purchase was successful')
-          navigation.goBack()
-        },
-        onError: async (error) => {
-          logger.error(error);
+        {
+          onSettled: async () => {
+            await finishTransaction({ purchase, isConsumable: true })
+          },
+          onSuccess: async () => {
+            queryClient.invalidateQueries(["remaining-transactions"])
+            showAlertModal("You're all set", "You purchase was successful")
+            navigation.goBack()
+          },
+          onError: async (error) => {
+            logger.error(error)
 
-          if (!isConnected) {
+            if (!isConnected) {
+              showRetryProcessPurchaseAlert(
+                "Purchase failed",
+                "It looks like you are offline, check your internet connection and try again."
+              )
+
+              return
+            }
+
             showRetryProcessPurchaseAlert(
-              'Purchase failed',
-              'It looks like you are offline, check your internet connection and try again.',
-            );
-
-            return;
-          }
-
-          showRetryProcessPurchaseAlert(
-            'Purchase failed',
-            'An error occurred while finalising your purchase.',
-          );
-        },
-      });
+              "Purchase failed",
+              "An error occurred while finalising your purchase."
+            )
+          },
+        }
+      )
     },
     [
       iapProducts,
@@ -223,35 +221,32 @@ export const IapProvider: React.FC<IapProviderProps> = ({
       userProfile?.id,
       updatePrepaidTransactions,
       showAlertModal,
-    ],
-  );
+    ]
+  )
 
-  const handlePurchase = (
-    purchase: ProductPurchase,
-  ) => {
-    const acknowledged = !!purchase.isAcknowledgedAndroid;
+  const handlePurchase = (purchase: ProductPurchase) => {
+    const acknowledged = !!purchase.isAcknowledgedAndroid
 
     if (
       !purchase.transactionReceipt ||
       !purchase.transactionId ||
       acknowledged
     ) {
-      return;
+      return
     }
 
-    processPurchase(purchase);
-  };
+    processPurchase(purchase)
+  }
 
   useEffect(() => {
-    const purchaseUpdatedSubscription = purchaseUpdatedListener(handlePurchase);
-    const purchaseErrorSubscription =
-      purchaseErrorListener(handlePurchaseError);
+    const purchaseUpdatedSubscription = purchaseUpdatedListener(handlePurchase)
+    const purchaseErrorSubscription = purchaseErrorListener(handlePurchaseError)
 
     return () => {
-      purchaseUpdatedSubscription.remove();
-      purchaseErrorSubscription.remove();
-    };
-  }, []);
+      purchaseUpdatedSubscription.remove()
+      purchaseErrorSubscription.remove()
+    }
+  }, [])
 
   const value = useMemo(
     (): IIapContext => ({
@@ -259,13 +254,11 @@ export const IapProvider: React.FC<IapProviderProps> = ({
       purchase,
       isProcessingPurchase,
     }),
-    [iapProducts, purchase],
+    [iapProducts, purchase]
   )
 
-  return (
-    <IapContext.Provider value={value}>{children}</IapContext.Provider>
-  );
-};
+  return <IapContext.Provider value={value}>{children}</IapContext.Provider>
+}
 
 export const useIap = () => {
   const context = useContext(IapContext)

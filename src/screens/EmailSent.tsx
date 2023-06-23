@@ -1,17 +1,17 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { navigate } from "../utils/RootNavigation"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import {
-  Text,
-  View,
-  StyleSheet,
-  Pressable,
-  Linking,
   Image,
   ImageSourcePropType,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native"
-import { RootStackParamList } from "../components/Screens"
 import { useEffect, useState } from "react"
+import { navigate } from "../utils/RootNavigation"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { RootStackParamList } from "../components/Screens"
 import { useSession } from "../providers/SessionProvider"
 
 type Props = NativeStackScreenProps<RootStackParamList, "EmailSent">
@@ -45,6 +45,7 @@ const EmailSent = ({ route }: Props) => {
   const [availableEmailProviders, setAvailableEmailProviders] = useState<
     EmailProvider[]
   >([])
+
   const { authErrorMessage } = useSession()
 
   const loadEmailProviders = async () => {
@@ -131,14 +132,35 @@ const EmailSent = ({ route }: Props) => {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.gray[100],
+  button: {
     alignItems: "center",
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.lg,
+    flexDirection: "row",
+    paddingHorizontal: SIZES.lg,
+    paddingVertical: SIZES.md,
+  },
+  buttonText: {
+    ...FONTS.md,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.normal,
+    lineHeight: FONTS.lg.fontSize,
+    paddingLeft: SIZES.md,
+    textAlign: "center",
+  },
+  buttonsContainer: {
+    flexDirection: "column",
+    marginTop: SIZES.xl,
+    rowGap: SIZES.md,
+  },
+  container: {
+    alignItems: "center",
+    backgroundColor: COLORS.gray[100],
+    flex: 1,
     justifyContent: "center",
+    paddingBottom: SIZES["4xl"],
     paddingHorizontal: SIZES.xl,
     paddingTop: 100,
-    paddingBottom: SIZES["4xl"],
   },
   heading: {
     ...FONTS.xl,
@@ -149,30 +171,9 @@ const styles = StyleSheet.create({
   paragraph: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-    maxWidth: 260,
     marginTop: SIZES.md,
-  },
-  buttonsContainer: {
-    flexDirection: "column",
-    rowGap: SIZES.md,
-    marginTop: SIZES.xl,
-  },
-  button: {
-    backgroundColor: COLORS.white,
-    paddingVertical: SIZES.md,
-    alignItems: "center",
-    flexDirection: "row",
-    borderRadius: SIZES.lg,
-    paddingHorizontal: SIZES.lg,
-  },
-  buttonText: {
-    ...FONTS.md,
-    paddingLeft: SIZES.md,
+    maxWidth: 260,
     textAlign: "center",
-    fontWeight: FONTWEIGHTS.normal,
-    lineHeight: FONTS.lg.fontSize,
-    color: COLORS.gray[900],
   },
 })
 

@@ -1,14 +1,14 @@
 import { Platform, StyleSheet } from "react-native"
-import analytics from '@react-native-firebase/analytics'
-import { SIZES, COLORS } from "../constants/theme"
+import analytics from "@react-native-firebase/analytics"
+import * as AppleAuthentication from "expo-apple-authentication"
+import { COLORS, SIZES } from "../constants/theme"
 import Button from "./Button"
 import AppleIcon from "../icons/AppleIcon"
-import { getErrorCode, toError } from "../utils/errors";
-import * as AppleAuthentication from "expo-apple-authentication";
-import { supabase } from "../supabase";
-import { JwtTokenSet } from "../types/jwt";
-import { env } from "../env";
-import { logger } from "../logger";
+import { getErrorCode, toError } from "../utils/errors"
+import { supabase } from "../supabase"
+import { JwtTokenSet } from "../types/jwt"
+import { env } from "../env"
+import { logger } from "../logger"
 import { useAlertModal } from "../providers/AlertModalProvider"
 
 /**
@@ -20,21 +20,18 @@ import { useAlertModal } from "../providers/AlertModalProvider"
  * - Use the token set to sign in with Supabase.
  */
 const exchangeSupabaseIdToken = async (
-  identityToken: string,
+  identityToken: string
 ): Promise<JwtTokenSet> => {
-  const url = new URL(
-    '/auth/v1/token?grant_type=id_token',
-    env.SUPABASE_URL
-  );
+  const url = new URL("/auth/v1/token?grant_type=id_token", env.SUPABASE_URL)
 
   const res = await fetch(url.href, {
-    method: 'POST',
-    body: JSON.stringify({ id_token: identityToken, provider: 'apple' }),
+    method: "POST",
+    body: JSON.stringify({ id_token: identityToken, provider: "apple" }),
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       apikey: env.SUPABASE_ANON_KEY,
     },
-  });
+  })
 
   if (!res.ok) {
     throw new Error(
@@ -42,11 +39,11 @@ const exchangeSupabaseIdToken = async (
     )
   }
 
-  return (res.json() as unknown as JwtTokenSet);
+  return res.json() as unknown as JwtTokenSet
 }
 
 const signInWithApple = async () => {
-  let credential: AppleAuthentication.AppleAuthenticationCredential;
+  let credential: AppleAuthentication.AppleAuthenticationCredential
 
   try {
     credential = await AppleAuthentication.signInAsync({
@@ -54,10 +51,10 @@ const signInWithApple = async () => {
         AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
         AppleAuthentication.AppleAuthenticationScope.EMAIL,
       ],
-    });
+    })
   } catch (error) {
-    if (getErrorCode(error) === 'ERR_CANCELED') {
-      return;
+    if (getErrorCode(error) === "ERR_CANCELED") {
+      return
     }
 
     throw new Error(`[${getErrorCode(error)}]: ${toError(error).message}`)
@@ -66,31 +63,31 @@ const signInWithApple = async () => {
   const { identityToken } = credential
 
   if (!identityToken) {
-    throw new Error('No identity token provided with returned credentials')
+    throw new Error("No identity token provided with returned credentials")
   }
 
-  const tokenSet = await exchangeSupabaseIdToken(identityToken);
+  const tokenSet = await exchangeSupabaseIdToken(identityToken)
 
   if (!tokenSet.refresh_token) {
-    throw new Error('No refresh_token was returned with the token set')
+    throw new Error("No refresh_token was returned with the token set")
   }
 
   const { error: sessionError } = await supabase.auth.setSession({
     access_token: tokenSet.access_token,
     refresh_token: tokenSet.refresh_token,
-  });
+  })
 
   if (sessionError) {
-    throw new Error(sessionError.message);
+    throw new Error(sessionError.message)
   }
 
-  analytics().logLogin({ method: 'apple' });
-};
+  analytics().logLogin({ method: "apple" })
+}
 
 const AppleLoginButton = () => {
   const { showAlertModal } = useAlertModal()
 
-  if (Platform.OS !== 'ios') {
+  if (Platform.OS !== "ios") {
     return null
   }
 
@@ -99,7 +96,7 @@ const AppleLoginButton = () => {
       signInWithApple()
     } catch (err) {
       logger.error(err)
-      showAlertModal('Sign in failed', 'Please try again')
+      showAlertModal("Sign in failed", "Please try again")
     }
   }
 
@@ -110,9 +107,7 @@ const AppleLoginButton = () => {
       }}
       type="black"
       onPress={signIn}
-      icon={
-        <AppleIcon style={styles.buttonIcon} color={COLORS.white} />
-      }
+      icon={<AppleIcon style={styles.buttonIcon} color={COLORS.white} />}
     >
       Sign in with Apple
     </Button>

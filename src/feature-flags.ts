@@ -1,13 +1,13 @@
-import remoteConfig from '@react-native-firebase/remote-config';
+import remoteConfig from "@react-native-firebase/remote-config"
 
 type Flags = {
-  notifications_enabled: boolean;
-  example_transactions: boolean;
-  featured_apps: boolean;
-  dev_settings_enabled: boolean;
-};
+  notifications_enabled: boolean
+  example_transactions: boolean
+  featured_apps: boolean
+  dev_settings_enabled: boolean
+}
 
-type FlagKeys = keyof Flags;
+type FlagKeys = keyof Flags
 
 // Note that we should always use `false` as the default for boolean feature
 // flags. So the pattern is that a partially complete feature will be disabled
@@ -17,7 +17,7 @@ const productionDefaults: Flags = {
   example_transactions: false,
   featured_apps: false,
   dev_settings_enabled: false,
-};
+}
 
 // If you want to override a particular flag for local development you can do
 // that here.
@@ -33,20 +33,20 @@ const getValue = (key: FlagKeys) => {
     return {
       asBoolean: (): boolean => !!devModeOverrides[key],
       asString: (): string => String(devModeOverrides[key]),
-    };
+    }
   }
 
-  return remoteConfig().getValue(key);
-};
+  return remoteConfig().getValue(key)
+}
 
 export const featureFlags = {
   async init() {
     await remoteConfig()
       .setDefaults(productionDefaults)
       .then(async () => {
-        await remoteConfig().fetchAndActivate();
-      });
+        await remoteConfig().fetchAndActivate()
+      })
   },
   getAsBoolean: (key: keyof Flags): boolean => getValue(key).asBoolean(),
   getAsString: (key: keyof Flags): string => getValue(key).asString(),
-};
+}

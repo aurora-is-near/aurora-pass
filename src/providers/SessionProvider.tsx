@@ -1,126 +1,136 @@
-import type { Session, User } from '@supabase/supabase-js';
-import React, { Dispatch, SetStateAction, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
-import { useQueryClient } from 'react-query';
-import analytics from '@react-native-firebase/analytics'
-import { supabase } from '../supabase';
-import { deleteNonces } from '../utils/localNonces';
-import * as Linking from 'expo-linking';
+import type { Session, User } from "@supabase/supabase-js"
+import React, {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react"
+import * as SecureStore from "expo-secure-store"
+import { useQueryClient } from "react-query"
+import analytics from "@react-native-firebase/analytics"
+import * as Linking from "expo-linking"
+import { supabase } from "../supabase"
+import { deleteNonces } from "../utils/localNonces"
 
 interface ISessionContext {
-  session: Session | null;
-  user?: User | null | undefined;
-  authErrorMessage?: string;
+  session: Session | null
+  user?: User | null | undefined
+  authErrorMessage?: string
   setAuthErrorMessage: Dispatch<SetStateAction<string | undefined>>
-  refreshSession: () => Promise<Session | null>;
-  endSession: () => Promise<void>;
+  refreshSession: () => Promise<Session | null>
+  endSession: () => Promise<void>
 }
 
 type SessionProviderProps = {
-  children: React.ReactNode;
-};
+  children: React.ReactNode
+}
 
-const KEYCHAIN_KEY = 'total-rehab-keychain-v1';
+const KEYCHAIN_KEY = "total-rehab-keychain-v1"
 
 export const safeParseJSON = (value: string) => {
   try {
-    return JSON.parse(value);
+    return JSON.parse(value)
   } catch (err) {
-    return;
+    return
   }
-};
+}
 
 export const SessionContext = React.createContext<ISessionContext>({
   session: null,
   refreshSession: () =>
     new Promise((resolve) => {
-      resolve(null);
+      resolve(null)
     }),
   endSession: () =>
     new Promise((resolve) => {
-      resolve();
+      resolve()
     }),
-  setAuthErrorMessage: () => {}
-});
+  setAuthErrorMessage: () => {},
+})
 
 export const SessionProvider: React.FC<SessionProviderProps> = ({
   children,
 }) => {
-  const [session, setSession] = useState<Session | null>(null);
-  const [authErrorMessage, setAuthErrorMessage] = useState<string>();
-  const queryClient = useQueryClient();
+  const [session, setSession] = useState<Session | null>(null)
+  const [authErrorMessage, setAuthErrorMessage] = useState<string>()
+  const queryClient = useQueryClient()
 
   const refreshSession = useCallback(async () => {
     if (!session) {
-      return null;
+      return null
     }
 
     const {
       data: { session: newSession },
-    } = await supabase.auth.setSession(session);
+    } = await supabase.auth.setSession(session)
 
-    setSession(newSession);
+    setSession(newSession)
 
-    return newSession;
-  }, [session]);
+    return newSession
+  }, [session])
 
   const endSession = useCallback(async () => {
-    await supabase.auth.signOut();
-    queryClient.clear(); // Clear the React Query cache
+    await supabase.auth.signOut()
+    queryClient.clear() // Clear the React Query cache
     await deleteNonces() // Reset local nonces.
-    setSession(null);
-  }, [queryClient]);
+    setSession(null)
+  }, [queryClient])
 
   const loadPreviousSession = async () => {
-    const keychainValue = await SecureStore.getItemAsync(KEYCHAIN_KEY);
+    const keychainValue = await SecureStore.getItemAsync(KEYCHAIN_KEY)
 
     if (!keychainValue) {
-      return supabase.auth.getSession();
+      return supabase.auth.getSession()
     }
 
-    const previousSession: Session = safeParseJSON(keychainValue);
+    const previousSession: Session = safeParseJSON(keychainValue)
 
     if (!previousSession) {
-      return supabase.auth.getSession();
+      return supabase.auth.getSession()
     }
 
-    return supabase.auth.setSession(previousSession);
-  };
+    return supabase.auth.setSession(previousSession)
+  }
 
   const loadInitialSession = useCallback(async () => {
-    const { data } = await loadPreviousSession();
+    const { data } = await loadPreviousSession()
 
-    setSession(data.session);
-  }, []);
+    setSession(data.session)
+  }, [])
 
   const handleAuthCallback = async (url: string) => {
-    const hashParams = new URLSearchParams(url.split('#')[1]);
-    const accessToken = hashParams.get('access_token');
-    const refreshToken = hashParams.get('refresh_token');
-    const authType = hashParams.get('type');
-    const error = hashParams.get('error');
-    const errorDescription = hashParams.get('error_description');
-    const tokenType = hashParams.get('token_type');
+    const hashParams = new URLSearchParams(url.split("#")[1])
+    const accessToken = hashParams.get("access_token")
+    const refreshToken = hashParams.get("refresh_token")
+    const authType = hashParams.get("type")
+    const error = hashParams.get("error")
+    const errorDescription = hashParams.get("error_description")
+    const tokenType = hashParams.get("token_type")
 
-    setAuthErrorMessage(undefined);
+    setAuthErrorMessage(undefined)
 
     if (error) {
-      setAuthErrorMessage(errorDescription ?? 'Sign in failed');
+      setAuthErrorMessage(errorDescription ?? "Sign in failed")
 
-      return;
+      return
     }
 
     // Only magic links are handled in this way. Social Oauth goes through a
     // different flow. Strangely, on the initial signup we will have
     // `token_type=bearer`, on subsequent logins we will have `type=magiclink`
-    if (authType !== 'magiclink' && tokenType !== 'bearer') {
-      return;
+    if (authType !== "magiclink" && tokenType !== "bearer") {
+      return
     }
 
     if (!accessToken || !refreshToken) {
-      setAuthErrorMessage('Sign in failed as the magic link URL appears to be invalid');
+      setAuthErrorMessage(
+        "Sign in failed as the magic link URL appears to be invalid"
+      )
 
-      return;
+      return
     }
 
     await supabase.auth.setSession({
@@ -128,45 +138,45 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       refresh_token: refreshToken,
     })
 
-    analytics().logLogin({ method: 'email' });
+    analytics().logLogin({ method: "email" })
   }
 
   useEffect(() => {
-    void loadInitialSession();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession);
-      void SecureStore.setItemAsync(
-        KEYCHAIN_KEY,
-        JSON.stringify(newSession), {
-          keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-          requireAuthentication: true,
-        });
+    void loadInitialSession()
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
+      void SecureStore.setItemAsync(KEYCHAIN_KEY, JSON.stringify(newSession), {
+        keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+        requireAuthentication: true,
+      })
 
-      analytics().setUserId(newSession?.user.id ?? null);
-    });
+      analytics().setUserId(newSession?.user.id ?? null)
+    })
 
     return () => {
       subscription.unsubscribe()
     }
-  }, [loadInitialSession]);
+  }, [loadInitialSession])
 
   // Handle auth callback when following a link and the app is open.
-    useEffect(() => {
-      Linking.addEventListener('url', async (event: Linking.EventType) => {
-        await handleAuthCallback(event.url);
-      });
-    }, []);
+  useEffect(() => {
+    Linking.addEventListener("url", async (event: Linking.EventType) => {
+      await handleAuthCallback(event.url)
+    })
+  }, [])
 
-    // Handle auth callback when following a link and the app is not open.
-    useEffect(() => {
-      void (async () => {
-        const initialUrl = await Linking.getInitialURL();
+  // Handle auth callback when following a link and the app is not open.
+  useEffect(() => {
+    void (async () => {
+      const initialUrl = await Linking.getInitialURL()
 
-        if (initialUrl) {
-          await handleAuthCallback(initialUrl);
-        }
-      })();
-    }, []);
+      if (initialUrl) {
+        await handleAuthCallback(initialUrl)
+      }
+    })()
+  }, [])
 
   const ctx = useMemo(
     (): ISessionContext => ({
@@ -177,13 +187,13 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       authErrorMessage,
       setAuthErrorMessage,
     }),
-    [session, refreshSession, endSession, authErrorMessage],
-  );
+    [session, refreshSession, endSession, authErrorMessage]
+  )
 
   return (
     <SessionContext.Provider value={ctx}>{children}</SessionContext.Provider>
-  );
-};
+  )
+}
 
 export const useSession = () => {
   const context = useContext(SessionContext)

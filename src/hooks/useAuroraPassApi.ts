@@ -1,69 +1,76 @@
 import { useCallback } from "react"
-import { supabase } from "../supabase"
-import { IapProductDetails, RemainingTransactionsResponse } from "../types/custom"
-import { useAlertModal } from "../providers/AlertModalProvider"
 import { Purchase } from "react-native-iap"
+import { supabase } from "../supabase"
+import {
+  IapProductDetails,
+  RemainingTransactionsResponse,
+} from "../types/custom"
+import { useAlertModal } from "../providers/AlertModalProvider"
 
 export const useAuroraPassApi = () => {
   const { showAlertModal } = useAlertModal()
 
-  const purchaseTransactionPack = useCallback(async (
-    productDetails: IapProductDetails,
-    transactionReceipt: Purchase['transactionReceipt'],
-  ) => {
-    const { data, error } = await supabase.functions.invoke('purchase', {
-      body: {
-        numberOfTransactions: productDetails.numberOfTransactions,
-        transactionReceipt,
-      },
-    })
+  const purchaseTransactionPack = useCallback(
+    async (
+      productDetails: IapProductDetails,
+      transactionReceipt: Purchase["transactionReceipt"]
+    ) => {
+      const { data, error } = await supabase.functions.invoke("purchase", {
+        body: {
+          numberOfTransactions: productDetails.numberOfTransactions,
+          transactionReceipt,
+        },
+      })
 
-    if (error) {
-      showAlertModal(
-        'Uh oh',
-        'Sorry, something went wrong while completing your purchase, please try again.',
-        [
-          {
-            text: "Try again",
-            style: "default",
-            onPress: () => {
-              void purchaseTransactionPack(productDetails, transactionReceipt)
+      if (error) {
+        showAlertModal(
+          "Uh oh",
+          "Sorry, something went wrong while completing your purchase, please try again.",
+          [
+            {
+              text: "Try again",
+              style: "default",
+              onPress: () => {
+                void purchaseTransactionPack(productDetails, transactionReceipt)
+              },
             },
-          },
-          {
-            text: "Cancel",
-            style: "cancel",
-          },
-        ]
-      )
+            {
+              text: "Cancel",
+              style: "cancel",
+            },
+          ]
+        )
 
-      return
-    }
+        return
+      }
 
-    return data
-  }, [])
+      return data
+    },
+    []
+  )
 
   const initialiseUser = useCallback(async () => {
-    const { data, error } = await supabase.functions.invoke('initialise-user')
+    const { data, error } = await supabase.functions.invoke("initialise-user")
 
     if (error) {
-      throw new Error(error.message);
+      throw new Error(error.message)
     }
 
     return data
   }, [])
 
-  const getRemainingTransactions = useCallback(async (): Promise<
-    RemainingTransactionsResponse
-  > => {
-    const { data, error } = await supabase.functions.invoke('get-remaining-transactions')
+  const getRemainingTransactions =
+    useCallback(async (): Promise<RemainingTransactionsResponse> => {
+      const { data, error } = await supabase.functions.invoke(
+        "get-remaining-transactions"
+      )
 
-    if (error) {
-      throw new Error(error.message);
-    }
+      if (error) {
+        throw new Error(error.message)
+      }
 
-    return data
-  }, [])
+      return data
+    }, [])
 
   return { purchaseTransactionPack, initialiseUser, getRemainingTransactions }
 }

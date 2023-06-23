@@ -1,6 +1,6 @@
 import { Image, StyleSheet, Text, View } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
 import { navigate } from "../utils/RootNavigation"
 
@@ -41,23 +41,23 @@ export default TransactionsExplainer
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     alignItems: "center",
-    justifyContent: "space-between",
     backgroundColor: COLORS.gray[100],
-    paddingHorizontal: SIZES.xl,
+    flex: 1,
+    justifyContent: "space-between",
     paddingBottom: SIZES["2xl"],
+    paddingHorizontal: SIZES.xl,
   },
   heading: {
     ...FONTS["2xl"],
     fontWeight: FONTWEIGHTS.medium,
-    textAlign: "center",
     marginTop: SIZES["2xl"],
+    textAlign: "center",
   },
   paragraph: {
     ...FONTS.lg,
-    textAlign: "center",
-    marginTop: SIZES.xl,
     color: COLORS.gray[900],
+    marginTop: SIZES.xl,
+    textAlign: "center",
   },
 })

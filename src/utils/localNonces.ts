@@ -1,5 +1,5 @@
-import { TEIP155Chain } from "./EIP155Data"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import { TEIP155Chain } from "./EIP155Data"
 import { NONCES_BY_CHAIN_ID } from "./constants"
 
 export const getLatestNonce = async (
@@ -9,7 +9,9 @@ export const getLatestNonce = async (
   const nonces = JSON.parse(
     (await AsyncStorage.getItem(NONCES_BY_CHAIN_ID)) ?? "{}"
   )
+
   const nonce = nonces[address]?.[chainId] ?? 0
+
   return nonce
 }
 
@@ -21,7 +23,11 @@ export const saveLatestNonce = async (
   const nonces = JSON.parse(
     (await AsyncStorage.getItem(NONCES_BY_CHAIN_ID)) ?? "{}"
   )
-  if (!nonces[address]) nonces[address] = {}
+
+  if (!nonces[address]) {
+    nonces[address] = {}
+  }
+
   nonces[address][chainId] = nonce
   await AsyncStorage.setItem(NONCES_BY_CHAIN_ID, JSON.stringify(nonces))
 }

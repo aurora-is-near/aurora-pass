@@ -1,4 +1,4 @@
-import { Wallet, providers, utils } from "ethers"
+import { providers, utils, Wallet } from "ethers"
 import { WalletTransaction } from "../types/custom"
 import { logger } from "../logger"
 
@@ -42,15 +42,19 @@ const sendAuroraTransaction = async ({
 }): Promise<SentAuroraTransactionType> => {
   const signedTx = await wallet.signTransaction(tx)
   const hash = utils.keccak256(signedTx)
+
   try {
     await provider.sendTransaction(signedTx)
+
     return { hash, signedTx }
   } catch (error: any) {
     logger.error(error)
+
     // NOTE: throw when aurora tx not executed, return error and tx hash when executed.
     if (!transactionExecuted(error)) {
       throw error
     }
+
     return { hash, signedTx, error }
   }
 }

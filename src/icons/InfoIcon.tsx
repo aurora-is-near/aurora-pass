@@ -10,4 +10,5 @@ const InfoIcon = ({ color, ...rest }: IconProps) => (
     <Path d="M11 11h2v6h-2zm0-4h2v2h-2z" stroke="none" />
   </Svg>
 )
+
 export default InfoIcon

@@ -57,37 +57,37 @@ export default Failure
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     alignItems: "center",
+    flex: 1,
+    justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES["4xl"],
-    justifyContent: "space-between",
   },
   contentContainer: {
     alignItems: "center",
     maxWidth: 250,
   },
-  iconContainer: {
-    backgroundColor: COLORS.red[400],
-    height: 140,
-    width: 140,
-    borderRadius: 9999,
-    justifyContent: "center",
-    alignItems: "center",
+  heading: {
+    ...FONTS["2xl"],
+    fontWeight: FONTWEIGHTS.medium,
+    marginTop: SIZES["2xl"],
+    textAlign: "center",
   },
   icon: {
     height: 54,
     width: 54,
   },
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.medium,
-    textAlign: "center",
-    marginTop: SIZES["2xl"],
+  iconContainer: {
+    alignItems: "center",
+    backgroundColor: COLORS.red[400],
+    borderRadius: 9999,
+    height: 140,
+    justifyContent: "center",
+    width: 140,
   },
   subHeading: {
     ...FONTS.lg,
-    textAlign: "center",
     marginTop: SIZES.sm,
+    textAlign: "center",
   },
 })

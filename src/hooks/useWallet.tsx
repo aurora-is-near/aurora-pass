@@ -1,4 +1,4 @@
-import { createContext, useContext, ReactNode, useEffect } from "react"
+import { createContext, ReactNode, useContext, useEffect } from "react"
 import { utils, Wallet } from "ethers"
 import {
   BACKUP_DISMISSED,
@@ -31,9 +31,11 @@ const UseWalletContext = createContext({} as UseWalletContextType)
 
 const useWallet = () => {
   const context = useContext(UseWalletContext)
+
   if (!context) {
     throw new Error("useWallet must be used within useWalletContext")
   }
+
   return context
 }
 
@@ -50,6 +52,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     const wallet = Wallet.fromMnemonic(mnemonic, path ?? DEFAULT_PATH)
 
     const walletAddress = utils.getAddress(wallet.address)
+
     await setItem(MNEMONIC, mnemonic)
     await setItem(
       SIGNERS,
@@ -76,6 +79,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
 
   const createWallet = async () => {
     const wallet = Wallet.createRandom()
+
     await saveWallet(wallet.mnemonic.phrase)
   }
 
@@ -106,11 +110,20 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   }) => {
     if (!skipAuth) {
       const { success } = await authenticate()
-      if (!success) throw new Error("Authentication needed")
+
+      if (!success) {
+        throw new Error("Authentication needed")
+      }
     }
+
     const walletData = await getItem(PRIVATE_KEYS)
-    if (!walletData) return undefined
+
+    if (!walletData) {
+      return undefined
+    }
+
     const privateKey = JSON.parse(walletData)[utils.getAddress(address)]
+
     return new Wallet(privateKey)
   }
 
@@ -122,11 +135,18 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const getMnemonic = async ({ skipAuth = false }: { skipAuth?: boolean }) => {
     if (!skipAuth) {
       const { success } = await authenticate()
-      if (!success) throw new Error("Authentication needed")
+
+      if (!success) {
+        throw new Error("Authentication needed")
+      }
     }
+
     const mnemonic = await getItem(MNEMONIC)
 
-    if (!mnemonic) throw new Error("Mnemonic not found")
+    if (!mnemonic) {
+      throw new Error("Mnemonic not found")
+    }
+
     return mnemonic
   }
 

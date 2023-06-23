@@ -12,7 +12,9 @@ export const getBalance = async (
     ["function balanceOf(address owner) view returns (uint)"],
     provider
   )
+
   const balance = await token.balanceOf(userAddress)
+
   return balance
 }
 
@@ -28,9 +30,13 @@ export const getTokenBalances = async (
   },
   chain: TEIP155Chain
 ): Promise<Token[]> => {
-  if (!utils.isAddress(userAddress)) return []
-  let balances: (Token | null)[] = []
+  if (!utils.isAddress(userAddress)) {
+    return []
+  }
+
+  const balances: (Token | null)[] = []
   const batchSize = 99
+
   for (let i = 0; i < erc20Tokens.length; ) {
     const tokens: (Token | null)[] = (
       await Promise.all([
@@ -41,6 +47,7 @@ export const getTokenBalances = async (
               userAddress,
               provider
             )
+
             return { ...token, balance, chain }
           } catch (error) {
             return null
@@ -48,9 +55,11 @@ export const getTokenBalances = async (
         }),
       ])
     ).filter((token) => token !== null)
+
     balances.push(...tokens)
     i += batchSize
   }
+
   const nativeBalance = await provider.getBalance(userAddress)
   const nativeToken = {
     address: "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
@@ -61,6 +70,7 @@ export const getTokenBalances = async (
     balance: nativeBalance,
     chain,
   }
+
   balances.push(nativeToken)
 
   return balances.filter(

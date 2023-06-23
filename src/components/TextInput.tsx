@@ -1,9 +1,9 @@
 import {
-  StyleSheet,
-  Text,
+  Pressable,
   TextInput as RnTextInput,
   TextInputProps as RnTextInputProps,
-  Pressable,
+  StyleSheet,
+  Text,
   View,
 } from "react-native"
 import { Dispatch, SetStateAction, useRef } from "react"
@@ -52,28 +52,28 @@ const styles = StyleSheet.create({
   container: {
     width: "100%",
   },
-  inputContainer: {
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.lg,
-    width: "100%",
-    paddingHorizontal: SIZES.xl,
-    paddingTop: SIZES.md,
-    paddingBottom: SIZES.lg,
-    marginTop: SIZES.lg,
-    marginBottom: SIZES.sm,
-  },
-  inputLabel: {
-    ...FONTS.md,
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray[900],
-    marginBottom: SIZES.xs,
+  errorTextContainer: {
+    paddingHorizontal: SIZES.lg,
   },
   input: {
     ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
     color: COLORS.black,
+    fontWeight: FONTWEIGHTS.normal,
   },
-  errorTextContainer: {
-    paddingHorizontal: SIZES.lg,
+  inputContainer: {
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.lg,
+    marginBottom: SIZES.sm,
+    marginTop: SIZES.lg,
+    paddingBottom: SIZES.lg,
+    paddingHorizontal: SIZES.xl,
+    paddingTop: SIZES.md,
+    width: "100%",
+  },
+  inputLabel: {
+    ...FONTS.md,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.normal,
+    marginBottom: SIZES.xs,
   },
 })

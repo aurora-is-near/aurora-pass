@@ -1,10 +1,10 @@
 import { Image, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
 import ShieldIcon from "../icons/ShieldIcon"
 import WalletIcon from "../icons/WalletIcon"
-import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
 import GlobeIcon from "../icons/GlobeIcon"
 
@@ -92,39 +92,39 @@ const Welcome = ({ route }: Props) => {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     alignItems: "center",
-    justifyContent: "space-between",
     backgroundColor: COLORS.gray[100],
-    paddingHorizontal: SIZES.xl,
+    flex: 1,
+    justifyContent: "space-between",
     paddingBottom: SIZES["4xl"],
+    paddingHorizontal: SIZES.xl,
     paddingTop: SIZES["4xl"] * 2,
   },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES["2xl"],
     fontWeight: FONTWEIGHTS.medium,
+    marginTop: SIZES["2xl"],
     textAlign: "center",
-  },
-  paragraph: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
-    color: COLORS.gray[900],
-    textAlign: "center",
-  },
-  iconsContainer: {
-    flexDirection: "row",
-    marginTop: SIZES.xl,
-    flexWrap: "wrap",
-    justifyContent: "center",
-  },
-  iconItem: {
-    flexDirection: "row",
-    alignItems: "center",
   },
   icon: {
     height: 16,
     width: 16,
+  },
+  iconItem: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
+  iconsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    marginTop: SIZES.xl,
+  },
+  paragraph: {
+    ...FONTS.lg,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.light,
+    textAlign: "center",
   },
 })
 

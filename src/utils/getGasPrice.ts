@@ -11,6 +11,7 @@ const getGasPrice = async (
     if (chainId === "eip155:1313161556") {
       // NOTE: innovation silo doesn't have free transactions so query gasPrice.
       const gasPrice = await provider.getGasPrice()
+
       return gasPrice
     } else {
       // NOTE: only free transactions available on Aurora (topup with apple/google pay)

@@ -1,8 +1,8 @@
 import { Image, Platform, StyleSheet, Text, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { navigate } from "../../utils/RootNavigation"
 import Button from "../../components/Button"
-import { SafeAreaView } from "react-native-safe-area-context"
 
 const Intro = () => (
   <SafeAreaView style={styles.container}>
@@ -30,12 +30,12 @@ export default Intro
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: COLORS.gray[100],
     alignItems: "center",
+    backgroundColor: COLORS.gray[100],
+    flex: 1,
     justifyContent: "space-between",
-    paddingHorizontal: SIZES.xl,
     paddingBottom: SIZES["2xl"],
+    paddingHorizontal: SIZES.xl,
     paddingTop: Platform.select({
       android: SIZES["4xl"],
     }),
@@ -43,13 +43,13 @@ const styles = StyleSheet.create({
   heading: {
     ...FONTS["2xl"],
     fontWeight: FONTWEIGHTS.medium,
-    textAlign: "center",
     marginTop: SIZES["2xl"],
+    textAlign: "center",
   },
   paragraph: {
     ...FONTS.lg,
-    textAlign: "center",
-    marginTop: SIZES.xl,
     color: COLORS.gray[900],
+    marginTop: SIZES.xl,
+    textAlign: "center",
   },
 })

@@ -1,7 +1,7 @@
 import { ReactNode } from "react"
 import { Pressable, Text, View } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { AnimatedCircularProgress } from "react-native-circular-progress"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { useIap } from "../../providers/IapProvider"
 import { navigate } from "../../utils/RootNavigation"
 import InfoIconSmall from "../../icons/InfoIconSmall"
@@ -30,9 +30,8 @@ const TransactionsCount = ({
   progressColor,
 }: TransactionsCountProps) => {
   const { iapProducts } = useIap()
-  const percentage = (
-    remainingTransactions / (totalTransactions ?? remainingTransactions)
-  ) * 100
+  const percentage =
+    (remainingTransactions / (totalTransactions ?? remainingTransactions)) * 100
 
   return (
     <View
@@ -95,7 +94,7 @@ const TransactionsCount = ({
             }}
           >
             {remainingTransactions}
-            {totalTransactions ? `/${totalTransactions} ` : ' '}
+            {totalTransactions ? `/${totalTransactions} ` : " "}
             remaining
           </Text>
         </Pressable>
@@ -106,9 +105,7 @@ const TransactionsCount = ({
             navigate("IapProducts")
           }}
           style={{
-            backgroundColor: isEmpty
-              ? COLORS.auroraDark
-              : COLORS.gray[300],
+            backgroundColor: isEmpty ? COLORS.auroraDark : COLORS.gray[300],
             borderRadius: SIZES.sm,
             paddingHorizontal: 15,
             paddingVertical: 7,

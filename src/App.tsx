@@ -2,23 +2,24 @@ import "react-native-url-polyfill/auto"
 import "@walletconnect/react-native-compat"
 import "react-native-get-random-values"
 import "@ethersproject/shims"
-import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
-import Screens from "./components/Screens"
 import { SafeAreaProvider } from "react-native-safe-area-context"
-import { UseWalletProvider } from "./hooks/useWallet"
-import { UseBalancesProvider } from "./hooks/useBalances"
 import * as Notifications from "expo-notifications"
 import {
+  focusManager,
+  onlineManager,
   QueryClient,
   QueryClientProvider,
-  onlineManager,
-  focusManager,
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
-import { Platform, AppState, AppStateStatus } from "react-native"
+import { AppState, AppStateStatus, Platform } from "react-native"
 import { useEffect, useRef } from "react"
-import useStateRef from "./hooks/useStateRef"
 import { StatusBar } from "expo-status-bar"
+import { LocalAuthenticationResult } from "expo-local-authentication"
+import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
+import Screens from "./components/Screens"
+import { UseWalletProvider } from "./hooks/useWallet"
+import { UseBalancesProvider } from "./hooks/useBalances"
+import useStateRef from "./hooks/useStateRef"
 import { SessionProvider } from "./providers/SessionProvider"
 import { SplashScreen } from "./components/splash/SplashScreen"
 import { logger } from "./logger"
@@ -28,7 +29,6 @@ import { useIapProducts } from "./hooks/useIapProducts"
 import { IapProvider } from "./providers/IapProvider"
 import { featureFlags } from "./feature-flags"
 import { useLocalAuthentication } from "./hooks/useLocalAuthentication"
-import { LocalAuthenticationResult } from "expo-local-authentication"
 import { AlertModalProvider } from "./providers/AlertModalProvider"
 
 const queryClient = new QueryClient()
@@ -64,9 +64,11 @@ const App = () => {
   const { authenticate } = useLocalAuthentication()
 
   const unlock = async () => {
-    if (unlockedRef.current) return
+    if (unlockedRef.current) {
+      return
+    }
 
-    let res: LocalAuthenticationResult;
+    let res: LocalAuthenticationResult
 
     try {
       res = await authenticate()
@@ -79,16 +81,19 @@ const App = () => {
         setUnlocked(true)
       }
 
-      return;
+      return
     }
 
     // As above, don't lock ourselves out if the auth library does not throw but
     // returns an error in dev mode.
-    if (res.success || (res.error && __DEV__)) setUnlocked(true)
+    if (res.success || (res.error && __DEV__)) {
+      setUnlocked(true)
+    }
   }
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", onAppStateChange)
+
     return () => subscription.remove()
   }, [])
 
@@ -135,6 +140,7 @@ const App = () => {
                   <UseBalancesProvider>
                     <UseWalletConnectProvider unlocked={unlocked}>
                       <SplashScreen hide={unlocked}>
+                        {/* eslint-disable-next-line react/style-prop-object */}
                         <StatusBar hidden={!unlocked} style="dark" />
                         <Screens />
                         <Toast />

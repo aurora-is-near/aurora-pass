@@ -1,19 +1,19 @@
 import {
+  Alert,
+  Keyboard,
+  SafeAreaView,
   StyleSheet,
   Text,
-  View,
-  Alert,
-  SafeAreaView,
-  useWindowDimensions,
   TouchableWithoutFeedback,
-  Keyboard,
+  useWindowDimensions,
+  View,
 } from "react-native"
 import { useState } from "react"
 import * as Yup from "yup"
+import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import useKeyboardVisible from "../hooks/useKeyboardVisible"
-import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
 import { navigate } from "../utils/RootNavigation"
 import Logo from "../components/Logo"
 import AppleLoginButton from "../components/AppleLoginButton"
@@ -35,11 +35,7 @@ const Login = () => {
   const { height } = useWindowDimensions()
   const { showAlertModal } = useAlertModal()
   const { authErrorMessage, setAuthErrorMessage } = useSession()
-  const {
-    formErrors,
-    isFormValid,
-    resetFormErrors,
-  } = useFormValidation(
+  const { formErrors, isFormValid, resetFormErrors } = useFormValidation(
     Yup.object().shape({
       email: Yup.string()
         .email("That does not look like a valid email address")
@@ -81,12 +77,12 @@ const Login = () => {
     setSending(true)
     setAuthErrorMessage(undefined)
 
-    const isValid = await isFormValid({ email });
+    const isValid = await isFormValid({ email })
 
     if (!isValid) {
       setSending(false)
 
-      return;
+      return
     }
 
     const { data, error } = await supabase.auth.signInWithOtp({
@@ -155,9 +151,7 @@ const Login = () => {
               errorMessage={formErrors.email}
             />
 
-            <View
-              style={styles.buttonContainer}
-            >
+            <View style={styles.buttonContainer}>
               <Button
                 onPress={sendMagicLink}
                 disabled={sending}
@@ -182,16 +176,40 @@ const Login = () => {
 export default Login
 
 const styles = StyleSheet.create({
-  mainContainer: {
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
-    justifyContent: "center",
+  buttonContainer: {
+    paddingTop: SIZES.lg,
+    width: "100%",
   },
   container: {
-    backgroundColor: COLORS.gray[100],
     alignItems: "center",
+    backgroundColor: COLORS.gray[100],
     justifyContent: "center",
     paddingBottom: 100,
+  },
+  divider: {
+    backgroundColor: COLORS.transparentBlack(100),
+    height: 1,
+    left: 0,
+    position: "absolute",
+    right: 0,
+    top: "50%",
+  },
+  dividerContainer: {
+    alignItems: "center",
+    marginVertical: SIZES["2xl"],
+    position: "relative",
+  },
+  dividerText: {
+    ...FONTS.sm,
+    backgroundColor: COLORS.gray[100],
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.semibold,
+    paddingHorizontal: SIZES.xl,
+    textTransform: "uppercase",
+  },
+  errorTextContainer: {
+    paddingBottom: SIZES.sm,
+    paddingTop: SIZES.xl,
   },
   heading: {
     ...FONTS.xl,
@@ -199,33 +217,9 @@ const styles = StyleSheet.create({
     marginTop: SIZES["2xl"],
     textAlign: "center",
   },
-  dividerContainer: {
-    position: "relative",
-    alignItems: "center",
-    marginVertical: SIZES["2xl"],
-  },
-  dividerText: {
-    ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.semibold,
-    textTransform: "uppercase",
-    color: COLORS.gray[900],
+  mainContainer: {
     backgroundColor: COLORS.gray[100],
-    paddingHorizontal: SIZES.xl,
+    flex: 1,
+    justifyContent: "center",
   },
-  divider: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    height: 1,
-    top: "50%",
-    backgroundColor: COLORS.transparentBlack(100),
-  },
-  errorTextContainer: {
-    paddingTop: SIZES.xl,
-    paddingBottom: SIZES.sm,
-  },
-  buttonContainer: {
-    paddingTop: SIZES.lg,
-    width: "100%",
-  }
 })

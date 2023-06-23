@@ -10,15 +10,15 @@ type TransactionAmountProps = {
 export const TransactionAmount = ({
   transaction,
   hasSymbol,
-}:TransactionAmountProps) => {
-  if (transaction.type === "send" ) {
+}: TransactionAmountProps) => {
+  if (transaction.type === "send") {
     return (
       <>
         -
         <TokenAmount
           amount={transaction.amount!}
           decimals={transaction.token?.decimals}
-        ></TokenAmount>
+        />
         {hasSymbol && ` ${getTransactionSymbol(transaction)}`}
       </>
     )
@@ -48,5 +48,5 @@ export const TransactionAmount = ({
     )
   }
 
-  return null;
+  return null
 }

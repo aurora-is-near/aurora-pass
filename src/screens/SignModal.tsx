@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { View, StyleSheet, Text, ScrollView } from "react-native"
+import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { RootStackParamList } from "../components/Screens"
 import { navigate } from "../utils/RootNavigation"
 import {
@@ -79,6 +79,7 @@ const SignModal = ({ route, navigation }: Props) => {
     const unsubscribe = navigation.addListener("transitionEnd", () => {
       if (swipeListenerReady) {
         const rejectResponse = rejectEIP155Request(requestEvent)
+
         client?.respondSessionRequest({
           topic,
           response: rejectResponse,
@@ -87,6 +88,7 @@ const SignModal = ({ route, navigation }: Props) => {
         setSwipeListenerReady(true)
       }
     })
+
     return unsubscribe
   }, [navigation, swipeListenerReady, client, requestEvent, topic])
 
@@ -97,17 +99,21 @@ const SignModal = ({ route, navigation }: Props) => {
         request.method === EIP155_SIGNING_METHODS.PERSONAL_SIGN
           ? request.params[1]
           : request.params[0]
+
       if (requestWallet.toLowerCase() !== walletAddress?.toLowerCase()) {
         throw new Error("Invalid request: wrong wallet address.")
       }
+
       // Get message, convert it to UTF8 string if it is valid hex
       const message = request.method.includes("eth_signTypedData")
         ? JSON.stringify(getSignTypedDataParamsData(request.params), null, 2)
         : getSignParamsMessage(request.params)
+
       setMessage(message)
     } catch (error: any) {
       setError(true)
       const errorDetails = error.body ?? error.message ?? error.toString()
+
       setErrorMessage(errorDetails)
       client?.respondSessionRequest({
         topic,
@@ -120,8 +126,13 @@ const SignModal = ({ route, navigation }: Props) => {
   async function onApprove() {
     analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
 
-    if (!requestEvent) return
-    if (!walletAddress) return
+    if (!requestEvent) {
+      return
+    }
+
+    if (!walletAddress) {
+      return
+    }
 
     const wallet = await getSignerWallet({
       address: walletAddress,
@@ -133,16 +144,19 @@ const SignModal = ({ route, navigation }: Props) => {
     }
 
     let response
+
     try {
       setSigning(true)
       const result = await approveEIP155Request(requestEvent, {
         wallet,
       })
+
       response = result.response
     } catch (error) {
       logger.error(error)
       response = rejectEIP155Request(requestEvent)
     }
+
     setSigning(false)
     navigate("Wallet")
     await client?.respondSessionRequest({
@@ -155,9 +169,13 @@ const SignModal = ({ route, navigation }: Props) => {
   async function onReject() {
     analytics.logEvent("button_click", { click_text: REJECT_TEXT })
 
-    if (!requestEvent) return
+    if (!requestEvent) {
+      return
+    }
+
     navigate("Wallet")
     const response = rejectEIP155Request(requestEvent)
+
     await client?.respondSessionRequest({
       topic,
       response,
@@ -194,7 +212,7 @@ const SignModal = ({ route, navigation }: Props) => {
           flexGrow: 1,
           padding: SIZES.xl,
         }}
-        alwaysBounceVertical={true}
+        alwaysBounceVertical
       >
         <View style={styles.container}>
           <View style={{ width: "100%", alignItems: "center" }}>
@@ -243,52 +261,52 @@ export default SignModal
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     alignItems: "center",
-    justifyContent: "space-between",
     backgroundColor: COLORS.gray[100],
+    flex: 1,
+    justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES["4xl"],
   },
-  icon: {
-    height: 96,
-    width: 96,
+  errorIconContainer: {
+    alignItems: "center",
+    backgroundColor: COLORS.gray[300],
     borderRadius: SIZES["2xl"],
-  },
-  infoContainer: {
-    width: "100%",
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.lg,
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES.lg,
-    marginTop: SIZES["2xl"],
+    height: 110,
+    justifyContent: "center",
+    width: 110,
   },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES.xl,
     fontWeight: FONTWEIGHTS.normal,
+    marginTop: SIZES.xl,
     textAlign: "center",
   },
-  paragraph: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-    marginTop: SIZES.md,
-    color: COLORS.gray[900],
+  icon: {
+    borderRadius: SIZES["2xl"],
+    height: 96,
+    width: 96,
+  },
+  infoContainer: {
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.lg,
+    marginTop: SIZES["2xl"],
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.lg,
+    width: "100%",
   },
   keyText: {
     ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.medium,
     color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.medium,
     marginTop: 15,
   },
-  valueText: { ...FONTS.md, marginTop: 3 },
-  errorIconContainer: {
-    height: 110,
-    width: 110,
-    borderRadius: SIZES["2xl"],
-    backgroundColor: COLORS.gray[300],
-    alignItems: "center",
-    justifyContent: "center",
+  paragraph: {
+    ...FONTS.lg,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.light,
+    marginTop: SIZES.md,
+    textAlign: "center",
   },
+  valueText: { ...FONTS.md, marginTop: 3 },
 })

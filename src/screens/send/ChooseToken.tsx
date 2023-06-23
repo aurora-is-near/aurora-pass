@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from "react"
 import {
-  View,
+  Keyboard,
+  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
-  ScrollView,
-  Pressable,
   TouchableWithoutFeedback,
-  Keyboard,
+  View,
 } from "react-native"
+import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWallet from "../../hooks/useWallet"
 import useBalances from "../../hooks/useBalances"
@@ -16,7 +17,6 @@ import SearchInput from "../../components/SearchInput"
 import PlusIcon from "../../icons/PlusIcon"
 import { navigate } from "../../utils/RootNavigation"
 import { Token } from "../../types/custom"
-import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { SendStackParamList } from "../../components/Screens"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import ModalScreen from "../../components/ModalScreen"
@@ -31,7 +31,9 @@ const ChooseToken = ({ route }: Props) => {
   const [searchValue, setSearchValue] = useState("")
   const analytics = useAnalytics()
 
-  if (!address) return null
+  if (!address) {
+    return null
+  }
 
   const filteredBalances = balances.filter((token) => {
     const name = token.name.toLowerCase()
@@ -120,25 +122,25 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     position: "relative",
-    width: '100%',
-  },
-  heading: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
-    marginBottom: SIZES.xs,
+    width: "100%",
   },
   customButton: {
+    alignItems: "center",
     backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.lg,
-    justifyContent: "center",
-    alignItems: "center",
     flexDirection: "row",
+    justifyContent: "center",
     padding: SIZES.lg,
   },
   customButtonText: {
     ...FONTS.sm,
     fontWeight: FONTWEIGHTS.normal,
     marginLeft: SIZES.sm,
+  },
+  heading: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.normal,
+    marginBottom: SIZES.xs,
+    textAlign: "center",
   },
 })

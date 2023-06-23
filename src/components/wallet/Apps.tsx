@@ -1,15 +1,15 @@
 import { Pressable, Text, View } from "react-native"
+import * as Linking from "expo-linking"
+import { useCallback } from "react"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWalletConnect from "../../hooks/useWalletConnect"
 import { navigate } from "../../utils/RootNavigation"
-import * as Linking from "expo-linking"
 import QRCodeIcon from "../../icons/QRCodeIcon"
 import Button from "../Button"
-import { useCallback } from "react"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import { AppsList } from "./AppsList"
 import { useFeaturedApps } from "../../hooks/useFeaturedApps"
-import { SafeAreaView } from "react-native-safe-area-context"
 import { featureFlags } from "../../feature-flags"
 
 const EXPLORE_ECOSYSTEM_TEXT = "Explore ecosystem"
@@ -39,7 +39,7 @@ const Apps = () => {
         marginTop: SIZES["2xl"],
       }}
     >
-      {featureFlags.getAsBoolean('featured_apps') && (
+      {featureFlags.getAsBoolean("featured_apps") && (
         <>
           <Text
             style={{
@@ -50,20 +50,22 @@ const Apps = () => {
           >
             Featured apps
           </Text>
-          <AppsList items={featuredApps.map((featuredApp) => ({
-            key: featuredApp.id,
-            icon: featuredApp.logo_url,
-            name: featuredApp.name,
-            order: featuredApp.order,
-            onPress: () => {
-              Linking.openURL(featuredApp.url)
-            }
-          }))} />
+          <AppsList
+            items={featuredApps.map((featuredApp) => ({
+              key: featuredApp.id,
+              icon: featuredApp.logo_url,
+              name: featuredApp.name,
+              order: featuredApp.order,
+              onPress: () => {
+                Linking.openURL(featuredApp.url)
+              },
+            }))}
+          />
         </>
       )}
       <View
         style={{
-          flexDirection: 'row',
+          flexDirection: "row",
         }}
       >
         <Text
@@ -108,15 +110,17 @@ const Apps = () => {
           </Pressable>
         )}
       </View>
-      <AppsList items={pairings.map((pairing) => ({
-        key: pairing.topic,
-        icon: pairing.peerMetadata?.icons[0],
-        name: pairing.peerMetadata?.name,
-        label: pairing.active ? '' : 'Inactive',
-        onPress: () => {
-          navigate("AppDetails", { pairing })
-        }
-      }))} />
+      <AppsList
+        items={pairings.map((pairing) => ({
+          key: pairing.topic,
+          icon: pairing.peerMetadata?.icons[0],
+          name: pairing.peerMetadata?.name,
+          label: pairing.active ? "" : "Inactive",
+          onPress: () => {
+            navigate("AppDetails", { pairing })
+          },
+        }))}
+      />
       {noPairings && (
         <View
           style={{

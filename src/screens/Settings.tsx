@@ -6,22 +6,22 @@ import {
   Text,
   View,
 } from "react-native"
-import Constants from 'expo-constants';
+import Constants from "expo-constants"
+import * as Linking from "expo-linking"
+import { useCallback } from "react"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ChevronRightIcon from "../icons/ChevronRightIcon"
 import ProfileIcon from "../icons/ProfileIcon"
 import { navigate } from "../utils/RootNavigation"
 import { BACKUP_DONE } from "../utils/constants"
-import * as Linking from "expo-linking"
 import Logo from "../components/Logo"
 import { useSession } from "../providers/SessionProvider"
 import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
 import { useAlertModal } from "../providers/AlertModalProvider"
-import { useUserProfile } from "../hooks/useUserProfile";
-import { BaseContainer } from "../components/BaseContainer";
-import { useCallback } from "react";
-import { SettingsButton } from "../components/SettingsButton";
-import { featureFlags } from "../feature-flags";
+import { useUserProfile } from "../hooks/useUserProfile"
+import { BaseContainer } from "../components/BaseContainer"
+import { SettingsButton } from "../components/SettingsButton"
+import { featureFlags } from "../feature-flags"
 
 const Settings = () => {
   const { user, endSession } = useSession()
@@ -29,7 +29,9 @@ const Settings = () => {
   const { getItem } = useSecureUserStorage()
   const { showAlertModal } = useAlertModal()
 
-  if (!user) return null
+  if (!user) {
+    return null
+  }
 
   const version = Constants.manifest?.version
 
@@ -54,7 +56,9 @@ const Settings = () => {
         {
           text: "Backup wallet",
           style: "default",
-          onPress: () => { navigate("Mnemonic") },
+          onPress: () => {
+            navigate("Mnemonic")
+          },
         },
         {
           text: "Cancel",
@@ -71,7 +75,7 @@ const Settings = () => {
       [
         {
           text: "Continue",
-          style: 'destructive',
+          style: "destructive",
           onPress: () => {
             deleteUserProfile()
           },
@@ -85,8 +89,8 @@ const Settings = () => {
   }
 
   const openDevSettings = useCallback(() => {
-    if (featureFlags.getAsBoolean('dev_settings_enabled')) {
-      navigate('DevSettings')
+    if (featureFlags.getAsBoolean("dev_settings_enabled")) {
+      navigate("DevSettings")
     }
   }, [])
 
@@ -94,149 +98,144 @@ const Settings = () => {
     <ScrollView
       contentContainerStyle={styles.container}
       alwaysBounceVertical={false}
-      >
-        <BaseContainer style={styles.innerContainer} size="large">
-          <View style={styles.iconContainer}>
-            <ProfileIcon
-              color="#AFBFBA"
-              style={{
-                height: "100%",
-                width: "100%",
-              }}
-            />
-          </View>
-          <Text style={styles.emailText}>{user.email}</Text>
+    >
+      <BaseContainer style={styles.innerContainer} size="large">
+        <View style={styles.iconContainer}>
+          <ProfileIcon
+            color="#AFBFBA"
+            style={{
+              height: "100%",
+              width: "100%",
+            }}
+          />
+        </View>
+        <Text style={styles.emailText}>{user.email}</Text>
 
-          <View style={{ marginTop: SIZES.md }} />
+        <View style={{ marginTop: SIZES.md }} />
 
-          {/* Show change email button unless social OAuth was used to sign in. */}
-          {user?.app_metadata?.provider === "email" && (
-            <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
-              <SettingsButton onPress={() => navigate("ChangeEmail")}>
-                Change email
-              </SettingsButton>
-            </View>
-          )}
-
+        {/* Show change email button unless social OAuth was used to sign in. */}
+        {user?.app_metadata?.provider === "email" && (
           <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
-            <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
-              Back up wallet
-            </SettingsButton>
-            <SettingsButton
-              type="destructive"
-              onPress={deleteAccount}>
-              Delete account
+            <SettingsButton onPress={() => navigate("ChangeEmail")}>
+              Change email
             </SettingsButton>
           </View>
+        )}
 
-          <Text style={styles.subheading}>Find out more</Text>
-          <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
-            <SettingsButton
-              onPress={() => Linking.openURL("https://auroracloud.dev/")}
-              showBorder
-            >
-              Visit Aurora Cloud
-            </SettingsButton>
-          </View>
+        <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
+          <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
+            Back up wallet
+          </SettingsButton>
+          <SettingsButton type="destructive" onPress={deleteAccount}>
+            Delete account
+          </SettingsButton>
+        </View>
 
-          <Pressable
-            style={styles.logoArea}
-            onLongPress={openDevSettings}
+        <Text style={styles.subheading}>Find out more</Text>
+        <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
+          <SettingsButton
+            onPress={() => Linking.openURL("https://auroracloud.dev/")}
+            showBorder
           >
-            <Logo size={40} style={{ marginTop: SIZES["4xl"] }} />
-            <Text
-              style={{
-                ...FONTS.sm,
-                marginTop: SIZES.lg,
-                fontWeight: FONTWEIGHTS.normal,
-              }}
-            >
-              Aurora Pass v{version}
-            </Text>
-            <Text
-              style={{
-                ...FONTS.sm,
-                color: COLORS.gray[900],
-                marginTop: SIZES.xs,
-                fontWeight: FONTWEIGHTS.normal,
-              }}
-            >
-              &copy; Aurora Labs. All Rights Reserved.
-            </Text>
-          </Pressable>
+            Visit Aurora Cloud
+          </SettingsButton>
+        </View>
 
-          <View style={[styles.smallButtonContainer, { marginTop: SIZES.xl }]}>
-            <Pressable
-              style={[
-                styles.button,
-                {
-                  paddingVertical: SIZES.md,
-                  paddingHorizontal: SIZES.xl,
-                },
-              ]}
-              onPress={endSession}
-            >
-              <Text>Sign out</Text>
-            </Pressable>
-          </View>
-    </BaseContainer>
-      </ScrollView>
+        <Pressable style={styles.logoArea} onLongPress={openDevSettings}>
+          <Logo size={40} style={{ marginTop: SIZES["4xl"] }} />
+          <Text
+            style={{
+              ...FONTS.sm,
+              marginTop: SIZES.lg,
+              fontWeight: FONTWEIGHTS.normal,
+            }}
+          >
+            Aurora Pass v{version}
+          </Text>
+          <Text
+            style={{
+              ...FONTS.sm,
+              color: COLORS.gray[900],
+              marginTop: SIZES.xs,
+              fontWeight: FONTWEIGHTS.normal,
+            }}
+          >
+            &copy; Aurora Labs. All Rights Reserved.
+          </Text>
+        </Pressable>
+
+        <View style={[styles.smallButtonContainer, { marginTop: SIZES.xl }]}>
+          <Pressable
+            style={[
+              styles.button,
+              {
+                paddingVertical: SIZES.md,
+                paddingHorizontal: SIZES.xl,
+              },
+            ]}
+            onPress={endSession}
+          >
+            <Text>Sign out</Text>
+          </Pressable>
+        </View>
+      </BaseContainer>
+    </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    backgroundColor: COLORS.gray[100],
-    paddingTop: SIZES["4xl"],
-    paddingBottom: 60,
-  },
-  innerContainer: {
-    flexGrow: 1,
+  button: {
     alignItems: "center",
-  },
-  iconContainer: {
-    height: 80,
-    width: 80,
-    borderRadius: SIZES.full,
     backgroundColor: COLORS.white,
-    padding: SIZES.sm,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emailText: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    marginTop: SIZES.xl,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    padding: SIZES.lg,
   },
   buttonContainer: {
     borderRadius: SIZES.lg,
     overflow: "hidden",
     width: "100%",
   },
+  container: {
+    backgroundColor: COLORS.gray[100],
+    flexGrow: 1,
+    paddingBottom: 60,
+    paddingTop: SIZES["4xl"],
+  },
+  emailText: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.normal,
+    marginTop: SIZES.xl,
+  },
+  iconContainer: {
+    alignItems: "center",
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.full,
+    height: 80,
+    justifyContent: "center",
+    padding: SIZES.sm,
+    width: 80,
+  },
+  innerContainer: {
+    alignItems: "center",
+    flexGrow: 1,
+  },
+  logoArea: {
+    alignItems: "center",
+  },
   smallButtonContainer: {
+    borderColor: COLORS.gray[300],
     borderRadius: SIZES["4xl"],
     overflow: "hidden",
-    borderColor: COLORS.gray[300],
-  },
-  button: {
-    backgroundColor: COLORS.white,
-    padding: SIZES.lg,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
   },
   subheading: {
     ...FONTS.md,
+    color: COLORS.gray[900],
     fontWeight: FONTWEIGHTS.normal,
-    width: "100%",
     marginTop: SIZES["2xl"],
     paddingLeft: SIZES.md,
-    color: COLORS.gray[900],
+    width: "100%",
   },
-  logoArea: {
-    alignItems: 'center'
-  }
 })
 
 export default Settings

@@ -1,8 +1,8 @@
 import { useState } from "react"
-import { TextInput, View, Text, StyleSheet } from "react-native"
+import { StyleSheet, Text, TextInput, View } from "react-native"
 import { BigNumber, constants, utils } from "ethers"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import Button from "../components/Button"
+import Button from "./Button"
 import { midTruncate } from "../utils/helpers"
 import { TokenInfo } from "../types/custom"
 
@@ -20,6 +20,7 @@ const SetApproveAmount = ({
   onSubmit: (amount: string) => void
 }) => {
   const [approveAmount, setApproveAmount] = useState("")
+
   return (
     <View
       style={{
@@ -75,9 +76,9 @@ const styles = StyleSheet.create({
   approveText: {
     flex: 1,
     ...FONTS["2xl"],
-    paddingRight: SIZES.md,
-    fontWeight: FONTWEIGHTS.normal,
     color: COLORS.black,
+    fontWeight: FONTWEIGHTS.normal,
     marginVertical: SIZES.md,
+    paddingRight: SIZES.md,
   },
 })

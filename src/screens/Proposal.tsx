@@ -1,9 +1,9 @@
 import { useLayoutEffect, useState } from "react"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { ConnectionStackParamList } from "../components/Screens"
-import { View, StyleSheet, Text } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
+import { ConnectionStackParamList } from "../components/Screens"
 import { navigate } from "../utils/RootNavigation"
 import useWalletConnect from "../hooks/useWalletConnect"
 import useWallet from "../hooks/useWallet"
@@ -37,7 +37,10 @@ const Proposal = ({ route, navigation }: Props) => {
   const onApprove = async () => {
     analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
 
-    if (!proposal || !client || !walletAddress) return
+    if (!proposal || !client || !walletAddress) {
+      return
+    }
+
     const {
       id,
       params: { relays, pairingTopic },
@@ -46,6 +49,7 @@ const Proposal = ({ route, navigation }: Props) => {
     try {
       const namespaces: SessionTypes.Namespaces = {}
       const accounts = AURORA_CHAINS.map((chain) => `${chain}:${walletAddress}`)
+
       namespaces.eip155 = {
         accounts,
         methods: Object.values(EIP155_SIGNING_METHODS),
@@ -70,10 +74,15 @@ const Proposal = ({ route, navigation }: Props) => {
   const onReject = async () => {
     analytics.logEvent("button_click", { click_text: REJECT_TEXT })
 
-    if (!proposal || !client) return
+    if (!proposal || !client) {
+      return
+    }
+
     navigate("Wallet")
+
     try {
       const { id } = proposal
+
       await client.rejectSession({
         id,
         reason: getSdkError("USER_REJECTED_METHODS"),
@@ -92,14 +101,18 @@ const Proposal = ({ route, navigation }: Props) => {
         setSwipeListenerReady(true)
       }
     })
+
     return unsubscribe
   }, [navigation, swipeListenerReady, onReject])
 
-  if (!proposal) return null
+  if (!proposal) {
+    return null
+  }
 
   const {
     params: { proposer },
   } = proposal
+
   const invalidNetwork = proposal.params.requiredNamespaces.eip155.chains?.some(
     (chain) => !AURORA_CHAINS.includes(chain as AuroraChain)
   )
@@ -170,56 +183,56 @@ export default Proposal
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: COLORS.gray[100],
+    flex: 1,
+    justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES["4xl"],
-    justifyContent: "space-between",
-  },
-  icon: {
-    height: 96,
-    width: 96,
-    borderRadius: SIZES["2xl"],
   },
   heading: {
     ...FONTS["2xl"],
-    marginTop: SIZES.xl,
     fontWeight: FONTWEIGHTS.normal,
+    marginTop: SIZES.xl,
     textAlign: "center",
   },
-  paragraph: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-    marginTop: SIZES.md,
-    color: COLORS.gray[900],
+  icon: {
+    borderRadius: SIZES["2xl"],
+    height: 96,
+    width: 96,
   },
   infoBox: {
-    width: "100%",
     backgroundColor: COLORS.white,
     borderRadius: SIZES.lg,
+    marginTop: SIZES["2xl"],
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES.lg,
-    marginTop: SIZES["2xl"],
+    width: "100%",
+  },
+  infoBoxRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    marginTop: SIZES.lg,
+  },
+  infoBoxRowText: {
+    marginLeft: SIZES.sm,
   },
   infoBoxTitle: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.medium,
     textAlign: "center",
   },
-  infoBoxRow: {
-    marginTop: SIZES.lg,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  infoBoxRowText: {
-    marginLeft: SIZES.sm,
-  },
   keyText: {
     ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.medium,
     color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.medium,
     marginTop: 15,
+  },
+  paragraph: {
+    ...FONTS.lg,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.light,
+    marginTop: SIZES.md,
+    textAlign: "center",
   },
   valueText: { ...FONTS.md, marginTop: 3 },
   warningText: {

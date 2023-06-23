@@ -1,5 +1,5 @@
-import { ReactNode, useEffect, useState } from "react";
-import { AppState, StyleSheet, View } from "react-native";
+import { ReactNode, useEffect, useState } from "react"
+import { AppState, StyleSheet, View } from "react-native"
 
 type SecureScreenProps = {
   children: ReactNode
@@ -9,8 +9,8 @@ export const SecureScreen = ({ children }: SecureScreenProps) => {
   const [showSecureScreen, setShowSecureScreen] = useState(false)
 
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', nextAppState => {
-      setShowSecureScreen(nextAppState !== 'active')
+    const subscription = AppState.addEventListener("change", (nextAppState) => {
+      setShowSecureScreen(nextAppState !== "active")
     })
 
     return () => {
@@ -19,9 +19,7 @@ export const SecureScreen = ({ children }: SecureScreenProps) => {
   }, [])
 
   if (showSecureScreen) {
-    return (
-      <View style={styles.screen} />
-    )
+    return <View style={styles.screen} />
   }
 
   return <>{children}</>
@@ -29,13 +27,13 @@ export const SecureScreen = ({ children }: SecureScreenProps) => {
 
 const styles = StyleSheet.create({
   screen: {
-    backgroundColor: 'white',
+    backgroundColor: "white",
     flex: 1,
-    top: 0,
+    height: "100%",
     left: 0,
-    width: '100%',
-    height: '100%',
-    position: 'absolute',
+    position: "absolute",
+    top: 0,
+    width: "100%",
     zIndex: 1,
   },
 })

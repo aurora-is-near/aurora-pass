@@ -16,9 +16,11 @@ const useTokenPrices = () => {
       const response = await fetch(
         `https://api.coingecko.com/api/v3/simple/price?ids=${tokensQuery}&vs_currencies=usd`
       )
+
       if (!response.ok) {
         throw new Error("Response not ok.")
       }
+
       return response.json()
     },
     {

@@ -1,7 +1,7 @@
 import { FC, ReactNode, useCallback, useEffect, useState } from "react"
 import * as ExpoSplashScreen from "expo-splash-screen"
-import { SplashScreenAnimatedView } from "./SplashScreenAnimatedView"
 import { StyleSheet, Text, View } from "react-native"
+import { SplashScreenAnimatedView } from "./SplashScreenAnimatedView"
 import { logger } from "../../logger"
 
 type SplashScreenProps = {

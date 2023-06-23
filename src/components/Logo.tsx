@@ -1,5 +1,5 @@
 import { cloneElement } from "react"
-import { View, Image, ViewStyle } from "react-native"
+import { Image, View, ViewStyle } from "react-native"
 import { COLORS } from "../constants/theme"
 
 const Logo = ({

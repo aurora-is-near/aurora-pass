@@ -1,6 +1,6 @@
 import { TransactionDescription } from "ethers/lib/utils"
-import { TEIP155Chain } from "../utils/EIP155Data"
 import { BigNumber } from "ethers"
+import { TEIP155Chain } from "../utils/EIP155Data"
 
 export type UserStatus =
   | "loading"
@@ -70,12 +70,12 @@ export type SavedTransaction = {
 }
 
 export type UserProfile = {
-  id: number;
-  created_at: number;
-  user_guid: string;
-  email: string | null;
-  wallet_address: string | null;
-  borealis_api_token: string | null;
+  id: number
+  created_at: number
+  user_guid: string
+  email: string | null
+  wallet_address: string | null
+  borealis_api_token: string | null
 }
 
 export type FeaturedApp = {
@@ -87,7 +87,7 @@ export type FeaturedApp = {
   order: number | null
 }
 
-export type IapProductSku = 'transactions_500'
+export type IapProductSku = "transactions_500"
 
 export type IapProductDetails = {
   sku: IapProductSku
@@ -99,6 +99,6 @@ export type IapProductDetails = {
 }
 
 export type RemainingTransactionsResponse = {
-  freeTransactions: number;
-  prepaidTransactions: number;
+  freeTransactions: number
+  prepaidTransactions: number
 }

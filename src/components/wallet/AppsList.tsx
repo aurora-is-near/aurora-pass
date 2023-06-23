@@ -15,7 +15,10 @@ type AppsListProps = {
   numberOfPlaceholderItems?: number
 }
 
-export const AppsList = ({ items, numberOfPlaceholderItems = 4 }: AppsListProps) => (
+export const AppsList = ({
+  items,
+  numberOfPlaceholderItems = 4,
+}: AppsListProps) => (
   <ScrollView
     horizontal
     showsHorizontalScrollIndicator={false}
@@ -25,52 +28,55 @@ export const AppsList = ({ items, numberOfPlaceholderItems = 4 }: AppsListProps)
       paddingLeft: SIZES.lg,
     }}
   >
-    {items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((item) => (
-      <Pressable
-        onPress={item.onPress}
-        key={item.key}
-        style={{
-          alignItems: "center",
-          marginRight: 10,
-          width: 80,
-        }}
-      >
-        <Icon
+    {items
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((item) => (
+        <Pressable
+          onPress={item.onPress}
+          key={item.key}
           style={{
-            height: 80,
-            width: "100%",
-            borderRadius: 26,
-          }}
-          url={item.icon}
-          iconSize={50}
-        />
-        <Text
-          style={{
-            ...FONTS.sm,
-            fontWeight: FONTWEIGHTS.medium,
-            marginTop: 5,
-            textAlign: 'center',
-          }}
-          numberOfLines={2}
-        >
-          {item.name}
-        </Text>
-        <Text
-          style={{
-            ...FONTS.sm,
-            fontWeight: FONTWEIGHTS.medium,
-            color: COLORS.red[400],
-            opacity: item.label ? 0 : 1,
+            alignItems: "center",
+            marginRight: 10,
+            width: 80,
           }}
         >
-          {item.label}
-        </Text>
-      </Pressable>
-    ))}
-    {(numberOfPlaceholderItems && numberOfPlaceholderItems > items.length) && (
-      Array(numberOfPlaceholderItems - items.length).fill(null)
-        .map((_, i) => <PairingPlaceholder key={i} />)
-    )}
+          <Icon
+            style={{
+              height: 80,
+              width: "100%",
+              borderRadius: 26,
+            }}
+            url={item.icon}
+            iconSize={50}
+          />
+          <Text
+            style={{
+              ...FONTS.sm,
+              fontWeight: FONTWEIGHTS.medium,
+              marginTop: 5,
+              textAlign: "center",
+            }}
+            numberOfLines={2}
+          >
+            {item.name}
+          </Text>
+          <Text
+            style={{
+              ...FONTS.sm,
+              fontWeight: FONTWEIGHTS.medium,
+              color: COLORS.red[400],
+              opacity: item.label ? 0 : 1,
+            }}
+          >
+            {item.label}
+          </Text>
+        </Pressable>
+      ))}
+    {numberOfPlaceholderItems &&
+      numberOfPlaceholderItems > items.length &&
+      Array(numberOfPlaceholderItems - items.length)
+        .fill(null)
+        .map((_, i) => <PairingPlaceholder key={i} />)}
     <View
       style={{
         width: 20,

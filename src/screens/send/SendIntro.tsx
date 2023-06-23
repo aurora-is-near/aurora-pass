@@ -1,13 +1,13 @@
 import { Image, Platform, StyleSheet, Text } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { SafeAreaView } from "react-native-safe-area-context"
-import Button from "../../components/Button"
 import { useState } from "react"
-import { navigate } from "../../utils/RootNavigation"
 import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated"
+import * as Linking from "expo-linking"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import Button from "../../components/Button"
+import { navigate } from "../../utils/RootNavigation"
 import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
 import { SEND_ASSETS_INTRO_SHOWN } from "../../utils/constants"
-import * as Linking from "expo-linking"
 
 const SendIntro = () => {
   const [step, setStep] = useState<0 | 1>(0)
@@ -57,7 +57,8 @@ const SendIntro = () => {
           />
           <Text style={styles.heading}>Wallet restrictions</Text>
           <Text style={styles.paragraph}>
-            Remember that your wallet can only interact with the Aurora networks.
+            Remember that your wallet can only interact with the Aurora
+            networks.
           </Text>
           <Text style={styles.paragraph}>
             If you need to send assets from another chain, you can use the{" "}
@@ -80,12 +81,12 @@ export default SendIntro
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     alignItems: "center",
-    justifyContent: "space-between",
     backgroundColor: COLORS.gray[100],
-    paddingHorizontal: SIZES.xl,
+    flex: 1,
+    justifyContent: "space-between",
     paddingBottom: SIZES["2xl"],
+    paddingHorizontal: SIZES.xl,
     paddingTop: Platform.select({
       android: SIZES["4xl"],
     }),
@@ -93,16 +94,16 @@ const styles = StyleSheet.create({
   heading: {
     ...FONTS["2xl"],
     fontWeight: FONTWEIGHTS.medium,
-    textAlign: "center",
     marginTop: SIZES["2xl"],
-  },
-  paragraph: {
-    ...FONTS.lg,
     textAlign: "center",
-    marginTop: SIZES.xl,
-    color: COLORS.gray[900],
   },
   link: {
     color: COLORS.auroraDark,
+  },
+  paragraph: {
+    ...FONTS.lg,
+    color: COLORS.gray[900],
+    marginTop: SIZES.xl,
+    textAlign: "center",
   },
 })

@@ -79,12 +79,8 @@ const SwipeConfirm = ({
       ) : (
         <>
           {/* The swipe gesture doesn't seem to work on Android. For now show a button instead. */}
-          {Platform.OS === 'android' ? (
-            <Button
-              onPress={onComplete}
-            >
-              Send transaction
-            </Button>
+          {Platform.OS === "android" ? (
+            <Button onPress={onComplete}>Send transaction</Button>
           ) : (
             <>
               <View>
@@ -108,31 +104,31 @@ const SwipeConfirm = ({
 export default SwipeConfirm
 
 const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-    height: BUTTON_WIDTH,
-    borderRadius: 9999,
-    position: "relative",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   circle: {
-    position: "absolute",
-    left: 0,
-    width: BUTTON_WIDTH,
-    height: BUTTON_WIDTH,
+    alignItems: "flex-end",
     backgroundColor: COLORS.auroraDark,
     borderRadius: 9999,
-    alignItems: "flex-end",
-  },
-  iconContainer: {
-    width: BUTTON_WIDTH,
     height: BUTTON_WIDTH,
+    left: 0,
+    position: "absolute",
+    width: BUTTON_WIDTH,
+  },
+  container: {
     alignItems: "center",
+    borderRadius: 9999,
+    height: BUTTON_WIDTH,
     justifyContent: "center",
+    position: "relative",
+    width: "100%",
   },
   icon: {
     height: 20,
     width: 20,
+  },
+  iconContainer: {
+    alignItems: "center",
+    height: BUTTON_WIDTH,
+    justifyContent: "center",
+    width: BUTTON_WIDTH,
   },
 })

@@ -33,17 +33,17 @@ export const SplashScreenAnimatedView: FC = () => {
 
 const styles = StyleSheet.create({
   container: {
+    alignItems: "center",
     backgroundColor: "#212F3F",
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
     bottom: 0,
     justifyContent: "center",
-    alignItems: "center",
+    left: 0,
+    position: "absolute",
+    right: 0,
+    top: 0,
   },
   image: {
-    width: 300,
     height: 300,
+    width: 300,
   },
 })

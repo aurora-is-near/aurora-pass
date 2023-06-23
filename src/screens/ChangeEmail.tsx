@@ -1,14 +1,14 @@
 import { ScrollView, StyleSheet, Text } from "react-native"
+import { useCallback, useEffect, useState } from "react"
+import * as Yup from "yup"
+import Toast from "react-native-toast-message"
+import { useNavigation } from "@react-navigation/native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { useSession } from "../providers/SessionProvider"
 import TextInput from "../components/TextInput"
-import { useCallback, useEffect, useState } from "react"
 import Button from "../components/Button"
-import * as Yup from "yup"
 import { validateSchema } from "../utils/validation"
 import { supabase } from "../supabase"
-import Toast from "react-native-toast-message"
-import { useNavigation } from "@react-navigation/native"
 import { toError } from "../utils/errors"
 import { useAnalytics } from "../hooks/useAnalytics"
 
@@ -25,7 +25,9 @@ const ChangeEmail = () => {
     {}
   )
 
-  if (!user) return null
+  if (!user) {
+    return null
+  }
 
   const validationSchema = Yup.object().shape({
     email: Yup.string()
@@ -129,28 +131,28 @@ const ChangeEmail = () => {
 }
 
 const styles = StyleSheet.create({
+  button: {
+    marginTop: "auto",
+  },
   container: {
-    flexGrow: 1,
     alignItems: "center",
     backgroundColor: COLORS.gray[100],
+    flexGrow: 1,
+    paddingBottom: 60,
     paddingHorizontal: SIZES.xl,
     paddingTop: SIZES["2xl"],
-    paddingBottom: 60,
   },
   heading: {
-    ...FONTS["xl"],
+    ...FONTS.xl,
     fontWeight: FONTWEIGHTS.medium,
     textAlign: "center",
   },
   paragraph: {
     ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
     color: COLORS.gray[900],
-    textAlign: "center",
+    fontWeight: FONTWEIGHTS.light,
     marginVertical: SIZES.lg,
-  },
-  button: {
-    marginTop: "auto",
+    textAlign: "center",
   },
 })
 

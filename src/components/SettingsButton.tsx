@@ -11,7 +11,7 @@ export const SettingsButton = ({
   children: string
   showBorder?: boolean
   onPress: () => void
-  type?: 'default' | 'destructive'
+  type?: "default" | "destructive"
 }) => (
   <Pressable
     onPress={onPress}
@@ -23,10 +23,11 @@ export const SettingsButton = ({
     <Text
       style={[
         styles.buttonText,
-        type === 'destructive' && styles.destructiveButtonText
-      ]}>
-        {children}
-      </Text>
+        type === "destructive" && styles.destructiveButtonText,
+      ]}
+    >
+      {children}
+    </Text>
     <ChevronRightIcon
       color={COLORS.gray[900]}
       style={{ width: SIZES.md, height: SIZES.md }}
@@ -36,11 +37,11 @@ export const SettingsButton = ({
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: COLORS.white,
-    padding: SIZES.lg,
-    flexDirection: "row",
     alignItems: "center",
+    backgroundColor: COLORS.white,
+    flexDirection: "row",
     justifyContent: "space-between",
+    padding: SIZES.lg,
   },
   buttonText: {
     ...FONTS.lg,
@@ -48,6 +49,6 @@ const styles = StyleSheet.create({
     lineHeight: FONTS.lg.fontSize,
   },
   destructiveButtonText: {
-    color: COLORS.red['600']
+    color: COLORS.red["600"],
   },
 })

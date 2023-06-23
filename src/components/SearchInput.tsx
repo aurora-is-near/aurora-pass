@@ -1,9 +1,9 @@
 import { useRef } from "react"
 import {
-  TextInput,
-  View,
   StyleSheet,
+  TextInput,
   TouchableWithoutFeedback,
+  View,
 } from "react-native"
 import SearchIcon from "../icons/SearchIcon"
 import { COLORS, FONTS, SIZES } from "../constants/theme"
@@ -45,16 +45,16 @@ export default SearchInput
 
 const styles = StyleSheet.create({
   searchInput: {
-    flexDirection: "row",
     alignItems: "center",
-    marginTop: SIZES.md,
     backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.sm,
+    flexDirection: "row",
+    marginTop: SIZES.md,
     paddingHorizontal: SIZES.sm,
   },
   searchText: {
     ...FONTS.md,
-    padding: SIZES.sm,
     lineHeight: FONTS.md.fontSize,
+    padding: SIZES.sm,
   },
 })

@@ -1,23 +1,36 @@
-import React, { ReactNode, useCallback, useContext, useMemo, useState } from 'react';
-import { AlertButton, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Modal from 'react-native-modal';
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from '../constants/theme';
+import React, {
+  ReactNode,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from "react"
+import {
+  AlertButton,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native"
+import Modal from "react-native-modal"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 
 interface IAlertModalContext {
   showAlertModal: (
     title: string,
     message?: ReactNode,
-    buttons?: AlertButton[],
+    buttons?: AlertButton[]
   ) => void
 }
 
 type AlertModalProviderProps = {
-  children: React.ReactNode;
+  children: React.ReactNode
 }
 
 export const AlertModalContext = React.createContext<IAlertModalContext>({
-  showAlertModal: () => {}
-});
+  showAlertModal: () => {},
+})
 
 export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
   children,
@@ -27,16 +40,19 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
   const [AlertModalMessage, setAlertModalMessage] = useState<ReactNode>(null)
   const [AlertModalButtons, setAlertModalButtons] = useState<AlertButton[]>()
 
-  const showAlertModal = useCallback(async (
-    title: string,
-    message?: ReactNode,
-    buttons: AlertButton[] = [{ text: 'OK' }],
-  ) => {
-    setAlertModalTitle(title)
-    setAlertModalMessage(message)
-    setAlertModalButtons(buttons)
-    setIsAlertModalVisible(true)
-  }, [])
+  const showAlertModal = useCallback(
+    async (
+      title: string,
+      message?: ReactNode,
+      buttons: AlertButton[] = [{ text: "OK" }]
+    ) => {
+      setAlertModalTitle(title)
+      setAlertModalMessage(message)
+      setAlertModalButtons(buttons)
+      setIsAlertModalVisible(true)
+    },
+    []
+  )
 
   const dismissAlertModal = useCallback(async () => {
     setIsAlertModalVisible(false)
@@ -46,8 +62,8 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
     (): IAlertModalContext => ({
       showAlertModal,
     }),
-    [showAlertModal],
-  );
+    [showAlertModal]
+  )
 
   return (
     <AlertModalContext.Provider value={ctx}>
@@ -56,17 +72,17 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
         isVisible={isAlertModalVisible}
         onBackdropPress={dismissAlertModal}
         onSwipeComplete={dismissAlertModal}
-        >
+      >
         <View style={styles.backdrop}>
           <View style={styles.content}>
             <Text style={styles.title}>{AlertModalTitle}</Text>
             {AlertModalMessage && (
               <View style={styles.messageContainer}>
-                {typeof AlertModalMessage === 'string' ? (
-                  <Text style={styles.messageText}>
-                    {AlertModalMessage}
-                  </Text>
-                ) : AlertModalMessage}
+                {typeof AlertModalMessage === "string" ? (
+                  <Text style={styles.messageText}>{AlertModalMessage}</Text>
+                ) : (
+                  AlertModalMessage
+                )}
               </View>
             )}
             <View style={[styles.buttons, styles.fullWidth]}>
@@ -79,17 +95,25 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
                     AlertModalButton.onPress?.()
                   }}
                 >
-                  <View style={[
-                    styles.button,
-                    AlertModalButton.style === 'destructive' && styles.buttonDestructive,
-                    AlertModalButton.style === 'cancel' && styles.buttonCancel,
-                  ]}>
-                    <Text style={[
-                      styles.buttonText,
-                      AlertModalButton.style === 'destructive' && styles.buttonDestructiveText,
-                      AlertModalButton.style === 'cancel' && styles.buttonCancelText,
-                    ]}>
-                      {AlertModalButton.text ?? ''}
+                  <View
+                    style={[
+                      styles.button,
+                      AlertModalButton.style === "destructive" &&
+                        styles.buttonDestructive,
+                      AlertModalButton.style === "cancel" &&
+                        styles.buttonCancel,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.buttonText,
+                        AlertModalButton.style === "destructive" &&
+                          styles.buttonDestructiveText,
+                        AlertModalButton.style === "cancel" &&
+                          styles.buttonCancelText,
+                      ]}
+                    >
+                      {AlertModalButton.text ?? ""}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -99,8 +123,8 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
         </View>
       </Modal>
     </AlertModalContext.Provider>
-  );
-};
+  )
+}
 
 export const useAlertModal = () => {
   const context = useContext(AlertModalContext)
@@ -114,27 +138,57 @@ export const useAlertModal = () => {
 
 const styles = StyleSheet.create({
   backdrop: {
+    alignItems: "center",
     flex: 1,
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "column",
+    justifyContent: "center",
     zIndex: 100,
   },
-  content: {
-    backgroundColor: 'white',
-    padding: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: SIZES.lg,
-    borderColor: 'rgba(0, 0, 0, 0.1)',
-    width: 350,
-    maxWidth: '90%',
+  button: {
+    borderColor: COLORS.gray[900],
+    borderRadius: SIZES.full,
+    borderWidth: 1,
+    marginTop: SIZES.lg,
+    padding: SIZES.lg,
+    width: "100%",
   },
-  title: {
-    ...FONTS.xl,
+  buttonCancel: {
+    borderColor: "transparent",
+    marginTop: SIZES.xl,
+    padding: 0,
+  },
+  buttonCancelText: {
+    fontWeight: FONTWEIGHTS.semibold,
+  },
+  buttonDestructive: {
+    backgroundColor: COLORS.red["600"],
+    borderColor: COLORS.red["600"],
+    color: COLORS.white,
+  },
+  buttonDestructiveText: {
+    color: COLORS.white,
+    fontWeight: FONTWEIGHTS.semibold,
+  },
+  buttonText: {
+    ...FONTS.md,
     fontWeight: FONTWEIGHTS.normal,
-    textAlign: 'center',
-    marginBottom: SIZES.lg,
+    textAlign: "center",
+  },
+  buttons: {
+    marginTop: SIZES.xs,
+  },
+  content: {
+    alignItems: "center",
+    backgroundColor: "white",
+    borderColor: "rgba(0, 0, 0, 0.1)",
+    borderRadius: SIZES.lg,
+    justifyContent: "center",
+    maxWidth: "90%",
+    padding: 22,
+    width: 350,
+  },
+  fullWidth: {
+    width: "100%",
   },
   messageContainer: {
     paddingVertical: SIZES.xs,
@@ -142,40 +196,10 @@ const styles = StyleSheet.create({
   messageText: {
     ...FONTS.sm,
   },
-  buttons: {
-    marginTop: SIZES.xs,
-  },
-  fullWidth: {
-    width: '100%',
-  },
-  button: {
-    borderWidth: 1,
-    borderRadius: SIZES.full,
-    borderColor: COLORS.gray[900],
-    marginTop: SIZES.lg,
-    width: '100%',
-    padding: SIZES.lg,
-  },
-  buttonText: {
-    ...FONTS.md,
+  title: {
+    ...FONTS.xl,
     fontWeight: FONTWEIGHTS.normal,
-    textAlign: 'center',
+    marginBottom: SIZES.lg,
+    textAlign: "center",
   },
-  buttonDestructive: {
-    borderColor: COLORS.red['600'],
-    backgroundColor: COLORS.red['600'],
-    color: COLORS.white,
-  },
-  buttonDestructiveText: {
-    color: COLORS.white,
-    fontWeight: FONTWEIGHTS.semibold,
-  },
-  buttonCancel: {
-    padding: 0,
-    marginTop: SIZES.xl,
-    borderColor: 'transparent',
-  },
-  buttonCancelText: {
-    fontWeight: FONTWEIGHTS.semibold,
-  },
-});
+})

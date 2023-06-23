@@ -1,7 +1,7 @@
-
-import { ScrollView, View, RefreshControl, StyleSheet } from "react-native"
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
+import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { navigate } from "../utils/RootNavigation"
 import { allowsNotifications } from "../utils/notifications"
 import { COLORS, SIZES } from "../constants/theme"
@@ -11,7 +11,6 @@ import Tokens from "../components/wallet/Tokens"
 import Apps from "../components/wallet/Apps"
 import Transactions from "../components/wallet/Transactions"
 import TransactionsCount from "../components/wallet/TransactionsCount"
-import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { RootStackParamList } from "../components/Screens"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import useBalances from "../hooks/useBalances"
@@ -28,10 +27,8 @@ const Wallet = ({ route }: Props) => {
   const [refreshing, setRefreshing] = useState(false)
   const { refetch } = useBalances()
   const { getItem } = useSecureUserStorage()
-  const {
-    remainingTransactions,
-    isLoading: isLoadingTransactions
-  } = useRemainingTransactions()
+  const { remainingTransactions, isLoading: isLoadingTransactions } =
+    useRemainingTransactions()
 
   const { freeTransactions, prepaidTransactions } = remainingTransactions
 
@@ -52,6 +49,7 @@ const Wallet = ({ route }: Props) => {
           navigate("Notifications")
         }
       }
+
       await refetch()
     })()
   }, [])
@@ -107,12 +105,12 @@ const Wallet = ({ route }: Props) => {
               title="Value pack"
               isLoading={isLoadingTransactions}
               remainingTransactions={prepaidTransactions}
-              ProgressIcon={(
+              ProgressIcon={
                 <StarIcon
                   color={COLORS.auroraDark}
                   style={styles.progressIcon}
                 />
-              )}
+              }
             />
           )}
         </View>
@@ -125,9 +123,9 @@ const Wallet = ({ route }: Props) => {
 
 const styles = StyleSheet.create({
   progressIcon: {
-    width: 20,
     height: 20,
-  }
+    width: 20,
+  },
 })
 
 export default Wallet

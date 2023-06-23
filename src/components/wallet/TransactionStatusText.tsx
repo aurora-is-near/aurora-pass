@@ -1,8 +1,8 @@
 import { StyleSheet, Text } from "react-native"
+import { format } from "date-fns"
 import { SavedTransaction } from "../../types/custom"
 import { COLORS, FONTS, FONTWEIGHTS } from "../../constants/theme"
 import { capitalizeFirstLetter } from "../../utils/helpers"
-import { format } from "date-fns"
 
 type TransactionStatusTextProps = {
   transaction: SavedTransaction
@@ -23,8 +23,8 @@ export const TransactionStatusText = ({
 const styles = StyleSheet.create({
   transactionStatusText: {
     ...FONTS.sm,
+    color: COLORS.gray[900],
     fontWeight: FONTWEIGHTS.normal,
     lineHeight: FONTS.sm.fontSize,
-    color: COLORS.gray[900],
   },
 })

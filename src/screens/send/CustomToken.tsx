@@ -1,18 +1,18 @@
 import { useRef, useState } from "react"
 import {
+  Alert,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
-  Pressable,
-  Alert,
-  Platform,
-  KeyboardAvoidingView,
   TouchableWithoutFeedback,
-  Keyboard,
 } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { utils } from "ethers"
 import * as Clipboard from "expo-clipboard"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import Button from "../../components/Button"
 import { logger } from "../../logger"
 import { toError } from "../../utils/errors"
@@ -29,7 +29,11 @@ const CustomToken = () => {
   const pasteAddress = async () => {
     try {
       const pastedAddress = await Clipboard.getStringAsync()
-      if (!utils.isAddress(pastedAddress)) throw "Invalid address."
+
+      if (!utils.isAddress(pastedAddress)) {
+        throw "Invalid address."
+      }
+
       setAddress(pastedAddress)
     } catch (error) {
       logger.log(toError(error).message)
@@ -54,7 +58,7 @@ const CustomToken = () => {
         <Pressable onPress={focusInput} style={styles.inputContainer}>
           <Text style={styles.inputLabel}>Token address</Text>
           <TextInput
-            multiline={true}
+            multiline
             autoCapitalize="none"
             onChangeText={setAddress}
             value={address}
@@ -82,43 +86,43 @@ export default CustomToken
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     alignItems: "center",
-    justifyContent: "space-between",
     backgroundColor: COLORS.gray[100],
+    flex: 1,
+    justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
     paddingTop: 25,
   },
+  input: {
+    ...FONTS.lg,
+    color: COLORS.black,
+    fontWeight: FONTWEIGHTS.normal,
+  },
   inputContainer: {
-    position: "relative",
     backgroundColor: COLORS.white,
     borderRadius: SIZES.lg,
-    width: "100%",
+    marginBottom: SIZES.xl,
     paddingHorizontal: SIZES.xl,
     paddingVertical: SIZES.lg,
-    marginBottom: SIZES.xl,
+    position: "relative",
+    width: "100%",
   },
   inputLabel: {
     ...FONTS.md,
-    fontWeight: FONTWEIGHTS.normal,
     color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.normal,
     marginBottom: SIZES.xs,
   },
-  input: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.black,
-  },
   pasteButton: {
-    position: "absolute",
-    paddingVertical: SIZES.sm,
     paddingHorizontal: SIZES.md,
-    top: SIZES.sm,
+    paddingVertical: SIZES.sm,
+    position: "absolute",
     right: SIZES.sm,
+    top: SIZES.sm,
   },
   pasteButtonText: {
     ...FONTS.md,
-    fontWeight: FONTWEIGHTS.normal,
     color: COLORS.auroraDark,
+    fontWeight: FONTWEIGHTS.normal,
   },
 })

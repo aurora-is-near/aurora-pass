@@ -1,24 +1,24 @@
 import { useCallback, useRef, useState } from "react"
 import {
-  View,
+  Alert,
+  Keyboard,
+  KeyboardAvoidingView,
+  LogBox,
+  Platform,
+  Pressable,
   StyleSheet,
   Text,
-  Pressable,
   TextInput,
-  Alert,
-  LogBox,
-  KeyboardAvoidingView,
-  Platform,
   TouchableWithoutFeedback,
-  Keyboard,
+  View,
 } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { SendStackParamList } from "../../components/Screens"
 import { parseUnits } from "ethers/lib/utils"
 import { BigNumber, providers, utils } from "ethers"
-import { navigate } from "../../utils/RootNavigation"
 import * as Clipboard from "expo-clipboard"
+import { navigate } from "../../utils/RootNavigation"
+import { SendStackParamList } from "../../components/Screens"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 
 import useWallet from "../../hooks/useWallet"
 
@@ -56,7 +56,9 @@ const SendToken = ({ route }: Props) => {
   const toInputRef = useRef<TextInput>(null)
   const focusInput = () => toInputRef.current && toInputRef.current.focus()
 
-  if (!walletAddress || !token) return null
+  if (!walletAddress || !token) {
+    return null
+  }
 
   const amountBigNumber = getBigNumberAmount(amount, token.decimals)
   const isValid =
@@ -69,7 +71,11 @@ const SendToken = ({ route }: Props) => {
   const pasteToAddress = async () => {
     try {
       const pastedAddress = await Clipboard.getStringAsync()
-      if (!utils.isAddress(pastedAddress)) throw "Invalid address."
+
+      if (!utils.isAddress(pastedAddress)) {
+        throw "Invalid address."
+      }
+
       setToAddress(pastedAddress)
     } catch (error) {
       logger.log(toError(error).message)
@@ -80,12 +86,17 @@ const SendToken = ({ route }: Props) => {
   const sendTokens = useCallback(async () => {
     let tx
     let txResult
+
     try {
       const wallet = await getSignerWallet({
         address: walletAddress,
         skipAuth: true,
       })
-      if (!wallet) throw new Error("No wallet found")
+
+      if (!wallet) {
+        throw new Error("No wallet found")
+      }
+
       // NOTE: use api key for testing until account based free tx available in infra.
       if (
         !userProfile?.borealis_api_token &&
@@ -94,19 +105,23 @@ const SendToken = ({ route }: Props) => {
         Alert.alert("Email address not registered on A+.")
         throw new Error("Email address not registered on A+.")
       }
+
       const provider = new providers.JsonRpcProvider(
-        `${EIP155_CHAINS[token.chain as TEIP155Chain].rpc}${
+        `${EIP155_CHAINS[token.chain].rpc}${
           userProfile?.borealis_api_token
             ? `/${userProfile.borealis_api_token}`
             : ""
         }`
       )
+
       const [queriedNonce, localNonce, gasPrice] = await Promise.all([
         provider.getTransactionCount(walletAddress),
         getLatestNonce(walletAddress, token.chain),
         getGasPrice(token.chain, provider),
       ])
+
       const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
+
       if (token.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE") {
         tx = {
           from: walletAddress,
@@ -123,10 +138,12 @@ const SendToken = ({ route }: Props) => {
         const erc20Interface = new utils.Interface([
           "function transfer(address recipient, uint amount)",
         ])
+
         const data = erc20Interface.encodeFunctionData("transfer", [
           toAddress,
           amountBigNumber,
         ])
+
         tx = {
           from: walletAddress,
           to: token.address,
@@ -139,6 +156,7 @@ const SendToken = ({ route }: Props) => {
           chainId: EIP155_CHAINS[token.chain].chainId,
         }
       }
+
       txResult = await sendAuroraTransaction({
         tx,
         provider,
@@ -146,15 +164,18 @@ const SendToken = ({ route }: Props) => {
       })
     } catch (error: any) {
       logger.error(error)
+
       if (error.message?.includes("Authentication needed")) {
         // FaceId failed to get signer.
         Alert.alert("Authentication failed.")
         throw error
       }
+
       if (error.body?.includes("ERR_INCORRECT_NONCE")) {
         // NOTE: Reset local nonce, the queried nonce will be used next time.
         await saveLatestNonce(walletAddress, token.chain, 0)
       }
+
       if (error.body?.includes("Gas price too low")) {
         // NOTE: sending tokens is not sponsored by a dApp, so this error should not happen
         // if we check that the user has enough free transactions remaining to make this send,
@@ -163,14 +184,18 @@ const SendToken = ({ route }: Props) => {
       } else {
         setError("unknown")
       }
+
       throw error
     }
+
     const { hash, error } = txResult
     let status = "succeded"
+
     if (error) {
       setError("unknown")
       status = "failed"
     }
+
     await saveLatestNonce(walletAddress, token.chain, tx.nonce + 1)
     await saveTransaction({
       hash,
@@ -205,6 +230,7 @@ const SendToken = ({ route }: Props) => {
     const explorerLink = txHash
       ? `${EIP155_CHAINS[token.chain].explorer}/tx/${txHash}`
       : undefined
+
     return (
       <Failure
         heading="Transaction failed."
@@ -237,7 +263,7 @@ const SendToken = ({ route }: Props) => {
       <ModalScreen>
         <KeyboardAvoidingView
           style={styles.container}
-          behavior={Platform.OS == "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
           keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 20}
         >
           <View style={{ width: "100%", flex: 1 }}>
@@ -258,7 +284,7 @@ const SendToken = ({ route }: Props) => {
             >
               <Text style={styles.inputLabel}>Send to</Text>
               <TextInput
-                multiline={true}
+                multiline
                 autoCapitalize="none"
                 onChangeText={setToAddress}
                 value={toAddress}
@@ -266,7 +292,10 @@ const SendToken = ({ route }: Props) => {
                 ref={toInputRef}
               />
               <View style={styles.toInputButtons}>
-                <Pressable style={styles.toInputButton} onPress={pasteToAddress}>
+                <Pressable
+                  style={styles.toInputButton}
+                  onPress={pasteToAddress}
+                >
                   <Text style={styles.pasteButtonText}>Paste</Text>
                 </Pressable>
                 <Pressable
@@ -379,108 +408,108 @@ LogBox.ignoreLogs([
 ])
 
 const styles = StyleSheet.create({
+  amountInput: {
+    flex: 1,
+    ...FONTS["3xl"],
+    color: COLORS.black,
+    fontWeight: FONTWEIGHTS.normal,
+    paddingRight: SIZES.md,
+  },
   container: {
     flex: 1,
     width: "100%",
   },
-  heading: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
-    marginBottom: SIZES.xs,
-  },
-  inputContainer: {
-    position: "relative",
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.lg,
-    width: "100%",
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES.lg,
-    marginBottom: SIZES.xl,
-  },
-  inputLabel: {
-    ...FONTS.md,
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.gray[900],
-    marginBottom: SIZES.xs,
-  },
-  toInput: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.black,
-  },
-  toInputButtons: {
-    position: "absolute",
-    top: SIZES.sm,
-    right: SIZES.sm,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  toInputButton: {
-    paddingVertical: SIZES.sm,
-    paddingHorizontal: SIZES.md,
-  },
-  pasteButtonText: {
-    ...FONTS.md,
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.auroraDark,
-  },
-  amountInput: {
-    flex: 1,
-    ...FONTS["3xl"],
-    paddingRight: SIZES.md,
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.black,
-  },
-  tokenSelector: {
-    overflow: "hidden",
-    backgroundColor: COLORS.gray[300],
-    borderRadius: SIZES.full,
-    padding: 3,
-    flexShrink: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  tokenSelectorText: {
-    ...FONTS.sm,
-    marginLeft: 6,
-  },
   explorerLink: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+    marginTop: SIZES.lg,
     paddingHorizontal: SIZES.lg,
     paddingVertical: SIZES.md,
-    marginTop: SIZES.lg,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+  },
+  explorerLinkIcon: {
+    height: 9,
+    marginLeft: 5,
+    marginTop: 4,
+    width: 9,
   },
   explorerLinkText: {
     ...FONTS.md,
-    fontWeight: FONTWEIGHTS.normal,
     color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.normal,
   },
-  explorerLinkIcon: {
-    marginTop: 4,
-    marginLeft: 5,
-    height: 9,
-    width: 9,
+  heading: {
+    ...FONTS.lg,
+    fontWeight: FONTWEIGHTS.normal,
+    marginBottom: SIZES.xs,
+    textAlign: "center",
   },
   iconContainer: {
-    height: 26,
-    width: 26,
     borderRadius: SIZES.full,
+    height: 26,
     overflow: "hidden",
+    width: 26,
+  },
+  inputContainer: {
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.lg,
+    marginBottom: SIZES.xl,
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES.lg,
+    position: "relative",
+    width: "100%",
+  },
+  inputLabel: {
+    ...FONTS.md,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.normal,
+    marginBottom: SIZES.xs,
   },
   networkContainer: {
     alignSelf: "center",
-    marginTop: SIZES.xs,
     backgroundColor: COLORS.gray[300],
     borderRadius: SIZES.xs,
-    paddingVertical: SIZES.xs,
+    marginTop: SIZES.xs,
     paddingHorizontal: 6,
+    paddingVertical: SIZES.xs,
   },
   networkText: {
     ...FONTS.sm,
     color: COLORS.gray[900],
+  },
+  pasteButtonText: {
+    ...FONTS.md,
+    color: COLORS.auroraDark,
+    fontWeight: FONTWEIGHTS.normal,
+  },
+  toInput: {
+    ...FONTS.lg,
+    color: COLORS.black,
+    fontWeight: FONTWEIGHTS.normal,
+  },
+  toInputButton: {
+    paddingHorizontal: SIZES.md,
+    paddingVertical: SIZES.sm,
+  },
+  toInputButtons: {
+    alignItems: "center",
+    flexDirection: "row",
+    position: "absolute",
+    right: SIZES.sm,
+    top: SIZES.sm,
+  },
+  tokenSelector: {
+    alignItems: "center",
+    backgroundColor: COLORS.gray[300],
+    borderRadius: SIZES.full,
+    flexDirection: "row",
+    flexShrink: 0,
+    justifyContent: "center",
+    overflow: "hidden",
+    padding: 3,
+  },
+  tokenSelectorText: {
+    ...FONTS.sm,
+    marginLeft: 6,
   },
 })

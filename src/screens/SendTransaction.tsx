@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import {
-  View,
-  StyleSheet,
-  ScrollView,
-  Text,
-  Pressable,
   Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, constants, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { formatJsonRpcError } from "@json-rpc-tools/utils"
+import { TransactionDescription } from "ethers/lib/utils"
 import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
@@ -18,11 +19,11 @@ import { midTruncate } from "../utils/helpers"
 import { getLatestNonce, saveLatestNonce } from "../utils/localNonces"
 import { saveTransaction } from "../utils/localTransactions"
 import {
-  RequestResult,
   approveEIP155Request,
   rejectEIP155Request,
+  RequestResult,
 } from "../utils/EIP155RequestHelperUtil"
-import { FONTS, COLORS, SIZES, FONTWEIGHTS } from "../constants/theme"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import SwipeConfirm, { BUTTON_WIDTH } from "../components/SwipeConfirm"
 import useWalletConnect from "../hooks/useWalletConnect"
 import TransactionInfo from "../components/TransactionInfo"
@@ -32,7 +33,6 @@ import ChevronDownIcon from "../icons/ChevronDownIcon"
 import { getBorealisProvider } from "../utils/provider"
 import { TokenInfo, WalletTransaction } from "../types/custom"
 import useWallet from "../hooks/useWallet"
-import { TransactionDescription } from "ethers/lib/utils"
 import parseTxData, {
   ERC20_APPROVE_SIGHASH,
   erc20ApproveInterface,
@@ -103,6 +103,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     const unsubscribe = navigation.addListener("transitionEnd", () => {
       if (swipeListenerReady) {
         const rejectResponse = rejectEIP155Request(requestEvent)
+
         client?.respondSessionRequest({
           topic,
           response: rejectResponse,
@@ -111,6 +112,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         setSwipeListenerReady(true)
       }
     })
+
     return unsubscribe
   }, [navigation, swipeListenerReady, client, requestEvent, topic])
 
@@ -118,6 +120,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     ;(async () => {
       logger.log(String(requestSession))
       logger.log(String(requestEvent))
+
       try {
         // NOTE: AuroraPass deal api token required to get free transactions on mainnet and testnet,
         // but Innovation silo transaction fees paid in INNO.
@@ -128,21 +131,26 @@ const SendTransaction = ({ route, navigation }: Props) => {
           Alert.alert(
             "Failed to get Borealis Auth Token, free AP transactions not available."
           )
+
           return
         }
+
         const provider = await getBorealisProvider({
           chainId: chainId as TEIP155Chain,
           topic,
           walletAuthToken: userProfile?.borealis_api_token,
         })
+
         // NOTE: Aurora/NEAR wallet doesn't queue transaction requests (instant result without receipt)
         // So if user starts another request, reset the current request.
         resetRequest()
         const tx = request.params[0]
+
         if (tx.from.toLowerCase() !== walletAddress?.toLowerCase()) {
           throw new Error("Invalid request: wrong wallet address.")
         }
-        const [queriedNonce, localNonce, gasPrice, _] = await Promise.all([
+
+        const [queriedNonce, localNonce, gasPrice] = await Promise.all([
           provider.getTransactionCount(tx.from),
           getLatestNonce(tx.from, chainId as TEIP155Chain),
           getGasPrice(chainId as TEIP155Chain, provider),
@@ -160,8 +168,9 @@ const SendTransaction = ({ route, navigation }: Props) => {
             }
           })(),
         ])
+
         const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
-        let transaction = {
+        const transaction = {
           from: tx.from,
           to: tx.to,
           data: tx.data,
@@ -171,12 +180,15 @@ const SendTransaction = ({ route, navigation }: Props) => {
           type: 0,
           chainId: EIP155_CHAINS[chainId as TEIP155Chain].chainId,
         }
+
         let gasLimit
+
         if (!tx.gas && !tx.gasLimit) {
           gasLimit = await provider.estimateGas(transaction)
         } else {
           gasLimit = BigNumber.from(tx.gas ?? tx.gasLimit)
         }
+
         setTransaction({ ...transaction, gasLimit })
       } catch (error: any) {
         logger.error(error)
@@ -185,6 +197,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
           `Failed to parse transaction request from ${requestSession.peer.metadata.name}`
         )
         const errorDetails = error.body ?? error.message ?? error.toString()
+
         setErrorDetails(errorDetails)
         await client?.respondSessionRequest({
           topic,
@@ -198,10 +211,15 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const onApprove = useCallback(async () => {
     analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
 
-    if (!walletAddress) return
-    if (!requestEvent || !transaction) return
+    if (!walletAddress) {
+      return
+    }
 
-    let requestResult: RequestResult | undefined = undefined
+    if (!requestEvent || !transaction) {
+      return
+    }
+
+    let requestResult: RequestResult | undefined
 
     const wallet = await getSignerWallet({
       address: walletAddress,
@@ -213,6 +231,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
       return
     }
+
     const provider = await getBorealisProvider({
       chainId: chainId as TEIP155Chain,
       topic,
@@ -229,16 +248,20 @@ const SendTransaction = ({ route, navigation }: Props) => {
     } catch (error: any) {
       setSending(false)
       logger.error(error)
+
       if (error.message?.includes("Authentication needed")) {
         // FaceId failed to get signer.
         Alert.alert("Authentication failed.")
         throw error
       }
+
       if (error.body?.includes("ERR_INCORRECT_NONCE")) {
         // NOTE: Reset local nonce, the queried nonce will be used next time.
         await saveLatestNonce(transaction.from, chainId as TEIP155Chain, 0)
       }
+
       const errorDetails = error.body ?? error.message ?? error.toString()
+
       if (error.body?.includes("Gas price too low")) {
         setTopUpFreeTx(true)
       } else {
@@ -246,20 +269,24 @@ const SendTransaction = ({ route, navigation }: Props) => {
         setErrorMessage("Error sending transaction.")
         setErrorDetails(errorDetails)
       }
+
       await client?.respondSessionRequest({
         topic,
         response: formatJsonRpcError(requestEvent.id, errorDetails),
       })
       throw error
     }
+
     const { response, result, error } = requestResult
     let status = "succeded"
+
     if (error) {
       setError(true)
       setErrorMessage("Transaction execution failed.")
       setErrorDetails(error.body ?? error.message ?? error.toString())
       status = "failed"
     }
+
     await saveLatestNonce(
       transaction.from,
       chainId as TEIP155Chain,
@@ -302,8 +329,10 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
     if (requestEvent) {
       navigate("Wallet")
+
       try {
         const response = rejectEIP155Request(requestEvent)
+
         await client?.respondSessionRequest({
           topic,
           response,
@@ -321,13 +350,17 @@ const SendTransaction = ({ route, navigation }: Props) => {
   // Edit transaction data with user input.
   const onEditErc20Approve = useCallback(
     async (approveAmount: string) => {
-      if (!parsedData) return
+      if (!parsedData) {
+        return
+      }
+
       const newData = erc20ApproveInterface.encodeFunctionData("approve", [
         parsedData.args[0],
         approveAmount
           ? getBigNumberAmount(approveAmount, approvedToken?.decimals ?? 0)
           : constants.MaxUint256,
       ])
+
       setTransaction(
         (transaction) => transaction && { ...transaction, data: newData }
       )
@@ -354,6 +387,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
           transaction.hash
         }`
       : undefined
+
     return (
       <Failure
         heading={errorMessage}
@@ -383,6 +417,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
           transaction.hash
         }`
       : undefined
+
     return (
       <Success
         heading="Transaction succeeded"
@@ -393,7 +428,9 @@ const SendTransaction = ({ route, navigation }: Props) => {
     )
   }
 
-  if (!transaction) return <></>
+  if (!transaction) {
+    return <></>
+  }
 
   const amount = utils.formatUnits(transaction.value, 18)
   const gasPrice = utils.formatUnits(transaction.gasPrice, 9)
@@ -523,80 +560,13 @@ const SendTransaction = ({ route, navigation }: Props) => {
 export default SendTransaction
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.gray[100],
-  },
-  icon: {
-    height: 96,
-    width: 96,
-    borderRadius: SIZES["2xl"],
-  },
-  heading: {
-    ...FONTS["2xl"],
-    marginTop: SIZES.xl,
-    fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
-    maxWidth: 250,
-  },
-  detailsContainer: {
-    width: "100%",
-    marginTop: SIZES["2xl"],
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.md,
-  },
-  viewDetailsButtonText: {
-    ...FONTS.md,
-    fontWeight: FONTWEIGHTS.normal,
-  },
-  viewDetailsButtonIcon: {
-    marginLeft: 5,
-    marginTop: 1,
-    height: 11,
-    width: 11,
-  },
-  sliderContainer: {
-    marginTop: SIZES["2xl"],
-    alignItems: "center",
-  },
-  completedContainer: {
-    flex: 1,
-    position: "relative",
-  },
-  completedGradient: {
-    position: "absolute",
-    width: "100%",
-    height: "100%",
-  },
-  completedInnerContainer: {
-    flex: 1,
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
-  },
-  completedHeading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.white,
-    textAlign: "center",
-    marginTop: SIZES["4xl"],
-  },
-  completedParagraph: {
-    ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.normal,
-    color: COLORS.white,
-    opacity: 0.5,
-    marginTop: SIZES.lg,
-    textAlign: "center",
-  },
   button: {
-    width: "100%",
-    height: BUTTON_WIDTH,
+    alignItems: "center",
     backgroundColor: COLORS.auroraDark,
     borderRadius: 9999,
+    height: BUTTON_WIDTH,
     justifyContent: "center",
-    alignItems: "center",
+    width: "100%",
   },
   buttonText: {
     color: COLORS.white,
@@ -604,23 +574,90 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     textAlign: "center",
   },
+  completedContainer: {
+    flex: 1,
+    position: "relative",
+  },
+  completedGradient: {
+    height: "100%",
+    position: "absolute",
+    width: "100%",
+  },
+  completedHeading: {
+    ...FONTS["2xl"],
+    color: COLORS.white,
+    fontWeight: FONTWEIGHTS.normal,
+    marginTop: SIZES["4xl"],
+    textAlign: "center",
+  },
+  completedInnerContainer: {
+    alignItems: "center",
+    flex: 1,
+    justifyContent: "space-between",
+    paddingHorizontal: SIZES.xl,
+    paddingVertical: SIZES["4xl"],
+  },
+  completedParagraph: {
+    ...FONTS.sm,
+    color: COLORS.white,
+    fontWeight: FONTWEIGHTS.normal,
+    marginTop: SIZES.lg,
+    opacity: 0.5,
+    textAlign: "center",
+  },
+  container: {
+    backgroundColor: COLORS.gray[100],
+    flex: 1,
+  },
+  detailsContainer: {
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.md,
+    marginTop: SIZES["2xl"],
+    width: "100%",
+  },
   explorerLink: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+    marginTop: SIZES.lg,
     paddingHorizontal: SIZES.lg,
     paddingVertical: SIZES.md,
-    marginTop: SIZES.lg,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+  },
+  explorerLinkIcon: {
+    height: 9,
+    marginLeft: 5,
+    marginTop: 4,
+    width: 9,
   },
   explorerLinkText: {
     ...FONTS.md,
-    fontWeight: FONTWEIGHTS.normal,
     color: COLORS.white,
+    fontWeight: FONTWEIGHTS.normal,
   },
-  explorerLinkIcon: {
-    marginTop: 4,
+  heading: {
+    ...FONTS["2xl"],
+    fontWeight: FONTWEIGHTS.normal,
+    marginTop: SIZES.xl,
+    maxWidth: 250,
+    textAlign: "center",
+  },
+  icon: {
+    borderRadius: SIZES["2xl"],
+    height: 96,
+    width: 96,
+  },
+  sliderContainer: {
+    alignItems: "center",
+    marginTop: SIZES["2xl"],
+  },
+  viewDetailsButtonIcon: {
+    height: 11,
     marginLeft: 5,
-    height: 9,
-    width: 9,
+    marginTop: 1,
+    width: 11,
+  },
+  viewDetailsButtonText: {
+    ...FONTS.md,
+    fontWeight: FONTWEIGHTS.normal,
   },
 })

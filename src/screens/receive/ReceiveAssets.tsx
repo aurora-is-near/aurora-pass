@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
-import { View, StyleSheet, Text, Share } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { Share, StyleSheet, Text, View } from "react-native"
 import QRCode from "react-native-qrcode-svg"
 import * as Clipboard from "expo-clipboard"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWallet from "../../hooks/useWallet"
 import Button from "../../components/Button"
 import ShareIcon from "../../icons/ShareIcon"
@@ -22,11 +22,14 @@ const ReceiveAssets = () => {
   useEffect(() => {
     if (didCopy) {
       const timeout = setTimeout(() => setDidCopy(false), 1000)
+
       return () => clearTimeout(timeout)
     }
   }, [didCopy])
 
-  if (!address) return null
+  if (!address) {
+    return null
+  }
 
   const half1 = address.substring(0, address.length / 2)
   const half2 = address.substring(address.length / 2)
@@ -60,7 +63,7 @@ const ReceiveAssets = () => {
         </View>
       </View>
 
-      <View style={{ width: "100%", marginTop: 'auto' }}>
+      <View style={{ width: "100%", marginTop: "auto" }}>
         <Button
           onPress={shareAddress}
           style={{ marginTop: SIZES.xl }}
@@ -93,29 +96,29 @@ const ReceiveAssets = () => {
 export default ReceiveAssets
 
 const styles = StyleSheet.create({
+  addressContainer: {
+    marginTop: SIZES["2xl"],
+  },
+  codeContainer: {
+    alignItems: "center",
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.xl,
+    justifyContent: "center",
+    marginTop: SIZES["2xl"],
+    paddingBottom: SIZES["2xl"],
+    paddingTop: SIZES["4xl"],
+    width: "100%",
+  },
   heading: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
     marginBottom: SIZES.xs,
+    textAlign: "center",
   },
   paragraph: {
     ...FONTS.sm,
+    color: COLORS.gray[900],
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
-    color: COLORS.gray[900],
-  },
-  codeContainer: {
-    backgroundColor: COLORS.white,
-    width: "100%",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: SIZES.xl,
-    paddingTop: SIZES["4xl"],
-    paddingBottom: SIZES["2xl"],
-    marginTop: SIZES["2xl"],
-  },
-  addressContainer: {
-    marginTop: SIZES["2xl"],
   },
 })

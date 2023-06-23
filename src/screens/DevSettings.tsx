@@ -1,39 +1,41 @@
 import { ScrollView, StyleSheet, View } from "react-native"
+import { useCallback } from "react"
 import { COLORS, SIZES } from "../constants/theme"
-import { BaseContainer } from "../components/BaseContainer";
-import { SettingsButton } from "../components/SettingsButton";
-import { useAuroraPassApi } from "../hooks/useAuroraPassApi";
-import { useCallback } from "react";
-import { useAlertModal } from "../providers/AlertModalProvider";
-import { toError } from "../utils/errors";
+import { BaseContainer } from "../components/BaseContainer"
+import { SettingsButton } from "../components/SettingsButton"
+import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
+import { useAlertModal } from "../providers/AlertModalProvider"
+import { toError } from "../utils/errors"
 
 const DevSettings = () => {
-  const {
-    purchaseTransactionPack,
-    initialiseUser,
-    getRemainingTransactions,
-  } = useAuroraPassApi()
+  const { purchaseTransactionPack, initialiseUser, getRemainingTransactions } =
+    useAuroraPassApi()
+
   const { showAlertModal } = useAlertModal()
 
-  const showSuccessModal = useCallback((
-    data: Record<string, string | number>
-  ) => {
-    showAlertModal('Success', JSON.stringify(data, null, 2), [{ text: 'Yay!' }])
-  }, [])
+  const showSuccessModal = useCallback(
+    (data: Record<string, string | number>) => {
+      showAlertModal("Success", JSON.stringify(data, null, 2), [
+        { text: "Yay!" },
+      ])
+    },
+    []
+  )
 
   const showErrorModal = useCallback((message: string) => {
-    showAlertModal('Uh oh', message, [{ text: 'OK' }])
+    showAlertModal("Uh oh", message, [{ text: "OK" }])
   }, [])
 
-  const handleRequest = useCallback(async (
-    callback: Promise<Record<string, string | number>>
-  ) => {
-    try {
-      showSuccessModal(await callback)
-    } catch (err) {
-      showErrorModal(toError(err).message);
-    }
-}, [])
+  const handleRequest = useCallback(
+    async (callback: Promise<Record<string, string | number>>) => {
+      try {
+        showSuccessModal(await callback)
+      } catch (err) {
+        showErrorModal(toError(err).message)
+      }
+    },
+    []
+  )
 
   const onInitialiseUserPress = useCallback(async () => {
     handleRequest(initialiseUser())
@@ -44,16 +46,19 @@ const DevSettings = () => {
   }, [])
 
   const onPurchaseTransactionPackPress = useCallback(async () => {
-    handleRequest(purchaseTransactionPack({
-      sku: 'transactions_500',
-      name: '500 Transactions',
-      label: 'Value Pack',
-      numberOfTransactions: 50,
-      price: '4.99',
-      localizedPrice: '£4.99',
-    },
-    'fake-reciept'
-    ))
+    handleRequest(
+      purchaseTransactionPack(
+        {
+          sku: "transactions_500",
+          name: "500 Transactions",
+          label: "Value Pack",
+          numberOfTransactions: 50,
+          price: "4.99",
+          localizedPrice: "£4.99",
+        },
+        "fake-reciept"
+      )
+    )
   }, [])
 
   return (
@@ -62,17 +67,17 @@ const DevSettings = () => {
       alwaysBounceVertical={false}
     >
       <BaseContainer style={styles.innerContainer} size="large">
-        <View style={[styles.buttonContainer]}>
+        <View style={styles.buttonContainer}>
           <SettingsButton onPress={onInitialiseUserPress}>
             Initialise user
           </SettingsButton>
         </View>
-        <View style={[styles.buttonContainer]}>
+        <View style={styles.buttonContainer}>
           <SettingsButton onPress={onGetRemainingTransactionsPress}>
             Get Remaining Transactions
           </SettingsButton>
         </View>
-        <View style={[styles.buttonContainer]}>
+        <View style={styles.buttonContainer}>
           <SettingsButton onPress={onPurchaseTransactionPackPress}>
             Purchase transaction pack
           </SettingsButton>
@@ -83,21 +88,21 @@ const DevSettings = () => {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    backgroundColor: COLORS.gray[100],
-    paddingTop: SIZES["4xl"],
-    paddingBottom: 60,
-  },
-  innerContainer: {
-    flexGrow: 1,
-    alignItems: "center",
-  },
   buttonContainer: {
     borderRadius: SIZES.lg,
     marginBottom: SIZES.xl,
     overflow: "hidden",
     width: "100%",
+  },
+  container: {
+    backgroundColor: COLORS.gray[100],
+    flexGrow: 1,
+    paddingBottom: 60,
+    paddingTop: SIZES["4xl"],
+  },
+  innerContainer: {
+    alignItems: "center",
+    flexGrow: 1,
   },
 })
 

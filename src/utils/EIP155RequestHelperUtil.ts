@@ -1,11 +1,11 @@
 import {
-  JsonRpcResult,
   formatJsonRpcError,
   formatJsonRpcResult,
+  JsonRpcResult,
 } from "@json-rpc-tools/utils"
 import { SignClientTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
-import { Wallet, providers } from "ethers"
+import { providers, Wallet } from "ethers"
 import {
   getSignParamsMessage,
   getSignTypedDataParamsData,
@@ -43,22 +43,28 @@ export async function approveEIP155Request(
 ): Promise<RequestResult> {
   const { params, id, topic } = requestEvent
   const { chainId, request } = params
-  const { wallet } = options ?? {};
+  const { wallet } = options ?? {}
 
   if (!wallet) {
     throw new Error("Must provide wallet.")
   }
 
-  if (!isAllowedChain(params.chainId))
+  if (!isAllowedChain(params.chainId)) {
     throw new Error("Invalid chain for signing.")
+  }
 
   switch (request.method) {
     case EIP155_SIGNING_METHODS.ETH_SIGN:
     case EIP155_SIGNING_METHODS.PERSONAL_SIGN:
       const message = getSignParamsMessage(request.params)
       const authToken = extractBorealisAuthToken(message)
-      if (authToken) await saveBorealisAuthToken(topic, authToken)
+
+      if (authToken) {
+        await saveBorealisAuthToken(topic, authToken)
+      }
+
       const signedMessage = await wallet.signMessage(message)
+
       return {
         response: formatJsonRpcResult(id, signedMessage),
         result: { signature: signedMessage },
@@ -72,26 +78,35 @@ export async function approveEIP155Request(
         types,
         message: data,
       } = getSignTypedDataParamsData(request.params)
+
       // https://github.com/ethers-io/ethers.js/issues/687#issuecomment-714069471
       delete types.EIP712Domain
       const signedData = await wallet._signTypedData(domain, types, data)
+
       return {
         response: formatJsonRpcResult(id, signedData),
         result: { signature: signedData },
       }
 
     case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION: {
-      if (!options?.tx) throw new Error("Wallet must parse tx request.")
-      if (!options?.provider)
+      if (!options?.tx) {
+        throw new Error("Wallet must parse tx request.")
+      }
+
+      if (!options?.provider) {
         throw new Error("Wallet must provide a borealis provider.")
-      if (!AURORA_CHAINS.includes(chainId as any))
+      }
+
+      if (!AURORA_CHAINS.includes(chainId as any)) {
         throw new Error("Only Aurora networks are compatible with Aurora Pass.")
+      }
 
       const { hash, signedTx, error } = await sendAuroraTransaction({
         tx: options.tx,
         provider: options.provider,
         wallet,
       })
+
       return {
         response: formatJsonRpcResult(id, hash),
         result: { tx: { ...options.tx, hash }, signature: signedTx },

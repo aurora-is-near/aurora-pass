@@ -79,32 +79,32 @@ export default Notifications
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: COLORS.gray[100],
     alignItems: "center",
+    backgroundColor: COLORS.gray[100],
+    flex: 1,
     justifyContent: "space-between",
+    paddingBottom: SIZES["4xl"],
     paddingHorizontal: SIZES.xl,
     paddingTop: 100,
-    paddingBottom: SIZES["4xl"],
+  },
+  logoCircle: {
+    backgroundColor: COLORS.red[500],
+    borderRadius: 9999,
+    height: "100%",
+    width: "100%",
+  },
+  logoDecoration: {
+    backgroundColor: COLORS.gray[100],
+    borderRadius: 9999,
+    height: 28,
+    padding: SIZES.xs,
+    position: "absolute",
+    right: -6,
+    top: -6,
+    width: 28,
   },
   textContainer: {
     alignItems: "center",
     justifyContent: "center",
-  },
-  logoDecoration: {
-    position: "absolute",
-    top: -6,
-    right: -6,
-    backgroundColor: COLORS.gray[100],
-    height: 28,
-    width: 28,
-    padding: SIZES.xs,
-    borderRadius: 9999,
-  },
-  logoCircle: {
-    height: "100%",
-    width: "100%",
-    backgroundColor: COLORS.red[500],
-    borderRadius: 9999,
   },
 })

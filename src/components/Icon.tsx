@@ -15,10 +15,14 @@ const Icon = ({
   const [isSvg, setIsSvg] = useState(false)
 
   useEffect(() => {
-    if (!url) return
-    (async () => {
+    if (!url) {
+      return
+    }
+
+    ;(async () => {
       const r = await fetch(url, { method: "HEAD" })
       const contentType = r.headers.get("content-type")
+
       setIsSvg(contentType === "image/svg+xml")
     })()
   }, [url])

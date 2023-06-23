@@ -1,12 +1,12 @@
 import * as Notifications from "expo-notifications"
-import { featureFlags } from "../feature-flags";
+import { featureFlags } from "../feature-flags"
 
 export const allowsNotifications = async (): Promise<{
-  granted: boolean,
+  granted: boolean
   canAskAgain: boolean
 }> => {
-  if (!featureFlags.getAsBoolean('notifications_enabled')) {
-    return { granted: false, canAskAgain: false };
+  if (!featureFlags.getAsBoolean("notifications_enabled")) {
+    return { granted: false, canAskAgain: false }
   }
 
   const settings = await Notifications.getPermissionsAsync()
@@ -20,8 +20,8 @@ export const allowsNotifications = async (): Promise<{
 }
 
 export const requestNotificationsPermission = async () => {
-  if (!featureFlags.getAsBoolean('notifications_enabled')) {
-    return false;
+  if (!featureFlags.getAsBoolean("notifications_enabled")) {
+    return false
   }
 
   await Notifications.requestPermissionsAsync({

@@ -9,6 +9,7 @@ const useKeyboardVisible = () => {
       "keyboardWillShow",
       () => setKeyboardVisible(true)
     )
+
     const keyboardDidHideListener = Keyboard.addListener(
       "keyboardWillHide",
       () => setKeyboardVisible(false)
