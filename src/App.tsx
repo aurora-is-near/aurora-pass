@@ -53,8 +53,8 @@ Notifications.setNotificationHandler({
       shouldSetBadge: false,
     }
   },
-  handleSuccess: () => console.log("success"),
-  handleError: () => console.log("error"),
+  handleSuccess: () => logger.log("success"),
+  handleError: () => logger.log("error"),
 })
 
 const App = () => {

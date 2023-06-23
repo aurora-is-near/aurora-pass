@@ -137,7 +137,6 @@ module.exports = {
         "@typescript-eslint/no-floating-promises": "off",
         "@typescript-eslint/no-unused-expressions": "off",
         "@typescript-eslint/no-throw-literal": "off",
-        "no-console": "off",
         "no-await-in-loop": "off",
         "@typescript-eslint/no-unused-vars": "off",
         "@typescript-eslint/require-await": "off",

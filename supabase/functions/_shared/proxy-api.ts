@@ -35,8 +35,6 @@ const request = async (endpoint: string, body: ProxyApiBody) => {
   });
 
   if (!res.ok) {
-    console.debug(await res.json());
-
     throw new Error(`Borealis API call failed: ${res.status} ${res.statusText}`)
   }
 
