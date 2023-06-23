@@ -141,7 +141,6 @@ module.exports = {
         "no-await-in-loop": "off",
         "@typescript-eslint/no-unused-vars": "off",
         "@typescript-eslint/require-await": "off",
-        "react-native/no-unused-styles": "off",
         "@typescript-eslint/no-shadow": "off",
         "@typescript-eslint/no-non-null-assertion": "off",
         "import/no-named-as-default": "off",

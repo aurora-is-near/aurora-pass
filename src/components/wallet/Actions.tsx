@@ -164,24 +164,9 @@ const styles = StyleSheet.create({
     padding: SIZES.lg,
     position: "relative",
   },
-  button: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[300],
-    borderRadius: SIZES.sm,
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "center",
-    paddingHorizontal: 15,
-    paddingVertical: 7,
-  },
   buttonRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-  },
-  buttonText: {
-    ...FONTS.md,
-    color: COLORS.green[700],
-    marginLeft: 10,
   },
   container: {
     marginTop: 14,

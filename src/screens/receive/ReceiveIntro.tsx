@@ -89,9 +89,6 @@ const styles = StyleSheet.create({
     marginTop: SIZES["2xl"],
     textAlign: "center",
   },
-  link: {
-    color: COLORS.auroraDark,
-  },
   paragraph: {
     ...FONTS.lg,
     color: COLORS.gray[900],

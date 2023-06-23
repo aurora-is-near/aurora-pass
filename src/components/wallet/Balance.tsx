@@ -4,6 +4,7 @@ import NotificationIcon from "../../icons/NotificationIcon"
 import useBalances from "../../hooks/useBalances"
 import UserIcon from "../../icons/UserIcon"
 import { navigate } from "../../utils/RootNavigation"
+import { featureFlags } from "../../feature-flags"
 
 const Balance = () => {
   const { totalPortfolioValue } = useBalances()
@@ -32,18 +33,20 @@ const Balance = () => {
         </Text>
       </View>
       <View style={styles.buttonsContainer}>
-        {/* <Pressable style={styles.button}>
-          <NotificationIcon
-            color={COLORS.black}
-            style={{
-              height: 19,
-              width: 19,
-            }}
-          />
-          <View style={styles.notificationCircleContainer}>
-            <View style={styles.notificationCircle} />
-          </View>
-        </Pressable> */}
+        {featureFlags.getAsBoolean("notifications_enabled") && (
+          <Pressable style={styles.button}>
+            <NotificationIcon
+              color={COLORS.black}
+              style={{
+                height: 19,
+                width: 19,
+              }}
+            />
+            <View style={styles.notificationCircleContainer}>
+              <View style={styles.notificationCircle} />
+            </View>
+          </Pressable>
+        )}
         <Pressable
           onPress={() => navigate("Settings")}
           style={[

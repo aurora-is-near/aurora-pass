@@ -574,51 +574,6 @@ const SendTransaction = ({ route, navigation }: Props) => {
 export default SendTransaction
 
 const styles = StyleSheet.create({
-  button: {
-    alignItems: "center",
-    backgroundColor: COLORS.auroraDark,
-    borderRadius: 9999,
-    height: BUTTON_WIDTH,
-    justifyContent: "center",
-    width: "100%",
-  },
-  buttonText: {
-    color: COLORS.white,
-    fontSize: 18,
-    fontWeight: "600",
-    textAlign: "center",
-  },
-  completedContainer: {
-    flex: 1,
-    position: "relative",
-  },
-  completedGradient: {
-    height: "100%",
-    position: "absolute",
-    width: "100%",
-  },
-  completedHeading: {
-    ...FONTS["2xl"],
-    color: COLORS.white,
-    fontWeight: FONTWEIGHTS.normal,
-    marginTop: SIZES["4xl"],
-    textAlign: "center",
-  },
-  completedInnerContainer: {
-    alignItems: "center",
-    flex: 1,
-    justifyContent: "space-between",
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
-  },
-  completedParagraph: {
-    ...FONTS.sm,
-    color: COLORS.white,
-    fontWeight: FONTWEIGHTS.normal,
-    marginTop: SIZES.lg,
-    opacity: 0.5,
-    textAlign: "center",
-  },
   container: {
     backgroundColor: COLORS.gray[100],
     flex: 1,
@@ -628,25 +583,6 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.md,
     marginTop: SIZES["2xl"],
     width: "100%",
-  },
-  explorerLink: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "center",
-    marginTop: SIZES.lg,
-    paddingHorizontal: SIZES.lg,
-    paddingVertical: SIZES.md,
-  },
-  explorerLinkIcon: {
-    height: 9,
-    marginLeft: 5,
-    marginTop: 4,
-    width: 9,
-  },
-  explorerLinkText: {
-    ...FONTS.md,
-    color: COLORS.white,
-    fontWeight: FONTWEIGHTS.normal,
   },
   heading: {
     ...FONTS["2xl"],

@@ -221,12 +221,6 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.medium,
     textAlign: "center",
   },
-  keyText: {
-    ...FONTS.sm,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.medium,
-    marginTop: 15,
-  },
   paragraph: {
     ...FONTS.lg,
     color: COLORS.gray[900],
@@ -234,7 +228,6 @@ const styles = StyleSheet.create({
     marginTop: SIZES.md,
     textAlign: "center",
   },
-  valueText: { ...FONTS.md, marginTop: 3 },
   warningText: {
     ...FONTS.md,
     fontWeight: FONTWEIGHTS.medium,

@@ -431,25 +431,6 @@ const styles = StyleSheet.create({
     flex: 1,
     width: "100%",
   },
-  explorerLink: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "center",
-    marginTop: SIZES.lg,
-    paddingHorizontal: SIZES.lg,
-    paddingVertical: SIZES.md,
-  },
-  explorerLinkIcon: {
-    height: 9,
-    marginLeft: 5,
-    marginTop: 4,
-    width: 9,
-  },
-  explorerLinkText: {
-    ...FONTS.md,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.normal,
-  },
   heading: {
     ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
