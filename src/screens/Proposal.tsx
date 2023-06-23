@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react"
+import { useCallback, useLayoutEffect, useState } from "react"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { StyleSheet, Text, View } from "react-native"
 import { SessionTypes } from "@walletconnect/types"
@@ -71,7 +71,7 @@ const Proposal = ({ route, navigation }: Props) => {
     }
   }
 
-  const onReject = async () => {
+  const onReject = useCallback(async () => {
     analytics.logEvent("button_click", { click_text: REJECT_TEXT })
 
     if (!proposal || !client) {
@@ -90,7 +90,7 @@ const Proposal = ({ route, navigation }: Props) => {
     } catch (error) {
       logger.log(toError(error).message)
     }
-  }
+  }, [analytics, client, proposal])
 
   // Reject request when user swipe away.
   useLayoutEffect(() => {

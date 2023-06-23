@@ -55,7 +55,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
         setShowBackupPrompt(true)
       }
     })()
-  }, [isBackupDone])
+  }, [getItem, isBackupDone])
 
   return (
     <View style={styles.container}>

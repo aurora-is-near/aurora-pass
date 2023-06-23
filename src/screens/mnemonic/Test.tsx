@@ -58,7 +58,7 @@ const Test = () => {
         navigationRef.goBack()
       }
     })()
-  }, [])
+  }, [getMnemonic])
 
   const regenerateTest = () => {
     setSelectedWords([])
@@ -81,7 +81,7 @@ const Test = () => {
       await setItem(BACKUP_DONE, "true")
       navigate("MnemonicComplete")
     })()
-  }, [selectedWords])
+  }, [selectedWords, setItem])
 
   const shuffledMnemonic = useMemo(
     () => [...mnemonic].sort(() => Math.random() - 0.5),

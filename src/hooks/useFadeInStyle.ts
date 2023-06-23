@@ -14,7 +14,7 @@ export const useFadeInStyle = (active: boolean, duration = 300) => {
     if (active) {
       opacity.value = withTiming(1, { duration, easing: Easing.ease })
     }
-  }, [active])
+  }, [active, duration, opacity])
 
   return style
 }

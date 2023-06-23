@@ -1,6 +1,7 @@
 import {
   createContext,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -102,9 +103,9 @@ export const UseWalletConnectProvider = ({
     })()
   }, [])
 
-  const updatePairings = async () => {
+  const updatePairings = useCallback(async () => {
     setPairings(client?.core.pairing.getPairings() ?? [])
-  }
+  }, [client?.core.pairing])
 
   const deleteAllPairings = async () => {
     const pairings = client?.core.pairing.getPairings()
@@ -142,7 +143,7 @@ export const UseWalletConnectProvider = ({
 
   useEffect(() => {
     updatePairings()
-  }, [client])
+  }, [client, updatePairings])
 
   const onSessionProposal = (
     proposal: SignClientTypes.EventArguments["session_proposal"]
@@ -153,61 +154,62 @@ export const UseWalletConnectProvider = ({
     )
   }
 
-  const onSessionRequest = async (
-    requestEvent: SignClientTypes.EventArguments["session_request"]
-  ) => {
-    const { topic, params } = requestEvent
-    const { request } = params
-    const requestSession = Object.values(
-      client?.getActiveSessions() || {}
-    ).find((s) => s.topic === topic)
+  const onSessionRequest = useCallback(
+    async (requestEvent: SignClientTypes.EventArguments["session_request"]) => {
+      const { topic, params } = requestEvent
+      const { request } = params
+      const requestSession = Object.values(
+        client?.getActiveSessions() || {}
+      ).find((s) => s.topic === topic)
 
-    if (!isAllowedChain(params.chainId)) {
-      const response = unsupportedChains(requestEvent)
+      if (!isAllowedChain(params.chainId)) {
+        const response = unsupportedChains(requestEvent)
+
+        await client?.respondSessionRequest({
+          topic,
+          response,
+        })
+
+        return
+      }
+
+      switch (request.method) {
+        case EIP155_SIGNING_METHODS.PERSONAL_SIGN:
+        case EIP155_SIGNING_METHODS.ETH_SIGN:
+        case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA:
+        case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V3:
+        case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V4: {
+          await sendNotification()
+          setPendingNavigate(
+            () => () => navigate("SignModal", { requestEvent, requestSession })
+          )
+
+          return
+        }
+
+        case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION: {
+          await sendNotification()
+          setPendingNavigate(
+            () => () =>
+              navigate("SendTransaction", {
+                requestEvent,
+                requestSession,
+              })
+          )
+
+          return
+        }
+      }
+
+      const response = unsupportedMethods(requestEvent)
 
       await client?.respondSessionRequest({
         topic,
         response,
       })
-
-      return
-    }
-
-    switch (request.method) {
-      case EIP155_SIGNING_METHODS.PERSONAL_SIGN:
-      case EIP155_SIGNING_METHODS.ETH_SIGN:
-      case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA:
-      case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V3:
-      case EIP155_SIGNING_METHODS.ETH_SIGN_TYPED_DATA_V4: {
-        await sendNotification()
-        setPendingNavigate(
-          () => () => navigate("SignModal", { requestEvent, requestSession })
-        )
-
-        return
-      }
-
-      case EIP155_SIGNING_METHODS.ETH_SEND_TRANSACTION: {
-        await sendNotification()
-        setPendingNavigate(
-          () => () =>
-            navigate("SendTransaction", {
-              requestEvent,
-              requestSession,
-            })
-        )
-
-        return
-      }
-    }
-
-    const response = unsupportedMethods(requestEvent)
-
-    await client?.respondSessionRequest({
-      topic,
-      response,
-    })
-  }
+    },
+    [client]
+  )
 
   useEffect(() => {
     if (!client) {
@@ -220,7 +222,7 @@ export const UseWalletConnectProvider = ({
       setPairings((pairings) => pairings.filter((p) => p.topic !== e.topic))
       await deleteBorealisAuthToken(e.topic)
     })
-  }, [client])
+  }, [client, onSessionRequest])
 
   // Connect wallet using Deep Linking.
   useEffect(() => {
@@ -257,7 +259,7 @@ export const UseWalletConnectProvider = ({
     // Start pairing, prompt Proposal after app is unlocked.
 
     client.core.pairing.pair({ uri: `${uri}&symKey=${symKey}` })
-  }, [url, client])
+  }, [url, client, processedDeepLink])
 
   // Navigate to request screen once app is unlocked.
   useEffect(() => {

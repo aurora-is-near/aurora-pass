@@ -54,7 +54,7 @@ const SwipeConfirm = ({
         }
       })()
     }
-  }, [swiped])
+  }, [onComplete, position, prevSwiped, swiped])
 
   const animatedStyle = useAnimatedStyle(() => ({
     width: Math.min(

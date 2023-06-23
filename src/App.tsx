@@ -12,7 +12,7 @@ import {
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
 import { AppState, AppStateStatus, Platform } from "react-native"
-import { useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import { StatusBar } from "expo-status-bar"
 import { LocalAuthenticationResult } from "expo-local-authentication"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
@@ -63,7 +63,7 @@ const App = () => {
   const { iapProducts } = useIapProducts()
   const { authenticate } = useLocalAuthentication()
 
-  const unlock = async () => {
+  const unlock = useCallback(async () => {
     if (unlockedRef.current) {
       return
     }
@@ -89,7 +89,7 @@ const App = () => {
     if (res.success || (res.error && __DEV__)) {
       setUnlocked(true)
     }
-  }
+  }, [authenticate, setUnlocked, unlockedRef])
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", onAppStateChange)
@@ -103,7 +103,7 @@ const App = () => {
 
   useEffect(() => {
     unlock()
-  }, [])
+  }, [unlock])
 
   useEffect(() => {
     const subscription = AppState.addEventListener(
@@ -127,7 +127,7 @@ const App = () => {
     )
 
     return () => subscription.remove()
-  }, [])
+  }, [setUnlocked, unlock, unlockedRef])
 
   return (
     <SafeAreaProvider>

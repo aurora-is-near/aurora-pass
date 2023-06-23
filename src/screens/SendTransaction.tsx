@@ -85,15 +85,6 @@ const SendTransaction = ({ route, navigation }: Props) => {
     setParsedData(undefined)
   }, [])
 
-  // Ensure request and wallet are defined
-  if (!requestEvent || !requestSession) {
-    return (
-      <View style={styles.container}>
-        <Text>Missing request data</Text>
-      </View>
-    )
-  }
-
   // Get required request data
   const { topic, params } = requestEvent
   const { request, chainId } = params
@@ -117,6 +108,10 @@ const SendTransaction = ({ route, navigation }: Props) => {
   }, [navigation, swipeListenerReady, client, requestEvent, topic])
 
   useEffect(() => {
+    if (!requestSession) {
+      return
+    }
+
     ;(async () => {
       logger.log(String(requestSession))
       logger.log(String(requestEvent))
@@ -205,17 +200,23 @@ const SendTransaction = ({ route, navigation }: Props) => {
         })
       }
     })()
-  }, [request])
+  }, [
+    chainId,
+    client,
+    request,
+    requestEvent,
+    requestSession,
+    resetRequest,
+    topic,
+    userProfile?.borealis_api_token,
+    walletAddress,
+  ])
 
   // Handle approve action (logic varies based on request method)
   const onApprove = useCallback(async () => {
     analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
 
-    if (!walletAddress) {
-      return
-    }
-
-    if (!requestEvent || !transaction) {
+    if (!walletAddress || !requestSession || !requestEvent || !transaction) {
       return
     }
 
@@ -313,13 +314,17 @@ const SendTransaction = ({ route, navigation }: Props) => {
     })
     await refetch()
   }, [
-    requestEvent,
-    requestSession,
-    topic,
-    transaction,
-    chainId,
-    parsedData,
+    analytics,
     walletAddress,
+    requestEvent,
+    transaction,
+    getSignerWallet,
+    chainId,
+    topic,
+    userProfile?.borealis_api_token,
+    parsedData,
+    requestSession,
+    client,
     refetch,
   ])
 
@@ -341,7 +346,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         logger.error(error)
       }
     }
-  }, [requestEvent, topic, analytics])
+  }, [analytics, requestEvent, client, topic])
 
   const approvedToken = tokenLists?.[chainId as TEIP155Chain]?.find(
     (t: TokenInfo) => t.address.toLowerCase() === transaction?.to?.toLowerCase()
@@ -372,6 +377,15 @@ const SendTransaction = ({ route, navigation }: Props) => {
     },
     [parsedData, approvedToken]
   )
+
+  // Ensure request and wallet are defined
+  if (!requestEvent || !requestSession) {
+    return (
+      <View style={styles.container}>
+        <Text>Missing request data</Text>
+      </View>
+    )
+  }
 
   if (!transaction && !error) {
     return (

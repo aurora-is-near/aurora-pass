@@ -63,49 +63,54 @@ export const IapProvider: React.FC<IapProviderProps> = ({
   const { isConnected } = useNetInfo()
   const [isProcessingPurchase, setIsProcessingPurchase] = useState(false)
 
-  const getRetryableAlert =
+  const getRetryableAlert = useCallback(
     ({ onCancelPress, onRetryPress }: IapAlertOptions) =>
-    (title: string, message: string) => {
-      showAlertModal(title, message, [
-        {
-          text: "Cancel",
-          style: "cancel",
-          onPress: onCancelPress,
-        },
-        {
-          text: "Retry",
-          onPress: onRetryPress,
-        },
-      ])
-    }
+      (title: string, message: string) => {
+        showAlertModal(title, message, [
+          {
+            text: "Cancel",
+            style: "cancel",
+            onPress: onCancelPress,
+          },
+          {
+            text: "Retry",
+            onPress: onRetryPress,
+          },
+        ])
+      },
+    [showAlertModal]
+  )
 
-  const handlePurchaseError = useCallback((error: PurchaseError | Error) => {
-    const errorCode = "code" in error ? error.code : undefined
+  const handlePurchaseError = useCallback(
+    (error: PurchaseError | Error) => {
+      const errorCode = "code" in error ? error.code : undefined
 
-    if (errorCode === ErrorCode.E_USER_CANCELLED) {
-      return
-    }
+      if (errorCode === ErrorCode.E_USER_CANCELLED) {
+        return
+      }
 
-    if (errorCode === ErrorCode.E_DEFERRED_PAYMENT) {
-      showAlertModal(
-        "Purchase deferred",
-        "This purchase requires external approval before it can be completed."
+      if (errorCode === ErrorCode.E_DEFERRED_PAYMENT) {
+        showAlertModal(
+          "Purchase deferred",
+          "This purchase requires external approval before it can be completed."
+        )
+
+        return
+      }
+
+      const errorName = getErrorNameFromCode(errorCode)
+
+      logger.error(
+        `An error occurred processing an in-app payment: ${errorName} (error code ${errorCode})`
       )
 
-      return
-    }
-
-    const errorName = getErrorNameFromCode(errorCode)
-
-    logger.error(
-      `An error occurred processing an in-app payment: ${errorName} (error code ${errorCode})`
-    )
-
-    showAlertModal(
-      "Purchase unsuccessful",
-      "An error occurred while processing your in-app payment."
-    )
-  }, [])
+      showAlertModal(
+        "Purchase unsuccessful",
+        "An error occurred while processing your in-app payment."
+      )
+    },
+    [showAlertModal]
+  )
 
   const purchase = useCallback(
     async (sku: string) => {
@@ -140,7 +145,7 @@ export const IapProvider: React.FC<IapProviderProps> = ({
 
       setIsProcessingPurchase(false)
     },
-    [userProfile?.id]
+    [handlePurchaseError, showAlertModal, userProfile]
   )
 
   const { mutate: updatePrepaidTransactions } = useMutation(
@@ -216,27 +221,33 @@ export const IapProvider: React.FC<IapProviderProps> = ({
       )
     },
     [
+      getRetryableAlert,
       iapProducts,
-      isConnected,
       userProfile?.id,
       updatePrepaidTransactions,
+      navigation,
       showAlertModal,
+      queryClient,
+      isConnected,
     ]
   )
 
-  const handlePurchase = (purchase: ProductPurchase) => {
-    const acknowledged = !!purchase.isAcknowledgedAndroid
+  const handlePurchase = useCallback(
+    (purchase: ProductPurchase) => {
+      const acknowledged = !!purchase.isAcknowledgedAndroid
 
-    if (
-      !purchase.transactionReceipt ||
-      !purchase.transactionId ||
-      acknowledged
-    ) {
-      return
-    }
+      if (
+        !purchase.transactionReceipt ||
+        !purchase.transactionId ||
+        acknowledged
+      ) {
+        return
+      }
 
-    processPurchase(purchase)
-  }
+      processPurchase(purchase)
+    },
+    [processPurchase]
+  )
 
   useEffect(() => {
     const purchaseUpdatedSubscription = purchaseUpdatedListener(handlePurchase)
@@ -246,7 +257,7 @@ export const IapProvider: React.FC<IapProviderProps> = ({
       purchaseUpdatedSubscription.remove()
       purchaseErrorSubscription.remove()
     }
-  }, [])
+  }, [handlePurchase, handlePurchaseError])
 
   const value = useMemo(
     (): IIapContext => ({
@@ -254,7 +265,7 @@ export const IapProvider: React.FC<IapProviderProps> = ({
       purchase,
       isProcessingPurchase,
     }),
-    [iapProducts, purchase]
+    [iapProducts, isProcessingPurchase, purchase]
   )
 
   return <IapContext.Provider value={value}>{children}</IapContext.Provider>

@@ -15,7 +15,7 @@ const Notifications = () => {
     ;(async () => {
       await setItem(NOTIFICATIONS_LAST_ASKED, Date.now().toString())
     })()
-  }, [])
+  }, [setItem])
 
   const handleAllow = async () => {
     await requestNotificationsPermission()

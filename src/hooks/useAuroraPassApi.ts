@@ -46,7 +46,7 @@ export const useAuroraPassApi = () => {
 
       return data
     },
-    []
+    [showAlertModal]
   )
 
   const initialiseUser = useCallback(async () => {

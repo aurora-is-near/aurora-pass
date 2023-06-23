@@ -102,7 +102,7 @@ export const useIapProducts = () => {
         }
       }).filter((item): item is IapProductDetails => !!item)
     },
-    []
+    [skus]
   )
 
   const connectToAppStore = useCallback(
@@ -159,7 +159,7 @@ export const useIapProducts = () => {
         logger.error(err)
       }
     })()
-  }, [isConnected])
+  }, [connectToAppStore, fetchProducts, isConnected, skus])
 
   return { iapProducts }
 }

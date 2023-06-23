@@ -51,7 +51,7 @@ const Phrase = () => {
         navigationRef.goBack()
       }
     })()
-  }, [])
+  }, [getMnemonic])
 
   useEffect(() => {
     if (didCopy) {

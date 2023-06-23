@@ -31,10 +31,6 @@ const ChooseToken = ({ route }: Props) => {
   const [searchValue, setSearchValue] = useState("")
   const analytics = useAnalytics()
 
-  if (!address) {
-    return null
-  }
-
   const filteredBalances = balances.filter((token) => {
     const name = token.name.toLowerCase()
     const symbol = token.symbol.toLowerCase()
@@ -64,8 +60,12 @@ const ChooseToken = ({ route }: Props) => {
         params: { token, toAddress },
       })
     },
-    [analytics]
+    [analytics, toAddress]
   )
+
+  if (!address) {
+    return null
+  }
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>

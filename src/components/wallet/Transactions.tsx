@@ -35,7 +35,7 @@ const Transactions = () => {
           )
         )
       })()
-    }, [])
+    }, [walletAddress])
   )
 
   if (!transactions.length) {

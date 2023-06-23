@@ -29,10 +29,6 @@ const Settings = () => {
   const { getItem } = useSecureUserStorage()
   const { showAlertModal } = useAlertModal()
 
-  if (!user) {
-    return null
-  }
-
   const version = Constants.manifest?.version
 
   const deleteAccount = async () => {
@@ -93,6 +89,10 @@ const Settings = () => {
       navigate("DevSettings")
     }
   }, [])
+
+  if (!user) {
+    return null
+  }
 
   return (
     <ScrollView

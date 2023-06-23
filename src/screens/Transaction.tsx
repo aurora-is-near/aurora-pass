@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { Linking, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { RouteProp, useRoute } from "@react-navigation/native"
@@ -23,13 +23,13 @@ const Transaction = () => {
   const route = useRoute<TransactionRouteProp>()
   const [transaction, setTransaction] = useState<SavedTransaction>()
 
-  const loadTransaction = async () => {
+  const loadTransaction = useCallback(async () => {
     setTransaction(await getTransaction(route.params.hash))
-  }
+  }, [route.params.hash])
 
   useEffect(() => {
     loadTransaction()
-  }, [])
+  }, [loadTransaction])
 
   const explorerLink = useMemo(() => {
     if (!transaction) {

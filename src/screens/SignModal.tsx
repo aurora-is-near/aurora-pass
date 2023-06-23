@@ -48,28 +48,6 @@ const SignModal = ({ route, navigation }: Props) => {
     setError(false)
   }, [])
 
-  // Ensure request and wallet are defined
-  if (!requestEvent || !requestSession) {
-    return (
-      <View style={styles.container}>
-        <View />
-        <View style={{ alignItems: "center" }}>
-          <View style={styles.errorIconContainer}>
-            <ErrorIcon
-              color={COLORS.gray[900]}
-              style={{
-                height: 52,
-                width: 52,
-              }}
-            />
-          </View>
-          <Text style={styles.heading}>Missing request data</Text>
-        </View>
-        <Button onPress={() => navigate("Wallet")}>Back to wallet</Button>
-      </View>
-    )
-  }
-
   // Get required request data
   const { topic, params } = requestEvent
   const { request } = params
@@ -120,7 +98,7 @@ const SignModal = ({ route, navigation }: Props) => {
         response: formatJsonRpcError(requestEvent.id, errorDetails),
       })
     }
-  }, [request, resetRequest])
+  }, [client, request, requestEvent.id, resetRequest, topic, walletAddress])
 
   // Handle approve action (logic varies based on request method)
   async function onApprove() {
@@ -180,6 +158,28 @@ const SignModal = ({ route, navigation }: Props) => {
       topic,
       response,
     })
+  }
+
+  // Ensure request and wallet are defined
+  if (!requestEvent || !requestSession) {
+    return (
+      <View style={styles.container}>
+        <View />
+        <View style={{ alignItems: "center" }}>
+          <View style={styles.errorIconContainer}>
+            <ErrorIcon
+              color={COLORS.gray[900]}
+              style={{
+                height: 52,
+                width: 52,
+              }}
+            />
+          </View>
+          <Text style={styles.heading}>Missing request data</Text>
+        </View>
+        <Button onPress={() => navigate("Wallet")}>Back to wallet</Button>
+      </View>
+    )
   }
 
   if (!message && !error) {

@@ -8,10 +8,9 @@ export const useLocalAuthentication = () => {
 
   const lastAuthenticatedResultTime = useRef<number>()
 
-  const resetLastAuthenticatedTime = useCallback(
-    () => (lastAuthenticatedResultTime.current = new Date().getTime()),
-    []
-  )
+  const resetLastAuthenticatedTime = useCallback(() => {
+    lastAuthenticatedResultTime.current = new Date().getTime()
+  }, [])
 
   const authenticate =
     useCallback(async (): Promise<LocalAuthentication.LocalAuthenticationResult> => {

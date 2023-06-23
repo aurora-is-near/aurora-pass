@@ -56,10 +56,6 @@ const SendToken = ({ route }: Props) => {
   const toInputRef = useRef<TextInput>(null)
   const focusInput = () => toInputRef.current && toInputRef.current.focus()
 
-  if (!walletAddress || !token) {
-    return null
-  }
-
   const amountBigNumber = getBigNumberAmount(amount, token.decimals)
   const isValid =
     toAddress &&
@@ -86,6 +82,10 @@ const SendToken = ({ route }: Props) => {
   const sendTokens = useCallback(async () => {
     let tx
     let txResult
+
+    if (!walletAddress) {
+      return
+    }
 
     try {
       const wallet = await getSignerWallet({
@@ -196,6 +196,10 @@ const SendToken = ({ route }: Props) => {
       status = "failed"
     }
 
+    if (!walletAddress || !token) {
+      return null
+    }
+
     await saveLatestNonce(walletAddress, token.chain, tx.nonce + 1)
     await saveTransaction({
       hash,
@@ -209,7 +213,15 @@ const SendToken = ({ route }: Props) => {
     })
     setTxHash(hash)
     await refetch()
-  }, [walletAddress, token, amountBigNumber, toAddress, userProfile, refetch])
+  }, [
+    walletAddress,
+    token,
+    amountBigNumber,
+    toAddress,
+    refetch,
+    getSignerWallet,
+    userProfile?.borealis_api_token,
+  ])
 
   const network = EIP155_CHAINS[token.chain]?.name
 

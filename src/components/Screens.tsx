@@ -261,7 +261,7 @@ const Screens = () => {
     }
 
     void initialiseUser()
-  }, [userProfile])
+  }, [userProfile, initialiseUser])
 
   const hideWelcome = async () => {
     await setItemAsync(WELCOME_SHOWN, "true")

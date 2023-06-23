@@ -36,7 +36,7 @@ const Wallet = ({ route }: Props) => {
     setRefreshing(true)
     await refetch()
     setRefreshing(false)
-  }, [])
+  }, [refetch])
 
   useEffect(() => {
     ;(async () => {
@@ -52,7 +52,7 @@ const Wallet = ({ route }: Props) => {
 
       await refetch()
     })()
-  }, [])
+  }, [getItem, refetch])
 
   return (
     <SafeAreaView

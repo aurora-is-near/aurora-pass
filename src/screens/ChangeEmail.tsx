@@ -25,10 +25,6 @@ const ChangeEmail = () => {
     {}
   )
 
-  if (!user) {
-    return null
-  }
-
   const validationSchema = Yup.object().shape({
     email: Yup.string()
       .email("That does not look like a valid email address")
@@ -84,10 +80,23 @@ const ChangeEmail = () => {
     } catch (error) {
       setLoading(false)
     }
-  }, [email, confirmEmail, analytics])
+  }, [
+    analytics,
+    validationSchema,
+    email,
+    confirmEmail,
+    navigate,
+    refreshSession,
+  ])
 
   // Reset error messages when input values change
-  useEffect(() => setErrorMessages({}), [email, confirmEmail])
+  useEffect(() => {
+    setErrorMessages({})
+  }, [email, confirmEmail])
+
+  if (!user) {
+    return null
+  }
 
   return (
     <ScrollView

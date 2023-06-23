@@ -19,12 +19,15 @@ const DevSettings = () => {
         { text: "Yay!" },
       ])
     },
-    []
+    [showAlertModal]
   )
 
-  const showErrorModal = useCallback((message: string) => {
-    showAlertModal("Uh oh", message, [{ text: "OK" }])
-  }, [])
+  const showErrorModal = useCallback(
+    (message: string) => {
+      showAlertModal("Uh oh", message, [{ text: "OK" }])
+    },
+    [showAlertModal]
+  )
 
   const handleRequest = useCallback(
     async (callback: Promise<Record<string, string | number>>) => {
@@ -34,16 +37,16 @@ const DevSettings = () => {
         showErrorModal(toError(err).message)
       }
     },
-    []
+    [showErrorModal, showSuccessModal]
   )
 
   const onInitialiseUserPress = useCallback(async () => {
     handleRequest(initialiseUser())
-  }, [])
+  }, [handleRequest, initialiseUser])
 
   const onGetRemainingTransactionsPress = useCallback(async () => {
     handleRequest(getRemainingTransactions())
-  }, [])
+  }, [getRemainingTransactions, handleRequest])
 
   const onPurchaseTransactionPackPress = useCallback(async () => {
     handleRequest(
@@ -59,7 +62,7 @@ const DevSettings = () => {
         "fake-reciept"
       )
     )
-  }, [])
+  }, [handleRequest, purchaseTransactionPack])
 
   return (
     <ScrollView
