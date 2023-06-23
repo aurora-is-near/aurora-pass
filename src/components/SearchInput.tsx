@@ -16,7 +16,7 @@ const SearchInput = ({
   value: string
 }) => {
   const inputRef = useRef<TextInput>(null)
-  const focusInput = () => inputRef.current && inputRef.current.focus()
+  const focusInput = () => inputRef.current?.focus()
 
   return (
     <TouchableWithoutFeedback onPress={focusInput} accessible={false}>

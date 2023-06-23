@@ -81,7 +81,7 @@ export const useUserProfile = () => {
   })
 
   const userProfile = query.data ?? null
-  const isUserProfileComplete = userProfile && userProfile.borealis_api_token
+  const isUserProfileComplete = !!userProfile?.borealis_api_token
 
   const { mutate: updateUserProfile } = useMutation(
     (profile: PartialProfile) => updateProfile(profile, id),

@@ -54,7 +54,7 @@ const SendToken = ({ route }: Props) => {
   const [txHash, setTxHash] = useState<string | null>(null)
   const [error, setError] = useState<ErrorType>(null)
   const toInputRef = useRef<TextInput>(null)
-  const focusInput = () => toInputRef.current && toInputRef.current.focus()
+  const focusInput = () => toInputRef.current?.focus()
 
   const amountBigNumber = getBigNumberAmount(amount, token.decimals)
   const isValid =

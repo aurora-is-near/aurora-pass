@@ -23,7 +23,7 @@ const ADD_TOKEN_TEXT = "Add token"
 const CustomToken = () => {
   const [address, setAddress] = useState("")
   const inputRef = useRef<TextInput>(null)
-  const focusInput = () => inputRef.current && inputRef.current.focus()
+  const focusInput = () => inputRef.current?.focus()
   const analytics = useAnalytics()
 
   const pasteAddress = async () => {

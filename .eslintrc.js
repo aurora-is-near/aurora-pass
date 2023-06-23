@@ -120,6 +120,7 @@ module.exports = {
           { functions: true, classes: true, variables: false },
         ], // disable for variables to follow convention of declaring StyleSheet.create below a component
         "@typescript-eslint/indent": "off",
+        "@typescript-eslint/prefer-optional-chain": "error",
         // Rules to enable progressively
         "react-native/no-inline-styles": "off",
         "import/no-default-export": "off",
@@ -133,7 +134,6 @@ module.exports = {
         "@typescript-eslint/no-unsafe-argument": "off",
         "react-native/no-unused-style": "off",
         "react/jsx-no-useless-fragment": "off",
-        "@typescript-eslint/prefer-optional-chain": "off",
         "@typescript-eslint/no-floating-promises": "off",
         "@typescript-eslint/no-unused-expressions": "off",
         "@typescript-eslint/no-throw-literal": "off",
