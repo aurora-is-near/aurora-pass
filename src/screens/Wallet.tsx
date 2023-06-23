@@ -90,14 +90,19 @@ const Wallet = ({ route }: Props) => {
             isLoading={isLoadingTransactions}
             totalTransactions={50}
             ProgressIcon={
-              !freeTransactions && (
+              !freeTransactions &&
+              !isLoadingTransactions && (
                 <ExclamationIcon
                   color={COLORS.yellow[500]}
                   style={styles.progressIcon}
                 />
               )
             }
-            progressColor={!freeTransactions ? COLORS.yellow[500] : undefined}
+            progressColor={
+              !freeTransactions && !isLoadingTransactions
+                ? COLORS.yellow[500]
+                : undefined
+            }
           />
           {!!prepaidTransactions && (
             <TransactionsCount
