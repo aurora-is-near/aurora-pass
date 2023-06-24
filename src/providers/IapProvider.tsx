@@ -197,8 +197,8 @@ export const IapProvider: React.FC<IapProviderProps> = ({
           },
           onSuccess: async () => {
             queryClient.invalidateQueries(["remaining-transactions"])
-            showAlertModal("You're all set", "You purchase was successful")
             navigation.goBack()
+            showAlertModal("You're all set", "You purchase was successful")
           },
           onError: async (error) => {
             logger.error(error)
