@@ -43,10 +43,11 @@ const PRODUCT_DETAILS = Platform.select({
   default: [],
 })
 
+const SKUS = PRODUCT_DETAILS.map(({ sku }) => sku)
+
 export const useIapProducts = () => {
   const [iapProducts, setIapProducts] = useState<IapProductDetails[]>([])
   const { isConnected } = useNetInfo()
-  const skus = PRODUCT_DETAILS.map(({ sku }) => sku)
 
   /**
    * Retrieves the product details from the stores.
@@ -61,13 +62,13 @@ export const useIapProducts = () => {
       let errorMessage
 
       try {
-        products = await getProducts({ skus })
+        products = await getProducts({ skus: SKUS })
       } catch (error) {
         errorMessage = toError(error).message
       }
 
       const returnedProductIds = products?.map((product) => product.productId)
-      const allProductsReturned = !!(skus ?? []).every((productId) =>
+      const allProductsReturned = !!(SKUS ?? []).every((productId) =>
         returnedProductIds?.includes(productId)
       )
 
@@ -102,7 +103,7 @@ export const useIapProducts = () => {
         }
       }).filter((item): item is IapProductDetails => !!item)
     },
-    [skus]
+    []
   )
 
   const connectToAppStore = useCallback(
@@ -135,7 +136,7 @@ export const useIapProducts = () => {
       return
     }
 
-    if (!skus) {
+    if (!SKUS) {
       return
     }
 
@@ -159,7 +160,7 @@ export const useIapProducts = () => {
         logger.error(err)
       }
     })()
-  }, [connectToAppStore, fetchProducts, isConnected, skus])
+  }, [connectToAppStore, fetchProducts, isConnected])
 
   return { iapProducts }
 }
