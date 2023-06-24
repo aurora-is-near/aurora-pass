@@ -43,16 +43,16 @@ const IapProducts = () => {
               </View>
             </TouchableOpacity>
           ))}
-          <Animated.View
-            style={[styles.spinnerContainer, fadeInProcessingPurchaseStyle]}
-          >
-            <View>
-              <Spinner color={COLORS.gray[800]} />
-            </View>
-            <Text style={styles.spinnerText}>Processing purchase...</Text>
-          </Animated.View>
         </View>
       </ScrollView>
+      <Animated.View
+        style={[styles.spinnerContainer, fadeInProcessingPurchaseStyle]}
+      >
+        <View>
+          <Spinner color={COLORS.gray[800]} />
+        </View>
+        <Text style={styles.spinnerText}>Processing purchase...</Text>
+      </Animated.View>
     </ModalScreen>
   )
 }
@@ -116,10 +116,10 @@ const styles = StyleSheet.create({
   },
   spinnerContainer: {
     alignItems: "center",
-    flex: 1,
+    backgroundColor: COLORS.gray[100],
+    height: "100%",
     justifyContent: "center",
-    marginTop: SIZES["4xl"],
-    position: "relative",
+    position: "absolute",
     width: "100%",
   },
   spinnerText: {
