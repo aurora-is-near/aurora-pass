@@ -135,7 +135,7 @@ const App = () => {
         <SessionProvider>
           <AlertModalProvider>
             <NavigationContainer>
-              <IapProvider iapProducts={iapProducts}>
+              <IapProvider enabled={unlocked} iapProducts={iapProducts}>
                 <UseWalletProvider>
                   <UseBalancesProvider>
                     <UseWalletConnectProvider unlocked={unlocked}>

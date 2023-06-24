@@ -35,6 +35,7 @@ interface IIapContext {
 type IapProviderProps = {
   children: React.ReactNode
   iapProducts: IapProductDetails[]
+  enabled: boolean
 }
 
 type IapAlertOptions = {
@@ -54,6 +55,7 @@ const getErrorNameFromCode = (errorCode?: ErrorCode) =>
 export const IapProvider: React.FC<IapProviderProps> = ({
   children,
   iapProducts,
+  enabled,
 }) => {
   const { userProfile } = useUserProfile()
   const { showAlertModal } = useAlertModal()
@@ -250,6 +252,10 @@ export const IapProvider: React.FC<IapProviderProps> = ({
   )
 
   useEffect(() => {
+    if (!enabled) {
+      return
+    }
+
     const purchaseUpdatedSubscription = purchaseUpdatedListener(handlePurchase)
     const purchaseErrorSubscription = purchaseErrorListener(handlePurchaseError)
 
@@ -257,7 +263,7 @@ export const IapProvider: React.FC<IapProviderProps> = ({
       purchaseUpdatedSubscription.remove()
       purchaseErrorSubscription.remove()
     }
-  }, [handlePurchase, handlePurchaseError])
+  }, [enabled, handlePurchase, handlePurchaseError])
 
   const value = useMemo(
     (): IIapContext => ({
