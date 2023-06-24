@@ -11,9 +11,10 @@ export const useFadeInStyle = (active: boolean, duration = 300) => {
   const style = useAnimatedStyle(() => ({ opacity: opacity.value }), [])
 
   useEffect(() => {
-    if (active) {
-      opacity.value = withTiming(1, { duration, easing: Easing.ease })
-    }
+    opacity.value = withTiming(active ? 1 : 0, {
+      duration,
+      easing: Easing.ease,
+    })
   }, [active, duration, opacity])
 
   return style

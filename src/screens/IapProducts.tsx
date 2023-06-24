@@ -1,13 +1,17 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
+import Animated from "react-native-reanimated"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { useIap } from "../providers/IapProvider"
 import ModalScreen from "../components/ModalScreen"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
+import Spinner from "../components/Spinner"
+import { useFadeInStyle } from "../hooks/useFadeInStyle"
 
 const IapProducts = () => {
   const { iapProducts, purchase, isProcessingPurchase } = useIap()
   const { remainingTransactions } = useRemainingTransactions()
+  const fadeInProcessingPurchaseStyle = useFadeInStyle(!isProcessingPurchase)
 
   return (
     <ModalScreen>
@@ -39,6 +43,14 @@ const IapProducts = () => {
               </View>
             </TouchableOpacity>
           ))}
+          <Animated.View
+            style={[styles.spinnerContainer, fadeInProcessingPurchaseStyle]}
+          >
+            <View>
+              <Spinner color={COLORS.gray[800]} />
+            </View>
+            <Text style={styles.spinnerText}>Processing purchase...</Text>
+          </Animated.View>
         </View>
       </ScrollView>
     </ModalScreen>
@@ -101,6 +113,19 @@ const styles = StyleSheet.create({
   products: {
     marginTop: SIZES.xl,
     width: "100%",
+  },
+  spinnerContainer: {
+    alignItems: "center",
+    flex: 1,
+    justifyContent: "center",
+    marginTop: SIZES["4xl"],
+    position: "relative",
+    width: "100%",
+  },
+  spinnerText: {
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.normal,
+    marginTop: SIZES.md,
   },
   titleText: {
     ...FONTS["3xl"],
