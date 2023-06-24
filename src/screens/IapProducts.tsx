@@ -11,7 +11,7 @@ import { useFadeInStyle } from "../hooks/useFadeInStyle"
 const IapProducts = () => {
   const { iapProducts, purchase, isProcessingPurchase } = useIap()
   const { remainingTransactions } = useRemainingTransactions()
-  const fadeInProcessingPurchaseStyle = useFadeInStyle(!isProcessingPurchase)
+  const fadeInProcessingPurchaseStyle = useFadeInStyle(isProcessingPurchase)
 
   return (
     <ModalScreen>
