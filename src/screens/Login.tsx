@@ -1,5 +1,4 @@
 import {
-  Alert,
   Keyboard,
   SafeAreaView,
   StyleSheet,

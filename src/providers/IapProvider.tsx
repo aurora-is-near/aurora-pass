@@ -17,7 +17,6 @@ import {
 } from "react-native-iap"
 import { useNavigation } from "@react-navigation/native"
 import { useMutation, useQueryClient } from "react-query"
-import Toast from "react-native-toast-message"
 import { useNetInfo } from "@react-native-community/netinfo"
 import { IapProductDetails } from "../types/custom"
 import { useUserProfile } from "../hooks/useUserProfile"

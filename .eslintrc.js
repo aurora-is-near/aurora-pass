@@ -109,6 +109,7 @@ module.exports = {
           "error",
           { checksVoidReturn: false },
         ],
+        "@typescript-eslint/no-unused-vars": "error",
         "@typescript-eslint/ban-ts-comment": "off",
         "@typescript-eslint/quotes": "off", // clashes with Prettier
         "@typescript-eslint/semi": "off", // clashes with Prettier
@@ -138,7 +139,6 @@ module.exports = {
         "@typescript-eslint/no-unused-expressions": "off",
         "@typescript-eslint/no-throw-literal": "off",
         "no-await-in-loop": "off",
-        "@typescript-eslint/no-unused-vars": "off",
         "@typescript-eslint/require-await": "off",
         "@typescript-eslint/no-shadow": "off",
         "@typescript-eslint/no-non-null-assertion": "off",

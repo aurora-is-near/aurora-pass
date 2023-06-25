@@ -21,7 +21,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
   const { balances } = useBalances()
   const noTokens = balances.length === 0
   const [showBackupPrompt, setShowBackupPrompt] = useState(false)
-  const { getItem, setItem, deleteItem } = useSecureUserStorage()
+  const { getItem, setItem } = useSecureUserStorage()
 
   const openReceiveModal = async () => {
     const savedValue = await getItem(RECEIVE_ASSETS_INTRO_SHOWN)

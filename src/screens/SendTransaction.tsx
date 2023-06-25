@@ -24,7 +24,7 @@ import {
   RequestResult,
 } from "../utils/EIP155RequestHelperUtil"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import SwipeConfirm, { BUTTON_WIDTH } from "../components/SwipeConfirm"
+import SwipeConfirm from "../components/SwipeConfirm"
 import useWalletConnect from "../hooks/useWalletConnect"
 import TransactionInfo from "../components/TransactionInfo"
 import Button from "../components/Button"
@@ -64,7 +64,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
-  const [errorDetails, setErrorDetails] = useState("")
+  const [, setErrorDetails] = useState("")
   const [topupFreeTx, setTopUpFreeTx] = useState(false)
   const [transaction, setTransaction] = useState<WalletTransaction>()
   const [parsedData, setParsedData] = useState<TransactionDescription>()

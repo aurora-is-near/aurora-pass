@@ -7,7 +7,6 @@ import React, {
 } from "react"
 import {
   AlertButton,
-  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Linking, StyleSheet, Text, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
 import { RouteProp, useRoute } from "@react-navigation/native"
 import { RootStackParamList } from "../components/Screens"
 import { SIZES } from "../constants/theme"

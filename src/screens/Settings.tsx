@@ -1,16 +1,8 @@
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native"
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import Constants from "expo-constants"
 import * as Linking from "expo-linking"
 import { useCallback } from "react"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import ChevronRightIcon from "../icons/ChevronRightIcon"
 import ProfileIcon from "../icons/ProfileIcon"
 import { navigate } from "../utils/RootNavigation"
 import { BACKUP_DONE } from "../utils/constants"

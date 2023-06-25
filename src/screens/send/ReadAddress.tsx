@@ -1,5 +1,4 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { StyleSheet } from "react-native"
 import { SendStackParamList } from "../../components/Screens"
 import { navigate } from "../../utils/RootNavigation"
 import QRReader from "../QRReader"
@@ -19,5 +18,3 @@ const ReadAddress = ({ route }: Props) => {
 }
 
 export default ReadAddress
-
-const styles = StyleSheet.create({})

@@ -24,7 +24,7 @@ const TextInput = ({
   ...restProps
 }: TextInputProps) => {
   const inputRef = useRef<RnTextInput>(null)
-  const focusInput = () => inputRef.current && inputRef.current.focus()
+  const focusInput = () => inputRef.current?.focus()
 
   return (
     <View style={styles.container}>

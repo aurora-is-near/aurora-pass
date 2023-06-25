@@ -1,6 +1,5 @@
 import React, { FunctionComponent, ReactNode } from "react"
 import { StyleProp, useWindowDimensions, View, ViewStyle } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { SIZES } from "../constants/theme"
 
 type BaseContainerSize = "small" | "medium" | "large"
@@ -22,7 +21,6 @@ export const BaseContainer: FunctionComponent<BaseContainerProps> = ({
   style,
   size,
 }: BaseContainerProps) => {
-  const insets = useSafeAreaInsets()
   const { width } = useWindowDimensions()
 
   return (

@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext, useEffect } from "react"
+import { createContext, ReactNode, useContext } from "react"
 import { utils, Wallet } from "ethers"
 import {
   BACKUP_DISMISSED,

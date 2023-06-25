@@ -58,7 +58,7 @@ const deleteProfile = async (userId?: string): Promise<void> => {
     throw new Error("A user GUID must be provided to update their profile")
   }
 
-  const { error, data } = await supabase
+  const { error } = await supabase
     .from("profile")
     .delete()
     .eq("user_guid", userId)

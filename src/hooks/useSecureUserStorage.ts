@@ -3,7 +3,6 @@ import {
   getItemAsync,
   SecureStoreOptions,
   setItemAsync,
-  WHEN_PASSCODE_SET_THIS_DEVICE_ONLY,
   WHEN_UNLOCKED_THIS_DEVICE_ONLY,
 } from "expo-secure-store"
 import { useCallback } from "react"
