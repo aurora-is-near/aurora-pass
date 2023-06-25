@@ -12,7 +12,7 @@ import {
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
 import { AppState, AppStateStatus, Platform } from "react-native"
-import { useCallback, useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { StatusBar } from "expo-status-bar"
 import { LocalAuthenticationResult } from "expo-local-authentication"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
@@ -29,7 +29,10 @@ import { useIapProducts } from "./hooks/useIapProducts"
 import { IapProvider } from "./providers/IapProvider"
 import { featureFlags } from "./feature-flags"
 import { useLocalAuthentication } from "./hooks/useLocalAuthentication"
-import { AlertModalProvider } from "./providers/AlertModalProvider"
+import {
+  AlertModalProvider,
+  useAlertModal,
+} from "./providers/AlertModalProvider"
 
 const queryClient = new QueryClient()
 
@@ -59,11 +62,30 @@ Notifications.setNotificationHandler({
 
 const App = () => {
   const appState = useRef(AppState.currentState)
+  const [shouldAuthenticate, setShouldAuthenticate] = useState(true)
   const [unlocked, setUnlocked, unlockedRef] = useStateRef(false)
   const { iapProducts } = useIapProducts()
   const { authenticate } = useLocalAuthentication()
+  const { showAlertModal } = useAlertModal()
+
+  const showUnlockAlertModal = useCallback(() => {
+    showAlertModal(
+      "Authentication Required",
+      "For security purposes this app requires you to enter your device's password or use biometric authentication",
+      [
+        {
+          text: "OK",
+          onPress: () => {
+            setShouldAuthenticate(true)
+          },
+        },
+      ]
+    )
+  }, [showAlertModal])
 
   const unlock = useCallback(async () => {
+    setShouldAuthenticate(false)
+
     if (unlockedRef.current) {
       return
     }
@@ -88,8 +110,10 @@ const App = () => {
     // returns an error in dev mode.
     if (res.success || (res.error && __DEV__)) {
       setUnlocked(true)
+    } else {
+      showUnlockAlertModal()
     }
-  }, [authenticate, setUnlocked, unlockedRef])
+  }, [authenticate, setUnlocked, unlockedRef, showUnlockAlertModal])
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", onAppStateChange)
@@ -102,8 +126,10 @@ const App = () => {
   }, [])
 
   useEffect(() => {
-    unlock()
-  }, [unlock])
+    if (shouldAuthenticate) {
+      unlock()
+    }
+  }, [unlock, shouldAuthenticate])
 
   useEffect(() => {
     const subscription = AppState.addEventListener(
