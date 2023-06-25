@@ -46,7 +46,11 @@ const IapProducts = () => {
         </View>
       </ScrollView>
       <Animated.View
-        style={[styles.spinnerContainer, fadeInProcessingPurchaseStyle]}
+        style={[
+          styles.spinnerContainer,
+          fadeInProcessingPurchaseStyle,
+          { zIndex: isProcessingPurchase ? 1 : -1 },
+        ]}
       >
         <View>
           <Spinner color={COLORS.gray[800]} />
