@@ -12,10 +12,6 @@ type SplashScreenProps = {
 // Keep the splash screen visible while we fetch resources
 void ExpoSplashScreen.preventAutoHideAsync().catch(logger.warn)
 
-// A short delay to help prevent a flicker when the real splash screen is hidden
-// and the "fake" fade out animation splash screen shown.
-const SHOW_DELAY = 1000
-
 export const SplashScreen: FC<SplashScreenProps> = ({
   children,
   hide,
@@ -23,10 +19,8 @@ export const SplashScreen: FC<SplashScreenProps> = ({
   const [showContent, setShowContent] = useState(false)
 
   const show = useCallback(() => {
-    setTimeout(async () => {
-      await ExpoSplashScreen.hideAsync()
-      setShowContent(true)
-    }, SHOW_DELAY)
+    void ExpoSplashScreen.hideAsync()
+    setShowContent(true)
   }, [])
 
   useEffect(() => {
