@@ -11,7 +11,7 @@ import {
   QueryClientProvider,
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
-import { AppState, AppStateStatus, Platform } from "react-native"
+import { Alert, AppState, AppStateStatus, Platform } from "react-native"
 import { useCallback, useEffect, useRef } from "react"
 import { StatusBar } from "expo-status-bar"
 import { LocalAuthenticationResult } from "expo-local-authentication"
@@ -28,10 +28,7 @@ import { NavigationContainer } from "./components/NavigationContainer"
 import { IapProvider } from "./providers/IapProvider"
 import { featureFlags } from "./feature-flags"
 import { useLocalAuthentication } from "./hooks/useLocalAuthentication"
-import {
-  AlertModalProvider,
-  useAlertModal,
-} from "./providers/AlertModalProvider"
+import { AlertModalProvider } from "./providers/AlertModalProvider"
 
 const queryClient = new QueryClient()
 
@@ -63,46 +60,37 @@ const App = () => {
   const appState = useRef(AppState.currentState)
   const [unlocked, setUnlocked, unlockedRef] = useStateRef(false)
   const { authenticate } = useLocalAuthentication()
-  const { showAlertModal } = useAlertModal()
 
   const unlock = useCallback(async () => {
     if (unlockedRef.current) {
       return
     }
 
-    let res: LocalAuthenticationResult
+    let res: LocalAuthenticationResult | null = null
 
     try {
       res = await authenticate()
     } catch (err) {
       logger.error(err)
-
-      // Local authentication doesn't seem to work on the Android simulator, so
-      // for now carry on anyway if in dev mode.
-      if (__DEV__) {
-        setUnlocked(true)
-      }
-
-      return
     }
 
-    // As above, don't lock ourselves out if the auth library does not throw but
-    // returns an error in dev mode.
-    if (res.success || (res.error && __DEV__)) {
+    // Local authentication doesn't seem to work on the Android simulator, so
+    // for now carry on anyway if in dev mode.
+    if (res?.success || __DEV__) {
       setUnlocked(true)
-    } else {
-      showAlertModal(
-        "Authentication Required",
-        "For security purposes this app requires you to enter your device's password or use biometric authentication",
-        [
-          {
-            text: "OK",
-            onPress: unlock,
-          },
-        ]
-      )
     }
-  }, [authenticate, setUnlocked, showAlertModal, unlockedRef])
+
+    Alert.alert(
+      "Authentication Required",
+      "For security purposes this app requires you to enter your device's password or use biometric authentication",
+      [
+        {
+          text: "Unlock",
+          onPress: unlock,
+        },
+      ]
+    )
+  }, [authenticate, setUnlocked, unlockedRef])
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", onAppStateChange)
