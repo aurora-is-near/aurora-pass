@@ -8,11 +8,9 @@ export const SplashScreenAnimatedView: FC = () => {
   const keyframe = new Keyframe({
     0: {
       opacity: 1,
-      transform: [{ scale: 1 }],
     },
     100: {
       opacity: 0,
-      transform: [{ scale: 1.1 }],
     },
   })
 
@@ -31,5 +29,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 0,
     top: 0,
+    zIndex: 1,
   },
 })
