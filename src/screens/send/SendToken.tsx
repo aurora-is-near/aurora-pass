@@ -197,7 +197,7 @@ const SendToken = ({ route }: Props) => {
     }
 
     if (!walletAddress || !token) {
-      return null
+      return
     }
 
     await saveLatestNonce(walletAddress, token.chain, tx.nonce + 1)

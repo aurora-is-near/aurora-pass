@@ -12,17 +12,15 @@ import Spinner from "./Spinner"
 import usePrevious from "../hooks/usePrevious"
 import Button from "./Button"
 
-export const BUTTON_WIDTH = 64
-
-const SwipeConfirm = ({
-  disabled,
-  prompt,
-  onComplete,
-}: {
+type SwipeConfirmProps = {
   disabled?: boolean
   prompt: string
   onComplete: () => Promise<void>
-}) => {
+}
+
+export const BUTTON_WIDTH = 64
+
+const SwipeConfirm = ({ disabled, prompt, onComplete }: SwipeConfirmProps) => {
   const [width, setWidth] = useState(0)
   const [swiped, setSwiped] = useState(false)
   const prevSwiped = usePrevious(swiped)
