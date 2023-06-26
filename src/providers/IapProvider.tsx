@@ -24,6 +24,7 @@ import { logger } from "../logger"
 import { useAlertModal } from "./AlertModalProvider"
 import { isError } from "../utils/errors"
 import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
+import { useIapProducts } from "../hooks/useIapProducts"
 
 interface IIapContext {
   iapProducts: IapProductDetails[]
@@ -33,8 +34,6 @@ interface IIapContext {
 
 type IapProviderProps = {
   children: React.ReactNode
-  iapProducts: IapProductDetails[]
-  enabled: boolean
 }
 
 type IapAlertOptions = {
@@ -51,11 +50,8 @@ export const IapContext = React.createContext<IIapContext>({
 const getErrorNameFromCode = (errorCode?: ErrorCode) =>
   errorCode ? ErrorCode[errorCode] : "Unknown Error"
 
-export const IapProvider: React.FC<IapProviderProps> = ({
-  children,
-  iapProducts,
-  enabled,
-}) => {
+export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
+  const { iapProducts } = useIapProducts()
   const { userProfile } = useUserProfile()
   const { showAlertModal } = useAlertModal()
   const { purchaseTransactionPack } = useAuroraPassApi()
@@ -251,10 +247,6 @@ export const IapProvider: React.FC<IapProviderProps> = ({
   )
 
   useEffect(() => {
-    if (!enabled) {
-      return
-    }
-
     const purchaseUpdatedSubscription = purchaseUpdatedListener(handlePurchase)
     const purchaseErrorSubscription = purchaseErrorListener(handlePurchaseError)
 
@@ -262,7 +254,7 @@ export const IapProvider: React.FC<IapProviderProps> = ({
       purchaseUpdatedSubscription.remove()
       purchaseErrorSubscription.remove()
     }
-  }, [enabled, handlePurchase, handlePurchaseError])
+  }, [handlePurchase, handlePurchaseError])
 
   const value = useMemo(
     (): IIapContext => ({

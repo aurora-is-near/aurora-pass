@@ -64,10 +64,8 @@ const useWalletConnect = () => {
 }
 
 export const UseWalletConnectProvider = ({
-  unlocked,
   children,
 }: {
-  unlocked: boolean
   children: ReactNode
 }) => {
   const [client, setClient] = useState<ClientState>()
@@ -256,20 +254,19 @@ export const UseWalletConnectProvider = ({
     }
 
     setProcessedDeepLink(url)
-    // Start pairing, prompt Proposal after app is unlocked.
 
     client.core.pairing.pair({ uri: `${uri}&symKey=${symKey}` })
   }, [url, client, processedDeepLink])
 
-  // Navigate to request screen once app is unlocked.
+  // Navigate to request screen
   useEffect(() => {
-    if (!unlocked || !pendingNavigate) {
+    if (!pendingNavigate) {
       return
     }
 
     pendingNavigate()
     setPendingNavigate(null)
-  }, [unlocked, pendingNavigate])
+  }, [pendingNavigate])
 
   return (
     <UseWalletConnectContext.Provider

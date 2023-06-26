@@ -12,7 +12,7 @@ import {
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
 import { AppState, AppStateStatus, Platform } from "react-native"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import { StatusBar } from "expo-status-bar"
 import { LocalAuthenticationResult } from "expo-local-authentication"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
@@ -25,7 +25,6 @@ import { SplashScreen } from "./components/splash/SplashScreen"
 import { logger } from "./logger"
 import { Toast } from "./components/Toast"
 import { NavigationContainer } from "./components/NavigationContainer"
-import { useIapProducts } from "./hooks/useIapProducts"
 import { IapProvider } from "./providers/IapProvider"
 import { featureFlags } from "./feature-flags"
 import { useLocalAuthentication } from "./hooks/useLocalAuthentication"
@@ -62,30 +61,11 @@ Notifications.setNotificationHandler({
 
 const App = () => {
   const appState = useRef(AppState.currentState)
-  const [shouldAuthenticate, setShouldAuthenticate] = useState(true)
   const [unlocked, setUnlocked, unlockedRef] = useStateRef(false)
-  const { iapProducts } = useIapProducts()
   const { authenticate } = useLocalAuthentication()
   const { showAlertModal } = useAlertModal()
 
-  const showUnlockAlertModal = useCallback(() => {
-    showAlertModal(
-      "Authentication Required",
-      "For security purposes this app requires you to enter your device's password or use biometric authentication",
-      [
-        {
-          text: "OK",
-          onPress: () => {
-            setShouldAuthenticate(true)
-          },
-        },
-      ]
-    )
-  }, [showAlertModal])
-
   const unlock = useCallback(async () => {
-    setShouldAuthenticate(false)
-
     if (unlockedRef.current) {
       return
     }
@@ -111,9 +91,18 @@ const App = () => {
     if (res.success || (res.error && __DEV__)) {
       setUnlocked(true)
     } else {
-      showUnlockAlertModal()
+      showAlertModal(
+        "Authentication Required",
+        "For security purposes this app requires you to enter your device's password or use biometric authentication",
+        [
+          {
+            text: "OK",
+            onPress: unlock,
+          },
+        ]
+      )
     }
-  }, [authenticate, setUnlocked, unlockedRef, showUnlockAlertModal])
+  }, [authenticate, setUnlocked, showAlertModal, unlockedRef])
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", onAppStateChange)
@@ -126,10 +115,8 @@ const App = () => {
   }, [])
 
   useEffect(() => {
-    if (shouldAuthenticate) {
-      unlock()
-    }
-  }, [unlock, shouldAuthenticate])
+    unlock()
+  }, [unlock])
 
   useEffect(() => {
     const subscription = AppState.addEventListener(
@@ -155,31 +142,33 @@ const App = () => {
     return () => subscription.remove()
   }, [setUnlocked, unlock, unlockedRef])
 
+  // By keeping the `SplashScreen` at the top of the tree nothing within it
+  // will be rendered until unlocked.
   return (
-    <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
-        <SessionProvider>
-          <AlertModalProvider>
-            <NavigationContainer>
-              <IapProvider enabled={unlocked} iapProducts={iapProducts}>
-                <UseWalletProvider>
-                  <UseBalancesProvider>
-                    <UseWalletConnectProvider unlocked={unlocked}>
-                      <SplashScreen hide={unlocked}>
-                        {/* eslint-disable-next-line react/style-prop-object */}
-                        <StatusBar hidden={!unlocked} style="dark" />
+    <SplashScreen hide={unlocked}>
+      {/* eslint-disable-next-line react/style-prop-object */}
+      <StatusBar hidden={!unlocked} style="dark" />
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <SessionProvider>
+            <AlertModalProvider>
+              <NavigationContainer>
+                <IapProvider>
+                  <UseWalletProvider>
+                    <UseBalancesProvider>
+                      <UseWalletConnectProvider>
                         <Screens />
                         <Toast />
-                      </SplashScreen>
-                    </UseWalletConnectProvider>
-                  </UseBalancesProvider>
-                </UseWalletProvider>
-              </IapProvider>
-            </NavigationContainer>
-          </AlertModalProvider>
-        </SessionProvider>
-      </QueryClientProvider>
-    </SafeAreaProvider>
+                      </UseWalletConnectProvider>
+                    </UseBalancesProvider>
+                  </UseWalletProvider>
+                </IapProvider>
+              </NavigationContainer>
+            </AlertModalProvider>
+          </SessionProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </SplashScreen>
   )
 }
 
