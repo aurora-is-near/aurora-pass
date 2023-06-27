@@ -78,6 +78,8 @@ const App = () => {
     // for now carry on anyway if in dev mode.
     if (res?.success || __DEV__) {
       setUnlocked(true)
+
+      return
     }
 
     Alert.alert(
