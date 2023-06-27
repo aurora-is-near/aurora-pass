@@ -29,8 +29,8 @@ const Wallet = ({ route }: Props) => {
   const { getItem } = useSecureUserStorage()
   const { remainingTransactions, isLoading: isLoadingTransactions } =
     useRemainingTransactions()
-
   const { freeTransactions, prepaidTransactions } = remainingTransactions
+  const hasNoFreeTransactions = !freeTransactions && !isLoadingTransactions
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true)
@@ -90,18 +90,15 @@ const Wallet = ({ route }: Props) => {
             isLoading={isLoadingTransactions}
             totalTransactions={50}
             ProgressIcon={
-              !freeTransactions &&
-              !isLoadingTransactions && (
+              hasNoFreeTransactions && (
                 <ExclamationIcon
                   color={COLORS.yellow[500]}
                   style={styles.progressIcon}
                 />
               )
             }
-            progressColor={
-              !freeTransactions && !isLoadingTransactions
-                ? COLORS.yellow[500]
-                : undefined
+            progressBackgroundColor={
+              hasNoFreeTransactions ? COLORS.yellow[500] : undefined
             }
           />
           {!!prepaidTransactions && (

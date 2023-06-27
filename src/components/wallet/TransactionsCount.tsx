@@ -15,7 +15,7 @@ type TransactionsCountProps = {
   isLoading: boolean
   isEmpty?: boolean
   ProgressIcon?: ReactNode
-  progressColor?: string
+  progressBackgroundColor?: string
 }
 
 const TransactionsCount = ({
@@ -27,7 +27,7 @@ const TransactionsCount = ({
   isLoading,
   isEmpty,
   ProgressIcon,
-  progressColor,
+  progressBackgroundColor,
 }: TransactionsCountProps) => {
   const { iapProducts } = useIap()
   const percentage =
@@ -55,8 +55,8 @@ const TransactionsCount = ({
           width={3}
           rotation={0}
           fill={isLoading ? 0 : percentage}
-          tintColor={progressColor ?? COLORS.auroraDark}
-          backgroundColor={COLORS.gray[300]}
+          tintColor={COLORS.auroraDark}
+          backgroundColor={progressBackgroundColor ?? COLORS.gray[300]}
         >
           {() => <>{ProgressIcon}</>}
         </AnimatedCircularProgress>
