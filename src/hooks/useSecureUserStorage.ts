@@ -35,7 +35,6 @@ export const useSecureUserStorage = () => {
       setItemAsync(getUserKey(key), value, {
         ...options,
         keychainAccessible: WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-        requireAuthentication: true,
       }),
     [getUserKey]
   )

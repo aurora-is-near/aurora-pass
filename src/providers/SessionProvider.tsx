@@ -149,7 +149,6 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       setSession(newSession)
       void SecureStore.setItemAsync(KEYCHAIN_KEY, JSON.stringify(newSession), {
         keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-        requireAuthentication: true,
       })
 
       analytics().setUserId(newSession?.user.id ?? null)
