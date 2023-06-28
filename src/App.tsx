@@ -69,7 +69,9 @@ const App = () => {
     let res: LocalAuthenticationResult | null = null
 
     try {
-      res = await authenticate()
+      res = await authenticate({
+        promptMessage: "Please authenticate in order to use Aurora Pass",
+      })
     } catch (err) {
       logger.error(err)
     }

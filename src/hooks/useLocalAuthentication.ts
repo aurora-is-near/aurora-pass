@@ -12,8 +12,10 @@ export const useLocalAuthentication = () => {
     lastAuthenticatedResultTime.current = new Date().getTime()
   }, [])
 
-  const authenticate =
-    useCallback(async (): Promise<LocalAuthentication.LocalAuthenticationResult> => {
+  const authenticate = useCallback(
+    async (
+      options?: LocalAuthentication.LocalAuthenticationOptions
+    ): Promise<LocalAuthentication.LocalAuthenticationResult> => {
       if (
         lastAuthenticatedResult.current &&
         lastAuthenticatedResultTime.current &&
@@ -25,7 +27,7 @@ export const useLocalAuthentication = () => {
         return lastAuthenticatedResult.current
       }
 
-      const result = await LocalAuthentication.authenticateAsync()
+      const result = await LocalAuthentication.authenticateAsync(options)
 
       // Store the result if successful to avoid requesting authentication
       // multiple times within a minute, which can be annoying if we're going
@@ -36,7 +38,9 @@ export const useLocalAuthentication = () => {
       }
 
       return result
-    }, [resetLastAuthenticatedTime])
+    },
+    [resetLastAuthenticatedTime]
+  )
 
   return { authenticate }
 }
