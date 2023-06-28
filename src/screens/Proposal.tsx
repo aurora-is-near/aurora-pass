@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useState } from "react"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { StyleSheet, Text, View } from "react-native"
+import { ScrollView, StyleSheet, Text, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
 import { ConnectionStackParamList } from "../components/Screens"
@@ -118,76 +119,107 @@ const Proposal = ({ route, navigation }: Props) => {
   )
 
   return (
-    <View style={styles.container}>
-      <View style={{ width: "100%", alignItems: "center" }}>
-        <Icon
-          style={styles.icon}
-          url={proposer.metadata?.icons[0]}
-          iconSize={45}
-        />
-        <Text style={styles.heading}>{proposer.metadata.name}</Text>
-        <Text style={styles.paragraph}>{proposer.metadata.url}</Text>
+    <SafeAreaView
+      edges={["right", "bottom", "left"]}
+      style={{
+        flex: 1,
+      }}
+    >
+      <ScrollView
+        alwaysBounceVertical={false}
+        contentContainerStyle={styles.container}
+      >
+        <View style={{ width: "100%", alignItems: "center" }}>
+          <Icon
+            style={styles.icon}
+            url={proposer.metadata?.icons[0]}
+            iconSize={45}
+          />
+          <Text style={styles.heading}>{proposer.metadata.name}</Text>
+          <Text style={styles.paragraph}>{proposer.metadata.url}</Text>
 
-        <View style={styles.infoBox}>
-          <Text style={styles.infoBoxTitle}>
-            {proposer.metadata.name} wants permission to:
-          </Text>
-          {[
-            "View your wallet address",
-            "Check your account balance and activity",
-            "Suggest transactions to approve",
-          ].map((text) => (
-            <View key={text} style={styles.infoBoxRow}>
-              <CheckIcon width={16} height={16} color={COLORS.green[500]} />
-              <Text style={styles.infoBoxRowText}>{text}</Text>
-            </View>
-          ))}
-        </View>
-
-        <View style={styles.infoBox}>
-          <Text style={styles.infoBoxTitle}>
-            {proposer.metadata.name} will not be able to:
-          </Text>
-          <View style={styles.infoBoxRow}>
-            <XIcon width={16} height={16} color={COLORS.red[500]} />
-            <Text style={styles.infoBoxRowText}>
-              Transfer assets without your consent
+          <View style={styles.infoBox}>
+            <Text style={styles.infoBoxTitle}>
+              This app wants permission to:
             </Text>
+            {[
+              "View your wallet address",
+              "Check your account balance and activity",
+              "Suggest transactions to approve",
+            ].map((text) => (
+              <View key={text} style={styles.infoBoxRow}>
+                <View
+                  style={[
+                    styles.checkContainer,
+                    { backgroundColor: COLORS.green[300] },
+                  ]}
+                >
+                  <CheckIcon width={10} height={10} color={COLORS.green[500]} />
+                </View>
+                <Text style={styles.infoBoxRowText}>{text}</Text>
+              </View>
+            ))}
+          </View>
+
+          <View style={styles.infoBox}>
+            <Text style={styles.infoBoxTitle}>
+              This app will not be able to:
+            </Text>
+            <View style={styles.infoBoxRow}>
+              <View
+                style={[
+                  styles.checkContainer,
+                  { backgroundColor: COLORS.red[300] },
+                ]}
+              >
+                <XIcon width={10} height={10} color={COLORS.red[600]} />
+              </View>
+              <Text style={styles.infoBoxRowText}>
+                Transfer assets without your consent
+              </Text>
+            </View>
           </View>
         </View>
-      </View>
-
-      {invalidNetwork ? (
-        <Text style={styles.warningText}>Unsupported network requested.</Text>
-      ) : (
-        proposer.metadata?.name === "Rainbow Bridge" && <BridgeWarning />
-      )}
-
-      <View style={{ width: "100%", marginTop: SIZES.lg }}>
-        <Button onPress={onApprove} disabled={invalidNetwork}>
-          {APPROVE_TEXT}
-        </Button>
-        <Button
-          style={{ marginTop: SIZES.md }}
-          onPress={onReject}
-          type="transparent"
-        >
-          {REJECT_TEXT}
-        </Button>
-      </View>
-    </View>
+        <View style={{ width: "100%", marginTop: SIZES.lg }}>
+          {invalidNetwork ? (
+            <Text style={styles.warningText}>
+              Unsupported network requested.
+            </Text>
+          ) : (
+            proposer.metadata?.name === "Rainbow Bridge" && <BridgeWarning />
+          )}
+          <Button onPress={onApprove} disabled={invalidNetwork}>
+            {APPROVE_TEXT}
+          </Button>
+          <Button
+            style={{ marginTop: SIZES.md }}
+            onPress={onReject}
+            type="transparent"
+          >
+            {REJECT_TEXT}
+          </Button>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   )
 }
 
 export default Proposal
 
 const styles = StyleSheet.create({
+  checkContainer: {
+    alignItems: "center",
+    borderRadius: SIZES.full,
+    height: 24,
+    justifyContent: "center",
+    width: 24,
+  },
   container: {
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
+    flexGrow: 1,
     justifyContent: "space-between",
     paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
+    paddingTop: SIZES["4xl"],
+    paddingVertical: SIZES.xl,
   },
   heading: {
     ...FONTS["2xl"],
@@ -215,11 +247,11 @@ const styles = StyleSheet.create({
   },
   infoBoxRowText: {
     marginLeft: SIZES.sm,
+    ...FONTS.md,
   },
   infoBoxTitle: {
-    ...FONTS.md,
-    fontWeight: FONTWEIGHTS.medium,
-    textAlign: "center",
+    color: COLORS.gray[700],
+    fontWeight: FONTWEIGHTS.normal,
   },
   paragraph: {
     ...FONTS.lg,
@@ -230,7 +262,10 @@ const styles = StyleSheet.create({
   },
   warningText: {
     ...FONTS.md,
+    color: COLORS.red[600],
     fontWeight: FONTWEIGHTS.medium,
     lineHeight: 25,
+    marginBottom: SIZES.lg,
+    textAlign: "center",
   },
 })

@@ -6,7 +6,7 @@ const XIcon = ({ color, ...rest }: IconProps) => (
     <Path
       d="M1 11 11 1M1 1l10 10"
       stroke={color}
-      strokeWidth="1.25"
+      strokeWidth="1.5"
       fill="none"
       fillRule="evenodd"
       strokeLinecap="round"
