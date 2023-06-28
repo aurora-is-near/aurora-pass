@@ -24,170 +24,24 @@ const IapProducts = () => {
         </Text>
         <View style={styles.products}>
           {iapProducts.map((product) => (
-            <>
-              <TouchableOpacity
-                key={product.sku}
-                disabled={isProcessingPurchase}
-                onPress={() => {
-                  purchase(product.sku)
-                }}
-                style={styles.product}
-              >
-                <View style={styles.productLabelContainer}>
-                  <Text style={styles.productLabel}>{product.label}</Text>
-                </View>
-                <View style={styles.productMainRow}>
-                  <Text style={styles.productName}>{product.name}</Text>
-                  <Text style={styles.productPrice}>
-                    {product.localizedPrice}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-              <TouchableOpacity
-                key={product.sku}
-                disabled={isProcessingPurchase}
-                onPress={() => {
-                  purchase(product.sku)
-                }}
-                style={styles.product}
-              >
-                <View style={styles.productLabelContainer}>
-                  <Text style={styles.productLabel}>{product.label}</Text>
-                </View>
-                <View style={styles.productMainRow}>
-                  <Text style={styles.productName}>{product.name}</Text>
-                  <Text style={styles.productPrice}>
-                    {product.localizedPrice}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-              <TouchableOpacity
-                key={product.sku}
-                disabled={isProcessingPurchase}
-                onPress={() => {
-                  purchase(product.sku)
-                }}
-                style={styles.product}
-              >
-                <View style={styles.productLabelContainer}>
-                  <Text style={styles.productLabel}>{product.label}</Text>
-                </View>
-                <View style={styles.productMainRow}>
-                  <Text style={styles.productName}>{product.name}</Text>
-                  <Text style={styles.productPrice}>
-                    {product.localizedPrice}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-              <TouchableOpacity
-                key={product.sku}
-                disabled={isProcessingPurchase}
-                onPress={() => {
-                  purchase(product.sku)
-                }}
-                style={styles.product}
-              >
-                <View style={styles.productLabelContainer}>
-                  <Text style={styles.productLabel}>{product.label}</Text>
-                </View>
-                <View style={styles.productMainRow}>
-                  <Text style={styles.productName}>{product.name}</Text>
-                  <Text style={styles.productPrice}>
-                    {product.localizedPrice}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-              <TouchableOpacity
-                key={product.sku}
-                disabled={isProcessingPurchase}
-                onPress={() => {
-                  purchase(product.sku)
-                }}
-                style={styles.product}
-              >
-                <View style={styles.productLabelContainer}>
-                  <Text style={styles.productLabel}>{product.label}</Text>
-                </View>
-                <View style={styles.productMainRow}>
-                  <Text style={styles.productName}>{product.name}</Text>
-                  <Text style={styles.productPrice}>
-                    {product.localizedPrice}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-              <TouchableOpacity
-                key={product.sku}
-                disabled={isProcessingPurchase}
-                onPress={() => {
-                  purchase(product.sku)
-                }}
-                style={styles.product}
-              >
-                <View style={styles.productLabelContainer}>
-                  <Text style={styles.productLabel}>{product.label}</Text>
-                </View>
-                <View style={styles.productMainRow}>
-                  <Text style={styles.productName}>{product.name}</Text>
-                  <Text style={styles.productPrice}>
-                    {product.localizedPrice}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-              <TouchableOpacity
-                key={product.sku}
-                disabled={isProcessingPurchase}
-                onPress={() => {
-                  purchase(product.sku)
-                }}
-                style={styles.product}
-              >
-                <View style={styles.productLabelContainer}>
-                  <Text style={styles.productLabel}>{product.label}</Text>
-                </View>
-                <View style={styles.productMainRow}>
-                  <Text style={styles.productName}>{product.name}</Text>
-                  <Text style={styles.productPrice}>
-                    {product.localizedPrice}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-              <TouchableOpacity
-                key={product.sku}
-                disabled={isProcessingPurchase}
-                onPress={() => {
-                  purchase(product.sku)
-                }}
-                style={styles.product}
-              >
-                <View style={styles.productLabelContainer}>
-                  <Text style={styles.productLabel}>{product.label}</Text>
-                </View>
-                <View style={styles.productMainRow}>
-                  <Text style={styles.productName}>{product.name}</Text>
-                  <Text style={styles.productPrice}>
-                    {product.localizedPrice}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-              <TouchableOpacity
-                key={product.sku}
-                disabled={isProcessingPurchase}
-                onPress={() => {
-                  purchase(product.sku)
-                }}
-                style={styles.product}
-              >
-                <View style={styles.productLabelContainer}>
-                  <Text style={styles.productLabel}>{product.label}</Text>
-                </View>
-                <View style={styles.productMainRow}>
-                  <Text style={styles.productName}>{product.name}</Text>
-                  <Text style={styles.productPrice}>
-                    {product.localizedPrice}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            </>
+            <TouchableOpacity
+              key={product.sku}
+              disabled={isProcessingPurchase}
+              onPress={() => {
+                purchase(product.sku)
+              }}
+              style={styles.product}
+            >
+              <View style={styles.productLabelContainer}>
+                <Text style={styles.productLabel}>{product.label}</Text>
+              </View>
+              <View style={styles.productMainRow}>
+                <Text style={styles.productName}>{product.name}</Text>
+                <Text style={styles.productPrice}>
+                  {product.localizedPrice}
+                </Text>
+              </View>
+            </TouchableOpacity>
           ))}
         </View>
       </ScrollView>
