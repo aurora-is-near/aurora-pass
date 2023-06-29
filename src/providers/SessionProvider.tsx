@@ -146,10 +146,17 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      const partialSession = {
+        access_token: newSession?.access_token,
+        refresh_token: newSession?.refresh_token,
+      }
+
       setSession(newSession)
-      void SecureStore.setItemAsync(KEYCHAIN_KEY, JSON.stringify(newSession), {
-        keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-      })
+      void SecureStore.setItemAsync(
+        KEYCHAIN_KEY,
+        JSON.stringify(partialSession),
+        { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY }
+      )
 
       analytics().setUserId(newSession?.user.id ?? null)
     })
