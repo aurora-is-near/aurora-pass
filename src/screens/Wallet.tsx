@@ -2,6 +2,7 @@ import { RefreshControl, ScrollView, StyleSheet, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import { navigate } from "../utils/RootNavigation"
 import { allowsNotifications } from "../utils/notifications"
 import { COLORS, SIZES } from "../constants/theme"
@@ -14,7 +15,6 @@ import TransactionsCount from "../components/wallet/TransactionsCount"
 import { RootStackParamList } from "../components/Screens"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import useBalances from "../hooks/useBalances"
-import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import StarIcon from "../icons/StarIcon"
 import ExclamationIcon from "../icons/ExclamationIcon"
@@ -26,7 +26,6 @@ type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
 const Wallet = ({ route }: Props) => {
   const [refreshing, setRefreshing] = useState(false)
   const { refetch } = useBalances()
-  const { getItem } = useSecureUserStorage()
   const { remainingTransactions, isLoading: isLoadingTransactions } =
     useRemainingTransactions()
   const { freeTransactions, prepaidTransactions } = remainingTransactions
@@ -43,7 +42,7 @@ const Wallet = ({ route }: Props) => {
       const { granted, canAskAgain } = await allowsNotifications()
 
       if (!granted && canAskAgain) {
-        const lastAsked = await getItem(NOTIFICATIONS_LAST_ASKED)
+        const lastAsked = await AsyncStorage.getItem(NOTIFICATIONS_LAST_ASKED)
 
         if (Date.now() - Number(lastAsked) > ONE_DAY) {
           navigate("Notifications")
@@ -52,7 +51,7 @@ const Wallet = ({ route }: Props) => {
 
       await refetch()
     })()
-  }, [getItem, refetch])
+  }, [refetch])
 
   return (
     <SafeAreaView

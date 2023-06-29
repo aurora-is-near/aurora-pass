@@ -2,13 +2,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import Constants from "expo-constants"
 import * as Linking from "expo-linking"
 import { useCallback } from "react"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ProfileIcon from "../icons/ProfileIcon"
 import { navigate } from "../utils/RootNavigation"
 import { BACKUP_DONE } from "../utils/constants"
 import Logo from "../components/Logo"
 import { useSession } from "../providers/SessionProvider"
-import { useSecureUserStorage } from "../hooks/useSecureUserStorage"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { useUserProfile } from "../hooks/useUserProfile"
 import { BaseContainer } from "../components/BaseContainer"
@@ -18,13 +18,12 @@ import { featureFlags } from "../feature-flags"
 const Settings = () => {
   const { user, endSession } = useSession()
   const { deleteUserProfile } = useUserProfile()
-  const { getItem } = useSecureUserStorage()
   const { showAlertModal } = useAlertModal()
 
   const version = Constants.manifest?.version
 
   const deleteAccount = async () => {
-    const backupDone = await getItem(BACKUP_DONE)
+    const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
 
     if (backupDone) {
       showDeleteAlert()

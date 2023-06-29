@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext } from "react"
 import { utils, Wallet } from "ethers"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import {
   BACKUP_DISMISSED,
   BACKUP_DONE,
@@ -81,9 +82,9 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const importWallet = useCallback(
     async (mnemonic: string): Promise<void> => {
       await saveWallet(mnemonic)
-      await setItem(BACKUP_DONE, "true")
+      await AsyncStorage.setItem(BACKUP_DONE, "true")
     },
-    [saveWallet, setItem]
+    [saveWallet]
   )
 
   const createWallet = useCallback(async () => {
@@ -99,8 +100,8 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       deleteItem(PRIVATE_KEYS),
       deleteNonces(),
       deleteTransactions(),
-      deleteItem(BACKUP_DONE),
-      deleteItem(BACKUP_DISMISSED),
+      AsyncStorage.removeItem(BACKUP_DONE),
+      AsyncStorage.removeItem(BACKUP_DISMISSED),
     ])
     updateWalletAddress(null)
   }, [deleteItem, updateWalletAddress])

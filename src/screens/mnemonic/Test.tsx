@@ -8,6 +8,7 @@ import {
   Text,
   View,
 } from "react-native"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWallet from "../../hooks/useWallet"
@@ -78,7 +79,7 @@ const Test = () => {
     }
 
     ;(async () => {
-      await setItem(BACKUP_DONE, "true")
+      await AsyncStorage.setItem(BACKUP_DONE, "true")
       navigate("MnemonicComplete")
     })()
   }, [selectedWords, setItem])

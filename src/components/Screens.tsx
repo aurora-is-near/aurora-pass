@@ -8,9 +8,9 @@ import {
   SessionTypes,
   SignClientTypes,
 } from "@walletconnect/types"
-import { getItemAsync, setItemAsync } from "expo-secure-store"
 import { useEffect, useState } from "react"
 import { NavigatorScreenParams } from "@react-navigation/native"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import { navigationRef } from "../utils/RootNavigation"
 import Wallet from "../screens/Wallet"
 import WalletConnect from "../screens/WalletConnect"
@@ -248,7 +248,7 @@ const Screens = () => {
   useEffect(() => {
     ;(async () => {
       const welcomeShown = JSON.parse(
-        (await getItemAsync(WELCOME_SHOWN)) ?? "false"
+        (await AsyncStorage.getItem(WELCOME_SHOWN)) ?? "false"
       )
 
       setShowWelcome(!welcomeShown)
@@ -264,7 +264,7 @@ const Screens = () => {
   }, [userProfile, initialiseUser])
 
   const hideWelcome = async () => {
-    await setItemAsync(WELCOME_SHOWN, "true")
+    await AsyncStorage.setItem(WELCOME_SHOWN, "true")
     setShowWelcome(false)
   }
 
