@@ -14,11 +14,15 @@ import { useUserProfile } from "../hooks/useUserProfile"
 import { BaseContainer } from "../components/BaseContainer"
 import { SettingsButton } from "../components/SettingsButton"
 import { featureFlags } from "../feature-flags"
+import useWalletConnect from "../hooks/useWalletConnect"
+import useWallet from "../hooks/useWallet"
 
 const Settings = () => {
   const { user, endSession } = useSession()
   const { deleteUserProfile } = useUserProfile()
   const { showAlertModal } = useAlertModal()
+  const { deleteAllPairings } = useWalletConnect()
+  const { deleteWallet } = useWallet()
 
   const version = Constants.manifest?.version
 
@@ -64,7 +68,13 @@ const Settings = () => {
           text: "Continue",
           style: "destructive",
           onPress: () => {
-            deleteUserProfile()
+            deleteUserProfile(undefined, {
+              onSuccess: () => {
+                deleteAllPairings()
+                deleteWallet()
+                endSession()
+              },
+            })
           },
         },
         {
