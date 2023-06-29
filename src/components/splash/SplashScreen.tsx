@@ -3,6 +3,7 @@ import * as ExpoSplashScreen from "expo-splash-screen"
 import { StyleSheet, View } from "react-native"
 import { SplashScreenAnimatedView } from "./SplashScreenAnimatedView"
 import { logger } from "../../logger"
+import { toError } from "../../utils/errors"
 
 type SplashScreenProps = {
   children: ReactNode
@@ -18,8 +19,13 @@ export const SplashScreen: FC<SplashScreenProps> = ({
 }: SplashScreenProps) => {
   const [showContent, setShowContent] = useState(false)
 
-  const show = useCallback(() => {
-    void ExpoSplashScreen.hideAsync()
+  const show = useCallback(async () => {
+    try {
+      await ExpoSplashScreen.hideAsync()
+    } catch (err) {
+      logger.warn(toError(err).message)
+    }
+
     setShowContent(true)
   }, [])
 

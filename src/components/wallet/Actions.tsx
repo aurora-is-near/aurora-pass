@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useEffect, useState } from "react"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { navigate } from "../../utils/RootNavigation"
 import ArrowDownIcon from "../../icons/ArrowDownIcon"
@@ -13,7 +14,6 @@ import {
   RECEIVE_ASSETS_INTRO_SHOWN,
   SEND_ASSETS_INTRO_SHOWN,
 } from "../../utils/constants"
-import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -21,31 +21,30 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
   const { balances } = useBalances()
   const noTokens = balances.length === 0
   const [showBackupPrompt, setShowBackupPrompt] = useState(false)
-  const { getItem, setItem } = useSecureUserStorage()
 
   const openReceiveModal = async () => {
-    const savedValue = await getItem(RECEIVE_ASSETS_INTRO_SHOWN)
+    const savedValue = await AsyncStorage.getItem(RECEIVE_ASSETS_INTRO_SHOWN)
     const showIntro = savedValue ? !JSON.parse(savedValue) : true
 
     navigate("ReceiveModal", { showIntro })
   }
 
   const openSendModal = async () => {
-    const savedValue = await getItem(SEND_ASSETS_INTRO_SHOWN)
+    const savedValue = await AsyncStorage.getItem(SEND_ASSETS_INTRO_SHOWN)
     const showIntro = savedValue ? !JSON.parse(savedValue) : true
 
     navigate("SendModal", { showIntro })
   }
 
   const dismissBackupPrompt = async () => {
-    await setItem(BACKUP_DISMISSED, Date.now().toString())
+    await AsyncStorage.setItem(BACKUP_DISMISSED, Date.now().toString())
     setShowBackupPrompt(false)
   }
 
   useEffect(() => {
     ;(async () => {
-      const backupDone = await getItem(BACKUP_DONE)
-      const backupDismissed = await getItem(BACKUP_DISMISSED)
+      const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
+      const backupDismissed = await AsyncStorage.getItem(BACKUP_DISMISSED)
 
       if (backupDone) {
         return setShowBackupPrompt(false)
@@ -55,7 +54,7 @@ const Actions = ({ isBackupDone }: { isBackupDone?: boolean }) => {
         setShowBackupPrompt(true)
       }
     })()
-  }, [getItem, isBackupDone])
+  }, [isBackupDone])
 
   return (
     <View style={styles.container}>

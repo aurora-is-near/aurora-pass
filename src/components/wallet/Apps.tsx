@@ -31,6 +31,20 @@ const Apps = () => {
     navigate("Connection", { screen: "WalletConnect" })
   }, [analytics])
 
+  // Filter to deduplicate the app list for the case someone pairs with the same
+  // app more than once.
+  const uniquePairings = pairings
+    .reverse()
+    .filter(
+      (pairing, index, arr) =>
+        arr.findIndex(
+          ({ peerMetadata }) =>
+            pairing.peerMetadata?.url &&
+            peerMetadata?.url &&
+            pairing.peerMetadata.url === peerMetadata.url
+        ) === index
+    )
+
   return (
     <SafeAreaView
       edges={["bottom"]}
@@ -111,7 +125,7 @@ const Apps = () => {
         )}
       </View>
       <AppsList
-        items={pairings.map((pairing) => ({
+        items={uniquePairings.map((pairing) => ({
           key: pairing.topic,
           icon: pairing.peerMetadata?.icons[0],
           name: pairing.peerMetadata?.name,

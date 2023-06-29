@@ -3,22 +3,20 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { useState } from "react"
 import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated"
 import * as Linking from "expo-linking"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import Button from "../../components/Button"
 import { navigate } from "../../utils/RootNavigation"
-import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
 import { SEND_ASSETS_INTRO_SHOWN } from "../../utils/constants"
 
 const SendIntro = () => {
   const [step, setStep] = useState<0 | 1>(0)
 
-  const { setItem } = useSecureUserStorage()
-
   const next = async () => {
     if (step === 0) {
       setStep(1)
     } else {
-      await setItem(SEND_ASSETS_INTRO_SHOWN, "true")
+      await AsyncStorage.setItem(SEND_ASSETS_INTRO_SHOWN, "true")
 
       return navigate("SendModal", {
         screen: "ChooseToken",
