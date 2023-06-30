@@ -17,7 +17,7 @@ const DISCONNECT_TEXT = "Disconnect"
 const AppDetails = () => {
   const route = useRoute<AppDetailsRouteProp>()
   const { pairing } = route.params
-  const { deletePairing } = useWalletConnect()
+  const { deletePairing, pairings } = useWalletConnect()
   const navigation = useNavigation()
   const { logEvent } = useAnalytics()
 
@@ -40,7 +40,13 @@ const AppDetails = () => {
   const disconnect = async () => {
     navigation.goBack()
     logEvent("button_click", { click_text: DISCONNECT_TEXT })
-    deletePairing(pairing.topic)
+    // Duplicate parings of a dApp are not displayed, so disconnect all pairings
+    // when user disconnects from the dApp.
+    const dAppPairings = pairings.filter(
+      (p) =>
+        !!p.peerMetadata && p.peerMetadata.url === pairing.peerMetadata?.url
+    )
+    await Promise.all(dAppPairings.map((p) => deletePairing(p.topic)))
   }
 
   return (

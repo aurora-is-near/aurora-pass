@@ -62,7 +62,7 @@ const Settings = () => {
   const showDeleteAlert = () => {
     showAlertModal(
       "Are you sure you want to delete your account?",
-      "Your wallet, accounts and assets will be removed from this app permanently. This cannot be undone.",
+      "Your wallet, accounts and assets will be removed from this app permanently. This cannot be undone. You can only recover your wallet with your Secret Recovery Phrase backup.",
       [
         {
           text: "Continue",
