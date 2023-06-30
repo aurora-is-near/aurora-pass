@@ -60,8 +60,6 @@ export const midTruncate = (string = "", maxLength = 12) => {
 }
 
 export const isAllowedChain = (chainId: string): boolean => {
-  return true // Temporarily allow other chains for testing on https://react-app.walletconnect.com/
-
   return AURORA_CHAINS.includes(chainId as any)
 }
 

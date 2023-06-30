@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from "react-native"
 import * as Linking from "expo-linking"
-import { useCallback } from "react"
+import { useCallback, useMemo } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWalletConnect from "../../hooks/useWalletConnect"
@@ -33,17 +33,19 @@ const Apps = () => {
 
   // Filter to deduplicate the app list for the case someone pairs with the same
   // app more than once.
-  const uniquePairings = pairings
-    .reverse()
-    .filter(
-      (pairing, index, arr) =>
-        arr.findIndex(
-          ({ peerMetadata }) =>
-            pairing.peerMetadata?.url &&
-            peerMetadata?.url &&
-            pairing.peerMetadata.url === peerMetadata.url
-        ) === index
-    )
+  const uniquePairings = useMemo(
+    () =>
+      pairings.filter(
+        (pairing, index, arr) =>
+          arr.findIndex(
+            ({ peerMetadata }) =>
+              pairing.peerMetadata?.url &&
+              peerMetadata?.url &&
+              pairing.peerMetadata.url === peerMetadata.url
+          ) === index
+      ),
+    [pairings]
+  )
 
   return (
     <SafeAreaView

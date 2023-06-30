@@ -82,7 +82,7 @@ const Wallet = ({ route }: Props) => {
           <Tokens />
           <TransactionsCount
             showInfoIcon
-            isEmpty
+            isEmpty={hasNoFreeTransactions}
             title="Free transactions"
             showGetMore={!isLoadingTransactions && !prepaidTransactions}
             remainingTransactions={freeTransactions}

@@ -15,6 +15,11 @@ import * as Linking from "expo-linking"
 import { supabase } from "../supabase"
 import { deleteNonces } from "../utils/localNonces"
 
+// Update this version number if we change the fundamental structure of the data
+// stored in the keychain. This will result in any logged in users being logged
+// out, but should help prevent crashes.
+const KEYCHAIN_VERSION = 1
+
 interface ISessionContext {
   session: Session | null
   user?: User | null | undefined
@@ -28,7 +33,17 @@ type SessionProviderProps = {
   children: React.ReactNode
 }
 
-const KEYCHAIN_KEY = "total-rehab-keychain-v1"
+/**
+ * @example aurorapass-v1
+ * @example aurorapass-v1-dev
+ */
+const KEYCHAIN_KEY = [
+  "aurorapass",
+  `v${KEYCHAIN_VERSION}`,
+  __DEV__ ? "dev" : null,
+]
+  .filter((x) => x)
+  .join("-")
 
 export const safeParseJSON = (value: string) => {
   try {

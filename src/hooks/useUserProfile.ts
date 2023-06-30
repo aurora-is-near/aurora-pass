@@ -2,8 +2,6 @@ import { useMutation, useQuery, useQueryClient } from "react-query"
 import { useSession } from "../providers/SessionProvider"
 import { supabase } from "../supabase"
 import { UserProfile } from "../types/custom"
-import useWalletConnect from "./useWalletConnect"
-import useWallet from "./useWallet"
 
 type PartialProfile = {
   wallet_address?: string | null
@@ -69,12 +67,10 @@ const deleteProfile = async (userId?: string): Promise<void> => {
 }
 
 export const useUserProfile = () => {
-  const { session, endSession } = useSession()
+  const { session } = useSession()
   const { id } = session?.user ?? {}
   const cacheKey = ["user-profile", id]
   const queryClient = useQueryClient()
-  const { deleteAllPairings } = useWalletConnect()
-  const { deleteWallet } = useWallet()
 
   const query = useQuery(cacheKey, () => getProfile(id), {
     enabled: !!id,
@@ -95,9 +91,6 @@ export const useUserProfile = () => {
   const { mutate: deleteUserProfile } = useMutation(() => deleteProfile(id), {
     onSuccess: () => {
       queryClient.removeQueries(cacheKey)
-      deleteAllPairings()
-      deleteWallet()
-      endSession()
     },
   })
 

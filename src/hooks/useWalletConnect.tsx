@@ -130,8 +130,8 @@ export const UseWalletConnectProvider = ({
 
   const deletePairing = async (topic: string) => {
     try {
-      await deleteBorealisAuthToken(topic)
       await client?.core.pairing.disconnect({ topic })
+      await deleteBorealisAuthToken(topic)
     } catch (error) {
       logger.error(error)
     }
