@@ -71,6 +71,22 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
         isVisible={isAlertModalVisible}
         onBackdropPress={dismissAlertModal}
         onSwipeComplete={dismissAlertModal}
+        animationIn={{
+          0: {
+            opacity: 0,
+            scaleX: 0.95,
+            scaleY: 0.95,
+            transform: [{ translateY: 15 }],
+          },
+          1: {
+            opacity: 1,
+            scaleX: 1,
+            scaleY: 1,
+            transform: [{ translateY: 0 }],
+          },
+          easing: "ease-out",
+        }}
+        animationInTiming={200}
       >
         <View style={styles.backdrop}>
           <View style={styles.content}>
