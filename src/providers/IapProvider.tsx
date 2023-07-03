@@ -13,11 +13,14 @@ import {
   PurchaseError,
   purchaseErrorListener,
   purchaseUpdatedListener,
+  RequestPurchase,
   requestPurchase,
+  Sku,
 } from "react-native-iap"
 import { useNavigation } from "@react-navigation/native"
 import { useMutation, useQueryClient } from "react-query"
 import { useNetInfo } from "@react-native-community/netinfo"
+import { Platform } from "react-native"
 import { IapProductDetails } from "../types/custom"
 import { useUserProfile } from "../hooks/useUserProfile"
 import { logger } from "../logger"
@@ -78,11 +81,36 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
     [showAlertModal]
   )
 
+  const getPurchaseData = useCallback(
+    (sku: Sku): RequestPurchase => {
+      if (Platform.OS === "android") {
+        return { skus: [sku] }
+      }
+
+      if (Platform.OS === "ios") {
+        return {
+          sku,
+          andDangerouslyFinishTransactionAutomaticallyIOS: false,
+          obfuscatedAccountIdAndroid: String(userProfile?.id),
+          obfuscatedProfileIdAndroid: "",
+        }
+      }
+
+      throw new Error(`Platform not supported: ${Platform.OS}`)
+    },
+    [userProfile]
+  )
+
   const handlePurchaseError = useCallback(
     (error: PurchaseError | Error) => {
       const errorCode = "code" in error ? error.code : undefined
 
-      if (errorCode === ErrorCode.E_USER_CANCELLED) {
+      if (
+        errorCode &&
+        [ErrorCode.E_USER_CANCELLED, ErrorCode.E_ALREADY_OWNED].includes(
+          errorCode
+        )
+      ) {
         return
       }
 
@@ -95,11 +123,16 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
         return
       }
 
-      const errorName = getErrorNameFromCode(errorCode)
+      // Format the error message differently if there is a known cause
+      // specified via the error code returned from the IAP library. If not
+      // just log the error message directly.
+      const errorMessage = errorCode
+        ? `An error occurred processing an in-app payment: ${getErrorNameFromCode(
+            errorCode
+          )} (error code ${errorCode})`
+        : error.message
 
-      logger.error(
-        `An error occurred processing an in-app payment: ${errorName} (error code ${errorCode})`
-      )
+      logger.error(errorMessage)
 
       showAlertModal(
         "Purchase unsuccessful",
@@ -118,12 +151,7 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
       setIsProcessingPurchase(true)
 
       try {
-        await requestPurchase({
-          sku,
-          andDangerouslyFinishTransactionAutomaticallyIOS: false,
-          obfuscatedAccountIdAndroid: String(userProfile.id),
-          obfuscatedProfileIdAndroid: "",
-        })
+        await requestPurchase(getPurchaseData(sku))
       } catch (error) {
         setIsProcessingPurchase(false)
 
@@ -142,7 +170,7 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
 
       setIsProcessingPurchase(false)
     },
-    [handlePurchaseError, showAlertModal, userProfile]
+    [getPurchaseData, handlePurchaseError, showAlertModal, userProfile?.id]
   )
 
   const { mutate: updatePrepaidTransactions } = useMutation(
@@ -173,12 +201,6 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
           "Processing failed",
           "An error occurred while processing your purchase."
         )
-
-        return
-      }
-
-      if (!userProfile?.id) {
-        logger.error("Error adding entitlement, userId undefined")
 
         return
       }
@@ -219,7 +241,6 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
     [
       getRetryableAlert,
       iapProducts,
-      userProfile?.id,
       updatePrepaidTransactions,
       navigation,
       showAlertModal,
