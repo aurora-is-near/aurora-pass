@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { Platform } from "react-native"
+import Device from "expo-device"
 import {
   endConnection,
   getProducts,
@@ -144,7 +145,7 @@ export const useIapProducts = () => {
     // This will always fail on an Android simulator as if the Play Store
     // isn't installed then the call will time out, and the Play Store is
     // never installed on a simulator.
-    if (__DEV__ && Platform.OS === "android") {
+    if (__DEV__ && Platform.OS === "android" && !Device.isDevice) {
       logger.debug("Billing services are unavailable on an Android simulator")
 
       return
