@@ -10,6 +10,7 @@ import {
 import { useState } from "react"
 import * as Yup from "yup"
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
+import { isAuthError } from "@supabase/supabase-js"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import useKeyboardVisible from "../hooks/useKeyboardVisible"
@@ -92,13 +93,21 @@ const Login = () => {
     })
 
     if (error) {
-      logger.error(error)
+      setSending(false)
+
+      // Log unexpected errors. If the user tries to request multiple emails
+      // in a 60 second period, for example, then an error is totally expected
+      // and not useful to show in our error logs.
+      if (!isAuthError(error)) {
+        logger.error(error)
+      }
+
       showAlertModal(
         "Something went wrong",
-        "Please try again. If problem persists, please contact support."
+        isAuthError(error)
+          ? error.message
+          : "Please try again. If problem persists, please contact support."
       )
-
-      setSending(false)
 
       return
     }
