@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from "react"
 import { Platform } from "react-native"
-import { getProducts, initConnection, Product } from "react-native-iap"
+import {
+  endConnection,
+  getProducts,
+  initConnection,
+  Product,
+} from "react-native-iap"
 import { useNetInfo } from "@react-native-community/netinfo"
 import { toError } from "../utils/errors"
 import { logger } from "../logger"
@@ -132,27 +137,21 @@ export const useIapProducts = () => {
   )
 
   useEffect(() => {
-    if (!isConnected) {
+    if (!isConnected || !SKUS.length) {
       return
     }
 
-    if (!SKUS) {
+    // This will always fail on an Android simulator as if the Play Store
+    // isn't installed then the call will time out, and the Play Store is
+    // never installed on a simulator.
+    if (__DEV__ && Platform.OS === "android") {
+      logger.debug("Billing services are unavailable on an Android simulator")
+
       return
     }
 
     void (async () => {
-      try {
-        await connectToAppStore()
-      } catch (err) {
-        // This will always fail on an Android simulator as if the Play Store
-        // isn't installed then the call will time out, and the Play Store is
-        // never installed on a simulator.
-        if (!(__DEV__ && Platform.OS === "android")) {
-          logger.error(err)
-        }
-
-        return
-      }
+      await connectToAppStore()
 
       try {
         setIapProducts(await fetchProducts())
@@ -160,6 +159,10 @@ export const useIapProducts = () => {
         logger.error(err)
       }
     })()
+
+    return () => {
+      void endConnection()
+    }
   }, [connectToAppStore, fetchProducts, isConnected])
 
   return { iapProducts }
