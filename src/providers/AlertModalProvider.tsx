@@ -14,6 +14,7 @@ import {
 } from "react-native"
 import Modal from "react-native-modal"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import ErrorIcon from "../icons/ErrorIcon"
 
 interface IAlertModalContext {
   showAlertModal: (
@@ -25,6 +26,20 @@ interface IAlertModalContext {
 
 type AlertModalProviderProps = {
   children: React.ReactNode
+}
+
+const hideAnimation = {
+  opacity: 0,
+  scaleX: 0.95,
+  scaleY: 0.95,
+  transform: [{ translateY: 15 }],
+}
+
+const showAnimation = {
+  opacity: 1,
+  scaleX: 1,
+  scaleY: 1,
+  transform: [{ translateY: 0 }],
 }
 
 export const AlertModalContext = React.createContext<IAlertModalContext>({
@@ -72,35 +87,42 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
         onBackdropPress={dismissAlertModal}
         onSwipeComplete={dismissAlertModal}
         animationIn={{
-          0: {
-            opacity: 0,
-            scaleX: 0.95,
-            scaleY: 0.95,
-            transform: [{ translateY: 15 }],
-          },
-          1: {
-            opacity: 1,
-            scaleX: 1,
-            scaleY: 1,
-            transform: [{ translateY: 0 }],
-          },
+          0: hideAnimation,
+          1: showAnimation,
+          easing: "ease-out",
+        }}
+        animationOut={{
+          0: showAnimation,
+          1: hideAnimation,
           easing: "ease-out",
         }}
         animationInTiming={200}
+        animationOutTiming={200}
       >
         <View style={styles.backdrop}>
           <View style={styles.content}>
-            <Text style={styles.title}>{AlertModalTitle}</Text>
-            {AlertModalMessage && (
-              <View style={styles.messageContainer}>
-                {typeof AlertModalMessage === "string" ? (
-                  <Text style={styles.messageText}>{AlertModalMessage}</Text>
-                ) : (
-                  AlertModalMessage
-                )}
-              </View>
-            )}
-            <View style={[styles.buttons, styles.fullWidth]}>
+            <View style={styles.iconContainer}>
+              <ErrorIcon
+                color="red"
+                style={{
+                  height: 24,
+                  width: 24,
+                }}
+              />
+            </View>
+            <View>
+              <Text style={styles.title}>{AlertModalTitle}</Text>
+              {AlertModalMessage && (
+                <>
+                  {typeof AlertModalMessage === "string" ? (
+                    <Text style={styles.messageText}>{AlertModalMessage}</Text>
+                  ) : (
+                    AlertModalMessage
+                  )}
+                </>
+              )}
+            </View>
+            <View style={[styles.buttonContainer, styles.fullWidth]}>
               {AlertModalButtons?.map((AlertModalButton) => (
                 <TouchableOpacity
                   key={AlertModalButton.text}
@@ -160,20 +182,24 @@ const styles = StyleSheet.create({
     zIndex: 100,
   },
   button: {
-    borderColor: COLORS.gray[900],
-    borderRadius: SIZES.full,
-    borderWidth: 1,
-    marginTop: SIZES.lg,
+    backgroundColor: COLORS.gray[200],
+    borderRadius: SIZES.lg,
     padding: SIZES.lg,
     width: "100%",
   },
   buttonCancel: {
+    backgroundColor: COLORS.white,
     borderColor: "transparent",
-    marginTop: SIZES.xl,
-    padding: 0,
+    paddingBottom: 0,
+    paddingTop: SIZES.sm,
   },
   buttonCancelText: {
-    fontWeight: FONTWEIGHTS.semibold,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.medium,
+  },
+  buttonContainer: {
+    marginTop: SIZES.md,
+    rowGap: SIZES.md,
   },
   buttonDestructive: {
     backgroundColor: COLORS.red["600"],
@@ -189,32 +215,37 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.normal,
     textAlign: "center",
   },
-  buttons: {
-    marginTop: SIZES.xs,
-  },
   content: {
     alignItems: "center",
     backgroundColor: "white",
     borderColor: "rgba(0, 0, 0, 0.1)",
-    borderRadius: SIZES.lg,
+    borderRadius: SIZES.md,
     justifyContent: "center",
     maxWidth: "90%",
-    padding: 22,
+    padding: SIZES.xl,
+    rowGap: SIZES.lg,
     width: 350,
   },
   fullWidth: {
     width: "100%",
   },
-  messageContainer: {
-    paddingVertical: SIZES.xs,
+  iconContainer: {
+    alignItems: "center",
+    backgroundColor: COLORS.red[300],
+    borderRadius: SIZES.full,
+    height: 48,
+    justifyContent: "center",
+    width: 48,
   },
   messageText: {
-    ...FONTS.sm,
+    ...FONTS.md,
+    color: COLORS.gray[800],
+    textAlign: "center",
   },
   title: {
-    ...FONTS.xl,
+    ...FONTS.lg,
     fontWeight: FONTWEIGHTS.normal,
-    marginBottom: SIZES.lg,
+    marginBottom: SIZES.sm,
     textAlign: "center",
   },
 })
