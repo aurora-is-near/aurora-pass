@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { Platform } from "react-native"
-import Device from "expo-device"
+import * as Device from "expo-device"
 import {
   endConnection,
   getProducts,
@@ -13,7 +13,7 @@ import { logger } from "../logger"
 import { IapProductDetails, IapProductSku } from "../types/custom"
 
 const FETCH_PRODUCTS_RETRY_COUNT = 2
-const CONNECT_TIMEOUT = __DEV__ ? 1000 : 5000
+const CONNECT_TIMEOUT = __DEV__ && !Device.isDevice ? 1000 : 5000
 
 const PLATFORM_PRODUCT_DETAILS: Partial<
   Record<
