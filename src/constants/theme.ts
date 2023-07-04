@@ -35,6 +35,7 @@ export const COLORS = {
     600: "#D82122",
     700: "#AB0C0C",
     800: "#590707",
+    900: "#3D0000",
   },
   yellow: {
     300: "#FFFAEC",

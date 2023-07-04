@@ -11,6 +11,7 @@ import { COLORS, FONTS } from "../constants/theme"
 import Spinner from "./Spinner"
 import usePrevious from "../hooks/usePrevious"
 import Button from "./Button"
+import { logger } from "../logger"
 
 type SwipeConfirmProps = {
   disabled?: boolean
@@ -22,6 +23,7 @@ export const BUTTON_WIDTH = 64
 
 const SwipeConfirm = ({ disabled, prompt, onComplete }: SwipeConfirmProps) => {
   const [width, setWidth] = useState(0)
+  const [loading, setLoading] = useState(false)
   const [swiped, setSwiped] = useState(false)
   const prevSwiped = usePrevious(swiped)
   const position = useSharedValue(0)
@@ -61,6 +63,18 @@ const SwipeConfirm = ({ disabled, prompt, onComplete }: SwipeConfirmProps) => {
     ),
   }))
 
+  const handleButtonClick = async () => {
+    setLoading(true)
+
+    try {
+      await onComplete()
+    } catch (error: any) {
+      logger.error(error)
+    }
+
+    setLoading(false)
+  }
+
   return (
     <View
       style={[
@@ -78,7 +92,13 @@ const SwipeConfirm = ({ disabled, prompt, onComplete }: SwipeConfirmProps) => {
         <>
           {/* The swipe gesture doesn't seem to work on Android. For now show a button instead. */}
           {Platform.OS === "android" ? (
-            <Button onPress={onComplete}>Send transaction</Button>
+            <Button
+              onPress={handleButtonClick}
+              loading={loading}
+              disabled={loading}
+            >
+              Send transaction
+            </Button>
           ) : (
             <>
               <View>
