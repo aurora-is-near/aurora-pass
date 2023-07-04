@@ -11,6 +11,7 @@ import { COLORS, FONTS } from "../constants/theme"
 import Spinner from "./Spinner"
 import usePrevious from "../hooks/usePrevious"
 import Button from "./Button"
+import { logger } from "../logger"
 
 type SwipeConfirmProps = {
   disabled?: boolean
@@ -63,13 +64,15 @@ const SwipeConfirm = ({ disabled, prompt, onComplete }: SwipeConfirmProps) => {
   }))
 
   const handleButtonClick = async () => {
+    setLoading(true)
+
     try {
-      setLoading(true)
       await onComplete()
-      setLoading(false)
     } catch (error: any) {
-      setLoading(false)
+      logger.error(error)
     }
+
+    setLoading(false)
   }
 
   return (
