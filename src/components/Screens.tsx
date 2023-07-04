@@ -8,9 +8,8 @@ import {
   SessionTypes,
   SignClientTypes,
 } from "@walletconnect/types"
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { NavigatorScreenParams } from "@react-navigation/native"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import { navigationRef } from "../utils/RootNavigation"
 import Wallet from "../screens/Wallet"
 import WalletConnect from "../screens/WalletConnect"
@@ -40,7 +39,6 @@ import Transaction from "../screens/Transaction"
 import { useUserProfile } from "../hooks/useUserProfile"
 import ChangeEmail from "../screens/ChangeEmail"
 import Welcome from "../screens/Welcome"
-import { WELCOME_SHOWN } from "../utils/constants"
 import AppDetails from "../screens/AppDetails"
 import SendIntro from "../screens/send/SendIntro"
 import ReceiveIntro from "../screens/receive/ReceiveIntro"
@@ -76,7 +74,7 @@ export type RootStackParamList = {
   SendModal: NavigatorScreenParams<SendStackParamList> | { showIntro: boolean }
   ChangeEmail: undefined
   AppDetails: { pairing: PairingTypes.Struct }
-  Welcome: { hideWelcome: () => Promise<void> }
+  Welcome: undefined
   IapProducts: undefined
   TransactionsExplainer: undefined
 }
@@ -239,21 +237,14 @@ const SendStackView = ({
   )
 }
 
-const Screens = () => {
+type ScreenProps = {
+  initialRouteName?: keyof RootStackParamList
+}
+
+const Screens = ({ initialRouteName }: ScreenProps) => {
   const { walletAddress } = useWallet()
   const { isUserProfileComplete, userProfile } = useUserProfile()
   const { initialiseUser } = useAuroraPassApi()
-  const [showWelcome, setShowWelcome] = useState(false)
-
-  useEffect(() => {
-    ;(async () => {
-      const welcomeShown = JSON.parse(
-        (await AsyncStorage.getItem(WELCOME_SHOWN)) ?? "false"
-      )
-
-      setShowWelcome(!welcomeShown)
-    })()
-  }, [])
 
   useEffect(() => {
     if (!userProfile) {
@@ -263,21 +254,9 @@ const Screens = () => {
     void initialiseUser()
   }, [userProfile, initialiseUser])
 
-  const hideWelcome = async () => {
-    await AsyncStorage.setItem(WELCOME_SHOWN, "true")
-    setShowWelcome(false)
-  }
-
   return (
-    <RootStack.Navigator>
-      {showWelcome ? (
-        <RootStack.Screen
-          name="Welcome"
-          component={Welcome}
-          initialParams={{ hideWelcome }}
-          options={{ headerShown: false }}
-        />
-      ) : !isUserProfileComplete ? (
+    <RootStack.Navigator initialRouteName={initialRouteName}>
+      {!isUserProfileComplete ? (
         <RootStack.Group screenOptions={{ headerShown: false }}>
           <RootStack.Screen name="Login" component={Login} />
           <RootStack.Screen name="EmailSent" component={EmailSent} />
@@ -343,6 +322,11 @@ const Screens = () => {
       <RootStack.Screen
         name="WalletCreated"
         component={WalletCreated}
+        options={{ headerShown: false }}
+      />
+      <RootStack.Screen
+        name="Welcome"
+        component={Welcome}
         options={{ headerShown: false }}
       />
     </RootStack.Navigator>
