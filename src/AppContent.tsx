@@ -13,6 +13,7 @@ import { WELCOME_SHOWN } from "./utils/constants"
 import { useUserProfile } from "./hooks/useUserProfile"
 import useWallet from "./hooks/useWallet"
 import { useSession } from "./providers/SessionProvider"
+import { navigate } from "./utils/RootNavigation"
 
 /**
  * AppContent component.
@@ -27,8 +28,7 @@ const AppContent = () => {
   const { isInitialSessionLoading } = useSession()
   const { walletAddress } = useWallet()
   const { authenticate } = useLocalAuthentication()
-  const [initialRouteName, setInitialRouteName] =
-    useState<keyof RootStackParamList>()
+  const [routeName, setRouteName] = useState<keyof RootStackParamList>()
 
   const unlock = useCallback(async () => {
     if (unlockedRef.current) {
@@ -65,15 +65,12 @@ const AppContent = () => {
     )
   }, [authenticate, setUnlocked, unlockedRef])
 
-  const setRouteName = useCallback(async () => {
+  const getRouteName = useCallback(async (): Promise<
+    keyof RootStackParamList | undefined
+  > => {
     const welcomeShown = JSON.parse(
       (await AsyncStorage.getItem(WELCOME_SHOWN)) ?? "false"
     )
-
-    // Initial route name alrady set and splash screen hidden
-    if (initialRouteName) {
-      return
-    }
 
     // Not ready yet
     if (!unlocked || isInitialSessionLoading || isLoadingUserProfile) {
@@ -81,40 +78,52 @@ const AppContent = () => {
     }
 
     if (!welcomeShown) {
-      setInitialRouteName("Welcome")
-
-      return
+      return "Welcome"
     }
 
     if (!userProfile) {
-      setInitialRouteName("Login")
-
-      return
+      return "Login"
     }
 
     if (!walletAddress) {
-      setInitialRouteName("CreateWallet")
+      return "CreateWallet"
+    }
+
+    if (!routeName) {
+      return "Wallet"
+    }
+  }, [
+    unlocked,
+    isInitialSessionLoading,
+    isLoadingUserProfile,
+    userProfile,
+    walletAddress,
+    routeName,
+  ])
+
+  const updateRoute = useCallback(async () => {
+    const newRouteName = await getRouteName()
+
+    if (!newRouteName) {
+      return
+    }
+
+    if (!routeName) {
+      setRouteName(newRouteName)
 
       return
     }
 
-    setInitialRouteName("Wallet")
-  }, [
-    initialRouteName,
-    isLoadingUserProfile,
-    unlocked,
-    userProfile,
-    walletAddress,
-    isInitialSessionLoading,
-  ])
+    navigate(newRouteName)
+  }, [getRouteName, routeName])
 
   useEffect(() => {
     unlock()
   }, [unlock])
 
   useEffect(() => {
-    void setRouteName()
-  }, [setRouteName])
+    void updateRoute()
+  }, [updateRoute])
 
   useEffect(() => {
     const subscription = AppState.addEventListener(
@@ -141,10 +150,10 @@ const AppContent = () => {
   }, [setUnlocked, unlock, unlockedRef])
 
   return (
-    <SplashScreen hide={!!initialRouteName}>
+    <SplashScreen hide={!!routeName}>
       {/* eslint-disable-next-line react/style-prop-object */}
-      <StatusBar hidden={!!initialRouteName} style="dark" />
-      <Screens initialRouteName={initialRouteName} />
+      <StatusBar hidden={!!routeName} style="dark" />
+      <Screens initialRouteName={routeName} />
       <Toast />
     </SplashScreen>
   )
