@@ -14,6 +14,7 @@ import analytics from "@react-native-firebase/analytics"
 import * as Linking from "expo-linking"
 import { supabase } from "../supabase"
 import { deleteNonces } from "../utils/localNonces"
+import { logger } from "../logger"
 
 // Update this version number if we change the fundamental structure of the data
 // stored in the keychain. This will result in any logged in users being logged
@@ -27,6 +28,7 @@ interface ISessionContext {
   setAuthErrorMessage: Dispatch<SetStateAction<string | undefined>>
   refreshSession: () => Promise<Session | null>
   endSession: () => Promise<void>
+  isInitialSessionLoading: boolean
 }
 
 type SessionProviderProps = {
@@ -55,6 +57,7 @@ export const safeParseJSON = (value: string) => {
 
 export const SessionContext = React.createContext<ISessionContext>({
   session: null,
+  isInitialSessionLoading: true,
   refreshSession: () =>
     new Promise((resolve) => {
       resolve(null)
@@ -69,6 +72,7 @@ export const SessionContext = React.createContext<ISessionContext>({
 export const SessionProvider: React.FC<SessionProviderProps> = ({
   children,
 }) => {
+  const [isInitialSessionLoading, setIsInitialSessionLoading] = useState(true)
   const [session, setSession] = useState<Session | null>(null)
   const [authErrorMessage, setAuthErrorMessage] = useState<string>()
   const queryClient = useQueryClient()
@@ -111,9 +115,19 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
   }
 
   const loadInitialSession = useCallback(async () => {
-    const { data } = await loadPreviousSession()
+    let data
 
-    setSession(data.session)
+    try {
+      ;({ data } = await loadPreviousSession())
+    } catch (error) {
+      logger.error(error)
+    }
+
+    if (data) {
+      setSession(data.session)
+    }
+
+    setIsInitialSessionLoading(false)
   }, [])
 
   const handleAuthCallback = async (url: string) => {
@@ -158,6 +172,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
 
   useEffect(() => {
     void loadInitialSession()
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, newSession) => {
@@ -207,8 +222,15 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       user: session?.user,
       authErrorMessage,
       setAuthErrorMessage,
+      isInitialSessionLoading,
     }),
-    [session, refreshSession, endSession, authErrorMessage]
+    [
+      session,
+      refreshSession,
+      endSession,
+      authErrorMessage,
+      isInitialSessionLoading,
+    ]
   )
 
   return (
