@@ -21,7 +21,7 @@ const Settings = () => {
   const { user, endSession } = useSession()
   const { deleteUserProfile } = useUserProfile()
   const { showAlertModal } = useAlertModal()
-  const { deleteAllPairings } = useWalletConnect()
+  const { disconnectAllDApps } = useWalletConnect()
   const { deleteWallet } = useWallet()
 
   const version = Constants.manifest?.version
@@ -70,7 +70,7 @@ const Settings = () => {
           onPress: () => {
             deleteUserProfile(undefined, {
               onSuccess: () => {
-                deleteAllPairings()
+                disconnectAllDApps()
                 deleteWallet()
                 endSession()
               },
