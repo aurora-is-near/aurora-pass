@@ -28,7 +28,7 @@ import { isAllowedChain } from "../utils/helpers"
 import {
   deleteAllBorealisAuthTokens,
   deleteBorealisAuthToken,
-} from "../utils/borealisAuthTokens"
+} from "../utils/borealisSessionAuthTokens"
 import { isValidUri } from "../utils/validation"
 import { logger } from "../logger"
 

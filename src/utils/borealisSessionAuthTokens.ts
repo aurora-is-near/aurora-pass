@@ -1,6 +1,10 @@
 import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store"
 import { BOREALIS_AUTH_TOKENS } from "./constants"
 
+// NOTE: dApps can share session auth tokens with AP via eth_sign as part of
+// a login message. Transactions sent with this authToken are sponsored by the
+// dApp.
+
 export const BOREALIS_AUTH_TOKEN_PREFIX = "BOREALIS_AUTH_TOKEN="
 const SIGN_MESSAGE_PATTERN = new RegExp(
   `^${BOREALIS_AUTH_TOKEN_PREFIX}([0-9a-zA-Z]{44})`

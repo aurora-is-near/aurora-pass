@@ -15,7 +15,7 @@ import { AURORA_CHAINS, EIP155_SIGNING_METHODS } from "./EIP155Data"
 import {
   extractBorealisAuthToken,
   saveBorealisAuthToken,
-} from "./borealisAuthTokens"
+} from "./borealisSessionAuthTokens"
 import { WalletTransaction } from "../types/custom"
 import sendAuroraTransaction from "./sendAuroraTransaction"
 
