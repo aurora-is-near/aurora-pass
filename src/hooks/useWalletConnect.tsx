@@ -92,8 +92,8 @@ export const UseWalletConnectProvider = ({
         metadata: {
           name: "Aurora Pass",
           description: "Aurora Pass",
-          url: "#",
-          icons: ["https://walletconnect.com/walletconnect-logo.png"],
+          url: "https://auroracloud.dev",
+          icons: ["https://auroracloud.dev/static/aurora-pass-icon.png"],
         },
       })
 
