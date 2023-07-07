@@ -12,11 +12,12 @@ import {
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
 import { Alert, AppState, AppStateStatus, Platform } from "react-native"
-import { useCallback, useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { StatusBar } from "expo-status-bar"
 import { LocalAuthenticationResult } from "expo-local-authentication"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
-import Screens from "./components/Screens"
+import Screens, { RootStackParamList } from "./components/Screens"
 import { UseWalletProvider } from "./hooks/useWallet"
 import { UseBalancesProvider } from "./hooks/useBalances"
 import useStateRef from "./hooks/useStateRef"
@@ -29,6 +30,7 @@ import { IapProvider } from "./providers/IapProvider"
 import { featureFlags } from "./feature-flags"
 import { useLocalAuthentication } from "./hooks/useLocalAuthentication"
 import { AlertModalProvider } from "./providers/AlertModalProvider"
+import { WELCOME_SHOWN } from "./utils/constants"
 
 const queryClient = new QueryClient()
 
@@ -60,6 +62,8 @@ const App = () => {
   const appState = useRef(AppState.currentState)
   const [unlocked, setUnlocked, unlockedRef] = useStateRef(false)
   const { authenticate } = useLocalAuthentication()
+  const [initialRouteName, setInitialRouteName] =
+    useState<keyof RootStackParamList>()
 
   const unlock = useCallback(async () => {
     if (unlockedRef.current) {
@@ -111,6 +115,18 @@ const App = () => {
   }, [unlock])
 
   useEffect(() => {
+    ;(async () => {
+      const welcomeShown = JSON.parse(
+        (await AsyncStorage.getItem(WELCOME_SHOWN)) ?? "false"
+      )
+
+      if (!welcomeShown) {
+        setInitialRouteName("Welcome")
+      }
+    })()
+  }, [])
+
+  useEffect(() => {
     const subscription = AppState.addEventListener(
       "change",
       async (nextAppState) => {
@@ -149,7 +165,7 @@ const App = () => {
                   <UseWalletProvider>
                     <UseBalancesProvider>
                       <UseWalletConnectProvider>
-                        <Screens />
+                        <Screens initialRouteName={initialRouteName} />
                         <Toast />
                       </UseWalletConnectProvider>
                     </UseBalancesProvider>

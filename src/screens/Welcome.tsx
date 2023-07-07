@@ -1,17 +1,19 @@
 import { Image, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { NativeStackScreenProps } from "@react-navigation/native-stack"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
 import ShieldIcon from "../icons/ShieldIcon"
 import WalletIcon from "../icons/WalletIcon"
-import { RootStackParamList } from "../components/Screens"
 import GlobeIcon from "../icons/GlobeIcon"
+import { WELCOME_SHOWN } from "../utils/constants"
+import { navigate } from "../utils/RootNavigation"
 
-type Props = NativeStackScreenProps<RootStackParamList, "Welcome">
-
-const Welcome = ({ route }: Props) => {
-  const { hideWelcome } = route.params
+const Welcome = () => {
+  const hideWelcome = async () => {
+    await AsyncStorage.setItem(WELCOME_SHOWN, "true")
+    navigate("Login")
+  }
 
   return (
     <SafeAreaView style={styles.container}>
