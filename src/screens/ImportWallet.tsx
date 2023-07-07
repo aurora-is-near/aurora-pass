@@ -24,6 +24,9 @@ const ImportWallet = () => {
     const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, " ")
 
     try {
+      await new Promise((r) => {
+        setTimeout(r, 100)
+      })
       await importWallet(cleanedMnemonic)
     } catch (error) {
       showAlertModal(

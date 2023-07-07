@@ -84,7 +84,7 @@ const EmailSent = ({ route }: Props) => {
       />
       <Text style={styles.heading}>Check your email.</Text>
       <Text style={styles.paragraph}>
-        We send a link to {email.toLowerCase()}.
+        We sent a link to {email.toLowerCase()}.
       </Text>
       <Text style={styles.paragraph}>
         Click the link in the email to login.

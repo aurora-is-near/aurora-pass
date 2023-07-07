@@ -63,17 +63,7 @@ const ModalScreen = ({
             { paddingHorizontal: fullWidth ? SIZES.xl : 0 },
           ]}
         >
-          <TouchableOpacity
-            style={[
-              styles.crossCircle,
-              {
-                borderColor: dark
-                  ? COLORS.transparentWhite(700)
-                  : COLORS.gray[700],
-              },
-            ]}
-            onPress={onClosePress}
-          >
+          <TouchableOpacity style={styles.crossCircle} onPress={onClosePress}>
             <XIcon
               color={dark ? COLORS.transparentWhite(800) : COLORS.gray[800]}
               width={16}
@@ -95,9 +85,6 @@ const ModalScreen = ({
 const styles = StyleSheet.create({
   crossCircle: {
     alignItems: "center",
-    borderColor: COLORS.gray[700],
-    borderRadius: 40,
-    borderWidth: 2,
     justifyContent: "center",
     padding: SIZES.sm,
   },

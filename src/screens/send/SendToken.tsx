@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
   Alert,
   Keyboard,
@@ -50,11 +50,18 @@ const SendToken = ({ route }: Props) => {
   const { walletAddress, getSignerWallet } = useWallet()
   const { refetch } = useBalances()
   const [amount, setAmount] = useState("")
-  const [toAddress, setToAddress] = useState(initialToAddress || "")
+  const [toAddress, setToAddress] = useState("")
   const [txHash, setTxHash] = useState<string | null>(null)
   const [error, setError] = useState<ErrorType>(null)
   const toInputRef = useRef<TextInput>(null)
   const focusInput = () => toInputRef.current?.focus()
+
+  // Set toAddress based on initialAddress in params
+  useEffect(() => {
+    if (initialToAddress && !toAddress) {
+      setToAddress(initialToAddress)
+    }
+  }, [initialToAddress, setToAddress, toAddress])
 
   const amountBigNumber = getBigNumberAmount(amount, token.decimals)
   const isValid =
@@ -312,12 +319,13 @@ const SendToken = ({ route }: Props) => {
                 </Pressable>
                 <Pressable
                   style={styles.toInputButton}
-                  onPress={() =>
+                  onPress={() => {
+                    setToAddress("")
                     navigate("SendModal", {
                       screen: "ReadAddress",
                       params: { token },
                     })
-                  }
+                  }}
                 >
                   <QRCodeIcon
                     style={{ height: 16, width: 16 }}
