@@ -121,7 +121,7 @@ export const UseWalletConnectProvider = ({
       filter,
     }: {
       filter?: (session: PairingTypes.Struct) => boolean
-    }) => {
+    } = {}) => {
       const dAppPairings = filter ? pairings.filter(filter) : pairings
       await Promise.all(
         dAppPairings.map(async ({ topic }) => {
@@ -144,7 +144,7 @@ export const UseWalletConnectProvider = ({
       filter,
     }: {
       filter?: (session: SessionTypes.Struct) => boolean
-    }) => {
+    } = {}) => {
       const sessions = Object.values(client?.getActiveSessions() ?? {})
       const dAppSessions = filter ? sessions.filter(filter) : sessions
       await Promise.all(
@@ -179,8 +179,8 @@ export const UseWalletConnectProvider = ({
   )
 
   const disconnectAllDApps = useCallback(async () => {
-    await disconnectDAppSessions({})
-    await disconnectDAppPairings({})
+    await disconnectDAppSessions()
+    await disconnectDAppPairings()
     await deleteAllBorealisAuthTokens()
   }, [disconnectDAppPairings, disconnectDAppSessions])
 
@@ -188,7 +188,7 @@ export const UseWalletConnectProvider = ({
     if (!pairings) {
       return
     }
-    await disconnectDAppPairings({})
+    await disconnectDAppPairings()
   }, [disconnectDAppPairings, pairings])
 
   const deletePairing = async (topic: string) => {
