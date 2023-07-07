@@ -6,8 +6,13 @@ import {
   useEffect,
   useState,
 } from "react"
+import { getSdkError } from "@walletconnect/utils"
 import * as Linking from "expo-linking"
-import { PairingTypes, SignClientTypes } from "@walletconnect/types"
+import {
+  PairingTypes,
+  SessionTypes,
+  SignClientTypes,
+} from "@walletconnect/types"
 import { Core } from "@walletconnect/core"
 import Client from "@walletconnect/web3wallet"
 import * as Notifications from "expo-notifications"
@@ -23,7 +28,7 @@ import { isAllowedChain } from "../utils/helpers"
 import {
   deleteAllBorealisAuthTokens,
   deleteBorealisAuthToken,
-} from "../utils/borealisAuthTokens"
+} from "../utils/borealisSessionAuthTokens"
 import { isValidUri } from "../utils/validation"
 import { logger } from "../logger"
 
@@ -31,10 +36,12 @@ type ClientState = Client | undefined
 
 type UseWalletConnectContextType = {
   pairings: PairingTypes.Struct[]
+  client: ClientState
   deletePairing: (topic: string) => Promise<void>
   deleteAllPairings: () => Promise<void>
   updatePairings: () => void
-  client: ClientState
+  disconnectDApp: (url?: string) => Promise<void>
+  disconnectAllDApps: () => Promise<void>
 }
 
 const sendNotification = async () => {
@@ -69,6 +76,10 @@ export const UseWalletConnectProvider = ({
   children: ReactNode
 }) => {
   const [client, setClient] = useState<ClientState>()
+  // NOTE: use pairings instead of sessions to display user's apps this way if
+  // the dApp disconnects, the user's app is not forgotten.
+  // When the user disconnects from the wallet, disconnect the session so that
+  // the dApp is also disconnected.
   const [pairings, setPairings] = useState<PairingTypes.Struct[]>([])
   const [pendingNavigate, setPendingNavigate] = useState<(() => void) | null>(
     null
@@ -92,8 +103,8 @@ export const UseWalletConnectProvider = ({
         metadata: {
           name: "Aurora Pass",
           description: "Aurora Pass",
-          url: "#",
-          icons: ["https://walletconnect.com/walletconnect-logo.png"],
+          url: "https://auroracloud.dev",
+          icons: ["https://auroracloud.dev/static/aurora-pass-icon.png"],
         },
       })
 
@@ -105,37 +116,87 @@ export const UseWalletConnectProvider = ({
     setPairings(client?.core.pairing.getPairings() ?? [])
   }, [client?.core.pairing])
 
-  const deleteAllPairings = async () => {
-    const pairings = client?.core.pairing.getPairings()
+  const disconnectDAppPairings = useCallback(
+    async ({
+      filter,
+    }: {
+      filter?: (session: PairingTypes.Struct) => boolean
+    } = {}) => {
+      const dAppPairings = filter ? pairings.filter(filter) : pairings
+      await Promise.all(
+        dAppPairings.map(async ({ topic }) => {
+          try {
+            await client?.core.pairing.disconnect({
+              topic,
+            })
+          } catch (error) {
+            logger.error(error)
+          }
+        })
+      )
+      updatePairings()
+    },
+    [client?.core.pairing, pairings, updatePairings]
+  )
 
+  const disconnectDAppSessions = useCallback(
+    async ({
+      filter,
+    }: {
+      filter?: (session: SessionTypes.Struct) => boolean
+    } = {}) => {
+      const sessions = Object.values(client?.getActiveSessions() ?? {})
+      const dAppSessions = filter ? sessions.filter(filter) : sessions
+      await Promise.all(
+        dAppSessions.map(async ({ topic }) => {
+          try {
+            await client?.disconnectSession({
+              topic,
+              reason: getSdkError("USER_DISCONNECTED"),
+            })
+            await deleteBorealisAuthToken(topic)
+          } catch (error) {
+            logger.error(error)
+          }
+        })
+      )
+    },
+    [client]
+  )
+
+  const disconnectDApp = useCallback(
+    async (url?: string) => {
+      // NOTE: Pairings should always have a url, if it doesn't have url
+      // and cannot be deleted, delete all dApps to avoid being stuck.
+      await disconnectDAppSessions({
+        filter: (s) => !url || s.peer.metadata.url === url,
+      })
+      await disconnectDAppPairings({
+        filter: (p) => !url || (!!p.peerMetadata && p.peerMetadata.url === url),
+      })
+    },
+    [disconnectDAppPairings, disconnectDAppSessions]
+  )
+
+  const disconnectAllDApps = useCallback(async () => {
+    await disconnectDAppSessions()
+    await disconnectDAppPairings()
+    await deleteAllBorealisAuthTokens()
+  }, [disconnectDAppPairings, disconnectDAppSessions])
+
+  const deleteAllPairings = useCallback(async () => {
     if (!pairings) {
       return
     }
-
-    await Promise.all(
-      pairings.map(async ({ topic }) => {
-        try {
-          await client?.core.pairing.disconnect({
-            topic,
-          })
-        } catch (error) {
-          logger.error(error)
-        }
-      })
-    )
-
-    await deleteAllBorealisAuthTokens()
-    updatePairings()
-  }
+    await disconnectDAppPairings()
+  }, [disconnectDAppPairings, pairings])
 
   const deletePairing = async (topic: string) => {
     try {
       await client?.core.pairing.disconnect({ topic })
-      await deleteBorealisAuthToken(topic)
     } catch (error) {
       logger.error(error)
     }
-
     updatePairings()
   }
 
@@ -217,7 +278,6 @@ export const UseWalletConnectProvider = ({
     client.on("session_proposal", onSessionProposal)
     client.on("session_request", onSessionRequest)
     client.on("session_delete", async (e) => {
-      setPairings((pairings) => pairings.filter((p) => p.topic !== e.topic))
       await deleteBorealisAuthToken(e.topic)
     })
   }, [client, onSessionRequest])
@@ -272,10 +332,12 @@ export const UseWalletConnectProvider = ({
     <UseWalletConnectContext.Provider
       value={{
         pairings,
-        updatePairings,
+        client,
         deletePairing,
         deleteAllPairings,
-        client,
+        updatePairings,
+        disconnectDApp,
+        disconnectAllDApps,
       }}
     >
       {children}

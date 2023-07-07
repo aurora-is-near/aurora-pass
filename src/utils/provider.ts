@@ -1,6 +1,6 @@
 import { providers } from "ethers"
 import { AURORA_CHAINS, EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
-import { getBorealisAuthToken } from "./borealisAuthTokens"
+import { getBorealisAuthToken } from "./borealisSessionAuthTokens"
 
 /**
  * Returns a provider with the dApp auth token of the WalletConnect session topic (if available).
