@@ -15,6 +15,7 @@ import * as Linking from "expo-linking"
 import { supabase } from "../supabase"
 import { deleteNonces } from "../utils/localNonces"
 import { logger } from "../logger"
+import { navigate } from "../utils/RootNavigation"
 
 // Update this version number if we change the fundamental structure of the data
 // stored in the keychain. This will result in any logged in users being logged
@@ -189,6 +190,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       )
 
       analytics().setUserId(newSession?.user.id ?? null)
+      navigate(newSession ? "Wallet" : "Login")
     })
 
     return () => {
