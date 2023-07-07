@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "react-query"
+import { useEffect } from "react"
 import { useSession } from "../providers/SessionProvider"
 import { supabase } from "../supabase"
 import { UserProfile } from "../types/custom"
+import { useAuroraPassApi } from "./useAuroraPassApi"
 
 type PartialProfile = {
   wallet_address?: string | null
@@ -71,6 +73,7 @@ export const useUserProfile = () => {
   const { id } = session?.user ?? {}
   const cacheKey = ["user-profile", id]
   const queryClient = useQueryClient()
+  const { initialiseUser } = useAuroraPassApi()
 
   const query = useQuery(cacheKey, () => getProfile(id), {
     enabled: !!id,
@@ -94,11 +97,19 @@ export const useUserProfile = () => {
     },
   })
 
+  useEffect(() => {
+    if (!userProfile) {
+      return
+    }
+
+    void initialiseUser()
+  }, [userProfile, initialiseUser])
+
   return {
     userProfile,
     isUserProfileComplete,
     updateUserProfile,
     deleteUserProfile,
-    query,
+    isLoadingUserProfile: query.isLoading,
   }
 }
