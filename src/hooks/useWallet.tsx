@@ -13,6 +13,7 @@ import { deleteTransactions } from "../utils/localTransactions"
 import { useSecureUserStorage } from "./useSecureUserStorage"
 import { useUserProfile } from "./useUserProfile"
 import { useLocalAuthentication } from "./useLocalAuthentication"
+import { isAndroidSimulator } from "../utils/isAndroidSimulator"
 
 type UseWalletContextType = {
   walletAddress: string | null | undefined
@@ -24,6 +25,7 @@ type UseWalletContextType = {
     skipAuth?: boolean
   }) => Promise<Wallet | undefined>
   getMnemonic: (opts: { skipAuth?: boolean }) => Promise<string>
+  hasValidWallet: () => Promise<boolean>
 }
 
 const DEFAULT_PATH = "m/44'/60'/0'/0/0"
@@ -124,7 +126,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       if (!skipAuth) {
         const { success } = await authenticate()
 
-        if (!success) {
+        if (!success && !isAndroidSimulator()) {
           throw new Error("Authentication needed")
         }
       }
@@ -152,7 +154,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       if (!skipAuth) {
         const { success } = await authenticate()
 
-        if (!success) {
+        if (!success && !isAndroidSimulator()) {
           throw new Error("Authentication needed")
         }
       }
@@ -168,6 +170,20 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     [authenticate, getItem]
   )
 
+  const hasValidWallet = useCallback(async (): Promise<boolean> => {
+    const data = await Promise.all([
+      getItem(MNEMONIC),
+      getItem(SIGNERS),
+      getItem(PRIVATE_KEYS),
+    ])
+
+    // Any data stored locally, such as the mnemonic, may have been deleted if
+    // the user uninstalled and re-installed the app, or cleared local storage.
+    const hasLocalData = data.every((item) => !!item)
+
+    return !!userProfile?.wallet_address && hasLocalData
+  }, [getItem, userProfile?.wallet_address])
+
   return (
     <UseWalletContext.Provider
       value={{
@@ -177,6 +193,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
         deleteWallet,
         getSignerWallet,
         getMnemonic,
+        hasValidWallet,
       }}
     >
       {children}
