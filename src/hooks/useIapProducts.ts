@@ -11,6 +11,7 @@ import { useNetInfo } from "@react-native-community/netinfo"
 import { toError } from "../utils/errors"
 import { logger } from "../logger"
 import { IapProductDetails, IapProductSku } from "../types/custom"
+import { isAndroidSimulator } from "../utils/isAndroidSimulator"
 
 const FETCH_PRODUCTS_RETRY_COUNT = 2
 const CONNECT_TIMEOUT = __DEV__ && !Device.isDevice ? 1000 : 5000
@@ -145,7 +146,7 @@ export const useIapProducts = () => {
     // This will always fail on an Android simulator as if the Play Store
     // isn't installed then the call will time out, and the Play Store is
     // never installed on a simulator.
-    if (__DEV__ && Platform.OS === "android" && !Device.isDevice) {
+    if (isAndroidSimulator()) {
       logger.debug("Billing services are unavailable on an Android simulator")
 
       return

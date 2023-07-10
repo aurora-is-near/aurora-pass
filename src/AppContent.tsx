@@ -26,7 +26,7 @@ const AppContent = () => {
   const [unlocked, setUnlocked, unlockedRef] = useStateRef(false)
   const { isLoadingUserProfile, userProfile } = useUserProfile()
   const { isInitialSessionLoading } = useSession()
-  const { walletAddress } = useWallet()
+  const { hasValidWallet } = useWallet()
   const { authenticate } = useLocalAuthentication()
   const [routeName, setRouteName] = useState<keyof RootStackParamList>()
 
@@ -85,7 +85,7 @@ const AppContent = () => {
       return "Login"
     }
 
-    if (!walletAddress) {
+    if (!(await hasValidWallet())) {
       return "CreateWallet"
     }
 
@@ -97,7 +97,7 @@ const AppContent = () => {
     isInitialSessionLoading,
     isLoadingUserProfile,
     userProfile,
-    walletAddress,
+    hasValidWallet,
     routeName,
   ])
 
