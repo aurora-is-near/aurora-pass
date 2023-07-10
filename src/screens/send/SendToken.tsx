@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import {
   Alert,
   Keyboard,
@@ -16,6 +16,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { parseUnits } from "ethers/lib/utils"
 import { BigNumber, providers, utils } from "ethers"
 import * as Clipboard from "expo-clipboard"
+import { useFocusEffect } from "@react-navigation/native"
 import { navigate } from "../../utils/RootNavigation"
 import { SendStackParamList } from "../../components/Screens"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
@@ -56,12 +57,14 @@ const SendToken = ({ route }: Props) => {
   const toInputRef = useRef<TextInput>(null)
   const focusInput = () => toInputRef.current?.focus()
 
-  // Set toAddress based on initialAddress in params
-  useEffect(() => {
-    if (initialToAddress && !toAddress) {
-      setToAddress(initialToAddress)
-    }
-  }, [initialToAddress, setToAddress, toAddress])
+  useFocusEffect(
+    useCallback(() => {
+      if (initialToAddress && !toAddress) {
+        setToAddress(initialToAddress)
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [initialToAddress, setToAddress])
+  )
 
   const amountBigNumber = getBigNumberAmount(amount, token.decimals)
   const isValid =
