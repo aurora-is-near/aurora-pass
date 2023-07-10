@@ -11,6 +11,7 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
 import { useAlertModal } from "../providers/AlertModalProvider"
+import { navigate } from "../utils/RootNavigation"
 
 const ImportWallet = () => {
   const { importWallet } = useWallet()
@@ -23,11 +24,13 @@ const ImportWallet = () => {
 
     const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, " ")
 
+    await new Promise((r) => {
+      setTimeout(r, 100)
+    })
+
     try {
-      await new Promise((r) => {
-        setTimeout(r, 100)
-      })
       await importWallet(cleanedMnemonic)
+      navigate("Wallet")
     } catch (error) {
       showAlertModal(
         "Import failed",
