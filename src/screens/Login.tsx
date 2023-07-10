@@ -121,8 +121,8 @@ const Login = () => {
 
   return (
     <SafeAreaView style={styles.mainContainer}>
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-        <BaseContainer size="medium">
+      <BaseContainer size="medium">
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
           <Animated.View style={[styles.container, animatedPaddingTop]}>
             <Animated.View style={animatedLogoSize}>
               <Logo />
@@ -175,8 +175,8 @@ const Login = () => {
               <GoogleLoginButton />
             </View>
           </Animated.View>
-        </BaseContainer>
-      </TouchableWithoutFeedback>
+        </TouchableWithoutFeedback>
+      </BaseContainer>
     </SafeAreaView>
   )
 }
