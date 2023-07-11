@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import {
   Keyboard,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,12 +8,11 @@ import {
   View,
 } from "react-native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWallet from "../../hooks/useWallet"
 import useBalances from "../../hooks/useBalances"
 import TokenRow from "../../components/TokenRow"
 import SearchInput from "../../components/SearchInput"
-import PlusIcon from "../../icons/PlusIcon"
 import { navigate } from "../../utils/RootNavigation"
 import { Token } from "../../types/custom"
 import { SendStackParamList } from "../../components/Screens"
@@ -96,20 +94,6 @@ const ChooseToken = ({ route }: Props) => {
               </Text>
             )}
           </ScrollView>
-
-          <Pressable
-            style={styles.customButton}
-            onPress={() => navigate("SendModal", { screen: "CustomToken" })}
-          >
-            <PlusIcon
-              color={COLORS.black}
-              style={{
-                height: 14,
-                width: 14,
-              }}
-            />
-            <Text style={styles.customButtonText}>Add custom token</Text>
-          </Pressable>
         </View>
       </ModalScreen>
     </TouchableWithoutFeedback>
@@ -123,19 +107,6 @@ const styles = StyleSheet.create({
     flex: 1,
     position: "relative",
     width: "100%",
-  },
-  customButton: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[300],
-    borderRadius: SIZES.lg,
-    flexDirection: "row",
-    justifyContent: "center",
-    padding: SIZES.lg,
-  },
-  customButtonText: {
-    ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.normal,
-    marginLeft: SIZES.sm,
   },
   heading: {
     ...FONTS.lg,

@@ -30,7 +30,6 @@ import CreateWallet from "../screens/CreateWallet"
 import ReceiveAssets from "../screens/receive/ReceiveAssets"
 import SendToken from "../screens/send/SendToken"
 import ChooseToken from "../screens/send/ChooseToken"
-import CustomToken from "../screens/send/CustomToken"
 import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
 import Transaction from "../screens/Transaction"
@@ -84,7 +83,6 @@ export type SendStackParamList = {
   SendIntro: undefined
   ChooseToken?: { toAddress?: string }
   SendToken: { token: Token; toAddress?: string }
-  CustomToken: undefined
   ReadAddress: { token: Token }
 }
 
@@ -210,18 +208,6 @@ const SendStackView = ({
       {showIntro && <SendStack.Screen name="SendIntro" component={SendIntro} />}
       <SendStack.Screen name="ChooseToken" component={ChooseToken} />
       <SendStack.Screen name="SendToken" component={SendToken} />
-      <SendStack.Screen
-        name="CustomToken"
-        component={CustomToken}
-        options={{
-          headerShown: true,
-          headerTitle: "Add custom token",
-          headerShadowVisible: false,
-          headerStyle: {
-            backgroundColor: COLORS.gray[100],
-          },
-        }}
-      />
       <SendStack.Screen
         name="ReadAddress"
         component={ReadAddress}
