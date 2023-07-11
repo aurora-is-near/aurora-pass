@@ -65,10 +65,6 @@ const AppContent = () => {
     )
   }, [authenticate, setUnlocked, unlockedRef])
 
-  useEffect(() => {
-    AsyncStorage.removeItem(WELCOME_SHOWN)
-  }, [])
-
   const getRouteName = useCallback(async (): Promise<
     keyof RootStackParamList | undefined
   > => {
