@@ -150,12 +150,13 @@ const AppContent = () => {
   }, [setUnlocked, unlock, unlockedRef])
 
   return (
-    <SplashScreen hide={!!routeName}>
-      {/* eslint-disable-next-line react/style-prop-object */}
-      <StatusBar hidden={!!routeName} style="dark" />
-      <Screens initialRouteName={routeName} />
-      <Toast />
-    </SplashScreen>
+    <>
+      <StatusBar style={routeName ? undefined : "dark"} translucent />
+      <SplashScreen hide={!!routeName}>
+        <Screens initialRouteName={routeName} />
+        <Toast />
+      </SplashScreen>
+    </>
   )
 }
 
