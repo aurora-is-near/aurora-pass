@@ -1,16 +1,7 @@
-import { cloneElement } from "react"
 import { Image, View, ViewStyle } from "react-native"
 import { COLORS } from "../constants/theme"
 
-const Logo = ({
-  size = 110,
-  children,
-  style,
-}: {
-  size?: number
-  children?: JSX.Element
-  style?: ViewStyle
-}) => (
+const Logo = ({ size = 110, style }: { size?: number; style?: ViewStyle }) => (
   <View
     style={{
       alignItems: "center",
@@ -22,27 +13,14 @@ const Logo = ({
       ...style,
     }}
   >
-    {children ? (
-      cloneElement(
-        children,
-        {
-          style: {
-            height: size / 2,
-            width: size / 2,
-          },
-        },
-        children
-      )
-    ) : (
-      <Image
-        source={require("../images/AuroraTriangleGradient.png")}
-        style={{
-          height: size / 2,
-          width: size / 2,
-          resizeMode: "contain",
-        }}
-      />
-    )}
+    <Image
+      source={require("../images/AuroraTriangleGradient.png")}
+      style={{
+        height: size / 2,
+        width: size / 2,
+        resizeMode: "contain",
+      }}
+    />
   </View>
 )
 

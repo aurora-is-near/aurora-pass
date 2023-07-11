@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
@@ -8,6 +8,7 @@ import WalletIcon from "../icons/WalletIcon"
 import GlobeIcon from "../icons/GlobeIcon"
 import { WELCOME_SHOWN } from "../utils/constants"
 import { navigate } from "../utils/RootNavigation"
+import Logo from "../components/Logo"
 
 const Welcome = () => {
   const hideWelcome = async () => {
@@ -17,15 +18,8 @@ const Welcome = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={{ alignItems: "center" }}>
-        <Image
-          source={require("../images/AuroraTriangleLarge.png")}
-          style={{
-            height: 80,
-            width: 80,
-            resizeMode: "contain",
-          }}
-        />
+      <View>
+        <Logo size={70} />
 
         <Text style={styles.heading}>Welcome to Aurora Pass</Text>
         <Text
@@ -43,6 +37,7 @@ const Welcome = () => {
           With Aurora Pass, you can send and receive digital assets, connect to
           decentralized applications and sign transactions easily and securely.
         </Text>
+
         <View style={styles.iconsContainer}>
           <View style={styles.iconItem}>
             <ShieldIcon color={COLORS.gray[900]} style={styles.icon} />
@@ -50,33 +45,13 @@ const Welcome = () => {
               Secure
             </Text>
           </View>
-          <View
-            style={[
-              styles.iconItem,
-              {
-                marginLeft: SIZES["2xl"],
-              },
-            ]}
-          >
+          <View style={styles.iconItem}>
             <WalletIcon color={COLORS.gray[900]} style={styles.icon} />
             <Text style={[styles.paragraph, { marginLeft: SIZES.sm }]}>
               Non-custodial
             </Text>
           </View>
-          <View
-            style={{
-              flexBasis: "100%",
-              height: 0,
-            }}
-          />
-          <View
-            style={[
-              styles.iconItem,
-              {
-                marginTop: SIZES.md,
-              },
-            ]}
-          >
+          <View style={styles.iconItem}>
             <GlobeIcon color={COLORS.gray[900]} style={styles.icon} />
             <Text style={[styles.paragraph, { marginLeft: SIZES.sm }]}>
               Accessible
@@ -85,16 +60,13 @@ const Welcome = () => {
         </View>
       </View>
 
-      <Button style={{ alignSelf: "flex-end" }} onPress={hideWelcome}>
-        Get started
-      </Button>
+      <Button onPress={hideWelcome}>Get started</Button>
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: "center",
     backgroundColor: COLORS.gray[100],
     flex: 1,
     justifyContent: "space-between",
@@ -106,7 +78,6 @@ const styles = StyleSheet.create({
     ...FONTS["2xl"],
     fontWeight: FONTWEIGHTS.medium,
     marginTop: SIZES["2xl"],
-    textAlign: "center",
   },
   icon: {
     height: 16,
@@ -116,17 +87,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
   },
-  iconsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    marginTop: SIZES.xl,
-  },
+  iconsContainer: { gap: SIZES.sm, marginTop: SIZES.xl },
   paragraph: {
     ...FONTS.lg,
     color: COLORS.gray[900],
     fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
   },
 })
 

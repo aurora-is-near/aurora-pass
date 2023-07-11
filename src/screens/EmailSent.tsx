@@ -74,14 +74,20 @@ const EmailSent = ({ route }: Props) => {
 
   return (
     <View style={styles.container}>
-      <Image
-        source={require("../images/Envelope.png")}
-        style={{
-          height: 150,
-          width: 150,
-          resizeMode: "contain",
-        }}
-      />
+      <View style={styles.iconContainer}>
+        <Image
+          source={require("../images/MailGradient.png")}
+          style={{
+            height: 60,
+            width: 60,
+            resizeMode: "contain",
+          }}
+        />
+        <View style={styles.iconDecoration}>
+          <View style={styles.iconCircle} />
+        </View>
+      </View>
+
       <Text style={styles.heading}>Check your email.</Text>
       <Text style={styles.paragraph}>
         We sent a link to {email.toLowerCase()}.
@@ -100,8 +106,8 @@ const EmailSent = ({ route }: Props) => {
               <Image
                 source={emailProvider.iconSrc}
                 style={{
-                  height: 40,
-                  width: 40,
+                  height: 30,
+                  width: 30,
                   resizeMode: "contain",
                   flexShrink: 0,
                 }}
@@ -138,7 +144,7 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.lg,
     flexDirection: "row",
     paddingHorizontal: SIZES.lg,
-    paddingVertical: SIZES.md,
+    paddingVertical: SIZES.sm,
   },
   buttonText: {
     ...FONTS.md,
@@ -150,7 +156,7 @@ const styles = StyleSheet.create({
   },
   buttonsContainer: {
     flexDirection: "column",
-    marginTop: SIZES.xl,
+    marginTop: SIZES["2xl"],
     rowGap: SIZES.md,
   },
   container: {
@@ -167,6 +173,31 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.medium,
     marginTop: SIZES["2xl"],
     textAlign: "center",
+  },
+  iconCircle: {
+    backgroundColor: COLORS.red[500],
+    borderRadius: 9999,
+    height: "100%",
+    width: "100%",
+  },
+  iconContainer: {
+    alignItems: "center",
+    backgroundColor: COLORS.green[600],
+    borderRadius: SIZES.xl,
+    height: 110,
+    justifyContent: "center",
+    position: "relative",
+    width: 110,
+  },
+  iconDecoration: {
+    backgroundColor: COLORS.gray[100],
+    borderRadius: 9999,
+    height: 28,
+    padding: SIZES.xs,
+    position: "absolute",
+    right: -6,
+    top: -6,
+    width: 28,
   },
   paragraph: {
     ...FONTS.lg,
