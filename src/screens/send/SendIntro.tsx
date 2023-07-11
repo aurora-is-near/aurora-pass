@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   paragraph: {
     ...FONTS.lg,
     color: COLORS.gray[900],
-    marginTop: SIZES.xl,
+    marginTop: SIZES.md,
     textAlign: "center",
   },
 })

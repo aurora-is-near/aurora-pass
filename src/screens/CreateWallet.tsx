@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    lineHeight: SIZES["2xl"],
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.light,
     marginTop: SIZES.lg,
     textAlign: "center",
   },

@@ -16,7 +16,7 @@ const IapProducts = () => {
   return (
     <ModalScreen>
       <ScrollView contentContainerStyle={styles.header}>
-        <Text style={styles.titleText}>Get more transactions!</Text>
+        <Text style={styles.titleText}>Get more transactions</Text>
         <Text style={styles.descriptionText}>
           You have {remainingTransactions.freeTransactions} free transactions
           remaining. Get a value pack as a backup to ensure a smooth and
@@ -67,8 +67,7 @@ const styles = StyleSheet.create({
   descriptionText: {
     ...FONTS.md,
     color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.normal,
-    marginTop: SIZES.lg,
+    fontWeight: FONTWEIGHTS.light,
     textAlign: "center",
   },
   header: {
@@ -132,8 +131,9 @@ const styles = StyleSheet.create({
     marginTop: SIZES.md,
   },
   titleText: {
-    ...FONTS["3xl"],
-    fontWeight: FONTWEIGHTS.semibold,
-    marginTop: SIZES.md,
+    ...FONTS["2xl"],
+    fontWeight: FONTWEIGHTS.medium,
+    marginBottom: SIZES.md,
+    textAlign: "center",
   },
 })

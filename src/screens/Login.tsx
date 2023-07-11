@@ -133,6 +133,7 @@ const Login = () => {
               style={{
                 ...FONTS.lg,
                 fontWeight: FONTWEIGHTS.light,
+                color: COLORS.gray[900],
                 textAlign: "center",
                 maxWidth: 260,
                 marginTop: SIZES.sm,
