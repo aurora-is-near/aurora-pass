@@ -8,7 +8,7 @@ const config: ExpoConfig = {
   name: "Aurora Pass",
   slug: "aurora-pass",
   owner: "auroralabs",
-  version: "1.0.30",
+  version: "1.0.31",
   orientation: "portrait",
   icon: "./assets/app-icon.png",
   userInterfaceStyle: "light",
@@ -23,7 +23,7 @@ const config: ExpoConfig = {
   assetBundlePatterns: ["**/*"],
   ios: {
     bundleIdentifier: "aurora.pass.app",
-    buildNumber: "30",
+    buildNumber: "31",
     googleServicesFile:
       process.env.FIREBASE_ENV === "production"
         ? "./firebase/GoogleService-Info.plist"
@@ -41,7 +41,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: "aurora.pass.android.app",
-    versionCode: 30,
+    versionCode: 31,
     allowBackup: false,
     googleServicesFile:
       process.env.FIREBASE_ENV === "production"
