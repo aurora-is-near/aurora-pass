@@ -30,7 +30,7 @@ const ImportWallet = () => {
 
     try {
       await importWallet(cleanedMnemonic)
-      navigate("Wallet")
+      navigate("Wallet", { backupDone: true })
     } catch (error) {
       showAlertModal(
         "Import failed",
