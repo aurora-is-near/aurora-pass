@@ -49,6 +49,7 @@ import { logger } from "../logger"
 import { toError } from "../utils/errors"
 import { useAnalytics } from "../hooks/useAnalytics"
 import BridgeWarning from "../components/BridgeWarning"
+import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
@@ -59,6 +60,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const { userProfile } = useUserProfile()
   const { walletAddress, getSignerWallet } = useWallet()
   const { tokenLists, refetch } = useBalances()
+  const { refreshRemainingTransactions } = useRemainingTransactions()
   const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [sending, setSending] = useState(false)
@@ -312,6 +314,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
       topic,
       response,
     })
+    refreshRemainingTransactions()
     await refetch()
   }, [
     analytics,
@@ -326,6 +329,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     requestSession,
     client,
     refetch,
+    refreshRemainingTransactions,
   ])
 
   // Handle reject action
