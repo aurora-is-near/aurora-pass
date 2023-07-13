@@ -35,7 +35,7 @@ export const EIP155_MAINNET_CHAINS = {
     name: "Aurora Mainnet",
     logo: "/chain-logos/eip155-1.png", // TODO
     rgb: "99, 125, 234",
-    rpc: `https://new-mainnet.aurora.dev`,
+    rpc: `https://mainnet.aurora.dev`,
     explorer: "https://explorer.aurora.dev",
     nativeCurrency: {
       decimals: 18,
