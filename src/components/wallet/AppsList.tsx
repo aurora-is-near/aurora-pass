@@ -44,7 +44,7 @@ export const AppsList = ({
             style={{
               height: 80,
               width: "100%",
-              borderRadius: 26,
+              borderRadius: SIZES.xl,
             }}
             url={item.icon}
             iconSize={50}

@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   descriptionText: {
     ...FONTS.md,
     color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.normal,
+    fontWeight: FONTWEIGHTS.light,
     marginTop: SIZES.lg,
     textAlign: "center",
   },

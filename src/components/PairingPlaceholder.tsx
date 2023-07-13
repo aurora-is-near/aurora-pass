@@ -7,7 +7,7 @@ const PairingPlaceholder = () => (
       height: 80,
       width: 80,
       marginRight: 10,
-      borderRadius: SIZES.lg,
+      borderRadius: SIZES.xl,
       borderWidth: 1,
       borderColor: COLORS.gray[900],
       borderStyle: "dashed",
