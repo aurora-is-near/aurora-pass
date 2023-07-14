@@ -151,7 +151,7 @@ const AppContent = () => {
 
   return (
     <>
-      <StatusBar style={routeName ? undefined : "dark"} translucent />
+      <StatusBar style={routeName ? "dark" : "light"} translucent />
       <SplashScreen hide={!!routeName}>
         <Screens initialRouteName={routeName} />
         <Toast />
