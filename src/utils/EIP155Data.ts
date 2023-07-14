@@ -3,6 +3,8 @@
  * @url https://chainlist.org
  */
 
+import { featureFlags } from "../feature-flags"
+
 /**
  * Types
  */
@@ -35,7 +37,9 @@ export const EIP155_MAINNET_CHAINS = {
     name: "Aurora Mainnet",
     logo: "/chain-logos/eip155-1.png", // TODO
     rgb: "99, 125, 234",
-    rpc: `https://mainnet.aurora.dev`,
+    rpc: featureFlags.getAsBoolean("legacy_rpc")
+      ? `https://new-mainnet.aurora.dev`
+      : `https://mainnet.aurora.dev`,
     explorer: "https://explorer.aurora.dev",
     nativeCurrency: {
       decimals: 18,
