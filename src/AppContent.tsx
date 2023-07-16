@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { StatusBar } from "expo-status-bar"
 import { LocalAuthenticationResult } from "expo-local-authentication"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import { useRoute } from "@react-navigation/native"
 import Screens, { RootStackParamList } from "./components/Screens"
 import useStateRef from "./hooks/useStateRef"
 import { SplashScreen } from "./components/splash/SplashScreen"
@@ -15,6 +16,8 @@ import useWallet from "./hooks/useWallet"
 import { useSession } from "./providers/SessionProvider"
 import { navigate } from "./utils/RootNavigation"
 
+const LOGIN_ROUTES: (keyof RootStackParamList)[] = ["Login", "EmailSent"]
+
 /**
  * AppContent component.
  *
@@ -26,6 +29,7 @@ const AppContent = () => {
   const [unlocked, setUnlocked, unlockedRef] = useStateRef(false)
   const { isLoadingUserProfile, userProfile } = useUserProfile()
   const { isInitialSessionLoading } = useSession()
+  const route = useRoute()
   const { hasValidWallet } = useWallet()
   const { authenticate } = useLocalAuthentication()
   const [routeName, setRouteName] = useState<keyof RootStackParamList>()
@@ -81,8 +85,12 @@ const AppContent = () => {
       return "Welcome"
     }
 
+    // Navigate to the login screen, unless we are already on it or the email
+    // sent screen.
     if (!userProfile) {
-      return "Login"
+      return LOGIN_ROUTES.includes(route.name as keyof RootStackParamList)
+        ? undefined
+        : "Login"
     }
 
     if (!(await hasValidWallet())) {
@@ -99,6 +107,7 @@ const AppContent = () => {
     userProfile,
     hasValidWallet,
     routeName,
+    route.name,
   ])
 
   const updateRoute = useCallback(async () => {
