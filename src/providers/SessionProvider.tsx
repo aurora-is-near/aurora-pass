@@ -131,7 +131,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     setIsInitialSessionLoading(false)
   }, [])
 
-  const handleAuthCallback = async (url: string) => {
+  const handleAuthCallback = useCallback(async (url: string) => {
     const hashParams = new URLSearchParams(url.split("#")[1])
     const accessToken = hashParams.get("access_token")
     const refreshToken = hashParams.get("refresh_token")
@@ -169,7 +169,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     })
 
     analytics().logLogin({ method: "email" })
-  }
+  }, [])
 
   useEffect(() => {
     void loadInitialSession()
@@ -200,10 +200,17 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
 
   // Handle auth callback when following a link and the app is open.
   useEffect(() => {
-    Linking.addEventListener("url", async (event: Linking.EventType) => {
-      await handleAuthCallback(event.url)
-    })
-  }, [])
+    const subscription = Linking.addEventListener(
+      "url",
+      async (event: Linking.EventType) => {
+        await handleAuthCallback(event.url)
+      }
+    )
+
+    return () => {
+      subscription.remove()
+    }
+  }, [handleAuthCallback])
 
   // Handle auth callback when following a link and the app is not open.
   useEffect(() => {
@@ -214,7 +221,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
         await handleAuthCallback(initialUrl)
       }
     })()
-  }, [])
+  }, [handleAuthCallback])
 
   const ctx = useMemo(
     (): ISessionContext => ({
