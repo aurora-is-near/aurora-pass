@@ -1,13 +1,21 @@
-import { NavigationContainer as RnNavigationContainer } from "@react-navigation/native"
+import {
+  LinkingOptions,
+  NavigationContainer as RnNavigationContainer,
+} from "@react-navigation/native"
 import { ReactNode, useCallback, useRef } from "react"
 import analytics from "@react-native-firebase/analytics"
 import { navigationRef } from "../utils/RootNavigation"
+import { RootStackParamList } from "./Screens"
 
 type NavigationContainerProps = {
   children: ReactNode
+  linking: LinkingOptions<RootStackParamList>
 }
 
-export const NavigationContainer = ({ children }: NavigationContainerProps) => {
+export const NavigationContainer = ({
+  children,
+  linking,
+}: NavigationContainerProps) => {
   const routeNameRef = useRef<string>()
 
   const onStateChange = useCallback(async () => {
@@ -32,6 +40,7 @@ export const NavigationContainer = ({ children }: NavigationContainerProps) => {
       onReady={onReady}
       onStateChange={onStateChange}
       ref={navigationRef}
+      linking={linking}
     >
       {children}
     </RnNavigationContainer>

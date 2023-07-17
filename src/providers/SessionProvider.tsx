@@ -11,7 +11,6 @@ import React, {
 import * as SecureStore from "expo-secure-store"
 import { useQueryClient } from "react-query"
 import analytics from "@react-native-firebase/analytics"
-import * as Linking from "expo-linking"
 import { supabase } from "../supabase"
 import { deleteNonces } from "../utils/localNonces"
 import { logger } from "../logger"
@@ -29,6 +28,7 @@ interface ISessionContext {
   setAuthErrorMessage: Dispatch<SetStateAction<string | undefined>>
   refreshSession: () => Promise<Session | null>
   endSession: () => Promise<void>
+  handleAuthCallback: (url: URLSearchParams) => void
   isInitialSessionLoading: boolean
 }
 
@@ -68,6 +68,7 @@ export const SessionContext = React.createContext<ISessionContext>({
       resolve()
     }),
   setAuthErrorMessage: () => {},
+  handleAuthCallback: () => {},
 })
 
 export const SessionProvider: React.FC<SessionProviderProps> = ({
@@ -131,45 +132,51 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     setIsInitialSessionLoading(false)
   }, [])
 
-  const handleAuthCallback = useCallback(async (url: string) => {
-    const hashParams = new URLSearchParams(url.split("#")[1])
-    const accessToken = hashParams.get("access_token")
-    const refreshToken = hashParams.get("refresh_token")
-    const authType = hashParams.get("type")
-    const error = hashParams.get("error")
-    const errorDescription = hashParams.get("error_description")
-    const tokenType = hashParams.get("token_type")
+  const handleAuthCallback = useCallback(
+    async (searchParams: URLSearchParams) => {
+      const accessToken = searchParams.get("access_token")
+      const refreshToken = searchParams.get("refresh_token")
+      const authType = searchParams.get("type")
+      const error = searchParams.get("error")
+      const errorDescription = searchParams.get("error_description")
+      const tokenType = searchParams.get("token_type")
 
-    setAuthErrorMessage(undefined)
+      setAuthErrorMessage(undefined)
 
-    if (error) {
-      setAuthErrorMessage(errorDescription ?? "Sign in failed")
+      if (error) {
+        setAuthErrorMessage(errorDescription ?? "Sign in failed")
 
-      return
-    }
+        return
+      }
 
-    // Only magic links are handled in this way. Social Oauth goes through a
-    // different flow. Strangely, on the initial signup we will have
-    // `token_type=bearer`, on subsequent logins we will have `type=magiclink`
-    if (authType !== "magiclink" && tokenType !== "bearer") {
-      return
-    }
+      // Only magic links are handled in this way. Social Oauth goes through a
+      // different flow. Strangely, on the initial signup we will have
+      // `token_type=bearer`, on subsequent logins we will have `type=magiclink`
+      if (authType !== "magiclink" && tokenType !== "bearer") {
+        return
+      }
 
-    if (!accessToken || !refreshToken) {
-      setAuthErrorMessage(
-        "Sign in failed as the magic link URL appears to be invalid"
-      )
+      if (!accessToken || !refreshToken) {
+        logger.error(
+          `Auth callback failed as the access or refresh token was missing`
+        )
 
-      return
-    }
+        setAuthErrorMessage(
+          "Sign in failed as the magic link URL appears to be invalid"
+        )
 
-    await supabase.auth.setSession({
-      access_token: accessToken,
-      refresh_token: refreshToken,
-    })
+        return
+      }
 
-    analytics().logLogin({ method: "email" })
-  }, [])
+      await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+      })
+
+      analytics().logLogin({ method: "email" })
+    },
+    []
+  )
 
   useEffect(() => {
     void loadInitialSession()
@@ -198,31 +205,6 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     }
   }, [loadInitialSession])
 
-  // Handle auth callback when following a link and the app is open.
-  useEffect(() => {
-    const subscription = Linking.addEventListener(
-      "url",
-      async (event: Linking.EventType) => {
-        await handleAuthCallback(event.url)
-      }
-    )
-
-    return () => {
-      subscription.remove()
-    }
-  }, [handleAuthCallback])
-
-  // Handle auth callback when following a link and the app is not open.
-  useEffect(() => {
-    void (async () => {
-      const initialUrl = await Linking.getInitialURL()
-
-      if (initialUrl) {
-        await handleAuthCallback(initialUrl)
-      }
-    })()
-  }, [handleAuthCallback])
-
   const ctx = useMemo(
     (): ISessionContext => ({
       session,
@@ -231,6 +213,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       user: session?.user,
       authErrorMessage,
       setAuthErrorMessage,
+      handleAuthCallback,
       isInitialSessionLoading,
     }),
     [
@@ -238,6 +221,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       refreshSession,
       endSession,
       authErrorMessage,
+      handleAuthCallback,
       isInitialSessionLoading,
     ]
   )
