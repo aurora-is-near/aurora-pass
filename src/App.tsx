@@ -13,6 +13,7 @@ import {
 import NetInfo from "@react-native-community/netinfo"
 import { AppState, AppStateStatus, Platform } from "react-native"
 import { useEffect } from "react"
+import { linking } from "./linking"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
 import { UseWalletProvider } from "./hooks/useWallet"
 import { UseBalancesProvider } from "./hooks/useBalances"
@@ -74,7 +75,7 @@ const App = () => {
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
           <AlertModalProvider>
-            <NavigationContainer>
+            <NavigationContainer linking={linking}>
               <IapProvider>
                 <UseWalletProvider>
                   <UseBalancesProvider>

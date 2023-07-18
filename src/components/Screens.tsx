@@ -41,6 +41,7 @@ import ReceiveIntro from "../screens/receive/ReceiveIntro"
 import IapProducts from "../screens/IapProducts"
 import TransactionsExplainer from "../screens/TransactionsExplainer"
 import DevSettings from "../screens/DevSettings"
+import { AuthCallback } from "../screens/AuthCallback"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -72,6 +73,7 @@ export type RootStackParamList = {
   Welcome: undefined
   IapProducts: undefined
   TransactionsExplainer: undefined
+  AuthCallback: undefined
 }
 
 export type ReceiveStackParamList = {
@@ -279,6 +281,11 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
     <RootStack.Screen
       name="WalletCreated"
       component={WalletCreated}
+      options={{ headerShown: false }}
+    />
+    <RootStack.Screen
+      name="AuthCallback"
+      component={AuthCallback}
       options={{ headerShown: false }}
     />
   </RootStack.Navigator>
