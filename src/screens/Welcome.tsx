@@ -9,6 +9,7 @@ import GlobeIcon from "../icons/GlobeIcon"
 import { WELCOME_SHOWN } from "../utils/constants"
 import { navigate } from "../utils/RootNavigation"
 import Logo from "../components/Logo"
+import { BaseContainer } from "../components/BaseContainer"
 
 const Welcome = () => {
   const hideWelcome = async () => {
@@ -17,26 +18,29 @@ const Welcome = () => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View>
+    <SafeAreaView style={styles.outerContainer}>
+      <BaseContainer size="medium" style={styles.mainContainer}>
         <Logo size={70} />
 
         <Text style={styles.heading}>Welcome to Aurora Pass</Text>
-        <Text
-          style={[
-            styles.paragraph,
-            {
-              marginVertical: SIZES.lg,
-            },
-          ]}
-        >
-          Aurora Pass is the secure and easy way to access the decentralized
-          web.
-        </Text>
-        <Text style={styles.paragraph}>
-          With Aurora Pass, you can send and receive digital assets, connect to
-          decentralized applications and sign transactions easily and securely.
-        </Text>
+        <View>
+          <Text
+            style={[
+              styles.paragraph,
+              {
+                marginVertical: SIZES.lg,
+              },
+            ]}
+          >
+            Aurora Pass is the secure and easy way to access the decentralized
+            web.
+          </Text>
+          <Text style={styles.paragraph}>
+            With Aurora Pass, you can send and receive digital assets, connect
+            to decentralized applications and sign transactions easily and
+            securely.
+          </Text>
+        </View>
 
         <View style={styles.iconsContainer}>
           <View style={styles.iconItem}>
@@ -58,22 +62,15 @@ const Welcome = () => {
             </Text>
           </View>
         </View>
-      </View>
-
-      <Button onPress={hideWelcome}>Get started</Button>
+      </BaseContainer>
+      <BaseContainer>
+        <Button onPress={hideWelcome}>Get started</Button>
+      </BaseContainer>
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
-    justifyContent: "space-between",
-    paddingBottom: SIZES["4xl"],
-    paddingHorizontal: SIZES.xl,
-    paddingTop: SIZES["4xl"] * 2,
-  },
   heading: {
     ...FONTS["2xl"],
     fontWeight: FONTWEIGHTS.medium,
@@ -88,10 +85,23 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   iconsContainer: { gap: SIZES.sm, marginTop: SIZES.xl },
+  mainContainer: {
+    alignItems: "center",
+    flex: 1,
+    height: 100,
+    justifyContent: "center",
+  },
+  outerContainer: {
+    backgroundColor: COLORS.gray[100],
+    flex: 1,
+    justifyContent: "space-between",
+    paddingBottom: SIZES.xl,
+  },
   paragraph: {
     ...FONTS.lg,
     color: COLORS.gray[900],
     fontWeight: FONTWEIGHTS.light,
+    textAlign: "left",
   },
 })
 
