@@ -1,17 +1,46 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import Animated from "react-native-reanimated"
+import { useEffect, useState } from "react"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { useIap } from "../providers/IapProvider"
 import ModalScreen from "../components/ModalScreen"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import Spinner from "../components/Spinner"
 import { useFadeInStyle } from "../hooks/useFadeInStyle"
+import Button from "../components/Button"
+import { IapProductDetails, IapProductSku } from "../types/custom"
 
 const IapProducts = () => {
-  const { iapProducts, purchase, isProcessingPurchase } = useIap()
+  const { purchase, isProcessingPurchase, iapProducts } = useIap()
   const { remainingTransactions } = useRemainingTransactions()
   const fadeInProcessingPurchaseStyle = useFadeInStyle(isProcessingPurchase)
+  const [selectedSku, setSelectedSku] = useState<IapProductSku>()
+  const hasMultipleProducts = iapProducts.length > 1
+
+  useEffect(() => {
+    const mostExpensiveProduct = iapProducts.reduce<
+      IapProductDetails | undefined
+    >((acc, iapProduct): IapProductDetails | undefined => {
+      if (!acc || Number(acc.price) < Number(iapProduct.price)) {
+        return iapProduct
+      }
+
+      return acc
+    }, undefined)
+
+    if (mostExpensiveProduct) {
+      setSelectedSku(mostExpensiveProduct.sku)
+    }
+  }, [iapProducts])
+
+  const onPurchasePress = () => {
+    if (!selectedSku) {
+      throw new Error("No product selected when attempting purchase")
+    }
+
+    purchase(selectedSku)
+  }
 
   return (
     <ModalScreen>
@@ -23,26 +52,53 @@ const IapProducts = () => {
           uninterrupted experience.
         </Text>
         <View style={styles.products}>
-          {iapProducts.map((product) => (
-            <TouchableOpacity
-              key={product.sku}
-              disabled={isProcessingPurchase}
-              onPress={() => {
-                purchase(product.sku)
-              }}
-              style={styles.product}
-            >
-              <View style={styles.productLabelContainer}>
-                <Text style={styles.productLabel}>{product.label}</Text>
-              </View>
-              <View style={styles.productMainRow}>
-                <Text style={styles.productName}>{product.name}</Text>
-                <Text style={styles.productPrice}>
-                  {product.localizedPrice}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          ))}
+          {iapProducts.map((product) => {
+            const isSelected =
+              hasMultipleProducts && selectedSku === product.sku
+
+            return (
+              <TouchableOpacity
+                key={product.sku}
+                disabled={isProcessingPurchase}
+                onPress={() => {
+                  if (hasMultipleProducts) {
+                    setSelectedSku(product.sku)
+                  } else {
+                    onPurchasePress()
+                  }
+                }}
+                style={[
+                  styles.product,
+                  {
+                    borderColor: isSelected
+                      ? COLORS.auroraDark
+                      : COLORS.gray[400],
+                    borderWidth: isSelected ? 2 : 1,
+                  },
+                ]}
+              >
+                {product.label && (
+                  <View style={styles.productLabelContainer}>
+                    <Text style={styles.productLabel}>{product.label}</Text>
+                  </View>
+                )}
+                <View
+                  style={[
+                    styles.productMainRow,
+                    {
+                      paddingBottom: product.label ? SIZES.lg : SIZES.xl,
+                      paddingTop: product.label ? SIZES.md : SIZES.xl,
+                    },
+                  ]}
+                >
+                  <Text style={styles.productName}>{product.name}</Text>
+                  <Text style={styles.productPrice}>
+                    {product.localizedPrice}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            )
+          })}
         </View>
       </ScrollView>
       <Animated.View
@@ -57,6 +113,7 @@ const IapProducts = () => {
         </View>
         <Text style={styles.spinnerText}>Processing purchase...</Text>
       </Animated.View>
+      <Button onPress={onPurchasePress}>Purchase</Button>
     </ModalScreen>
   )
 }
@@ -102,7 +159,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "space-between",
     paddingHorizontal: SIZES.lg,
-    paddingVertical: SIZES.md,
   },
   productName: {
     ...FONTS.xl,
