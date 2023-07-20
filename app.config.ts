@@ -53,6 +53,19 @@ const config: ExpoConfig = {
       backgroundColor: "#212F3F",
     },
     permissions: ["CAMERA"],
+    intentFilters: [
+      {
+        action: "VIEW",
+        autoVerify: true,
+        data: [
+          {
+            scheme: "wc",
+            host: "{topic}@2",
+          },
+        ],
+        category: ["BROWSABLE", "DEFAULT"],
+      },
+    ],
   },
   plugins: [
     "@react-native-firebase/app",
