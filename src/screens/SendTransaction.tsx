@@ -455,6 +455,8 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const gasLimit = utils.formatUnits(transaction.gasLimit, 0)
   const gasFee = transaction.gasPrice.mul(transaction.gasLimit)
   const totalFee = utils.formatUnits(gasFee, 18)
+  const nativeCurrencySymbol =
+    EIP155_CHAINS[chainId as TEIP155Chain].nativeCurrency.symbol
 
   return (
     <SafeAreaView
@@ -488,11 +490,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
           )}
           <View style={styles.detailsContainer}>
             {!transaction.value.isZero() && (
-              <TransactionInfo
-                title={`Value (${
-                  EIP155_CHAINS[chainId as TEIP155Chain].nativeCurrency.symbol
-                })`}
-              >
+              <TransactionInfo title={`Value (${nativeCurrencySymbol})`}>
                 {amount}
               </TransactionInfo>
             )}
@@ -532,7 +530,9 @@ const SendTransaction = ({ route, navigation }: Props) => {
               <>
                 <TransactionInfo title="Gas price">{gasPrice}</TransactionInfo>
                 <TransactionInfo title="Gas limit">{gasLimit}</TransactionInfo>
-                <TransactionInfo title="Gas fee">{totalFee}</TransactionInfo>
+                <TransactionInfo title={`Gas fee (${nativeCurrencySymbol})`}>
+                  {totalFee}
+                </TransactionInfo>
                 <TransactionInfo title="Nonce">
                   {transaction.nonce.toString()}
                 </TransactionInfo>
