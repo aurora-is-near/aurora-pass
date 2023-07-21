@@ -318,3 +318,28 @@ the following policy for all operations on the `profile` table:
 Where the `sub` is the user's GUID, as specified as a claim in their JWT tokens
 (see the [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html)
 docs for more details).
+
+## App Store Submission
+
+To submit a new build to the app stores first increment the `version`,
+`ios.buildNumber` and `android.versionCode` properties in the `app-config.ts`
+file, then commit this change.
+
+Now follow the following process for each platform.
+
+## iOS
+
+1. Run `eas build -p ios --profile production`.
+2. Once the build is complete run `eas submit -p ios` and follow the prompts to
+select the latest build.
+3. Sign into [App Store Connect](https://appstoreconnect.apple.com/).
+4. Go to My Apps > Aurora Pass and click the plus icon towards the top left
+5. Enter the `version` number that you used earlier when updating the `app-config.ts` file.
+6. Find the build and select the build you submitted earlier.
+7. Fill in the "What's New in This Version" section.
+8. Click **Add for Review** and the top right.
+9. Click **Submit to App Review**.
+
+## Android
+
+TODO
