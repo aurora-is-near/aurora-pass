@@ -370,6 +370,9 @@ build and download it (it should be an `.aab` file).
 8. Optionally, you can fill in the **Release notes** section
 (although Google do not currently enforce this).
 9. Scroll down to the bottom and click **Next**.
+10. Scroll down to the bottom and click **Save**.
+11. In the modal that appears click **Go to overview**.
+12. Send the change(s) for review.
 
 Once the review is complete:
 
