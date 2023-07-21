@@ -321,9 +321,11 @@ docs for more details).
 
 ## App Store Submission
 
-To submit a new build to the app stores first increment the `version`,
-`ios.buildNumber` and `android.versionCode` properties in the `app-config.ts`
-file, then commit this change.
+To build for production you will need an [Expo](https://expo.dev/) account
+with access to the Aurora Pass organisation.
+
+Increment the `version`, `ios.buildNumber` and `android.versionCode`
+properties in the `app-config.ts` file and commit this change.
 
 Now follow the following process for each platform.
 
@@ -331,8 +333,7 @@ Now follow the following process for each platform.
 
 To build for iOS you will need an
 [Apple developer account](https://developer.apple.com/account)
-with access to the Aurora organisation. You will also need an [Expo](https://expo.dev/)
-account with access to the Aurora Pass organisation.
+with access to the Aurora organisation.
 
 Then run the following steps.
 
@@ -347,6 +348,31 @@ select the latest build.
 8. Click **Add for Review** and the top right.
 9. Click **Submit to App Review**.
 
+Once the review is complete:
+
+1. Sign into [App Store Connect](https://appstoreconnect.apple.com/) and navigate
+to the app version awaiting publication (as above).
+2. Click **Publish**.
+
 ## Android
 
-TODO
+To build for Android you will need a [Google Play Console](https://play.google.com/console/about)
+account with access to the AuroraLabs organisation.
+
+1. Run `eas build -p android --profile production` and follow the prompts.
+2. Once the build is complete sign into [Expo](https://expo.dev/), find the
+build and download it (it should be an `.aab` file).
+3. Sign into the [Google Play Console](https://play.google.com/console/about).
+4. Select the Aurora Pass app.
+5. From the sidebar on the left click **Production**
+6. Click **Create new release**.
+7. Upload your build under **App bundles**.
+8. Optionally, you can fill in the **Release notes** section
+(although Google do not currently enforce this).
+9. Scroll down to the bottom and click **Next**.
+
+Once the review is complete:
+
+1. Sign into the [Google Play Console](https://play.google.com/console/about).
+2. From the sidebar on the left click on **Publishing overview**.
+3. Click **Publish changes**.
