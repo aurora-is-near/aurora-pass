@@ -331,7 +331,10 @@ Now follow the following process for each platform.
 
 To build for iOS you will need an
 [Apple developer account](https://developer.apple.com/account)
-with access to the Aurora organisation. Then run the following steps.
+with access to the Aurora organisation. You will also need an [Expo](https://expo.dev/)
+account with access to the Aurora Pass organisation.
+
+Then run the following steps.
 
 1. Run `eas build -p ios --profile production` and follow the prompts.
 2. Once the build is complete run `eas submit -p ios` and follow the prompts to
