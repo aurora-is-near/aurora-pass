@@ -352,7 +352,7 @@ Once the review is complete:
 
 1. Sign into [App Store Connect](https://appstoreconnect.apple.com/) and navigate
 to the app version awaiting publication (as above).
-2. Click **Publish**.
+2. Click **Release this version**.
 
 ## Android
 
