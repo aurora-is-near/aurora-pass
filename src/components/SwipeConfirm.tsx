@@ -82,7 +82,7 @@ const SwipeConfirm = ({ disabled, prompt, onComplete }: SwipeConfirmProps) => {
         {
           backgroundColor: swiped ? COLORS.auroraDark : COLORS.gray[300],
         },
-        disabled && { opacity: 0.5 },
+        disabled && Platform.OS === "ios" && { opacity: 0.5 },
       ]}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
     >
@@ -95,7 +95,7 @@ const SwipeConfirm = ({ disabled, prompt, onComplete }: SwipeConfirmProps) => {
             <Button
               onPress={handleButtonClick}
               loading={loading}
-              disabled={loading}
+              disabled={disabled || loading}
             >
               Send transaction
             </Button>
