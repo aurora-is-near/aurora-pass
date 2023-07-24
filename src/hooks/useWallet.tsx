@@ -1,4 +1,11 @@
-import { createContext, ReactNode, useCallback, useContext } from "react"
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react"
 import { utils, Wallet } from "ethers"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import {
@@ -46,6 +53,19 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const { getItem, setItem, deleteItem } = useSecureUserStorage()
   const { updateUserProfile, userProfile } = useUserProfile()
   const { authenticate } = useLocalAuthentication()
+  const [walletAddress, setWalletAddress] = useState<string>()
+
+  useEffect(() => {
+    ;(async () => {
+      const signers = await getItem(SIGNERS)
+      if (!signers) {
+        setWalletAddress(undefined)
+        return
+      }
+      const walletAddress = JSON.parse(signers)[0].address
+      setWalletAddress(walletAddress)
+    })()
+  }, [getItem, userProfile])
 
   const updateWalletAddress = useCallback(
     (walletAddress: string | null) => {
@@ -59,6 +79,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       const wallet = Wallet.fromMnemonic(mnemonic, path ?? DEFAULT_PATH)
 
       const walletAddress = utils.getAddress(wallet.address)
+      setWalletAddress(walletAddress)
 
       await setItem(MNEMONIC, mnemonic)
       await setItem(
@@ -187,7 +208,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   return (
     <UseWalletContext.Provider
       value={{
-        walletAddress: userProfile?.wallet_address,
+        walletAddress,
         createWallet,
         importWallet,
         deleteWallet,
