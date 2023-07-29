@@ -84,6 +84,9 @@ const config: ExpoConfig = {
         ios: {
           useFrameworks: "static",
         },
+        android: {
+          usesCleartextTraffic: false,
+        },
       },
     ],
     "react-native-iap",
