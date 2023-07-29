@@ -11,7 +11,12 @@ import {
   QueryClientProvider,
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
-import { AppState, AppStateStatus, Platform } from "react-native"
+import {
+  AppState,
+  AppStateStatus,
+  NativeEventSubscription,
+  Platform,
+} from "react-native"
 import { useEffect } from "react"
 import { linking } from "./linking"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
@@ -39,6 +44,14 @@ const onAppStateChange = (status: AppStateStatus) => {
   }
 }
 
+const onAppBlur = () => {
+  focusManager.setFocused(false)
+}
+
+const onAppFocus = () => {
+  focusManager.setFocused(true)
+}
+
 Notifications.setNotificationHandler({
   handleNotification: async () => {
     return {
@@ -61,9 +74,29 @@ Notifications.setNotificationHandler({
  */
 const App = () => {
   useEffect(() => {
-    const subscription = AppState.addEventListener("change", onAppStateChange)
+    const changeSubscription = AppState.addEventListener(
+      "change",
+      onAppStateChange
+    )
 
-    return () => subscription.remove()
+    // On Android the `change` event is not fired.
+    // Instead the `blur` and `focus` are.
+    let blurSubscription: NativeEventSubscription
+    let focusSubscription: NativeEventSubscription
+
+    if (Platform.OS === "android") {
+      blurSubscription = AppState.addEventListener("blur", onAppBlur)
+      focusSubscription = AppState.addEventListener("focus", onAppFocus)
+    }
+
+    return () => {
+      changeSubscription.remove()
+
+      if (Platform.OS === "android") {
+        blurSubscription.remove()
+        focusSubscription.remove()
+      }
+    }
   }, [])
 
   useEffect(() => {
