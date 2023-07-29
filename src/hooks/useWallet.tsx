@@ -21,6 +21,7 @@ import { useSecureUserStorage } from "./useSecureUserStorage"
 import { useUserProfile } from "./useUserProfile"
 import { useLocalAuthentication } from "./useLocalAuthentication"
 import { isAndroidSimulator } from "../utils/isAndroidSimulator"
+import { useSession } from "../providers/SessionProvider"
 
 type UseWalletContextType = {
   walletAddress: string | null | undefined
@@ -50,22 +51,34 @@ const useWallet = () => {
 }
 
 export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
+  const { user } = useSession()
   const { getItem, setItem, deleteItem } = useSecureUserStorage()
   const { updateUserProfile, userProfile } = useUserProfile()
   const { authenticate } = useLocalAuthentication()
   const [walletAddress, setWalletAddress] = useState<string>()
 
   useEffect(() => {
+    // If there is no user yet we can't access the secure user storage. Also
+    // clear the address in case we sign out and in again as a different user.
+    if (!user) {
+      setWalletAddress(undefined)
+
+      return
+    }
+
     ;(async () => {
       const signers = await getItem(SIGNERS)
+
       if (!signers) {
         setWalletAddress(undefined)
         return
       }
+
       const walletAddress = JSON.parse(signers)[0].address
+
       setWalletAddress(walletAddress)
     })()
-  }, [getItem, userProfile])
+  }, [getItem, userProfile, user])
 
   const updateWalletAddress = useCallback(
     (walletAddress: string | null) => {
