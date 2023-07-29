@@ -4,6 +4,7 @@ import "react-native-get-random-values"
 import "@ethersproject/shims"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import * as Notifications from "expo-notifications"
+import * as Device from "expo-device"
 import {
   focusManager,
   onlineManager,
@@ -11,7 +12,7 @@ import {
   QueryClientProvider,
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
-import { AppState, AppStateStatus, Platform } from "react-native"
+import { Alert, AppState, AppStateStatus, Platform } from "react-native"
 import { useEffect } from "react"
 import { linking } from "./linking"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
@@ -69,6 +70,18 @@ const App = () => {
   useEffect(() => {
     void featureFlags.init()
   }, [])
+
+  useEffect(() => {
+    ;(async () => {
+      if (await Device.isRootedExperimentalAsync()) {
+        Alert.alert(
+          "Jailbroken device",
+          "This device appears to be jailbroken. There are implicit security implications " +
+            "associated with running the app in such an environment. Proceed at your own risk."
+        )
+      }
+    })()
+  })
 
   return (
     <SafeAreaProvider>
