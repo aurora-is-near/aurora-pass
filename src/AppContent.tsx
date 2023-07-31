@@ -68,7 +68,6 @@ const AppContent = () => {
   const getRouteName = useCallback(async (): Promise<
     keyof RootStackParamList | undefined
   > => {
-    return "Welcome"
     const welcomeShown = JSON.parse(
       (await AsyncStorage.getItem(WELCOME_SHOWN)) ?? "false"
     )
