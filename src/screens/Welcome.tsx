@@ -1,11 +1,10 @@
-import { StyleSheet, Text, View } from "react-native"
+import { Image, StyleSheet, Text } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import { LinearGradient } from "expo-linear-gradient"
+import { StatusBar } from "expo-status-bar"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
-import ShieldIcon from "../icons/ShieldIcon"
-import WalletIcon from "../icons/WalletIcon"
-import GlobeIcon from "../icons/GlobeIcon"
 import { WELCOME_SHOWN } from "../utils/constants"
 import { navigate } from "../utils/RootNavigation"
 import Logo from "../components/Logo"
@@ -18,90 +17,79 @@ const Welcome = () => {
   }
 
   return (
-    <SafeAreaView style={styles.outerContainer}>
-      <BaseContainer size="medium" style={styles.mainContainer}>
-        <Logo size={70} />
-
-        <Text style={styles.heading}>Welcome to Aurora Pass</Text>
-        <View>
-          <Text
-            style={[
-              styles.paragraph,
-              {
-                marginVertical: SIZES.lg,
-              },
-            ]}
-          >
-            Aurora Pass is the secure and easy way to access the decentralized
-            web.
-          </Text>
+    <>
+      <StatusBar style="light" translucent />
+      <SafeAreaView style={styles.container}>
+        <BaseContainer size="small" style={styles.textContainer}>
+          <Logo size={104} />
+          <Text style={styles.heading}>Welcome to Aurora Pass</Text>
           <Text style={styles.paragraph}>
             With Aurora Pass, you can send and receive digital assets, connect
             to decentralized applications and sign transactions easily and
             securely.
           </Text>
-        </View>
-
-        <View style={styles.iconsContainer}>
-          <View style={styles.iconItem}>
-            <ShieldIcon color={COLORS.gray[900]} style={styles.icon} />
-            <Text style={[styles.paragraph, { marginLeft: SIZES.sm }]}>
-              Secure
-            </Text>
-          </View>
-          <View style={styles.iconItem}>
-            <WalletIcon color={COLORS.gray[900]} style={styles.icon} />
-            <Text style={[styles.paragraph, { marginLeft: SIZES.sm }]}>
-              Non-custodial
-            </Text>
-          </View>
-          <View style={styles.iconItem}>
-            <GlobeIcon color={COLORS.gray[900]} style={styles.icon} />
-            <Text style={[styles.paragraph, { marginLeft: SIZES.sm }]}>
-              Accessible
-            </Text>
-          </View>
-        </View>
-      </BaseContainer>
-      <BaseContainer>
-        <Button onPress={hideWelcome}>Get started</Button>
-      </BaseContainer>
-    </SafeAreaView>
+        </BaseContainer>
+        <BaseContainer style={styles.imageContainer}>
+          <Image
+            style={{
+              width: 297,
+              height: 608,
+              resizeMode: "contain",
+            }}
+            source={require("../images/Welcome.png")}
+          />
+          <LinearGradient
+            style={styles.imageGradient}
+            colors={["rgba(1,63,45,0)", COLORS.green[600]]}
+          />
+        </BaseContainer>
+        <BaseContainer size="small">
+          <Button onPress={hideWelcome}>Get started</Button>
+        </BaseContainer>
+      </SafeAreaView>
+    </>
   )
 }
 
 const styles = StyleSheet.create({
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.medium,
-    marginTop: SIZES["2xl"],
-  },
-  icon: {
-    height: 16,
-    width: 16,
-  },
-  iconItem: {
-    alignItems: "center",
-    flexDirection: "row",
-  },
-  iconsContainer: { gap: SIZES.sm, marginTop: SIZES.xl },
-  mainContainer: {
-    alignItems: "center",
+  container: {
+    backgroundColor: COLORS.green[600],
     flex: 1,
-    height: 100,
     justifyContent: "center",
-  },
-  outerContainer: {
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
-    justifyContent: "space-between",
     paddingBottom: SIZES.xl,
+  },
+  heading: {
+    color: COLORS.white,
+    fontSize: 28,
+    fontWeight: FONTWEIGHTS.semibold,
+    letterSpacing: -1,
+  },
+  imageContainer: {
+    alignItems: "center",
+    flexShrink: 1,
+    maxHeight: 440,
+    overflow: "hidden",
+    position: "relative",
+  },
+  imageGradient: {
+    bottom: 0,
+    height: 200,
+    left: 0,
+    position: "absolute",
+    right: 0,
   },
   paragraph: {
     ...FONTS.lg,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "left",
+    color: COLORS.transparentWhite(800),
+    fontSize: 16,
+    fontWeight: FONTWEIGHTS.normal,
+    marginTop: SIZES.lg,
+    maxWidth: 300,
+    textAlign: "center",
+  },
+  textContainer: {
+    alignItems: "center",
+    justifyContent: "center",
   },
 })
 

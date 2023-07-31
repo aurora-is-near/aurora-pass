@@ -26,16 +26,20 @@ type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
 const Wallet = ({ route }: Props) => {
   const [refreshing, setRefreshing] = useState(false)
   const { refetch } = useBalances()
-  const { remainingTransactions, isLoading: isLoadingTransactions } =
-    useRemainingTransactions()
+  const {
+    remainingTransactions,
+    isLoading: isLoadingTransactions,
+    refreshRemainingTransactions,
+  } = useRemainingTransactions()
   const { freeTransactions, prepaidTransactions } = remainingTransactions
   const hasNoFreeTransactions = !freeTransactions && !isLoadingTransactions
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true)
     await refetch()
+    refreshRemainingTransactions()
     setRefreshing(false)
-  }, [refetch])
+  }, [refetch, refreshRemainingTransactions])
 
   useEffect(() => {
     ;(async () => {
