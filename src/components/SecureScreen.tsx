@@ -1,5 +1,11 @@
 import { ReactNode, useEffect, useState } from "react"
-import { AppState, StyleSheet, View } from "react-native"
+import {
+  AppState,
+  NativeEventSubscription,
+  Platform,
+  StyleSheet,
+  View,
+} from "react-native"
 
 type SecureScreenProps = {
   children: ReactNode
@@ -9,12 +15,33 @@ export const SecureScreen = ({ children }: SecureScreenProps) => {
   const [showSecureScreen, setShowSecureScreen] = useState(false)
 
   useEffect(() => {
-    const subscription = AppState.addEventListener("change", (nextAppState) => {
-      setShowSecureScreen(nextAppState !== "active")
-    })
+    const changeSubscription = AppState.addEventListener(
+      "change",
+      (nextAppState) => {
+        setShowSecureScreen(nextAppState !== "active")
+      }
+    )
+
+    let blurSubscription: NativeEventSubscription
+    let focusSubscription: NativeEventSubscription
+
+    if (Platform.OS === "android") {
+      blurSubscription = AppState.addEventListener("blur", () => {
+        setShowSecureScreen(true)
+      })
+
+      focusSubscription = AppState.addEventListener("focus", () => {
+        setShowSecureScreen(false)
+      })
+    }
 
     return () => {
-      subscription.remove()
+      changeSubscription.remove()
+
+      if (Platform.OS === "android") {
+        blurSubscription.remove()
+        focusSubscription.remove()
+      }
     }
   }, [])
 
