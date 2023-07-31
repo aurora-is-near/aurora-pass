@@ -52,6 +52,12 @@ const commmonRules = {
   "react/jsx-boolean-value": "error",
   "import/prefer-default-export": "off",
   "react/require-default-props": "off", // does not play well with typescript
+  "react/style-prop-object": [
+    "error",
+    {
+      allow: ["StatusBar"],
+    },
+  ],
   "no-useless-return": "off", // clashes with tsconfig.noImplicitReturns
   "eslint-comments/no-unused-enable": "off",
   "no-param-reassign": "off",

@@ -2,6 +2,7 @@ import { Image, StyleSheet, Text } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { LinearGradient } from "expo-linear-gradient"
+import { StatusBar } from "expo-status-bar"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
 import { WELCOME_SHOWN } from "../utils/constants"
@@ -16,33 +17,37 @@ const Welcome = () => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <BaseContainer style={styles.textContainer}>
-        <Logo size={104} />
-        <Text style={styles.heading}>Welcome to Aurora Pass</Text>
-        <Text style={styles.paragraph}>
-          With Aurora Pass, you can send and receive digital assets, connect to
-          decentralized applications and sign transactions easily and securely.
-        </Text>
-      </BaseContainer>
-      <BaseContainer style={styles.imageContainer}>
-        <Image
-          style={{
-            width: 297,
-            height: 608,
-            resizeMode: "contain",
-          }}
-          source={require("../images/Welcome.png")}
-        />
-        <LinearGradient
-          style={styles.imageGradient}
-          colors={["rgba(1,63,45,0)", COLORS.green[600]]}
-        />
-      </BaseContainer>
-      <BaseContainer>
-        <Button onPress={hideWelcome}>Get started</Button>
-      </BaseContainer>
-    </SafeAreaView>
+    <>
+      <StatusBar style="light" translucent />
+      <SafeAreaView style={styles.container}>
+        <BaseContainer size="small" style={styles.textContainer}>
+          <Logo size={104} />
+          <Text style={styles.heading}>Welcome to Aurora Pass</Text>
+          <Text style={styles.paragraph}>
+            With Aurora Pass, you can send and receive digital assets, connect
+            to decentralized applications and sign transactions easily and
+            securely.
+          </Text>
+        </BaseContainer>
+        <BaseContainer style={styles.imageContainer}>
+          <Image
+            style={{
+              width: 297,
+              height: 608,
+              resizeMode: "contain",
+            }}
+            source={require("../images/Welcome.png")}
+          />
+          <LinearGradient
+            style={styles.imageGradient}
+            colors={["rgba(1,63,45,0)", COLORS.green[600]]}
+          />
+        </BaseContainer>
+        <BaseContainer size="small">
+          <Button onPress={hideWelcome}>Get started</Button>
+        </BaseContainer>
+      </SafeAreaView>
+    </>
   )
 }
 
