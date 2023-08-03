@@ -68,7 +68,6 @@ const config: ExpoConfig = {
         data: [
           {
             scheme: "wc",
-            host: "{topic}@2",
           },
         ],
         category: ["BROWSABLE", "DEFAULT"],
