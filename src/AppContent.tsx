@@ -7,7 +7,6 @@ import { Toast } from "./components/Toast"
 import { WELCOME_SHOWN } from "./utils/constants"
 import { useUserProfile } from "./hooks/useUserProfile"
 import useWallet from "./hooks/useWallet"
-import { useSession } from "./providers/SessionProvider"
 import { navigate } from "./utils/RootNavigation"
 
 /**
@@ -18,7 +17,6 @@ import { navigate } from "./utils/RootNavigation"
  */
 const AppContent = () => {
   const { isLoadingUserProfile, userProfile } = useUserProfile()
-  const { isInitialSessionLoading } = useSession()
   const { hasValidWallet } = useWallet()
   const [routeName, setRouteName] = useState<keyof RootStackParamList>()
 
@@ -30,7 +28,7 @@ const AppContent = () => {
     )
 
     // Not ready yet
-    if (isInitialSessionLoading || isLoadingUserProfile) {
+    if (isLoadingUserProfile) {
       return
     }
 
@@ -49,13 +47,7 @@ const AppContent = () => {
     if (!routeName) {
       return "Wallet"
     }
-  }, [
-    isInitialSessionLoading,
-    isLoadingUserProfile,
-    userProfile,
-    hasValidWallet,
-    routeName,
-  ])
+  }, [isLoadingUserProfile, userProfile, hasValidWallet, routeName])
 
   const updateRoute = useCallback(async () => {
     const newRouteName = await getRouteName()

@@ -8,18 +8,12 @@ import React, {
   useMemo,
   useState,
 } from "react"
-import * as SecureStore from "expo-secure-store"
 import { useQueryClient } from "react-query"
 import analytics from "@react-native-firebase/analytics"
 import { supabase } from "../supabase"
 import { deleteNonces } from "../utils/localNonces"
 import { logger } from "../logger"
 import { navigate } from "../utils/RootNavigation"
-
-// Update this version number if we change the fundamental structure of the data
-// stored in the keychain. This will result in any logged in users being logged
-// out, but should help prevent crashes.
-const KEYCHAIN_VERSION = 1
 
 interface ISessionContext {
   session: Session | null
@@ -29,24 +23,11 @@ interface ISessionContext {
   refreshSession: () => Promise<Session | null>
   endSession: () => Promise<void>
   handleAuthCallback: (url: URLSearchParams) => void
-  isInitialSessionLoading: boolean
 }
 
 type SessionProviderProps = {
   children: React.ReactNode
 }
-
-/**
- * @example aurorapass-v1
- * @example aurorapass-v1-dev
- */
-const KEYCHAIN_KEY = [
-  "aurorapass",
-  `v${KEYCHAIN_VERSION}`,
-  __DEV__ ? "dev" : null,
-]
-  .filter((x) => x)
-  .join("-")
 
 export const safeParseJSON = (value: string) => {
   try {
@@ -58,7 +39,6 @@ export const safeParseJSON = (value: string) => {
 
 export const SessionContext = React.createContext<ISessionContext>({
   session: null,
-  isInitialSessionLoading: true,
   refreshSession: () =>
     new Promise((resolve) => {
       resolve(null)
@@ -74,7 +54,6 @@ export const SessionContext = React.createContext<ISessionContext>({
 export const SessionProvider: React.FC<SessionProviderProps> = ({
   children,
 }) => {
-  const [isInitialSessionLoading, setIsInitialSessionLoading] = useState(true)
   const [session, setSession] = useState<Session | null>(null)
   const [authErrorMessage, setAuthErrorMessage] = useState<string>()
   const queryClient = useQueryClient()
@@ -99,38 +78,6 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     await deleteNonces() // Reset local nonces.
     setSession(null)
   }, [queryClient])
-
-  const loadPreviousSession = async () => {
-    const keychainValue = await SecureStore.getItemAsync(KEYCHAIN_KEY)
-
-    if (!keychainValue) {
-      return supabase.auth.getSession()
-    }
-
-    const previousSession: Session = safeParseJSON(keychainValue)
-
-    if (!previousSession) {
-      return supabase.auth.getSession()
-    }
-
-    return supabase.auth.setSession(previousSession)
-  }
-
-  const loadInitialSession = useCallback(async () => {
-    let data
-
-    try {
-      ;({ data } = await loadPreviousSession())
-    } catch (error) {
-      logger.error(error)
-    }
-
-    if (data) {
-      setSession(data.session)
-    }
-
-    setIsInitialSessionLoading(false)
-  }, [])
 
   const handleAuthCallback = useCallback(
     async (searchParams: URLSearchParams) => {
@@ -179,23 +126,10 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
   )
 
   useEffect(() => {
-    void loadInitialSession()
-
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      const partialSession = {
-        access_token: newSession?.access_token,
-        refresh_token: newSession?.refresh_token,
-      }
-
       setSession(newSession)
-      void SecureStore.setItemAsync(
-        KEYCHAIN_KEY,
-        JSON.stringify(partialSession),
-        { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY }
-      )
-
       analytics().setUserId(newSession?.user.id ?? null)
       navigate(newSession ? "Wallet" : "Login")
     })
@@ -203,7 +137,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     return () => {
       subscription.unsubscribe()
     }
-  }, [loadInitialSession])
+  }, [])
 
   const ctx = useMemo(
     (): ISessionContext => ({
@@ -214,16 +148,8 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       authErrorMessage,
       setAuthErrorMessage,
       handleAuthCallback,
-      isInitialSessionLoading,
     }),
-    [
-      session,
-      refreshSession,
-      endSession,
-      authErrorMessage,
-      handleAuthCallback,
-      isInitialSessionLoading,
-    ]
+    [session, refreshSession, endSession, authErrorMessage, handleAuthCallback]
   )
 
   return (
