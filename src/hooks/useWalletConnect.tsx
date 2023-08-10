@@ -7,7 +7,6 @@ import {
   useState,
 } from "react"
 import { getSdkError } from "@walletconnect/utils"
-import * as Linking from "expo-linking"
 import {
   PairingTypes,
   SessionTypes,
@@ -16,7 +15,6 @@ import {
 import { Core } from "@walletconnect/core"
 import Client from "@walletconnect/web3wallet"
 import * as Notifications from "expo-notifications"
-import Toast from "react-native-toast-message"
 import { env } from "../env"
 import { navigate } from "../utils/RootNavigation"
 import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
@@ -29,7 +27,6 @@ import {
   deleteAllBorealisAuthTokens,
   deleteBorealisAuthToken,
 } from "../utils/borealisSessionAuthTokens"
-import { isValidUri } from "../utils/validation"
 import { logger } from "../logger"
 
 type ClientState = Client | undefined
@@ -42,6 +39,7 @@ type UseWalletConnectContextType = {
   updatePairings: () => void
   disconnectDApp: (url?: string) => Promise<void>
   disconnectAllDApps: () => Promise<void>
+  getSessions: () => SessionTypes.Struct[]
 }
 
 const sendNotification = async () => {
@@ -84,12 +82,6 @@ export const UseWalletConnectProvider = ({
   const [pendingNavigate, setPendingNavigate] = useState<(() => void) | null>(
     null
   )
-
-  const [processedDeepLink, setProcessedDeepLink] = useState<string | null>(
-    null
-  )
-
-  const url = Linking.useURL()
 
   useEffect(() => {
     ;(async () => {
@@ -163,6 +155,18 @@ export const UseWalletConnectProvider = ({
     },
     [client]
   )
+
+  const getSessions = useCallback((): SessionTypes.Struct[] => {
+    const actives = client?.getActiveSessions() || {}
+    const sessions: SessionTypes.Struct[] = []
+
+    Object.keys(actives).forEach(async (sessionKey) => {
+      const session = actives[sessionKey]
+      sessions.push(session)
+    })
+
+    return sessions
+  }, [client])
 
   const disconnectDApp = useCallback(
     async (url?: string) => {
@@ -282,42 +286,6 @@ export const UseWalletConnectProvider = ({
     })
   }, [client, onSessionRequest])
 
-  // Connect wallet using Deep Linking.
-  useEffect(() => {
-    if (!url || !client) {
-      return
-    }
-
-    const { queryParams } = Linking.parse(decodeURIComponent(url))
-
-    if (!queryParams) {
-      return
-    }
-
-    const { symKey, uri } = queryParams as { symKey: string; uri: string }
-
-    if (!symKey || !uri) {
-      return
-    }
-
-    if (!isValidUri(uri)) {
-      Toast.show({
-        type: "error",
-        text1: "Invalid URI",
-        text2: "Please check and try again",
-      })
-    }
-
-    // Process WalletConnect DeepLink only once.
-    if (url === processedDeepLink) {
-      return
-    }
-
-    setProcessedDeepLink(url)
-
-    client.core.pairing.pair({ uri: `${uri}&symKey=${symKey}` })
-  }, [url, client, processedDeepLink])
-
   // Navigate to request screen
   useEffect(() => {
     if (!pendingNavigate) {
@@ -338,6 +306,7 @@ export const UseWalletConnectProvider = ({
         updatePairings,
         disconnectDApp,
         disconnectAllDApps,
+        getSessions,
       }}
     >
       {children}
