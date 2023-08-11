@@ -18,6 +18,7 @@ import useBalances from "../hooks/useBalances"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import StarIcon from "../icons/StarIcon"
 import ExclamationIcon from "../icons/ExclamationIcon"
+import { useWalletConnectDeepLink } from "../hooks/useWalletConnectDeepLink"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -33,6 +34,8 @@ const Wallet = ({ route }: Props) => {
   } = useRemainingTransactions()
   const { freeTransactions, prepaidTransactions } = remainingTransactions
   const hasNoFreeTransactions = !freeTransactions && !isLoadingTransactions
+
+  useWalletConnectDeepLink()
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true)
