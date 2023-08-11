@@ -11,6 +11,7 @@ import { useAnalytics } from "../../hooks/useAnalytics"
 import { AppsList } from "./AppsList"
 import { useFeaturedApps } from "../../hooks/useFeaturedApps"
 import { featureFlags } from "../../feature-flags"
+import { getDappIcon } from "../../utils/icons"
 
 const EXPLORE_ECOSYSTEM_TEXT = "Explore ecosystem"
 const CONNECT_TO_APP_TEXT = "Connect to app"
@@ -129,7 +130,7 @@ const Apps = () => {
       <AppsList
         items={uniquePairings.map((pairing) => ({
           key: pairing.topic,
-          icon: pairing.peerMetadata?.icons[0],
+          icon: getDappIcon(pairing.peerMetadata),
           name: pairing.peerMetadata?.name,
           label: pairing.active ? "" : "Inactive",
           onPress: () => {
