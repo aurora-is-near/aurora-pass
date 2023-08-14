@@ -42,6 +42,7 @@ import IapProducts from "../screens/IapProducts"
 import TransactionsExplainer from "../screens/TransactionsExplainer"
 import DevSettings from "../screens/DevSettings"
 import { AuthCallback } from "../screens/AuthCallback"
+import DeeplinkConnection from "../screens/DeeplinkConnection"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -74,6 +75,7 @@ export type RootStackParamList = {
   IapProducts: undefined
   TransactionsExplainer: undefined
   AuthCallback: undefined
+  DeeplinkConnection: undefined
 }
 
 export type ReceiveStackParamList = {
@@ -276,6 +278,10 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
       <RootStack.Screen
         name="TransactionsExplainer"
         component={TransactionsExplainer}
+      />
+      <RootStack.Screen
+        name="DeeplinkConnection"
+        component={DeeplinkConnection}
       />
     </RootStack.Group>
     <RootStack.Screen
