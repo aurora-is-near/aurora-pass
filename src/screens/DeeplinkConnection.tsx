@@ -119,6 +119,10 @@ const DeeplinkConnection = () => {
     navigation.navigate("Wallet")
   }, [navigation])
 
+  const onScanQrCodePress = useCallback(() => {
+    navigation.navigate("Connection", { screen: "WalletConnect" })
+  }, [navigation])
+
   if (!appDetails) {
     return <FullScreenSpinner />
   }
@@ -154,7 +158,7 @@ const DeeplinkConnection = () => {
             icon={<QRCodeIcon color="black" style={styles.buttonIcon} />}
             type="secondary"
             style={{ marginTop: SIZES.xl }}
-            onPress={() => navigate("Connection")}
+            onPress={onScanQrCodePress}
           >
             Scan QR code
           </Button>
