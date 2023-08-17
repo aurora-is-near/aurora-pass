@@ -40,7 +40,6 @@ import parseTxData, {
 import useBalances from "../hooks/useBalances"
 import SetApproveAmount from "../components/SetApproveAmount"
 import getGasPrice from "../utils/getGasPrice"
-import Spinner from "../components/Spinner"
 import getBigNumberAmount from "../utils/getBigNumberAmount"
 import Failure from "../components/Failure"
 import Success from "../components/Success"
@@ -51,6 +50,7 @@ import { useAnalytics } from "../hooks/useAnalytics"
 import BridgeWarning from "../components/BridgeWarning"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import { FullScreenSpinner } from "../components/FullScreenSpinner"
+import { getDappIcon } from "../utils/icons"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
@@ -307,7 +307,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
       parsedData,
       dappName: requestSession.peer.metadata.name,
       dappUrl: requestSession.peer.metadata.url,
-      dappIcon: requestSession.peer.metadata.icons[0],
+      dappIcon: getDappIcon(requestSession.peer.metadata),
     })
     setCompleted(true)
     setSending(false)
@@ -478,7 +478,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         >
           <Icon
             style={styles.icon}
-            url={requestSession.peer.metadata?.icons[0]}
+            url={getDappIcon(requestSession.peer.metadata)}
             iconSize={45}
           />
           <Text style={styles.heading}>Review transaction</Text>

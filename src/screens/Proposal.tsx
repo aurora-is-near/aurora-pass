@@ -22,6 +22,7 @@ import { useAnalytics } from "../hooks/useAnalytics"
 import CheckIcon from "../icons/CheckIcon"
 import XIcon from "../icons/XIcon"
 import BridgeWarning from "../components/BridgeWarning"
+import { getDappIcon } from "../utils/icons"
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
@@ -132,7 +133,7 @@ const Proposal = ({ route, navigation }: Props) => {
         <View style={{ width: "100%", alignItems: "center" }}>
           <Icon
             style={styles.icon}
-            url={proposer.metadata?.icons[0]}
+            url={getDappIcon(proposer.metadata)}
             iconSize={45}
           />
           <Text style={styles.heading}>{proposer.metadata.name}</Text>

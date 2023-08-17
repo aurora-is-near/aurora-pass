@@ -8,6 +8,7 @@ import ModalScreen from "../components/ModalScreen"
 import Button from "../components/Button"
 import useWalletConnect from "../hooks/useWalletConnect"
 import { useAnalytics } from "../hooks/useAnalytics"
+import { getDappIcon } from "../utils/icons"
 
 type AppDetailsRouteProp = RouteProp<RootStackParamList, "AppDetails">
 
@@ -52,7 +53,7 @@ const AppDetails = () => {
           <View style={styles.iconContainer}>
             <Icon
               style={styles.icon}
-              url={pairing.peerMetadata.icons[0]}
+              url={getDappIcon(pairing.peerMetadata)}
               iconSize={50}
             />
           </View>

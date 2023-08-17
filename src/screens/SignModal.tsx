@@ -20,11 +20,11 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ErrorIcon from "../icons/ErrorIcon"
 import useWallet from "../hooks/useWallet"
 import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
-import Spinner from "../components/Spinner"
 import Failure from "../components/Failure"
 import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
 import { FullScreenSpinner } from "../components/FullScreenSpinner"
+import { getDappIcon } from "../utils/icons"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
@@ -215,7 +215,7 @@ const SignModal = ({ route, navigation }: Props) => {
           <View style={{ width: "100%", alignItems: "center" }}>
             <Icon
               style={styles.icon}
-              url={requestSession.peer.metadata?.icons[0]}
+              url={getDappIcon(requestSession.peer.metadata)}
               iconSize={45}
             />
             <Text style={styles.heading}>
