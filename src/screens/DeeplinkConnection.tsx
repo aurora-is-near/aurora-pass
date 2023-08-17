@@ -1,31 +1,39 @@
-import { StyleSheet, Text, View } from "react-native"
-import { RouteProp, useRoute } from "@react-navigation/native"
-import { useCallback, useEffect } from "react"
+import {
+  NavigationProp,
+  RouteProp,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native"
+import { useCallback } from "react"
 import * as Linking from "expo-linking"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import Icon from "../components/Icon"
+import { StyleSheet, Text, View } from "react-native"
+import { RootStackParamList } from "../components/Screens"
+import { useSession } from "../providers/SessionProvider"
+import { logger } from "../logger"
+import useWallet from "../hooks/useWallet"
+import { FullScreenSpinner } from "../components/FullScreenSpinner"
+import { useUserProfile } from "../hooks/useUserProfile"
 import ModalScreen from "../components/ModalScreen"
-import Button from "../components/Button"
 import Logo from "../components/Logo"
 import ArrowsLeftRight from "../icons/ArrowsLeftRight"
-import { navigate } from "../utils/RootNavigation"
+import Icon from "../components/Icon"
+import Button from "../components/Button"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import QRCodeIcon from "../icons/QRCodeIcon"
-import { RootStackParamList } from "../components/Screens"
-import { logger } from "../logger"
+import { useEffectWithNavigation } from "../hooks/useEffectWithNavigation"
 
 type DeeplinkConnectionRouteProp = RouteProp<
   RootStackParamList,
   "DeeplinkConnection"
 >
 
-const APP_DETAILS: Record<
-  string,
-  {
-    name: string
-    url: string
-    iconUrl: string
-  }
-> = {
+type AppDetails = {
+  name: string
+  url: string
+  iconUrl: string
+}
+
+const APP_DETAILS: Record<string, AppDetails> = {
   pipeflare: {
     name: "Pipeflare",
     url: "https://pipeflare.io",
@@ -35,26 +43,88 @@ const APP_DETAILS: Record<
 
 const DeeplinkConnection = () => {
   const { params } = useRoute<DeeplinkConnectionRouteProp>()
+  const { session } = useSession()
+  const { hasValidWallet } = useWallet()
+  const { isLoadingUserProfile } = useUserProfile()
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>()
   const appDetails = APP_DETAILS[params.appId]
 
-  // Handle an unknown app ID being passed in
-  useEffect(() => {
-    if (!appDetails) {
-      logger.error(`No app was associated with app ID: ${params.appId}`)
-      navigate("Wallet")
+  const callback = useCallback(async () => {
+    const logMsgPrefix = "Deep Link App Connection:"
+
+    logger.debug(`${logMsgPrefix} Processing app ID "${params?.appId}"`)
+
+    // Login if necessary
+    if (!session) {
+      logger.debug(`${logMsgPrefix} No session found, navigating to "Login"`)
+      navigation.navigate("Login")
+
+      return
     }
-  }, [appDetails, params.appId])
+
+    // Wait until the user's profile is loaded
+    if (isLoadingUserProfile) {
+      logger.debug(`${logMsgPrefix} User profile not loaded yet`)
+
+      return
+    }
+
+    // Ensure a wallet has been created
+    if (!(await hasValidWallet())) {
+      logger.debug(
+        `${logMsgPrefix} No wallet found, navigating to "CreateWallet"`
+      )
+      navigation.navigate("CreateWallet")
+
+      return
+    }
+
+    // Navigate to the wallet screen if there are no app details. For example,
+    // if the app ID was invalid.
+    if (!appDetails) {
+      logger.error(
+        `${logMsgPrefix} No app details found, navigating to "Wallet"`
+      )
+      navigation.navigate("Wallet")
+
+      return
+    }
+
+    // Reload this screen if all of the above checks were successful
+    navigation.navigate("DeeplinkConnection", params)
+  }, [
+    appDetails,
+    hasValidWallet,
+    isLoadingUserProfile,
+    navigation,
+    params,
+    session,
+  ])
+
+  useEffectWithNavigation(() => {
+    void callback()
+  }, [callback])
 
   const onOpenAppPress = useCallback(() => {
+    if (!appDetails) {
+      logger.error(`No app was associated with app ID: ${params.appId}`)
+
+      return
+    }
+
     Linking.openURL(appDetails.url)
-  }, [appDetails.url])
+  }, [appDetails, params])
+
+  const onCloseModalPress = useCallback(() => {
+    navigation.navigate("Wallet")
+  }, [navigation])
 
   if (!appDetails) {
-    return null
+    return <FullScreenSpinner />
   }
 
   return (
-    <ModalScreen>
+    <ModalScreen onClosePress={onCloseModalPress}>
       <View style={styles.container}>
         <View style={styles.iconsContainer}>
           <Logo size={80} />

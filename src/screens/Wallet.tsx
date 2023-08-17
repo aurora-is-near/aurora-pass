@@ -45,6 +45,10 @@ const Wallet = ({ route }: Props) => {
   }, [refetch, refreshRemainingTransactions])
 
   useEffect(() => {
+    void refetch()
+  }, [refetch])
+
+  useEffect(() => {
     ;(async () => {
       const { granted, canAskAgain } = await allowsNotifications()
 
@@ -55,10 +59,8 @@ const Wallet = ({ route }: Props) => {
           navigate("Notifications")
         }
       }
-
-      await refetch()
     })()
-  }, [refetch])
+  }, [route.params])
 
   return (
     <SafeAreaView

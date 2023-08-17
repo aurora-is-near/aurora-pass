@@ -24,6 +24,7 @@ import Spinner from "../components/Spinner"
 import Failure from "../components/Failure"
 import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
+import { FullScreenSpinner } from "../components/FullScreenSpinner"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
@@ -183,11 +184,7 @@ const SignModal = ({ route, navigation }: Props) => {
   }
 
   if (!message && !error) {
-    return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <Spinner color={COLORS.gray[900]} />
-      </View>
-    )
+    return <FullScreenSpinner />
   }
 
   if (error) {

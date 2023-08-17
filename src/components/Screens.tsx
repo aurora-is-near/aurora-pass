@@ -75,9 +75,7 @@ export type RootStackParamList = {
   IapProducts: undefined
   TransactionsExplainer: undefined
   AuthCallback: undefined
-  DeeplinkConnection: {
-    appId: string
-  }
+  DeeplinkConnection: { appId: string }
 }
 
 export type ReceiveStackParamList = {
@@ -281,10 +279,6 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
         name="TransactionsExplainer"
         component={TransactionsExplainer}
       />
-      <RootStack.Screen
-        name="DeeplinkConnection"
-        component={DeeplinkConnection}
-      />
     </RootStack.Group>
     <RootStack.Screen
       name="WalletCreated"
@@ -294,6 +288,11 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
     <RootStack.Screen
       name="AuthCallback"
       component={AuthCallback}
+      options={{ headerShown: false }}
+    />
+    <RootStack.Screen
+      name="DeeplinkConnection"
+      component={DeeplinkConnection}
       options={{ headerShown: false }}
     />
   </RootStack.Navigator>

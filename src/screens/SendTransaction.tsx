@@ -50,6 +50,7 @@ import { toError } from "../utils/errors"
 import { useAnalytics } from "../hooks/useAnalytics"
 import BridgeWarning from "../components/BridgeWarning"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
+import { FullScreenSpinner } from "../components/FullScreenSpinner"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
@@ -392,11 +393,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   }
 
   if (!transaction && !error) {
-    return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <Spinner color={COLORS.gray[900]} />
-      </View>
-    )
+    return <FullScreenSpinner />
   }
 
   if (error) {
