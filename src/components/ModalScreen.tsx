@@ -43,34 +43,41 @@ const ModalScreen = ({
         style,
       ]}
     >
-      {Platform.OS === "ios" ? (
-        <View style={styles.handleContainer}>
-          <View
-            style={[
-              styles.handle,
-              {
-                backgroundColor: dark
-                  ? COLORS.transparentWhite(500)
-                  : COLORS.transparentBlack(200),
-              },
-            ]}
-          />
-        </View>
-      ) : (
-        <View
-          style={[
-            styles.crossContainer,
-            { paddingHorizontal: fullWidth ? SIZES.xl : 0 },
-          ]}
-        >
-          <TouchableOpacity style={styles.crossCircle} onPress={onClosePress}>
-            <XIcon
-              color={dark ? COLORS.transparentWhite(800) : COLORS.gray[800]}
-              width={16}
-              height={16}
-            />
-          </TouchableOpacity>
-        </View>
+      {navigation.canGoBack() && (
+        <>
+          {Platform.OS === "ios" ? (
+            <View style={styles.handleContainer}>
+              <View
+                style={[
+                  styles.handle,
+                  {
+                    backgroundColor: dark
+                      ? COLORS.transparentWhite(500)
+                      : COLORS.transparentBlack(200),
+                  },
+                ]}
+              />
+            </View>
+          ) : (
+            <View
+              style={[
+                styles.crossContainer,
+                { paddingHorizontal: fullWidth ? SIZES.xl : 0 },
+              ]}
+            >
+              <TouchableOpacity
+                style={styles.crossCircle}
+                onPress={onClosePress}
+              >
+                <XIcon
+                  color={dark ? COLORS.transparentWhite(800) : COLORS.gray[800]}
+                  width={16}
+                  height={16}
+                />
+              </TouchableOpacity>
+            </View>
+          )}
+        </>
       )}
       {children}
       {/*
