@@ -75,7 +75,9 @@ export type RootStackParamList = {
   IapProducts: undefined
   TransactionsExplainer: undefined
   AuthCallback: undefined
-  DeeplinkConnection: undefined
+  DeeplinkConnection: {
+    appId: string
+  }
 }
 
 export type ReceiveStackParamList = {

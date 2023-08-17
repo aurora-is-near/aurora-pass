@@ -1,4 +1,7 @@
 import { StyleSheet, Text, View } from "react-native"
+import { RouteProp, useRoute } from "@react-navigation/native"
+import { useCallback, useEffect } from "react"
+import * as Linking from "expo-linking"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Icon from "../components/Icon"
 import ModalScreen from "../components/ModalScreen"
@@ -7,36 +10,70 @@ import Logo from "../components/Logo"
 import ArrowsLeftRight from "../icons/ArrowsLeftRight"
 import { navigate } from "../utils/RootNavigation"
 import QRCodeIcon from "../icons/QRCodeIcon"
+import { RootStackParamList } from "../components/Screens"
+import { logger } from "../logger"
 
-const appName = "Pipeflare"
-const appUrl = "pipeflare.io"
-const appIconUrl =
-  "https://statics.pipeflare.io/assets/favicons/favicon_128x128.png"
+type DeeplinkConnectionRouteProp = RouteProp<
+  RootStackParamList,
+  "DeeplinkConnection"
+>
+
+const APP_DETAILS: Record<
+  string,
+  {
+    name: string
+    url: string
+    iconUrl: string
+  }
+> = {
+  pipeflare: {
+    name: "Pipeflare",
+    url: "https://pipeflare.io",
+    iconUrl: "https://statics.pipeflare.io/assets/favicons/favicon_128x128.png",
+  },
+}
 
 const DeeplinkConnection = () => {
+  const { params } = useRoute<DeeplinkConnectionRouteProp>()
+  const appDetails = APP_DETAILS[params.appId]
+
+  // Handle an unknown app ID being passed in
+  useEffect(() => {
+    if (!appDetails) {
+      logger.error(`No app was associated with app ID: ${params.appId}`)
+      navigate("Wallet")
+    }
+  }, [appDetails, params.appId])
+
+  const onOpenAppPress = useCallback(() => {
+    Linking.openURL(appDetails.url)
+  }, [appDetails.url])
+
+  if (!appDetails) {
+    return null
+  }
+
   return (
     <ModalScreen>
       <View style={styles.container}>
         <View style={styles.iconsContainer}>
           <Logo size={80} />
           <ArrowsLeftRight style={styles.icon} color={COLORS.gray[600]} />
-          <Icon style={styles.appIcon} url={appIconUrl} />
+          <Icon style={styles.appIcon} url={appDetails.iconUrl} />
         </View>
 
         <View style={styles.contentContainer}>
           <Text style={styles.headingText}>You're almost set!</Text>
           <Text style={styles.descriptionText}>
-            You can now complete your connection to {appName}.
+            You can now complete your connection to {appDetails.name}.
           </Text>
           <Text style={styles.descriptionText}>
-            Simply go back to {appUrl}, select Aurora Pass in the list of
-            suggested wallets and confirm the connection request on Aurora Pass.
+            Simply go back to {appDetails.url}, select Aurora Pass in the list
+            of suggested wallets and confirm the connection request on Aurora
+            Pass.
           </Text>
-          <Button
-            onPress={() => console.log("open app")}
-            style={{ marginTop: SIZES["2xl"] }}
-          >
-            Open {appName}
+          <Button onPress={onOpenAppPress} style={{ marginTop: SIZES["2xl"] }}>
+            Open {appDetails.name}
           </Button>
           <View style={styles.divider} />
           <Text style={styles.smallText}>
