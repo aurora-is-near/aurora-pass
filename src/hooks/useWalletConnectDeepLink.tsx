@@ -1,5 +1,4 @@
 import { useCallback, useEffect } from "react"
-import * as Linking from "expo-linking"
 import { isValidUri } from "../utils/validation"
 import { logger } from "../logger"
 import { useWalletConnectUri } from "./useWalletConnectUri"
@@ -62,30 +61,13 @@ export const useWalletConnectDeepLink = () => {
 
   const handleDeepLink = useCallback(
     async (wcUri: string) => {
-      const { queryParams } = Linking.parse(decodeURIComponent(wcUri))
-
-      if (!queryParams || !isValidUri(wcUri)) {
+      if (!isValidUri(wcUri)) {
         logDeepLinkError(wcUri)
 
         return
       }
 
-      const { symKey, uri } = queryParams as { symKey?: string; uri?: string }
-
-      if (!symKey) {
-        logDeepLinkError(wcUri)
-
-        return
-      }
-
-      // If there was no uri parameter, try to pair using the raw URI.
-      if (!uri) {
-        pairWithDeepLink(wcUri)
-
-        return
-      }
-
-      pairWithDeepLink(`${uri}&symKey=${symKey}`)
+      pairWithDeepLink(wcUri)
     },
     [logDeepLinkError, pairWithDeepLink]
   )
