@@ -128,7 +128,7 @@ const DeeplinkConnection = () => {
   }
 
   return (
-    <ModalScreen onClosePress={onCloseModalPress}>
+    <ModalScreen alwaysShowCloseIcon onClosePress={onCloseModalPress}>
       <View style={styles.container}>
         <View style={styles.iconsContainer}>
           <Logo size={80} />

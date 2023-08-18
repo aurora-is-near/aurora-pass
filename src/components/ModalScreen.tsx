@@ -19,6 +19,7 @@ type ModalScreenProps = {
   children: ReactNode
   style?: StyleProp<ViewStyle>
   onClosePress?: () => void
+  alwaysShowCloseIcon?: boolean
 }
 
 const ModalScreen = ({
@@ -27,6 +28,7 @@ const ModalScreen = ({
   style,
   fullWidth,
   onClosePress,
+  alwaysShowCloseIcon,
 }: ModalScreenProps) => {
   const navigation = useNavigation()
 
@@ -50,7 +52,7 @@ const ModalScreen = ({
         style,
       ]}
     >
-      {Platform.OS === "ios" ? (
+      {Platform.OS === "ios" && !alwaysShowCloseIcon ? (
         <View style={styles.handleContainer}>
           <View
             style={[
