@@ -1,4 +1,6 @@
 import { getInitialURL, useURL } from "expo-linking"
+import Constants from "expo-constants"
+import * as Linking from "expo-linking"
 import { useCallback, useEffect, useState } from "react"
 
 export const useWalletConnectUri = (): string | null | undefined => {
@@ -6,9 +8,27 @@ export const useWalletConnectUri = (): string | null | undefined => {
   const [wcUri, setWcUri] = useState<string | null | undefined>(undefined)
 
   const updateWcUri = useCallback((maybeWcUrl?: string | null) => {
+    // On Android the WalletConnect deep links come through like this:
+    // wc:abc@2?relay-protocol=irn&symKey=def
     if (maybeWcUrl?.startsWith("wc:")) {
       setWcUri(maybeWcUrl)
+
+      return
     }
+
+    // On iOS the WalletConnect deep links come through like this:
+    // aurora-pass://wc?uri=wc%3Aabc%402%3Frelay-protocol%3Dirn%26symKey%3Ddef
+    if (maybeWcUrl?.startsWith(`${Constants.manifest?.scheme}://wc?`)) {
+      const { queryParams } = Linking.parse(maybeWcUrl)
+
+      if (typeof queryParams?.uri === "string") {
+        setWcUri(queryParams?.uri)
+      }
+
+      return
+    }
+
+    setWcUri(null)
   }, [])
 
   useEffect(() => {
