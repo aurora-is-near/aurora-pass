@@ -96,6 +96,13 @@ const config: ExpoConfig = {
         },
       },
     ],
+    [
+      "@config-plugins/react-native-branch",
+      {
+        apiKey: "aurorapass-alternate.app.link",
+        iosAppDomain: "aurorapass-alternate.app.link",
+      },
+    ],
     "react-native-iap",
   ],
   extra: {

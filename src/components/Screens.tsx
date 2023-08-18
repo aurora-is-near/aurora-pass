@@ -42,6 +42,7 @@ import IapProducts from "../screens/IapProducts"
 import TransactionsExplainer from "../screens/TransactionsExplainer"
 import DevSettings from "../screens/DevSettings"
 import { AuthCallback } from "../screens/AuthCallback"
+import DeeplinkConnection from "../screens/DeeplinkConnection"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -74,6 +75,7 @@ export type RootStackParamList = {
   IapProducts: undefined
   TransactionsExplainer: undefined
   AuthCallback: undefined
+  DeeplinkConnection: { appId: string }
 }
 
 export type ReceiveStackParamList = {
@@ -248,18 +250,11 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
         options={{ headerShown: true, title: "Import wallet" }}
       />
     </RootStack.Group>
+
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen name="Wallet" component={Wallet} />
       <RootStack.Screen name="SendTransaction" component={SendTransaction} />
     </RootStack.Group>
-
-    <RootStack.Screen name="Settings" component={Settings} />
-    <RootStack.Screen name="DevSettings" component={DevSettings} />
-    <RootStack.Screen
-      name="ChangeEmail"
-      component={ChangeEmail}
-      options={{ title: "Change email" }}
-    />
 
     <RootStack.Group
       screenOptions={{ presentation: "modal", headerShown: false }}
@@ -277,7 +272,19 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
         name="TransactionsExplainer"
         component={TransactionsExplainer}
       />
+      <RootStack.Screen
+        name="DeeplinkConnection"
+        component={DeeplinkConnection}
+      />
     </RootStack.Group>
+
+    <RootStack.Screen name="Settings" component={Settings} />
+    <RootStack.Screen name="DevSettings" component={DevSettings} />
+    <RootStack.Screen
+      name="ChangeEmail"
+      component={ChangeEmail}
+      options={{ title: "Change email" }}
+    />
     <RootStack.Screen
       name="WalletCreated"
       component={WalletCreated}

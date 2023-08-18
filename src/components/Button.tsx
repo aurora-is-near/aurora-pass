@@ -4,7 +4,7 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Spinner from "./Spinner"
 
 type Props = {
-  children: string
+  children: string | string[]
   icon?: ReactNode
   size?: "sm" | "md"
   fontSize?: "sm" | "md" | "lg"

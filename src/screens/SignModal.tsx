@@ -20,10 +20,10 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ErrorIcon from "../icons/ErrorIcon"
 import useWallet from "../hooks/useWallet"
 import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
-import Spinner from "../components/Spinner"
 import Failure from "../components/Failure"
 import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
+import { FullScreenSpinner } from "../components/FullScreenSpinner"
 import { getDappIcon } from "../utils/icons"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
@@ -184,11 +184,7 @@ const SignModal = ({ route, navigation }: Props) => {
   }
 
   if (!message && !error) {
-    return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <Spinner color={COLORS.gray[900]} />
-      </View>
-    )
+    return <FullScreenSpinner />
   }
 
   if (error) {

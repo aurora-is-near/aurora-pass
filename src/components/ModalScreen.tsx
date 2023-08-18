@@ -18,6 +18,8 @@ type ModalScreenProps = {
   fullWidth?: boolean
   children: ReactNode
   style?: StyleProp<ViewStyle>
+  onClosePress?: () => void
+  alwaysShowCloseIcon?: boolean
 }
 
 const ModalScreen = ({
@@ -25,10 +27,17 @@ const ModalScreen = ({
   children,
   style,
   fullWidth,
+  onClosePress,
+  alwaysShowCloseIcon,
 }: ModalScreenProps) => {
   const navigation = useNavigation()
 
-  const onClosePress = () => {
+  const handleClosePress = () => {
+    if (onClosePress) {
+      onClosePress()
+      return
+    }
+
     navigation.goBack()
   }
 
@@ -43,7 +52,7 @@ const ModalScreen = ({
         style,
       ]}
     >
-      {Platform.OS === "ios" ? (
+      {Platform.OS === "ios" && !alwaysShowCloseIcon ? (
         <View style={styles.handleContainer}>
           <View
             style={[
@@ -63,7 +72,10 @@ const ModalScreen = ({
             { paddingHorizontal: fullWidth ? SIZES.xl : 0 },
           ]}
         >
-          <TouchableOpacity style={styles.crossCircle} onPress={onClosePress}>
+          <TouchableOpacity
+            style={styles.crossCircle}
+            onPress={handleClosePress}
+          >
             <XIcon
               color={dark ? COLORS.transparentWhite(800) : COLORS.gray[800]}
               width={16}
@@ -72,6 +84,7 @@ const ModalScreen = ({
           </TouchableOpacity>
         </View>
       )}
+
       {children}
       {/*
         Include an instance of the Toast component to show toasts within modals.

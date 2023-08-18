@@ -10,7 +10,7 @@ const Icon = ({
 }: {
   url?: string
   style?: ViewStyle
-  iconSize: number
+  iconSize?: number
 }) => {
   const [isSvg, setIsSvg] = useState(false)
 
