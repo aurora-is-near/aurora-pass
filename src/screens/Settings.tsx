@@ -136,7 +136,6 @@ const Settings = () => {
         <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
           <SettingsButton
             onPress={() => Linking.openURL("https://auroracloud.dev/")}
-            showBorder
           >
             Visit Aurora Cloud
           </SettingsButton>
@@ -153,17 +152,27 @@ const Settings = () => {
           >
             Aurora Pass v{version}
           </Text>
-          <Text
-            style={{
-              ...FONTS.sm,
-              color: COLORS.gray[900],
-              marginTop: SIZES.xs,
-              fontWeight: FONTWEIGHTS.normal,
-            }}
-          >
+          <Text style={styles.smallText}>
             &copy; Aurora Labs. All Rights Reserved.
           </Text>
         </Pressable>
+
+        <View style={styles.linkContainer}>
+          <Pressable
+            onPress={() =>
+              Linking.openURL("https://auroracloud.dev/pass/terms")
+            }
+          >
+            <Text style={styles.smallText}>Terms of Use</Text>
+          </Pressable>
+          <Pressable
+            onPress={() =>
+              Linking.openURL("https://auroracloud.dev/pass/privacy")
+            }
+          >
+            <Text style={styles.smallText}>Privacy Policy</Text>
+          </Pressable>
+        </View>
 
         <View style={[styles.smallButtonContainer, { marginTop: SIZES.xl }]}>
           <Pressable
@@ -221,6 +230,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexGrow: 1,
   },
+  linkContainer: {
+    flexDirection: "row",
+    gap: SIZES.lg,
+    marginTop: SIZES.xs,
+  },
   logoArea: {
     alignItems: "center",
   },
@@ -228,6 +242,12 @@ const styles = StyleSheet.create({
     borderColor: COLORS.gray[300],
     borderRadius: SIZES["4xl"],
     overflow: "hidden",
+  },
+  smallText: {
+    ...FONTS.sm,
+    color: COLORS.gray[900],
+    fontWeight: FONTWEIGHTS.normal,
+    marginTop: SIZES.xs,
   },
   subheading: {
     ...FONTS.md,
