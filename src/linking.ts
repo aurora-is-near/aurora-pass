@@ -10,9 +10,11 @@ const SCHEME_PREFIX = `${Constants.manifest?.scheme}://`
 
 const parseUrl = (url: string) => {
   let parsedUrl = url
+
   if (url.includes("#")) {
     parsedUrl = url.replace("#", "?")
   }
+
   return parsedUrl
 }
 
@@ -38,7 +40,13 @@ export const linking: LinkingOptions<RootStackParamList> = {
       return parseUrl(url)
     }
 
-    return url
+    // Get Branch.io params from initial install.
+    const params = await branch.getFirstReferringParams()
+    const deepLinkPath = getBranchIoDeepLinkPath(params)
+
+    if (deepLinkPath) {
+      return `${SCHEME_PREFIX}${deepLinkPath}`
+    }
   },
 
   subscribe(listener: (url: string) => void) {
