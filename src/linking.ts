@@ -35,8 +35,22 @@ export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [SCHEME_PREFIX],
   async getInitialURL() {
     // Get Branch.io params from initial install.
-    const params = await branch.getFirstReferringParams()
-    const deepLinkPath = getBranchIoDeepLinkPath(params)
+    const [firstParams, latestParams] = await Promise.all([
+      branch.getFirstReferringParams(),
+      branch.getLatestReferringParams(),
+    ])
+
+    if (typeof firstParams.$canonical_url === "string") {
+      return firstParams.$canonical_url
+    }
+
+    if (typeof latestParams.$canonical_url === "string") {
+      return latestParams.$canonical_url
+    }
+
+    const deepLinkPath =
+      getBranchIoDeepLinkPath(firstParams) ??
+      getBranchIoDeepLinkPath(latestParams)
 
     if (deepLinkPath) {
       return `${SCHEME_PREFIX}${deepLinkPath}`
