@@ -74,7 +74,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
     // Integrate with Branch.io
     // https://help.branch.io/developers-hub/docs/react-native#read-deep-link
     // https://reactnavigation.org/docs/deep-linking/#third-party-integrations
-    const branchUnsubscribe = branch.subscribe(({ error, params }) => {
+    const branchUnsubscribe = branch.subscribe(({ error, params, uri }) => {
       if (error) {
         logger.error(`Error from Branch.io: ${error}`)
 
@@ -95,6 +95,12 @@ export const linking: LinkingOptions<RootStackParamList> = {
 
       if (deepLinkPath) {
         listener(`${SCHEME_PREFIX}${deepLinkPath}`)
+
+        return
+      }
+
+      if (uri) {
+        listener(uri)
       }
     })
 
