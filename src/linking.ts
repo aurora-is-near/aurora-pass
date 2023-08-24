@@ -34,12 +34,6 @@ const getBranchIoDeepLinkPath = (params: BranchParams) => {
 export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [SCHEME_PREFIX],
   async getInitialURL() {
-    const url = await Linking.getInitialURL()
-
-    if (url) {
-      return parseUrl(url)
-    }
-
     // Get Branch.io params from initial install.
     const params = await branch.getFirstReferringParams()
     const deepLinkPath = getBranchIoDeepLinkPath(params)
@@ -47,6 +41,15 @@ export const linking: LinkingOptions<RootStackParamList> = {
     if (deepLinkPath) {
       return `${SCHEME_PREFIX}${deepLinkPath}`
     }
+
+    // Fall back to default deep link handling.
+    const url = await Linking.getInitialURL()
+
+    if (url) {
+      return parseUrl(url)
+    }
+
+    return url
   },
 
   subscribe(listener: (url: string) => void) {
