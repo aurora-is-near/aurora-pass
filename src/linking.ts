@@ -40,6 +40,13 @@ export const linking: LinkingOptions<RootStackParamList> = {
       branch.getLatestReferringParams(),
     ])
 
+    logger.setAttributes({
+      firstParams: firstParams ? JSON.stringify(firstParams) : "",
+      latestParams: latestParams ? JSON.stringify(latestParams) : "",
+    })
+
+    logger.error(`DEBUG: getInitialURL`)
+
     if (typeof firstParams.$canonical_url === "string") {
       return firstParams.$canonical_url
     }
@@ -75,6 +82,13 @@ export const linking: LinkingOptions<RootStackParamList> = {
     // https://help.branch.io/developers-hub/docs/react-native#read-deep-link
     // https://reactnavigation.org/docs/deep-linking/#third-party-integrations
     const branchUnsubscribe = branch.subscribe(({ error, params, uri }) => {
+      logger.setAttributes({
+        firstParams: params ? JSON.stringify(params) : "",
+        latestParams: uri ?? "",
+      })
+
+      logger.error(`DEBUG: branch.subscribe`)
+
       if (error) {
         logger.error(`Error from Branch.io: ${error}`)
 
