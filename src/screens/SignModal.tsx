@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import { SafeAreaView } from "react-native-safe-area-context"
-import * as Linking from "expo-linking"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { RootStackParamList } from "../components/Screens"
@@ -26,6 +25,7 @@ import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
 import { FullScreenSpinner } from "../components/FullScreenSpinner"
 import { getDappIcon } from "../utils/icons"
+import { openVerifiedContextUrl } from "../utils/openVerifiedContextUrl"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
@@ -145,9 +145,7 @@ const SignModal = ({ route, navigation }: Props) => {
       response,
     })
 
-    if (requestEvent.verifyContext.verified.origin) {
-      Linking.openURL(requestEvent.verifyContext.verified.origin)
-    }
+    openVerifiedContextUrl(requestEvent.verifyContext)
   }, [analytics, client, getSignerWallet, requestEvent, topic, walletAddress])
 
   // Handle reject action

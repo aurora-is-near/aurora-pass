@@ -1,7 +1,6 @@
 import { useCallback, useLayoutEffect, useState } from "react"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
-import * as Linking from "expo-linking"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
@@ -25,6 +24,7 @@ import XIcon from "../icons/XIcon"
 import BridgeWarning from "../components/BridgeWarning"
 import { getDappIcon } from "../utils/icons"
 import { useAlertModal } from "../providers/AlertModalProvider"
+import { openVerifiedContextUrl } from "../utils/openVerifiedContextUrl"
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
@@ -77,9 +77,7 @@ const Proposal = ({ route, navigation }: Props) => {
       return
     }
 
-    if (proposal.verifyContext.verified.origin) {
-      Linking.openURL(proposal.verifyContext.verified.origin)
-    }
+    openVerifiedContextUrl(proposal.verifyContext)
   }, [
     analytics,
     client,
