@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import { SafeAreaView } from "react-native-safe-area-context"
+import * as Linking from "expo-linking"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { RootStackParamList } from "../components/Screens"
@@ -102,7 +103,7 @@ const SignModal = ({ route, navigation }: Props) => {
   }, [client, request, requestEvent.id, resetRequest, topic, walletAddress])
 
   // Handle approve action (logic varies based on request method)
-  async function onApprove() {
+  const onApprove = useCallback(async () => {
     analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
 
     if (!requestEvent) {
@@ -138,11 +139,16 @@ const SignModal = ({ route, navigation }: Props) => {
 
     setSigning(false)
     navigate("Wallet")
+
     await client?.respondSessionRequest({
       topic,
       response,
     })
-  }
+
+    if (requestEvent.verifyContext.verified.origin) {
+      Linking.openURL(requestEvent.verifyContext.verified.origin)
+    }
+  }, [analytics, client, getSignerWallet, requestEvent, topic, walletAddress])
 
   // Handle reject action
   async function onReject() {

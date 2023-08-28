@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useState } from "react"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
+import * as Linking from "expo-linking"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
@@ -23,6 +24,7 @@ import CheckIcon from "../icons/CheckIcon"
 import XIcon from "../icons/XIcon"
 import BridgeWarning from "../components/BridgeWarning"
 import { getDappIcon } from "../utils/icons"
+import { useAlertModal } from "../providers/AlertModalProvider"
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
@@ -35,8 +37,9 @@ const Proposal = ({ route, navigation }: Props) => {
   const { proposal } = route.params
   const [swipeListenerReady, setSwipeListenerReady] = useState(false)
   const analytics = useAnalytics()
+  const { showAlertModal } = useAlertModal()
 
-  const onApprove = async () => {
+  const onApprove = useCallback(async () => {
     analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
 
     if (!proposal || !client || !walletAddress) {
@@ -48,17 +51,18 @@ const Proposal = ({ route, navigation }: Props) => {
       params: { relays, pairingTopic },
     } = proposal
 
+    const namespaces: SessionTypes.Namespaces = {}
+    const accounts = AURORA_CHAINS.map((chain) => `${chain}:${walletAddress}`)
+
+    namespaces.eip155 = {
+      accounts,
+      methods: Object.values(EIP155_SIGNING_METHODS),
+      events: ["accountsChanged", "chainChanged"],
+    }
+
+    navigate("Wallet")
+
     try {
-      const namespaces: SessionTypes.Namespaces = {}
-      const accounts = AURORA_CHAINS.map((chain) => `${chain}:${walletAddress}`)
-
-      namespaces.eip155 = {
-        accounts,
-        methods: Object.values(EIP155_SIGNING_METHODS),
-        events: ["accountsChanged", "chainChanged"],
-      }
-
-      navigate("Wallet")
       await client.approveSession({
         id,
         relayProtocol: relays[0].protocol,
@@ -66,12 +70,25 @@ const Proposal = ({ route, navigation }: Props) => {
       })
       updatePairings()
     } catch (error) {
-      alert(error)
+      showAlertModal("Approval Failed", toError(error).message)
       logger.log(toError(error).message)
       deletePairing(pairingTopic!)
-      navigate("Wallet")
+
+      return
     }
-  }
+
+    if (proposal.verifyContext.verified.origin) {
+      Linking.openURL(proposal.verifyContext.verified.origin)
+    }
+  }, [
+    analytics,
+    client,
+    deletePairing,
+    proposal,
+    updatePairings,
+    walletAddress,
+    showAlertModal,
+  ])
 
   const onReject = useCallback(async () => {
     analytics.logEvent("button_click", { click_text: REJECT_TEXT })
