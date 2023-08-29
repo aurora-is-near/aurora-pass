@@ -1,11 +1,13 @@
 import Constants from "expo-constants"
-import branch, { BranchParams } from "react-native-branch"
+import branch from "react-native-branch"
 import type { LinkingOptions } from "@react-navigation/native"
 import * as Linking from "expo-linking"
-import { Platform } from "react-native"
 import { RootStackParamList } from "./components/Screens"
 import { logger } from "./logger"
-import { toError } from "./utils/errors"
+import {
+  getBranchIoDeepLinkPath,
+  getBranchIoDeepLinkPathFromParams,
+} from "./branch"
 
 const SCHEME_PREFIX = `${Constants.manifest?.scheme}://`
 
@@ -19,39 +21,10 @@ const parseUrl = (url: string) => {
   return parsedUrl
 }
 
-// https://help.branch.io/using-branch/docs/creating-a-deep-link#deep-linking
-const getBranchIoDeepLinkPath = (params: BranchParams) => {
-  if (Platform.OS === "android" && params.$android_deeplink_path) {
-    return params.$android_deeplink_path
-  }
-
-  if (Platform.OS === "ios" && params.$ios_deeplink_path) {
-    return params.$ios_deeplink_path
-  }
-
-  return params.$ios_deeplink_path
-}
-
 export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [SCHEME_PREFIX],
   async getInitialURL() {
-    // Get Branch.io params from initial install.
-    const [firstParams, latestParams] = await Promise.all([
-      branch.getFirstReferringParams(),
-      branch.getLatestReferringParams(),
-    ])
-
-    if (typeof firstParams.$canonical_url === "string") {
-      return firstParams.$canonical_url
-    }
-
-    if (typeof latestParams.$canonical_url === "string") {
-      return latestParams.$canonical_url
-    }
-
-    const deepLinkPath =
-      getBranchIoDeepLinkPath(firstParams) ??
-      getBranchIoDeepLinkPath(latestParams)
+    const deepLinkPath = await getBranchIoDeepLinkPath()
 
     if (deepLinkPath) {
       return `${SCHEME_PREFIX}${deepLinkPath}`
@@ -92,7 +65,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
         return
       }
 
-      const deepLinkPath = getBranchIoDeepLinkPath(params)
+      const deepLinkPath = getBranchIoDeepLinkPathFromParams(params)
 
       if (deepLinkPath) {
         listener(`${SCHEME_PREFIX}${deepLinkPath}`)
