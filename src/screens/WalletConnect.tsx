@@ -2,9 +2,12 @@ import Toast from "react-native-toast-message"
 import useWalletConnect from "../hooks/useWalletConnect"
 import { isValidUri } from "../utils/validation"
 import QRReader from "./QRReader"
+import { useAlertModal } from "../providers/AlertModalProvider"
+import { toError } from "../utils/errors"
 
 const WalletConnect = () => {
   const { client } = useWalletConnect()
+  const { showAlertModal } = useAlertModal()
 
   const pair = async (uri: string) => {
     if (!client) {
@@ -32,7 +35,7 @@ const WalletConnect = () => {
     try {
       await pair(value)
     } catch (error: unknown) {
-      alert(error)
+      showAlertModal("Pairing failed", toError(error).message)
     }
   }
 

@@ -18,65 +18,65 @@ type ThemedToastProps = {
   type?: ToastType
 }
 
+const SuccessIcon = () => (
+  <View
+    style={[
+      styles.iconContainer,
+      {
+        backgroundColor: COLORS.green[300],
+      },
+    ]}
+  >
+    <CheckIcon color={COLORS.green[500]} style={styles.icon} />
+  </View>
+)
+
+const ErrorIcon = () => (
+  <View
+    style={[
+      styles.iconContainer,
+      {
+        backgroundColor: COLORS.red[300],
+      },
+    ]}
+  >
+    <XIcon color={COLORS.red[500]} style={styles.icon} />
+  </View>
+)
+
+const WarningIcon = () => (
+  <View
+    style={[
+      styles.iconContainer,
+      {
+        backgroundColor: COLORS.yellow[400],
+      },
+    ]}
+  >
+    <Text
+      style={{
+        ...FONTS.xl,
+        fontWeight: FONTWEIGHTS.medium,
+        color: COLORS.yellow[700],
+      }}
+    >
+      !
+    </Text>
+  </View>
+)
+
+const NoIcon = () => <></>
+
 const getIcon = (type?: ToastType): (() => JSX.Element) => {
   switch (type) {
     case "success":
-      return function () {
-        return (
-          <View
-            style={[
-              styles.iconContainer,
-              {
-                backgroundColor: COLORS.green[300],
-              },
-            ]}
-          >
-            <CheckIcon color={COLORS.green[500]} style={styles.icon} />
-          </View>
-        )
-      }
+      return SuccessIcon
     case "error":
-      return function () {
-        return (
-          <View
-            style={[
-              styles.iconContainer,
-              {
-                backgroundColor: COLORS.red[300],
-              },
-            ]}
-          >
-            <XIcon color={COLORS.red[500]} style={styles.icon} />
-          </View>
-        )
-      }
+      return ErrorIcon
     case "warning":
-      return function () {
-        return (
-          <View
-            style={[
-              styles.iconContainer,
-              {
-                backgroundColor: COLORS.yellow[400],
-              },
-            ]}
-          >
-            <Text
-              style={{
-                ...FONTS.xl,
-                fontWeight: FONTWEIGHTS.medium,
-                color: COLORS.yellow[700],
-              }}
-            >
-              !
-            </Text>
-          </View>
-        )
-      }
+      return WarningIcon
     default:
-      return function () {
-        return <></>
-      }
+      return NoIcon
   }
 }
 
