@@ -1,13 +1,18 @@
-import { createNavigationContainerRef } from "@react-navigation/native"
+import {
+  createNavigationContainerRef,
+  NavigationContainerRefWithCurrent,
+} from "@react-navigation/native"
 import {
   ConnectionStackParamList,
   MnemonicStackParamList,
   RootStackParamList,
 } from "../components/Screens"
 
-type ParamList = RootStackParamList &
+export type ParamList = RootStackParamList &
   MnemonicStackParamList &
   ConnectionStackParamList
+
+export type RootNavigationRef = NavigationContainerRefWithCurrent<ParamList>
 
 export const navigationRef = createNavigationContainerRef<ParamList>()
 

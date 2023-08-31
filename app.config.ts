@@ -104,6 +104,7 @@ const config: ExpoConfig = {
       },
     ],
     "react-native-iap",
+    "react-native-appsflyer",
   ],
   extra: {
     SUPABASE_URL:
