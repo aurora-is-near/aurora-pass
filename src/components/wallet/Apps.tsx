@@ -6,15 +6,14 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWalletConnect from "../../hooks/useWalletConnect"
 import { navigate } from "../../utils/RootNavigation"
 import QRCodeIcon from "../../icons/QRCodeIcon"
-import Button from "../Button"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import { AppsList } from "./AppsList"
 import { useFeaturedApps } from "../../hooks/useFeaturedApps"
 import { featureFlags } from "../../feature-flags"
 import { getDappIcon } from "../../utils/icons"
+import { ConnectButton } from "../ConnectButton"
 
 const EXPLORE_ECOSYSTEM_TEXT = "Explore ecosystem"
-const CONNECT_TO_APP_TEXT = "Connect to app"
 
 const Apps = () => {
   const { pairings } = useWalletConnect()
@@ -25,11 +24,6 @@ const Apps = () => {
   const onExploreEcosystemPress = useCallback(() => {
     analytics.logEvent("button_click", { click_text: EXPLORE_ECOSYSTEM_TEXT })
     Linking.openURL("https://aurora.dev/ecosystem")
-  }, [analytics])
-
-  const onConnectToAppPress = useCallback(() => {
-    analytics.logEvent("button_click", { click_text: CONNECT_TO_APP_TEXT })
-    navigate("Connection", { screen: "WalletConnect" })
   }, [analytics])
 
   // Filter to deduplicate the app list for the case someone pairs with the same
@@ -141,26 +135,11 @@ const Apps = () => {
       {noPairings && (
         <View
           style={{
+            marginTop: SIZES["4xl"],
             alignItems: "center",
           }}
         >
-          <Button
-            onPress={onConnectToAppPress}
-            style={{
-              marginTop: SIZES["4xl"],
-            }}
-            icon={
-              <QRCodeIcon
-                color={COLORS.white}
-                style={{
-                  height: 16,
-                  width: 16,
-                }}
-              />
-            }
-          >
-            {CONNECT_TO_APP_TEXT}
-          </Button>
+          <ConnectButton>Connect to app</ConnectButton>
           <Pressable
             style={{
               padding: SIZES.sm,
