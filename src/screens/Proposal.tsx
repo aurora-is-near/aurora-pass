@@ -23,6 +23,7 @@ import CheckIcon from "../icons/CheckIcon"
 import XIcon from "../icons/XIcon"
 import BridgeWarning from "../components/BridgeWarning"
 import { getDappIcon } from "../utils/icons"
+import { useAlertModal } from "../providers/AlertModalProvider"
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
@@ -35,6 +36,7 @@ const Proposal = ({ route, navigation }: Props) => {
   const { proposal } = route.params
   const [swipeListenerReady, setSwipeListenerReady] = useState(false)
   const analytics = useAnalytics()
+  const { showAlertModal } = useAlertModal()
 
   const onApprove = async () => {
     analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
@@ -66,7 +68,7 @@ const Proposal = ({ route, navigation }: Props) => {
       })
       updatePairings()
     } catch (error) {
-      alert(error)
+      showAlertModal("Approval failed", toError(error).message)
       logger.log(toError(error).message)
       deletePairing(pairingTopic!)
       navigate("Wallet")

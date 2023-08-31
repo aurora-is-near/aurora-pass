@@ -4,6 +4,8 @@ import { BarCodeScanner } from "expo-barcode-scanner"
 import * as Clipboard from "expo-clipboard"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ModalScreen from "../components/ModalScreen"
+import { useAlertModal } from "../providers/AlertModalProvider"
+import { toError } from "../utils/errors"
 
 const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
   <View
@@ -21,6 +23,7 @@ const QRReader = ({
 }) => {
   const [scanned, setScanned] = useState(false)
   const [hasPermission, setHasPermission] = useState<null | boolean>(null)
+  const { showAlertModal } = useAlertModal()
 
   useEffect(() => {
     ;(async () => {
@@ -41,7 +44,7 @@ const QRReader = ({
 
       await handleRead({ data: value })
     } catch (error: unknown) {
-      alert(error)
+      showAlertModal("Failed to paste", toError(error).message)
     }
   }
 
