@@ -47,7 +47,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
       },
       toAmount: "543200000000000000",
       status: "failed",
-      date: new Date().toISOString(),
+      date: new Date("01-05-2024").toISOString(),
       tx: { chainId: 1313161556 } as WalletTransaction,
     },
     {
@@ -63,7 +63,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
       amount: "1000000000000000000000",
       recipient: "0x8BEc47865aDe3B172A928df8f990Bc7f2A3b9f79",
       status: "succeded",
-      date: new Date().toISOString(),
+      date: new Date("01-03-2024").toISOString(),
       tx: { chainId: 1313161556 } as WalletTransaction,
     },
     {
@@ -86,7 +86,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
       },
       toAmount: "100432000000000000000",
       status: "succeded",
-      date: new Date().toISOString(),
+      date: new Date("01-04-2024").toISOString(),
       tx: { chainId: 1313161556 } as WalletTransaction,
     },
     {
@@ -101,14 +101,14 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
       },
       amount: "500000000000000000000",
       status: "succeded",
-      date: new Date().toISOString(),
+      date: new Date("01-02-2024").toISOString(),
       tx: { chainId: 1313161556 } as WalletTransaction,
     },
     {
       hash: "0x5",
       type: "dapp",
       status: "succeded",
-      date: new Date().toISOString(),
+      date: new Date("01-01-2024").toISOString(),
       tx: {
         chainId: 1313161556,
         to: "0x8BEc47865aDe3B172A928df8f990Bc7f2A3b9f79",

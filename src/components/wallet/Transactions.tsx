@@ -26,14 +26,17 @@ const Transactions = () => {
     useCallback(() => {
       ;(async () => {
         const transactions = await getTransactions()
-
-        setTransactions(
-          transactions.filter(
-            (t) =>
-              !t.tx.from ||
-              t.tx.from.toLowerCase() === walletAddress?.toLowerCase()
-          )
+        const filteredTransactions = transactions.filter(
+          (t) =>
+            !t.tx.from ||
+            t.tx.from.toLowerCase() === walletAddress?.toLowerCase()
         )
+
+        const sortedTransactions = filteredTransactions.sort(
+          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        )
+
+        setTransactions(sortedTransactions)
       })()
     }, [walletAddress])
   )
