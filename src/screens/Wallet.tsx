@@ -1,4 +1,10 @@
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import {
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
@@ -20,6 +26,8 @@ import StarIcon from "../icons/StarIcon"
 import ExclamationIcon from "../icons/ExclamationIcon"
 import { useWalletConnectDeepLink } from "../hooks/useWalletConnectDeepLink"
 import { useBranchIoDeepLink } from "../hooks/useBranchIoDeepLink"
+import { ConnectButton } from "../components/ConnectButton"
+import { BaseContainer } from "../components/BaseContainer"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -64,7 +72,7 @@ const Wallet = ({ route }: Props) => {
 
   return (
     <SafeAreaView
-      edges={["top", "left", "right"]}
+      edges={["top", "left", "right", "bottom"]}
       style={{
         flex: 1,
         backgroundColor: COLORS.white,
@@ -72,10 +80,7 @@ const Wallet = ({ route }: Props) => {
     >
       <ScrollView
         alwaysBounceVertical={false}
-        style={{
-          backgroundColor: COLORS.gray[100],
-          width: "100%",
-        }}
+        style={styles.container}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
@@ -124,14 +129,38 @@ const Wallet = ({ route }: Props) => {
             />
           )}
         </View>
-        <Apps />
+        {/*
+          Apple have rejected the app as they seem to fundamentally dislike any
+          app that connects to a dapp. Example rejection reason:
+
+          Please remove all cryptocurrency transactions in non-embedded software,
+          dApps, and the ability to load dApps, within your app and ensure any other
+          non-embedded software meets all the conditions of App Store Review
+          Guideline 4.7.
+
+          So instead we hide the apps section entirely and show a connect button
+          at the bottom of the screen instead.
+        */}
+        {Platform.OS !== "ios" && <Apps />}
         <Transactions />
       </ScrollView>
+      {Platform.OS === "ios" && (
+        <View style={styles.container}>
+          <BaseContainer>
+            <ConnectButton>Connect</ConnectButton>
+          </BaseContainer>
+        </View>
+      )}
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
+  container: {
+    backgroundColor: COLORS.gray[100],
+    width: "100%",
+  },
+  iosFooter: {},
   progressIcon: {
     height: 20,
     width: 20,
