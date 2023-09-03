@@ -23,7 +23,15 @@ export const useAppsFlyer = (navigationRef: RootNavigationRef) => {
         return
       }
 
-      void navigateToInternalLink(res.data.deep_link_value)
+      if (!res.data.deepLinkStatus) {
+        return
+      }
+
+      const link = res.data.deep_link_value ?? res.data.link
+
+      if (link) {
+        void navigateToInternalLink(link)
+      }
     }
 
     const onDeepLinkUnsubscribe = appsFlyer.onDeepLink(deepLinkCallback)
