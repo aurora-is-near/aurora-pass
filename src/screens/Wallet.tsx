@@ -158,7 +158,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray[100],
     width: "100%",
   },
-  iosFooter: {},
   progressIcon: {
     height: 20,
     width: 20,
