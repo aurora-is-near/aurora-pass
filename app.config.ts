@@ -78,6 +78,7 @@ const config: ExpoConfig = {
     "@react-native-firebase/app",
     "@react-native-firebase/crashlytics",
     "expo-apple-authentication",
+    "react-native-iap",
     [
       "expo-notifications",
       {
@@ -96,14 +97,6 @@ const config: ExpoConfig = {
         },
       },
     ],
-    [
-      "@config-plugins/react-native-branch",
-      {
-        apiKey: "aurorapass-alternate.app.link",
-        iosAppDomain: "aurorapass-alternate.app.link",
-      },
-    ],
-    "react-native-iap",
     [
       "react-native-appsflyer",
       {

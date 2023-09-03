@@ -25,7 +25,6 @@ import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import StarIcon from "../icons/StarIcon"
 import ExclamationIcon from "../icons/ExclamationIcon"
 import { useWalletConnectDeepLink } from "../hooks/useWalletConnectDeepLink"
-import { useBranchIoDeepLink } from "../hooks/useBranchIoDeepLink"
 import { ConnectButton } from "../components/ConnectButton"
 import { BaseContainer } from "../components/BaseContainer"
 
@@ -45,7 +44,6 @@ const Wallet = ({ route }: Props) => {
   const hasNoFreeTransactions = !freeTransactions && !isLoadingTransactions
 
   useWalletConnectDeepLink()
-  useBranchIoDeepLink()
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true)
