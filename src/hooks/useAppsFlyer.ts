@@ -9,8 +9,9 @@ const APPS_FLYER_DEV_KEY = "QnhnX6TcV96dEBu9KqznM7"
 
 export const useAppsFlyer = (navigationRef: RootNavigationRef) => {
   const { navigateToInternalLink } = useInternalLink(navigationRef)
-  const [pendingDeepLinkData, setPendingDeepLinkData] =
-    useState<UnifiedDeepLinkData>()
+  const [pendingDeepLinkData, setPendingDeepLinkData] = useState<
+    UnifiedDeepLinkData | undefined
+  >()
 
   useEffect(() => {
     const deepLinkCallback = (res: UnifiedDeepLinkData) => {
