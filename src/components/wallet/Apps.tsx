@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from "react-native"
+import { Platform, Pressable, Text, View } from "react-native"
 import * as Linking from "expo-linking"
 import { useCallback, useMemo } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -140,22 +140,24 @@ const Apps = () => {
           }}
         >
           <ConnectButton>Connect to app</ConnectButton>
-          <Pressable
-            style={{
-              padding: SIZES.sm,
-              marginTop: SIZES.lg,
-            }}
-            onPress={onExploreEcosystemPress}
-          >
-            <Text
+          {Platform.OS !== "ios" && (
+            <Pressable
               style={{
-                ...FONTS.md,
-                color: COLORS.green[700],
+                padding: SIZES.sm,
+                marginTop: SIZES.lg,
               }}
+              onPress={onExploreEcosystemPress}
             >
-              {EXPLORE_ECOSYSTEM_TEXT}
-            </Text>
-          </Pressable>
+              <Text
+                style={{
+                  ...FONTS.md,
+                  color: COLORS.green[700],
+                }}
+              >
+                {EXPLORE_ECOSYSTEM_TEXT}
+              </Text>
+            </Pressable>
+          )}
         </View>
       )}
     </SafeAreaView>
