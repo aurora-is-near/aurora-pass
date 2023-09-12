@@ -23,10 +23,6 @@ export const useAppsFlyer = (navigationRef: RootNavigationRef) => {
         return
       }
 
-      if (!res.data.deepLinkStatus) {
-        return
-      }
-
       const link = res.data.deep_link_value ?? res.data.link
 
       if (link) {
