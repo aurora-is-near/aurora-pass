@@ -148,7 +148,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
           throw new Error("Invalid request: wrong wallet address.")
         }
 
-        const [queriedNonce, localNonce, gasPrice] = await Promise.all([
+        const [queriedNonce, , gasPrice] = await Promise.all([
           provider.getTransactionCount(tx.from),
           getLatestNonce(tx.from, chainId as TEIP155Chain),
           getGasPrice(chainId as TEIP155Chain, provider),
@@ -167,7 +167,8 @@ const SendTransaction = ({ route, navigation }: Props) => {
           })(),
         ])
 
-        const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
+        // const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
+        const nonce = queriedNonce
         const transaction = {
           from: tx.from,
           to: tx.to,
