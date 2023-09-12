@@ -8,7 +8,7 @@ const config: ExpoConfig = {
   name: "Aurora Pass",
   slug: "aurora-pass",
   owner: "auroralabs",
-  version: "1.1.9",
+  version: "1.1.12",
   orientation: "portrait",
   icon: "./assets/app-icon.png",
   userInterfaceStyle: "light",
@@ -23,7 +23,7 @@ const config: ExpoConfig = {
   assetBundlePatterns: ["**/*"],
   ios: {
     bundleIdentifier: "aurora.pass.app",
-    buildNumber: "50",
+    buildNumber: "53",
     googleServicesFile:
       process.env.FIREBASE_ENV === "production"
         ? "./firebase/GoogleService-Info.plist"
@@ -49,7 +49,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: "aurora.pass.android.app",
-    versionCode: 50,
+    versionCode: 53,
     allowBackup: false,
     googleServicesFile:
       process.env.FIREBASE_ENV === "production"
@@ -78,6 +78,7 @@ const config: ExpoConfig = {
     "@react-native-firebase/app",
     "@react-native-firebase/crashlytics",
     "expo-apple-authentication",
+    "react-native-iap",
     [
       "expo-notifications",
       {
@@ -97,13 +98,11 @@ const config: ExpoConfig = {
       },
     ],
     [
-      "@config-plugins/react-native-branch",
+      "react-native-appsflyer",
       {
-        apiKey: "aurorapass-alternate.app.link",
-        iosAppDomain: "aurorapass-alternate.app.link",
+        shouldUseStrictMode: false,
       },
     ],
-    "react-native-iap",
   ],
   extra: {
     SUPABASE_URL:

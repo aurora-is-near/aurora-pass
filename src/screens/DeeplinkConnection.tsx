@@ -4,15 +4,12 @@ import {
   useNavigation,
   useRoute,
 } from "@react-navigation/native"
-import { useCallback } from "react"
+import { useCallback, useState } from "react"
 import * as Linking from "expo-linking"
 import { StyleSheet, Text, View } from "react-native"
 import { RootStackParamList } from "../components/Screens"
-import { useSession } from "../providers/SessionProvider"
 import { logger } from "../logger"
-import useWallet from "../hooks/useWallet"
 import { FullScreenSpinner } from "../components/FullScreenSpinner"
-import { useUserProfile } from "../hooks/useUserProfile"
 import ModalScreen from "../components/ModalScreen"
 import Logo from "../components/Logo"
 import ArrowsLeftRight from "../icons/ArrowsLeftRight"
@@ -21,6 +18,9 @@ import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import QRCodeIcon from "../icons/QRCodeIcon"
 import { useEffectWithNavigation } from "../hooks/useEffectWithNavigation"
+import { useOnboardingRouteName } from "../hooks/useOnboardingRouteName"
+import { navigate } from "../utils/RootNavigation"
+import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
 
 type DeeplinkConnectionRouteProp = RouteProp<
   RootStackParamList,
@@ -41,40 +41,24 @@ const APP_DETAILS: Record<string, AppDetails> = {
   },
 }
 
+const LOG_MSG_PREFIX = "Deep Link App Connection:"
+
 const DeeplinkConnection = () => {
   const { params } = useRoute<DeeplinkConnectionRouteProp>()
-  const { session } = useSession()
-  const { hasValidWallet } = useWallet()
-  const { isLoadingUserProfile } = useUserProfile()
   const navigation = useNavigation<NavigationProp<RootStackParamList>>()
   const appDetails = APP_DETAILS[params.appId]
+  const [isReady, setIsReady] = useState(false)
+  const { setDeepLinkAppId } = useDeepLinkConnection()
+  const { getOnboardingRouteName } = useOnboardingRouteName()
 
   const callback = useCallback(async () => {
-    const logMsgPrefix = "Deep Link App Connection:"
+    logger.debug(`${LOG_MSG_PREFIX} Processing app ID "${params?.appId}"`)
+    setDeepLinkAppId(params.appId)
+    const onboardingRouteName = await getOnboardingRouteName()
 
-    logger.debug(`${logMsgPrefix} Processing app ID "${params?.appId}"`)
-
-    // Login if necessary
-    if (!session) {
-      logger.debug(`${logMsgPrefix} No session found, navigating to "Login"`)
-      navigation.navigate("Login")
-
-      return
-    }
-
-    // Wait until the user's profile is loaded
-    if (isLoadingUserProfile) {
-      logger.debug(`${logMsgPrefix} User profile not loaded yet`)
-
-      return
-    }
-
-    // Ensure a wallet has been created
-    if (!(await hasValidWallet())) {
-      logger.debug(
-        `${logMsgPrefix} No wallet found, navigating to "CreateWallet"`
-      )
-      navigation.navigate("CreateWallet")
+    if (onboardingRouteName) {
+      logger.debug(`${LOG_MSG_PREFIX} Navigating to "${onboardingRouteName}"`)
+      navigate(onboardingRouteName)
 
       return
     }
@@ -83,23 +67,19 @@ const DeeplinkConnection = () => {
     // if the app ID was invalid.
     if (!appDetails) {
       logger.error(
-        `${logMsgPrefix} No app details found, navigating to "Wallet"`
+        `${LOG_MSG_PREFIX} No app details found, navigating to "Wallet"`
       )
       navigation.navigate("Wallet")
 
       return
     }
 
-    // Reload this screen if all of the above checks were successful
+    setIsReady(true)
+
+    // Reload this screen if all of the above checks were successful and not
+    // already on this screen.
     navigation.navigate("DeeplinkConnection", params)
-  }, [
-    appDetails,
-    hasValidWallet,
-    isLoadingUserProfile,
-    navigation,
-    params,
-    session,
-  ])
+  }, [appDetails, getOnboardingRouteName, navigation, params, setDeepLinkAppId])
 
   useEffectWithNavigation(() => {
     void callback()
@@ -123,12 +103,15 @@ const DeeplinkConnection = () => {
     navigation.navigate("Connection", { screen: "WalletConnect" })
   }, [navigation])
 
-  if (!appDetails) {
+  if (!isReady) {
     return <FullScreenSpinner />
   }
 
   return (
-    <ModalScreen alwaysShowCloseIcon onClosePress={onCloseModalPress}>
+    <ModalScreen
+      alwaysShowCloseIcon={!navigation.canGoBack()}
+      onClosePress={onCloseModalPress}
+    >
       <View style={styles.container}>
         <View style={styles.iconsContainer}>
           <Logo size={80} />

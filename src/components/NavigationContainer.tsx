@@ -6,6 +6,8 @@ import { ReactNode, useCallback, useRef } from "react"
 import analytics from "@react-native-firebase/analytics"
 import { navigationRef } from "../utils/RootNavigation"
 import { RootStackParamList } from "./Screens"
+import { useAppsFlyer } from "../hooks/useAppsFlyer"
+import { useInternalLink } from "../hooks/useInternalLink"
 
 type NavigationContainerProps = {
   children: ReactNode
@@ -17,6 +19,8 @@ export const NavigationContainer = ({
   linking,
 }: NavigationContainerProps) => {
   const routeNameRef = useRef<string>()
+  const { pendingDeepLinkData } = useAppsFlyer(navigationRef)
+  const { navigateToInternalLink } = useInternalLink()
 
   const onStateChange = useCallback(async () => {
     const previousRouteName = routeNameRef.current
@@ -33,7 +37,13 @@ export const NavigationContainer = ({
 
   const onReady = useCallback(() => {
     routeNameRef.current = navigationRef.getCurrentRoute()?.name
-  }, [])
+
+    if (pendingDeepLinkData) {
+      void navigateToInternalLink(pendingDeepLinkData.data.deep_link_value)
+
+      return
+    }
+  }, [navigateToInternalLink, pendingDeepLinkData])
 
   return (
     <RnNavigationContainer
