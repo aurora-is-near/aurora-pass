@@ -124,13 +124,14 @@ const SendToken = ({ route }: Props) => {
         }`
       )
 
-      const [queriedNonce, localNonce, gasPrice] = await Promise.all([
+      const [queriedNonce, , gasPrice] = await Promise.all([
         provider.getTransactionCount(walletAddress),
         getLatestNonce(walletAddress, token.chain),
         getGasPrice(token.chain, provider),
       ])
 
-      const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
+      // const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
+      const nonce = queriedNonce
 
       if (token.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE") {
         tx = {
