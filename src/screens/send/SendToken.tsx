@@ -41,6 +41,7 @@ import { useUserProfile } from "../../hooks/useUserProfile"
 import { toError } from "../../utils/errors"
 import { logger } from "../../logger"
 import ModalScreen from "../../components/ModalScreen"
+import { UnauthenticatedDeviceError } from "../../errors"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -176,7 +177,7 @@ const SendToken = ({ route }: Props) => {
     } catch (error: any) {
       logger.error(error)
 
-      if (error.message?.includes("Authentication needed")) {
+      if (error instanceof UnauthenticatedDeviceError) {
         // FaceId failed to get signer.
         Alert.alert("Authentication failed.")
         throw error

@@ -18,6 +18,11 @@ import CopyIcon from "../../icons/CopyIcon"
 import CheckIcon from "../../icons/CheckIcon"
 import { logger } from "../../logger"
 import { SecureScreen } from "../../components/SecureScreen"
+import { UnauthenticatedDeviceError, UnsecuredDeviceError } from "../../errors"
+import {
+  showUnauthenticatedDeviceAlert,
+  showUnsecuredDeviceAlert,
+} from "../../utils/alerts"
 
 const MnemonicPhrase = ({
   children,
@@ -42,14 +47,31 @@ const Phrase = () => {
 
   useEffect(() => {
     ;(async () => {
-      try {
-        const mnemonic = await getMnemonic({})
+      let mnemonic
 
-        setMnemonic(mnemonic.split(" "))
+      try {
+        mnemonic = await getMnemonic()
       } catch (error) {
-        logger.error(error)
         navigationRef.goBack()
+
+        if (error instanceof UnsecuredDeviceError) {
+          showUnsecuredDeviceAlert()
+
+          return
+        }
+
+        if (error instanceof UnauthenticatedDeviceError) {
+          showUnauthenticatedDeviceAlert()
+
+          return
+        }
+
+        logger.error(error)
+
+        return
       }
+
+      setMnemonic(mnemonic.split(" "))
     })()
   }, [getMnemonic])
 

@@ -1,6 +1,7 @@
 import { useCallback, useRef } from "react"
 import * as LocalAuthentication from "expo-local-authentication"
 import { differenceInSeconds } from "date-fns"
+import { UnauthenticatedDeviceError, UnsecuredDeviceError } from "../errors"
 
 export const useLocalAuthentication = () => {
   const lastAuthenticatedResult =
@@ -15,7 +16,7 @@ export const useLocalAuthentication = () => {
   const authenticate = useCallback(
     async (
       options?: LocalAuthentication.LocalAuthenticationOptions
-    ): Promise<LocalAuthentication.LocalAuthenticationResult> => {
+    ): Promise<void> => {
       if (
         lastAuthenticatedResult.current &&
         lastAuthenticatedResultTime.current &&
@@ -24,7 +25,13 @@ export const useLocalAuthentication = () => {
           new Date(lastAuthenticatedResultTime.current)
         ) < 60
       ) {
-        return lastAuthenticatedResult.current
+        return
+      }
+
+      const securityLevel = await LocalAuthentication.getEnrolledLevelAsync()
+
+      if (securityLevel === LocalAuthentication.SecurityLevel.NONE) {
+        throw new UnsecuredDeviceError("Unsecured device")
       }
 
       const result = await LocalAuthentication.authenticateAsync(options)
@@ -35,9 +42,11 @@ export const useLocalAuthentication = () => {
       if (result.success) {
         lastAuthenticatedResult.current = result
         resetLastAuthenticatedTime()
+
+        return
       }
 
-      return result
+      throw new UnauthenticatedDeviceError("Local authentication required")
     },
     [resetLastAuthenticatedTime]
   )
