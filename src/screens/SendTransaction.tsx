@@ -67,7 +67,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
-  const [, setErrorDetails] = useState("")
+  const [errorDetails, setErrorDetails] = useState("")
   const [topupFreeTx, setTopUpFreeTx] = useState(false)
   const [transaction, setTransaction] = useState<WalletTransaction>()
   const [parsedData, setParsedData] = useState<TransactionDescription>()
@@ -195,12 +195,12 @@ const SendTransaction = ({ route, navigation }: Props) => {
         setErrorMessage(
           `Failed to parse transaction request from ${requestSession.peer.metadata.name}`
         )
-        const errorDetails = error.body ?? error.message ?? error.toString()
+        const errDetails = error.body ?? error.message ?? error.toString()
 
-        setErrorDetails(errorDetails)
+        setErrorDetails(errDetails)
         await client?.respondSessionRequest({
           topic,
-          response: formatJsonRpcError(requestEvent.id, errorDetails),
+          response: formatJsonRpcError(requestEvent.id, errDetails),
         })
       }
     })()
@@ -265,19 +265,19 @@ const SendTransaction = ({ route, navigation }: Props) => {
         await saveLatestNonce(transaction.from, chainId as TEIP155Chain, 0)
       }
 
-      const errorDetails = error.body ?? error.message ?? error.toString()
+      const errDetails = error.body ?? error.message ?? error.toString()
 
       if (error.body?.includes("Gas price too low")) {
         setTopUpFreeTx(true)
       } else {
         setError(true)
         setErrorMessage("Error sending transaction.")
-        setErrorDetails(errorDetails)
+        setErrorDetails(errDetails)
       }
 
       await client?.respondSessionRequest({
         topic,
-        response: formatJsonRpcError(requestEvent.id, errorDetails),
+        response: formatJsonRpcError(requestEvent.id, errDetails),
       })
       throw error
     }
@@ -407,6 +407,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     return (
       <Failure
         heading={errorMessage}
+        subHeading={errorDetails}
         onContinue={() => navigate("Wallet")}
         onContinueText="Go back to wallet"
         explorerLink={explorerLink}
