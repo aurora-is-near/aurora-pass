@@ -1,4 +1,5 @@
 import { useCallback } from "react"
+import * as LocalAuthentication from "expo-local-authentication"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useUserProfile } from "./useUserProfile"
 import useWallet from "./useWallet"
@@ -12,9 +13,14 @@ export const useOnboardingRouteName = () => {
   const getOnboardingRouteName = useCallback(async (): Promise<
     keyof RootStackParamList | undefined
   > => {
-    const welcomeShown = JSON.parse(
-      (await AsyncStorage.getItem(WELCOME_SHOWN)) ?? "false"
-    )
+    const [welcomeShownJson, securityLevel] = await Promise.all([
+      AsyncStorage.getItem(WELCOME_SHOWN),
+      LocalAuthentication.getEnrolledLevelAsync(),
+    ])
+
+    const welcomeShown = JSON.parse(welcomeShownJson ?? "false")
+    const isUnsecureDevice =
+      securityLevel === LocalAuthentication.SecurityLevel.NONE
 
     // Not ready yet
     if (isLoadingUserProfile) {
@@ -29,9 +35,15 @@ export const useOnboardingRouteName = () => {
       return "Login"
     }
 
-    if (!(await hasValidWallet())) {
-      return "CreateWallet"
+    if (await hasValidWallet()) {
+      return
     }
+
+    if (isUnsecureDevice) {
+      return "UnsecuredDevice"
+    }
+
+    return "CreateWallet"
   }, [isLoadingUserProfile, userProfile, hasValidWallet])
 
   return { getOnboardingRouteName }

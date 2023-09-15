@@ -43,6 +43,7 @@ import TransactionsExplainer from "../screens/TransactionsExplainer"
 import DevSettings from "../screens/DevSettings"
 import { AuthCallback } from "../screens/AuthCallback"
 import DeeplinkConnection from "../screens/DeeplinkConnection"
+import UnsecuredDevice from "../screens/UnsecuredDevice"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -76,6 +77,7 @@ export type RootStackParamList = {
   TransactionsExplainer: undefined
   AuthCallback: undefined
   DeeplinkConnection: { appId: string }
+  UnsecuredDevice: undefined
 }
 
 export type ReceiveStackParamList = {
@@ -151,6 +153,7 @@ const MnemonicStackView = () => (
         headerShown: false,
       }}
     />
+    <RootStack.Screen name="UnsecuredDevice" component={UnsecuredDevice} />
   </MnemonicStack.Navigator>
 )
 
@@ -237,6 +240,7 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
       />
       <RootStack.Screen name="Login" component={Login} />
       <RootStack.Screen name="EmailSent" component={EmailSent} />
+      <RootStack.Screen name="UnsecuredDevice" component={UnsecuredDevice} />
       <RootStack.Screen
         name="CreateWallet"
         component={CreateWallet}

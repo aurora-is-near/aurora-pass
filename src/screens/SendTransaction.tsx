@@ -51,6 +51,7 @@ import BridgeWarning from "../components/BridgeWarning"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import { FullScreenSpinner } from "../components/FullScreenSpinner"
 import { getDappIcon } from "../utils/icons"
+import { UnauthenticatedDeviceError } from "../errors"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
@@ -254,7 +255,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
       setSending(false)
       logger.error(error)
 
-      if (error.message?.includes("Authentication needed")) {
+      if (error instanceof UnauthenticatedDeviceError) {
         // FaceId failed to get signer.
         Alert.alert("Authentication failed.")
         throw error
