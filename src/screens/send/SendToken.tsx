@@ -28,7 +28,7 @@ import TokenIcon from "../../components/TokenIcon"
 import ChevronDownIcon from "../../icons/ChevronDownIcon"
 import QRCodeIcon from "../../icons/QRCodeIcon"
 import { EIP155_CHAINS } from "../../utils/EIP155Data"
-import { getLatestNonce, saveLatestNonce } from "../../utils/localNonces"
+import { saveLatestNonce } from "../../utils/localNonces"
 import getGasPrice from "../../utils/getGasPrice"
 import { saveTransaction } from "../../utils/localTransactions"
 import SwipeConfirm from "../../components/SwipeConfirm"
@@ -42,6 +42,7 @@ import { toError } from "../../utils/errors"
 import { logger } from "../../logger"
 import ModalScreen from "../../components/ModalScreen"
 import { UnauthenticatedDeviceError } from "../../errors"
+import { showUnauthenticatedDeviceAlert } from "../../utils/alerts"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -125,9 +126,8 @@ const SendToken = ({ route }: Props) => {
         }`
       )
 
-      const [queriedNonce, , gasPrice] = await Promise.all([
+      const [queriedNonce, gasPrice] = await Promise.all([
         provider.getTransactionCount(walletAddress),
-        getLatestNonce(walletAddress, token.chain),
         getGasPrice(token.chain, provider),
       ])
 
@@ -178,8 +178,8 @@ const SendToken = ({ route }: Props) => {
       logger.error(error)
 
       if (error instanceof UnauthenticatedDeviceError) {
-        // FaceId failed to get signer.
-        Alert.alert("Authentication failed.")
+        showUnauthenticatedDeviceAlert()
+
         throw error
       }
 

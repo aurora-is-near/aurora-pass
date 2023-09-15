@@ -16,7 +16,7 @@ import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
 import { midTruncate } from "../utils/helpers"
-import { getLatestNonce, saveLatestNonce } from "../utils/localNonces"
+import { saveLatestNonce } from "../utils/localNonces"
 import { saveTransaction } from "../utils/localTransactions"
 import {
   approveEIP155Request,
@@ -52,6 +52,7 @@ import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import { FullScreenSpinner } from "../components/FullScreenSpinner"
 import { getDappIcon } from "../utils/icons"
 import { UnauthenticatedDeviceError } from "../errors"
+import { showUnauthenticatedDeviceAlert } from "../utils/alerts"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
@@ -149,9 +150,8 @@ const SendTransaction = ({ route, navigation }: Props) => {
           throw new Error("Invalid request: wrong wallet address.")
         }
 
-        const [queriedNonce, , gasPrice] = await Promise.all([
+        const [queriedNonce, gasPrice] = await Promise.all([
           provider.getTransactionCount(tx.from),
-          getLatestNonce(tx.from, chainId as TEIP155Chain),
           getGasPrice(chainId as TEIP155Chain, provider),
           (async () => {
             try {
@@ -256,8 +256,8 @@ const SendTransaction = ({ route, navigation }: Props) => {
       logger.error(error)
 
       if (error instanceof UnauthenticatedDeviceError) {
-        // FaceId failed to get signer.
-        Alert.alert("Authentication failed.")
+        showUnauthenticatedDeviceAlert()
+
         throw error
       }
 
