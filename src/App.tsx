@@ -31,6 +31,7 @@ import { IapProvider } from "./providers/IapProvider"
 import { featureFlags } from "./feature-flags"
 import { AlertModalProvider } from "./providers/AlertModalProvider"
 import AppContent from "./AppContent"
+import { DeepLinkConnectionProvider } from "./providers/DeepLinkConnectionProvider"
 
 const queryClient = new QueryClient()
 
@@ -122,17 +123,19 @@ const App = () => {
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
           <AlertModalProvider>
-            <NavigationContainer linking={linking}>
-              <IapProvider>
-                <UseWalletProvider>
-                  <UseBalancesProvider>
-                    <UseWalletConnectProvider>
-                      <AppContent />
-                    </UseWalletConnectProvider>
-                  </UseBalancesProvider>
-                </UseWalletProvider>
-              </IapProvider>
-            </NavigationContainer>
+            <DeepLinkConnectionProvider>
+              <NavigationContainer linking={linking}>
+                <IapProvider>
+                  <UseWalletProvider>
+                    <UseBalancesProvider>
+                      <UseWalletConnectProvider>
+                        <AppContent />
+                      </UseWalletConnectProvider>
+                    </UseBalancesProvider>
+                  </UseWalletProvider>
+                </IapProvider>
+              </NavigationContainer>
+            </DeepLinkConnectionProvider>
           </AlertModalProvider>
         </SessionProvider>
       </QueryClientProvider>

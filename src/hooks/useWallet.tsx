@@ -20,7 +20,6 @@ import { deleteTransactions } from "../utils/localTransactions"
 import { useSecureUserStorage } from "./useSecureUserStorage"
 import { useUserProfile } from "./useUserProfile"
 import { useLocalAuthentication } from "./useLocalAuthentication"
-import { isAndroidSimulator } from "../utils/isAndroidSimulator"
 import { useSession } from "../providers/SessionProvider"
 
 type UseWalletContextType = {
@@ -32,7 +31,7 @@ type UseWalletContextType = {
     address: string
     skipAuth?: boolean
   }) => Promise<Wallet | undefined>
-  getMnemonic: (opts: { skipAuth?: boolean }) => Promise<string>
+  getMnemonic: (opts?: { skipAuth?: boolean }) => Promise<string>
   hasValidWallet: () => Promise<boolean>
 }
 
@@ -158,11 +157,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       skipAuth?: boolean
     }) => {
       if (!skipAuth) {
-        const { success } = await authenticate()
-
-        if (!success && !isAndroidSimulator()) {
-          throw new Error("Authentication needed")
-        }
+        await authenticate()
       }
 
       const walletData = await getItem(PRIVATE_KEYS)
@@ -184,13 +179,9 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
    * @returns mnemonic
    */
   const getMnemonic = useCallback(
-    async ({ skipAuth = false }: { skipAuth?: boolean }) => {
+    async ({ skipAuth = false }: { skipAuth?: boolean } = {}) => {
       if (!skipAuth) {
-        const { success } = await authenticate()
-
-        if (!success && !isAndroidSimulator()) {
-          throw new Error("Authentication needed")
-        }
+        await authenticate()
       }
 
       const mnemonic = await getItem(MNEMONIC)

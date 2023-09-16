@@ -28,7 +28,7 @@ import TokenIcon from "../../components/TokenIcon"
 import ChevronDownIcon from "../../icons/ChevronDownIcon"
 import QRCodeIcon from "../../icons/QRCodeIcon"
 import { EIP155_CHAINS } from "../../utils/EIP155Data"
-import { getLatestNonce, saveLatestNonce } from "../../utils/localNonces"
+import { saveLatestNonce } from "../../utils/localNonces"
 import getGasPrice from "../../utils/getGasPrice"
 import { saveTransaction } from "../../utils/localTransactions"
 import SwipeConfirm from "../../components/SwipeConfirm"
@@ -41,6 +41,8 @@ import { useUserProfile } from "../../hooks/useUserProfile"
 import { toError } from "../../utils/errors"
 import { logger } from "../../logger"
 import ModalScreen from "../../components/ModalScreen"
+import { UnauthenticatedDeviceError } from "../../errors"
+import { showUnauthenticatedDeviceAlert } from "../../utils/alerts"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -124,13 +126,13 @@ const SendToken = ({ route }: Props) => {
         }`
       )
 
-      const [queriedNonce, localNonce, gasPrice] = await Promise.all([
+      const [queriedNonce, gasPrice] = await Promise.all([
         provider.getTransactionCount(walletAddress),
-        getLatestNonce(walletAddress, token.chain),
         getGasPrice(token.chain, provider),
       ])
 
-      const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
+      // const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
+      const nonce = queriedNonce
 
       if (token.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE") {
         tx = {
@@ -175,9 +177,9 @@ const SendToken = ({ route }: Props) => {
     } catch (error: any) {
       logger.error(error)
 
-      if (error.message?.includes("Authentication needed")) {
-        // FaceId failed to get signer.
-        Alert.alert("Authentication failed.")
+      if (error instanceof UnauthenticatedDeviceError) {
+        showUnauthenticatedDeviceAlert()
+
         throw error
       }
 

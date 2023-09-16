@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useState } from "react"
 import { StatusBar } from "expo-status-bar"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import Screens, { RootStackParamList } from "./components/Screens"
 import { SplashScreen } from "./components/splash/SplashScreen"
 import { Toast } from "./components/Toast"
-import { WELCOME_SHOWN } from "./utils/constants"
-import { useUserProfile } from "./hooks/useUserProfile"
-import useWallet from "./hooks/useWallet"
 import { navigate } from "./utils/RootNavigation"
+import { useOnboardingRouteName } from "./hooks/useOnboardingRouteName"
+import { useDeepLinkConnection } from "./hooks/useDeepLinkConnection"
 
 /**
  * AppContent component.
@@ -16,38 +14,27 @@ import { navigate } from "./utils/RootNavigation"
  * screen once we are ready to present the app.
  */
 const AppContent = () => {
-  const { isLoadingUserProfile, userProfile } = useUserProfile()
-  const { hasValidWallet } = useWallet()
   const [routeName, setRouteName] = useState<keyof RootStackParamList>()
+  const { getOnboardingRouteName } = useOnboardingRouteName()
+  const { deepLinkAppId } = useDeepLinkConnection()
 
   const getRouteName = useCallback(async (): Promise<
     keyof RootStackParamList | undefined
   > => {
-    const welcomeShown = JSON.parse(
-      (await AsyncStorage.getItem(WELCOME_SHOWN)) ?? "false"
-    )
-
-    // Not ready yet
-    if (isLoadingUserProfile) {
+    if (deepLinkAppId) {
       return
     }
 
-    if (!welcomeShown) {
-      return "Welcome"
-    }
+    const onboardingRouteName = await getOnboardingRouteName()
 
-    if (!userProfile) {
-      return "Login"
-    }
-
-    if (!(await hasValidWallet())) {
-      return "CreateWallet"
+    if (onboardingRouteName) {
+      return onboardingRouteName
     }
 
     if (!routeName) {
       return "Wallet"
     }
-  }, [isLoadingUserProfile, userProfile, hasValidWallet, routeName])
+  }, [getOnboardingRouteName, routeName, deepLinkAppId])
 
   const updateRoute = useCallback(async () => {
     const newRouteName = await getRouteName()

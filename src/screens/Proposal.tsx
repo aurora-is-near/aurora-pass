@@ -70,7 +70,7 @@ const Proposal = ({ route, navigation }: Props) => {
       })
       updatePairings()
     } catch (error) {
-      showAlertModal("Approval Failed", toError(error).message)
+      showAlertModal("Approval failed", toError(error).message)
       logger.log(toError(error).message)
       deletePairing(pairingTopic!)
 
