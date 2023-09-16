@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
+import { PreviousAppSwitcher } from "@sleiv/react-native-previous-app-switcher"
 import { ConnectionStackParamList } from "../components/Screens"
 import { navigate } from "../utils/RootNavigation"
 import useWalletConnect from "../hooks/useWalletConnect"
@@ -24,7 +25,6 @@ import XIcon from "../icons/XIcon"
 import BridgeWarning from "../components/BridgeWarning"
 import { getDappIcon } from "../utils/icons"
 import { useAlertModal } from "../providers/AlertModalProvider"
-import { openVerifiedContextUrl } from "../utils/openVerifiedContextUrl"
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
@@ -77,7 +77,7 @@ const Proposal = ({ route, navigation }: Props) => {
       return
     }
 
-    openVerifiedContextUrl(proposal.verifyContext)
+    PreviousAppSwitcher.switchBack()
   }, [
     analytics,
     client,

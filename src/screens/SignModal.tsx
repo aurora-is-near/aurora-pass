@@ -3,6 +3,7 @@ import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
+import { PreviousAppSwitcher } from "@sleiv/react-native-previous-app-switcher"
 import { RootStackParamList } from "../components/Screens"
 import { navigate } from "../utils/RootNavigation"
 import {
@@ -25,7 +26,6 @@ import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
 import { FullScreenSpinner } from "../components/FullScreenSpinner"
 import { getDappIcon } from "../utils/icons"
-import { openVerifiedContextUrl } from "../utils/openVerifiedContextUrl"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
@@ -145,7 +145,7 @@ const SignModal = ({ route, navigation }: Props) => {
       response,
     })
 
-    openVerifiedContextUrl(requestEvent.verifyContext)
+    PreviousAppSwitcher.switchBack()
   }, [analytics, client, getSignerWallet, requestEvent, topic, walletAddress])
 
   // Handle reject action
