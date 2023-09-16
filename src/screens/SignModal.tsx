@@ -3,6 +3,7 @@ import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
+import { PreviousAppSwitcher } from "@sleiv/react-native-previous-app-switcher"
 import { RootStackParamList } from "../components/Screens"
 import { navigate } from "../utils/RootNavigation"
 import {
@@ -102,7 +103,7 @@ const SignModal = ({ route, navigation }: Props) => {
   }, [client, request, requestEvent.id, resetRequest, topic, walletAddress])
 
   // Handle approve action (logic varies based on request method)
-  async function onApprove() {
+  const onApprove = useCallback(async () => {
     analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
 
     if (!requestEvent) {
@@ -138,11 +139,14 @@ const SignModal = ({ route, navigation }: Props) => {
 
     setSigning(false)
     navigate("Wallet")
+
     await client?.respondSessionRequest({
       topic,
       response,
     })
-  }
+
+    PreviousAppSwitcher.switchBack()
+  }, [analytics, client, getSignerWallet, requestEvent, topic, walletAddress])
 
   // Handle reject action
   async function onReject() {

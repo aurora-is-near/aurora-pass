@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { SessionTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
+import { PreviousAppSwitcher } from "@sleiv/react-native-previous-app-switcher"
 import { ConnectionStackParamList } from "../components/Screens"
 import { navigate } from "../utils/RootNavigation"
 import useWalletConnect from "../hooks/useWalletConnect"
@@ -38,7 +39,7 @@ const Proposal = ({ route, navigation }: Props) => {
   const analytics = useAnalytics()
   const { showAlertModal } = useAlertModal()
 
-  const onApprove = async () => {
+  const onApprove = useCallback(async () => {
     analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
 
     if (!proposal || !client || !walletAddress) {
@@ -50,17 +51,18 @@ const Proposal = ({ route, navigation }: Props) => {
       params: { relays, pairingTopic },
     } = proposal
 
+    const namespaces: SessionTypes.Namespaces = {}
+    const accounts = AURORA_CHAINS.map((chain) => `${chain}:${walletAddress}`)
+
+    namespaces.eip155 = {
+      accounts,
+      methods: Object.values(EIP155_SIGNING_METHODS),
+      events: ["accountsChanged", "chainChanged"],
+    }
+
+    navigate("Wallet")
+
     try {
-      const namespaces: SessionTypes.Namespaces = {}
-      const accounts = AURORA_CHAINS.map((chain) => `${chain}:${walletAddress}`)
-
-      namespaces.eip155 = {
-        accounts,
-        methods: Object.values(EIP155_SIGNING_METHODS),
-        events: ["accountsChanged", "chainChanged"],
-      }
-
-      navigate("Wallet")
       await client.approveSession({
         id,
         relayProtocol: relays[0].protocol,
@@ -71,9 +73,20 @@ const Proposal = ({ route, navigation }: Props) => {
       showAlertModal("Approval failed", toError(error).message)
       logger.log(toError(error).message)
       deletePairing(pairingTopic!)
-      navigate("Wallet")
+
+      return
     }
-  }
+
+    PreviousAppSwitcher.switchBack()
+  }, [
+    analytics,
+    client,
+    deletePairing,
+    proposal,
+    updatePairings,
+    walletAddress,
+    showAlertModal,
+  ])
 
   const onReject = useCallback(async () => {
     analytics.logEvent("button_click", { click_text: REJECT_TEXT })
