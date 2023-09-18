@@ -27,11 +27,8 @@ type UseWalletContextType = {
   createWallet: () => Promise<void>
   importWallet: (mnemonic: string) => Promise<void>
   deleteWallet: () => Promise<void>
-  getSignerWallet: (opts: {
-    address: string
-    skipAuth?: boolean
-  }) => Promise<Wallet | undefined>
-  getMnemonic: (opts?: { skipAuth?: boolean }) => Promise<string>
+  getSignerWallet: (opts: { address: string }) => Promise<Wallet | undefined>
+  getMnemonic: () => Promise<string>
   hasValidWallet: () => Promise<boolean>
 }
 
@@ -145,20 +142,11 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
    * Must only be used by EIP155RequestHelperUtil, RefreshSession, Swap and Send screens
    * for signing transactions and auth messages.
    * @param address Signer address
-   * @param skipAuth Skip faceID: already required to unlock the app.
    * @returns A wallet to sign transactions.
    */
   const getSignerWallet = useCallback(
-    async ({
-      address,
-      skipAuth = false,
-    }: {
-      address: string
-      skipAuth?: boolean
-    }) => {
-      if (!skipAuth) {
-        await authenticate()
-      }
+    async ({ address }: { address: string }) => {
+      await authenticate()
 
       const walletData = await getItem(PRIVATE_KEYS)
 
@@ -175,25 +163,19 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
 
   /**
    * Must only be used by Backup screens (Phrase & Test).
-   * @param skipAuth for Test screen.
    * @returns mnemonic
    */
-  const getMnemonic = useCallback(
-    async ({ skipAuth = false }: { skipAuth?: boolean } = {}) => {
-      if (!skipAuth) {
-        await authenticate()
-      }
+  const getMnemonic = useCallback(async () => {
+    await authenticate()
 
-      const mnemonic = await getItem(MNEMONIC)
+    const mnemonic = await getItem(MNEMONIC)
 
-      if (!mnemonic) {
-        throw new Error("Mnemonic not found")
-      }
+    if (!mnemonic) {
+      throw new Error("Mnemonic not found")
+    }
 
-      return mnemonic
-    },
-    [authenticate, getItem]
-  )
+    return mnemonic
+  }, [authenticate, getItem])
 
   const hasValidWallet = useCallback(async (): Promise<boolean> => {
     const data = await Promise.all([

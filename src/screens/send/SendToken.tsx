@@ -41,8 +41,11 @@ import { useUserProfile } from "../../hooks/useUserProfile"
 import { toError } from "../../utils/errors"
 import { logger } from "../../logger"
 import ModalScreen from "../../components/ModalScreen"
-import { UnauthenticatedDeviceError } from "../../errors"
-import { showUnauthenticatedDeviceAlert } from "../../utils/alerts"
+import { UnauthenticatedDeviceError, UnsecuredDeviceError } from "../../errors"
+import {
+  showUnauthenticatedDeviceAlert,
+  showUnsecuredDeviceAlert,
+} from "../../utils/alerts"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -100,10 +103,27 @@ const SendToken = ({ route }: Props) => {
     }
 
     try {
-      const wallet = await getSignerWallet({
-        address: walletAddress,
-        skipAuth: true,
-      })
+      let wallet
+
+      try {
+        wallet = await getSignerWallet({
+          address: walletAddress,
+        })
+      } catch (error) {
+        if (error instanceof UnsecuredDeviceError) {
+          showUnsecuredDeviceAlert()
+
+          return
+        }
+
+        if (error instanceof UnauthenticatedDeviceError) {
+          showUnauthenticatedDeviceAlert()
+
+          return
+        }
+
+        throw error
+      }
 
       if (!wallet) {
         throw new Error("No wallet found")

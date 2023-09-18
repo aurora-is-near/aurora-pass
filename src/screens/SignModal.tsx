@@ -26,6 +26,11 @@ import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
 import { FullScreenSpinner } from "../components/FullScreenSpinner"
 import { getDappIcon } from "../utils/icons"
+import { UnauthenticatedDeviceError, UnsecuredDeviceError } from "../errors"
+import {
+  showUnauthenticatedDeviceAlert,
+  showUnsecuredDeviceAlert,
+} from "../utils/alerts"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
@@ -114,10 +119,29 @@ const SignModal = ({ route, navigation }: Props) => {
       return
     }
 
-    const wallet = await getSignerWallet({
-      address: walletAddress,
-      skipAuth: true,
-    })
+    let wallet
+
+    try {
+      wallet = await getSignerWallet({
+        address: walletAddress,
+      })
+    } catch (error) {
+      if (error instanceof UnsecuredDeviceError) {
+        setErrorMessage("Unsecured device, please try again.")
+        showUnsecuredDeviceAlert()
+
+        return
+      }
+
+      if (error instanceof UnauthenticatedDeviceError) {
+        setErrorMessage("Unauthenticated device, please try again.")
+        showUnauthenticatedDeviceAlert()
+
+        return
+      }
+
+      throw error
+    }
 
     if (!wallet) {
       throw new Error(`No wallet found with address ${walletAddress}`)

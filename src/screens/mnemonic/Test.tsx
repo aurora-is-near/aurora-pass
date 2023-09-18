@@ -51,7 +51,7 @@ const Test = () => {
   useEffect(() => {
     ;(async () => {
       try {
-        const mnemonic = await getMnemonic({ skipAuth: true })
+        const mnemonic = await getMnemonic()
 
         setMnemonic(mnemonic.split(" "))
       } catch (error) {

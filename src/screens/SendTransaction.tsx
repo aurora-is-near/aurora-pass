@@ -51,8 +51,11 @@ import BridgeWarning from "../components/BridgeWarning"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import { FullScreenSpinner } from "../components/FullScreenSpinner"
 import { getDappIcon } from "../utils/icons"
-import { UnauthenticatedDeviceError } from "../errors"
-import { showUnauthenticatedDeviceAlert } from "../utils/alerts"
+import { UnauthenticatedDeviceError, UnsecuredDeviceError } from "../errors"
+import {
+  showUnauthenticatedDeviceAlert,
+  showUnsecuredDeviceAlert,
+} from "../utils/alerts"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
@@ -226,11 +229,29 @@ const SendTransaction = ({ route, navigation }: Props) => {
     }
 
     let requestResult: RequestResult | undefined
+    let wallet
 
-    const wallet = await getSignerWallet({
-      address: walletAddress,
-      skipAuth: true,
-    })
+    try {
+      wallet = await getSignerWallet({
+        address: walletAddress,
+      })
+    } catch (error) {
+      if (error instanceof UnsecuredDeviceError) {
+        setErrorMessage("Unsecured device, please try again.")
+        showUnsecuredDeviceAlert()
+
+        return
+      }
+
+      if (error instanceof UnauthenticatedDeviceError) {
+        setErrorMessage("Unauthenticated device, please try again.")
+        showUnauthenticatedDeviceAlert()
+
+        return
+      }
+
+      throw error
+    }
 
     if (!wallet) {
       setErrorMessage(`No wallet found with address ${walletAddress}`)
