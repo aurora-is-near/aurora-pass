@@ -3,6 +3,10 @@ import * as LocalAuthentication from "expo-local-authentication"
 import { differenceInSeconds } from "date-fns"
 import { UnauthenticatedDeviceError, UnsecuredDeviceError } from "../errors"
 
+type AuthenticateOptions = LocalAuthentication.LocalAuthenticationOptions & {
+  alwaysAuthenticate?: boolean
+}
+
 export const useLocalAuthentication = () => {
   const lastAuthenticatedResult =
     useRef<LocalAuthentication.LocalAuthenticationResult>()
@@ -14,10 +18,12 @@ export const useLocalAuthentication = () => {
   }, [])
 
   const authenticate = useCallback(
-    async (
-      options?: LocalAuthentication.LocalAuthenticationOptions
-    ): Promise<void> => {
+    async ({
+      alwaysAuthenticate,
+      ...localAuthOptions
+    }: AuthenticateOptions = {}): Promise<void> => {
       if (
+        !alwaysAuthenticate &&
         lastAuthenticatedResult.current &&
         lastAuthenticatedResultTime.current &&
         differenceInSeconds(
@@ -34,7 +40,9 @@ export const useLocalAuthentication = () => {
         throw new UnsecuredDeviceError("Unsecured device")
       }
 
-      const result = await LocalAuthentication.authenticateAsync(options)
+      const result = await LocalAuthentication.authenticateAsync(
+        localAuthOptions
+      )
 
       // Store the result if successful to avoid requesting authentication
       // multiple times within a minute, which can be annoying if we're going

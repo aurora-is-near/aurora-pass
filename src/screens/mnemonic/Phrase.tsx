@@ -50,7 +50,7 @@ const Phrase = () => {
       let mnemonic
 
       try {
-        mnemonic = await getMnemonic()
+        mnemonic = await getMnemonic({ alwaysAuthenticate: true })
       } catch (error) {
         navigationRef.goBack()
 

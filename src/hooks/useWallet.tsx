@@ -22,13 +22,17 @@ import { useUserProfile } from "./useUserProfile"
 import { useLocalAuthentication } from "./useLocalAuthentication"
 import { useSession } from "../providers/SessionProvider"
 
+type GetMnemonicOptions = {
+  alwaysAuthenticate?: boolean
+}
+
 type UseWalletContextType = {
   walletAddress: string | null | undefined
   createWallet: () => Promise<void>
   importWallet: (mnemonic: string) => Promise<void>
   deleteWallet: () => Promise<void>
   getSignerWallet: (opts: { address: string }) => Promise<Wallet | undefined>
-  getMnemonic: () => Promise<string>
+  getMnemonic: (opts?: GetMnemonicOptions) => Promise<string>
   hasValidWallet: () => Promise<boolean>
 }
 
@@ -165,17 +169,20 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
    * Must only be used by Backup screens (Phrase & Test).
    * @returns mnemonic
    */
-  const getMnemonic = useCallback(async () => {
-    await authenticate()
+  const getMnemonic = useCallback(
+    async ({ alwaysAuthenticate }: GetMnemonicOptions = {}) => {
+      await authenticate({ alwaysAuthenticate })
 
-    const mnemonic = await getItem(MNEMONIC)
+      const mnemonic = await getItem(MNEMONIC)
 
-    if (!mnemonic) {
-      throw new Error("Mnemonic not found")
-    }
+      if (!mnemonic) {
+        throw new Error("Mnemonic not found")
+      }
 
-    return mnemonic
-  }, [authenticate, getItem])
+      return mnemonic
+    },
+    [authenticate, getItem]
+  )
 
   const hasValidWallet = useCallback(async (): Promise<boolean> => {
     const data = await Promise.all([
