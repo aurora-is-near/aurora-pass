@@ -27,6 +27,7 @@ import { AlertModalProvider } from "./providers/AlertModalProvider"
 import AppContent from "./AppContent"
 import { DeepLinkConnectionProvider } from "./providers/DeepLinkConnectionProvider"
 import { useAppVisibilityListener } from "./hooks/useAppVisibilityListener"
+import { PairingProviderProvider } from "./providers/PairingProvider"
 
 const queryClient = new QueryClient()
 
@@ -83,17 +84,19 @@ const App = () => {
         <SessionProvider>
           <AlertModalProvider>
             <DeepLinkConnectionProvider>
-              <NavigationContainer linking={linking}>
-                <IapProvider>
-                  <UseWalletProvider>
-                    <UseBalancesProvider>
-                      <UseWalletConnectProvider>
-                        <AppContent />
-                      </UseWalletConnectProvider>
-                    </UseBalancesProvider>
-                  </UseWalletProvider>
-                </IapProvider>
-              </NavigationContainer>
+              <PairingProviderProvider>
+                <NavigationContainer linking={linking}>
+                  <IapProvider>
+                    <UseWalletProvider>
+                      <UseBalancesProvider>
+                        <UseWalletConnectProvider>
+                          <AppContent />
+                        </UseWalletConnectProvider>
+                      </UseBalancesProvider>
+                    </UseWalletProvider>
+                  </IapProvider>
+                </NavigationContainer>
+              </PairingProviderProvider>
             </DeepLinkConnectionProvider>
           </AlertModalProvider>
         </SessionProvider>

@@ -4,6 +4,7 @@ import { logger } from "../logger"
 import { useWalletConnectUri } from "./useWalletConnectUri"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import useWalletConnect from "./useWalletConnect"
+import { usePairingProvider } from "./usePairingProvider"
 
 const getTopic = (wcUri: string) => {
   const str = wcUri.startsWith("wc://") ? wcUri.replace("wc://", "wc:") : wcUri
@@ -18,7 +19,7 @@ const getTopic = (wcUri: string) => {
 
 export const useWalletConnectDeepLink = () => {
   const { client, getSessions } = useWalletConnect()
-
+  const { setIsPairingViaDeepLink } = usePairingProvider()
   const { showAlertModal } = useAlertModal()
   const walletConnectUri = useWalletConnectUri()
 
@@ -47,8 +48,9 @@ export const useWalletConnectDeepLink = () => {
         : wcUri
 
       await client.core.pairing.pair({ uri: cleanUri })
+      setIsPairingViaDeepLink(true)
     },
-    [client, getSessions]
+    [client, getSessions, setIsPairingViaDeepLink]
   )
 
   const logDeepLinkError = useCallback(

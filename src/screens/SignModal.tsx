@@ -31,6 +31,7 @@ import {
   showUnauthenticatedDeviceAlert,
   showUnsecuredDeviceAlert,
 } from "../utils/alerts"
+import { usePairingProvider } from "../hooks/usePairingProvider"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
@@ -46,6 +47,7 @@ const SignModal = ({ route, navigation }: Props) => {
   const { walletAddress, getSignerWallet } = useWallet()
   const { client } = useWalletConnect()
   const analytics = useAnalytics()
+  const { isPairingViaDeepLink, setIsPairingViaDeepLink } = usePairingProvider()
   const { requestEvent, requestSession } = route.params
 
   const resetRequest = useCallback(() => {
@@ -169,8 +171,20 @@ const SignModal = ({ route, navigation }: Props) => {
       response,
     })
 
-    PreviousAppSwitcher.switchBack()
-  }, [analytics, client, getSignerWallet, requestEvent, topic, walletAddress])
+    if (isPairingViaDeepLink) {
+      setIsPairingViaDeepLink(false)
+      PreviousAppSwitcher.switchBack()
+    }
+  }, [
+    analytics,
+    client,
+    getSignerWallet,
+    requestEvent,
+    topic,
+    walletAddress,
+    isPairingViaDeepLink,
+    setIsPairingViaDeepLink,
+  ])
 
   // Handle reject action
   async function onReject() {

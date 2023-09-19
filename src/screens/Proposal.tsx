@@ -25,6 +25,7 @@ import XIcon from "../icons/XIcon"
 import BridgeWarning from "../components/BridgeWarning"
 import { getDappIcon } from "../utils/icons"
 import { useAlertModal } from "../providers/AlertModalProvider"
+import { usePairingProvider } from "../hooks/usePairingProvider"
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
@@ -38,6 +39,7 @@ const Proposal = ({ route, navigation }: Props) => {
   const [swipeListenerReady, setSwipeListenerReady] = useState(false)
   const analytics = useAnalytics()
   const { showAlertModal } = useAlertModal()
+  const { isPairingViaDeepLink, setIsPairingViaDeepLink } = usePairingProvider()
 
   const onApprove = useCallback(async () => {
     analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
@@ -77,7 +79,10 @@ const Proposal = ({ route, navigation }: Props) => {
       return
     }
 
-    PreviousAppSwitcher.switchBack()
+    if (isPairingViaDeepLink) {
+      setIsPairingViaDeepLink(false)
+      PreviousAppSwitcher.switchBack()
+    }
   }, [
     analytics,
     client,
@@ -86,6 +91,8 @@ const Proposal = ({ route, navigation }: Props) => {
     updatePairings,
     walletAddress,
     showAlertModal,
+    isPairingViaDeepLink,
+    setIsPairingViaDeepLink,
   ])
 
   const onReject = useCallback(async () => {
