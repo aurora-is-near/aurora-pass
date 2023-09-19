@@ -12,13 +12,7 @@ import {
   QueryClientProvider,
 } from "react-query"
 import NetInfo from "@react-native-community/netinfo"
-import {
-  Alert,
-  AppState,
-  AppStateStatus,
-  NativeEventSubscription,
-  Platform,
-} from "react-native"
+import { Alert } from "react-native"
 import { useEffect } from "react"
 import { linking } from "./linking"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
@@ -32,6 +26,7 @@ import { featureFlags } from "./feature-flags"
 import { AlertModalProvider } from "./providers/AlertModalProvider"
 import AppContent from "./AppContent"
 import { DeepLinkConnectionProvider } from "./providers/DeepLinkConnectionProvider"
+import { useAppVisibilityListener } from "./hooks/useAppVisibilityListener"
 
 const queryClient = new QueryClient()
 
@@ -40,20 +35,6 @@ onlineManager.setEventListener((setOnline) => {
     setOnline(state.isConnected ?? false)
   })
 })
-
-const onAppStateChange = (status: AppStateStatus) => {
-  if (Platform.OS !== "web") {
-    focusManager.setFocused(status === "active")
-  }
-}
-
-const onAppBlur = () => {
-  focusManager.setFocused(false)
-}
-
-const onAppFocus = () => {
-  focusManager.setFocused(true)
-}
 
 Notifications.setNotificationHandler({
   handleNotification: async () => {
@@ -76,31 +57,9 @@ Notifications.setNotificationHandler({
  * component.
  */
 const App = () => {
-  useEffect(() => {
-    const changeSubscription = AppState.addEventListener(
-      "change",
-      onAppStateChange
-    )
-
-    // On Android the `change` event is not fired.
-    // Instead the `blur` and `focus` are.
-    let blurSubscription: NativeEventSubscription
-    let focusSubscription: NativeEventSubscription
-
-    if (Platform.OS === "android") {
-      blurSubscription = AppState.addEventListener("blur", onAppBlur)
-      focusSubscription = AppState.addEventListener("focus", onAppFocus)
-    }
-
-    return () => {
-      changeSubscription.remove()
-
-      if (Platform.OS === "android") {
-        blurSubscription.remove()
-        focusSubscription.remove()
-      }
-    }
-  }, [])
+  useAppVisibilityListener((isVisible) => {
+    focusManager.setFocused(isVisible)
+  })
 
   useEffect(() => {
     void featureFlags.init()

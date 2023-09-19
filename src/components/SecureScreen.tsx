@@ -1,11 +1,6 @@
-import { ReactNode, useEffect, useState } from "react"
-import {
-  AppState,
-  NativeEventSubscription,
-  Platform,
-  StyleSheet,
-  View,
-} from "react-native"
+import { ReactNode, useState } from "react"
+import { StyleSheet, View } from "react-native"
+import { useAppVisibilityListener } from "../hooks/useAppVisibilityListener"
 
 type SecureScreenProps = {
   children: ReactNode
@@ -14,36 +9,9 @@ type SecureScreenProps = {
 export const SecureScreen = ({ children }: SecureScreenProps) => {
   const [showSecureScreen, setShowSecureScreen] = useState(false)
 
-  useEffect(() => {
-    const changeSubscription = AppState.addEventListener(
-      "change",
-      (nextAppState) => {
-        setShowSecureScreen(nextAppState !== "active")
-      }
-    )
-
-    let blurSubscription: NativeEventSubscription
-    let focusSubscription: NativeEventSubscription
-
-    if (Platform.OS === "android") {
-      blurSubscription = AppState.addEventListener("blur", () => {
-        setShowSecureScreen(true)
-      })
-
-      focusSubscription = AppState.addEventListener("focus", () => {
-        setShowSecureScreen(false)
-      })
-    }
-
-    return () => {
-      changeSubscription.remove()
-
-      if (Platform.OS === "android") {
-        blurSubscription.remove()
-        focusSubscription.remove()
-      }
-    }
-  }, [])
+  useAppVisibilityListener((isVisible) => {
+    setShowSecureScreen(!isVisible)
+  })
 
   if (showSecureScreen) {
     return <View style={styles.screen} />
