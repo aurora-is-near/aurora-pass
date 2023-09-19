@@ -1,0 +1,59 @@
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native"
+import * as Linking from "expo-linking"
+import { useCallback } from "react"
+import { COLORS, FONTS, SIZES } from "../../constants/theme"
+import { useAnalytics } from "../../hooks/useAnalytics"
+import { ConnectButton } from "../ConnectButton"
+import { BaseContainer } from "../BaseContainer"
+import useWalletConnect from "../../hooks/useWalletConnect"
+
+const EXPLORE_ECOSYSTEM_TEXT = "Explore ecosystem"
+
+const FooterActions = () => {
+  const analytics = useAnalytics()
+  const { pairings } = useWalletConnect()
+
+  const onExploreEcosystemPress = useCallback(() => {
+    analytics.logEvent("button_click", { click_text: EXPLORE_ECOSYSTEM_TEXT })
+    Linking.openURL("https://aurora.dev/ecosystem")
+  }, [analytics])
+
+  if (pairings.length) {
+    return null
+  }
+
+  return (
+    <View style={styles.container}>
+      <BaseContainer>
+        <ConnectButton>Connect</ConnectButton>
+        {Platform.OS !== "ios" && (
+          <Pressable
+            style={{
+              padding: SIZES.sm,
+              marginTop: SIZES.lg,
+            }}
+            onPress={onExploreEcosystemPress}
+          >
+            <Text
+              style={{
+                ...FONTS.md,
+                color: COLORS.green[700],
+              }}
+            >
+              {EXPLORE_ECOSYSTEM_TEXT}
+            </Text>
+          </Pressable>
+        )}
+      </BaseContainer>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: COLORS.gray[100],
+    width: "100%",
+  },
+})
+
+export default FooterActions

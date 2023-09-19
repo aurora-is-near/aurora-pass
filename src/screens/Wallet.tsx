@@ -1,10 +1,4 @@
-import {
-  Platform,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native"
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
@@ -25,8 +19,7 @@ import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import StarIcon from "../icons/StarIcon"
 import ExclamationIcon from "../icons/ExclamationIcon"
 import { useWalletConnectDeepLink } from "../hooks/useWalletConnectDeepLink"
-import { ConnectButton } from "../components/ConnectButton"
-import { BaseContainer } from "../components/BaseContainer"
+import FooterActions from "../components/wallet/FooterActions"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -40,6 +33,7 @@ const Wallet = ({ route }: Props) => {
     isLoading: isLoadingTransactions,
     refreshRemainingTransactions,
   } = useRemainingTransactions()
+
   const { freeTransactions, prepaidTransactions } = remainingTransactions
   const hasNoFreeTransactions = !freeTransactions && !isLoadingTransactions
 
@@ -139,16 +133,10 @@ const Wallet = ({ route }: Props) => {
           So instead we hide the apps section entirely and show a connect button
           at the bottom of the screen instead.
         */}
-        {Platform.OS !== "ios" && <Apps />}
+        <Apps />
         <Transactions />
       </ScrollView>
-      {Platform.OS === "ios" && (
-        <View style={styles.container}>
-          <BaseContainer>
-            <ConnectButton>Connect</ConnectButton>
-          </BaseContainer>
-        </View>
-      )}
+      <FooterActions />
     </SafeAreaView>
   )
 }
