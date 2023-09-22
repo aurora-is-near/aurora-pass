@@ -2,6 +2,8 @@ import { StyleSheet } from "react-native"
 import Constants from "expo-constants"
 import analytics from "@react-native-firebase/analytics"
 import * as AuthSession from "expo-auth-session"
+import { openAuthSessionAsync } from "expo-web-browser"
+import qs from "qs"
 import Button from "./Button"
 import GoogleIcon from "../icons/GoogleIcon"
 import { supabase } from "../supabase"
@@ -9,18 +11,70 @@ import { env } from "../env"
 import { AUTH_CALLBACK_URL } from "../utils/constants"
 import { logger } from "../logger"
 import { useAlertModal } from "../providers/AlertModalProvider"
+import { getQueryParams } from "../utils/query"
 
-const signInViaBrowser = async (provider: "google") => {
-  if (Constants.manifest) {
-    Constants.manifest.originalFullName = `@${Constants.manifest.owner}/${Constants.manifest.slug}`
+const openWebBrowserAsync = async (
+  startUrl: string,
+  returnUrl: string,
+  showInRecents: boolean
+) => {
+  const result = await openAuthSessionAsync(startUrl, returnUrl, {
+    showInRecents,
+  })
+
+  if (result.type === "cancel" || result.type === "dismiss") {
+    return { type: result.type }
   }
 
+  return result
+}
+
+const startAsync = async ({
+  authUrl,
+  returnUrl,
+}: {
+  authUrl: string
+  returnUrl: string
+}): Promise<AuthSession.AuthSessionResult> => {
+  const queryString = qs.stringify({
+    authUrl,
+    returnUrl,
+  })
+
+  const startUrl = `https://auth.expo.io/@${Constants.expoConfig?.owner}/${Constants.expoConfig?.slug}/start?${queryString}`
+
+  const result = await openWebBrowserAsync(startUrl, returnUrl, false)
+
+  if (!result) {
+    throw new Error("Missing result")
+  }
+
+  if (!("url" in result)) {
+    if ("type" in result) {
+      return result
+    } else {
+      throw new Error("Unexpected result with missing type")
+    }
+  }
+
+  const { params, errorCode } = getQueryParams(result.url)
+
+  return {
+    type: errorCode ? "error" : "success",
+    params,
+    errorCode,
+    authentication: null,
+    url: result.url,
+  }
+}
+
+const signInViaBrowser = async (provider: "google") => {
   const { href: authUrl } = new URL(
     `/auth/v1/authorize?provider=${provider}&redirect_to=${AUTH_CALLBACK_URL}`,
     env.SUPABASE_URL
   )
 
-  const result = await AuthSession.startAsync({
+  const result = await startAsync({
     authUrl,
     returnUrl: AUTH_CALLBACK_URL,
   })

@@ -24,8 +24,6 @@ const Settings = () => {
   const { disconnectAllDApps } = useWalletConnect()
   const { deleteWallet } = useWallet()
 
-  const version = Constants.manifest?.version
-
   const deleteAccount = async () => {
     const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
 
@@ -150,7 +148,7 @@ const Settings = () => {
               fontWeight: FONTWEIGHTS.normal,
             }}
           >
-            Aurora Pass v{version}
+            Aurora Pass v{Constants.expoConfig?.version}
           </Text>
           <Text style={styles.smallText}>
             &copy; Aurora Labs. All Rights Reserved.

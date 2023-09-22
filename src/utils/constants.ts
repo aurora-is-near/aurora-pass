@@ -16,4 +16,4 @@ export const NONCES_BY_CHAIN_ID = "@noncesByChainId"
 export const TRANSACTIONS = "@transactions"
 
 export const AUTH_CALLBACK_PATH = "auth-callback"
-export const AUTH_CALLBACK_URL = `${Constants.manifest?.scheme}://${AUTH_CALLBACK_PATH}`
+export const AUTH_CALLBACK_URL = `${Constants.expoConfig?.scheme}://${AUTH_CALLBACK_PATH}`

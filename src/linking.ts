@@ -3,7 +3,7 @@ import type { LinkingOptions } from "@react-navigation/native"
 import * as Linking from "expo-linking"
 import { RootStackParamList } from "./components/Screens"
 
-const SCHEME_PREFIX = `${Constants.manifest?.scheme}://`
+const SCHEME_PREFIX = `${Constants.expoConfig?.scheme}://`
 
 const parseUrl = (url: string) => {
   let parsedUrl = url

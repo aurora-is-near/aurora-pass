@@ -18,7 +18,7 @@ export const useWalletConnectUri = (): string | null | undefined => {
 
     // On iOS the WalletConnect deep links come through like this:
     // aurora-pass://wc?uri=wc%3Aabc%402%3Frelay-protocol%3Dirn%26symKey%3Ddef
-    if (maybeWcUrl?.startsWith(`${Constants.manifest?.scheme}://wc?`)) {
+    if (maybeWcUrl?.startsWith(`${Constants.expoConfig?.scheme}://wc?`)) {
       const { queryParams } = Linking.parse(maybeWcUrl)
 
       if (typeof queryParams?.uri === "string") {
