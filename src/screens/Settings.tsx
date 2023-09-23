@@ -16,6 +16,7 @@ import { SettingsButton } from "../components/SettingsButton"
 import { featureFlags } from "../feature-flags"
 import useWalletConnect from "../hooks/useWalletConnect"
 import useWallet from "../hooks/useWallet"
+import { useInAppUpdates } from "../hooks/useInAppUpdates"
 
 const Settings = () => {
   const { user, endSession } = useSession()
@@ -23,6 +24,7 @@ const Settings = () => {
   const { showAlertModal } = useAlertModal()
   const { disconnectAllDApps } = useWalletConnect()
   const { deleteWallet } = useWallet()
+  const { checkForUpdates, startUpdate } = useInAppUpdates()
 
   const deleteAccount = async () => {
     const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
@@ -89,6 +91,23 @@ const Settings = () => {
     }
   }, [])
 
+  const onCheckForUpdatesPress = useCallback(async () => {
+    const result = await checkForUpdates()
+
+    if (!result.shouldUpdate) {
+      showAlertModal(
+        "No updates available",
+        `You are using the latest version (${Constants.expoConfig?.version}).`,
+        undefined,
+        "success"
+      )
+
+      return
+    }
+
+    await startUpdate()
+  }, [checkForUpdates, showAlertModal, startUpdate])
+
   if (!user) {
     return null
   }
@@ -124,6 +143,9 @@ const Settings = () => {
         <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
           <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
             Back up wallet
+          </SettingsButton>
+          <SettingsButton onPress={onCheckForUpdatesPress} showBorder>
+            Check for updates
           </SettingsButton>
           <SettingsButton type="destructive" onPress={deleteAccount}>
             Delete account

@@ -33,7 +33,12 @@ const config: ExpoConfig = {
       NSFaceIDUsageDescription:
         "This app uses Face ID and Touch ID to verify the user's identity.",
       NSCameraUsageDescription: "This app uses the camera to read QR codes.",
-      LSApplicationQueriesSchemes: ["googlegmail", "message", "ms-outlook"],
+      LSApplicationQueriesSchemes: [
+        "googlegmail",
+        "message",
+        "ms-outlook",
+        "itms-apps",
+      ],
       NSAppTransportSecurity: {
         NSAllowsArbitraryLoads: false,
         NSExceptionDomains: {
@@ -91,9 +96,6 @@ const config: ExpoConfig = {
       {
         ios: {
           useFrameworks: "static",
-        },
-        android: {
-          usesCleartextTraffic: false,
         },
       },
     ],

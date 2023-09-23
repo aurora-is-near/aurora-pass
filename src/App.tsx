@@ -28,6 +28,7 @@ import AppContent from "./AppContent"
 import { DeepLinkConnectionProvider } from "./providers/DeepLinkConnectionProvider"
 import { useAppVisibilityListener } from "./hooks/useAppVisibilityListener"
 import { PairingProviderProvider } from "./providers/PairingProvider"
+import { useInAppUpdates } from "./hooks/useInAppUpdates"
 
 const queryClient = new QueryClient()
 
@@ -58,6 +59,8 @@ Notifications.setNotificationHandler({
  * component.
  */
 const App = () => {
+  const { promptToUpdate } = useInAppUpdates()
+
   useAppVisibilityListener((isVisible) => {
     focusManager.setFocused(isVisible)
   })
@@ -77,6 +80,10 @@ const App = () => {
       }
     })()
   })
+
+  useEffect(() => {
+    void promptToUpdate()
+  }, [promptToUpdate])
 
   return (
     <SafeAreaProvider>

@@ -15,12 +15,16 @@ import {
 import Modal from "react-native-modal"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ErrorIcon from "../icons/ErrorIcon"
+import CheckIcon from "../icons/CheckIcon"
+
+type AlertModalType = "error" | "success"
 
 interface IAlertModalContext {
   showAlertModal: (
     title: string,
     message?: ReactNode,
-    buttons?: AlertButton[]
+    buttons?: AlertButton[],
+    type?: AlertModalType
   ) => void
 }
 
@@ -50,20 +54,23 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
   children,
 }) => {
   const [isAlertModalVisible, setIsAlertModalVisible] = useState(false)
-  const [AlertModalTitle, setAlertModalTitle] = useState<string>()
-  const [AlertModalMessage, setAlertModalMessage] = useState<ReactNode>(null)
-  const [AlertModalButtons, setAlertModalButtons] = useState<AlertButton[]>()
+  const [alertModalTitle, setAlertModalTitle] = useState<string>()
+  const [alertModalMessage, setAlertModalMessage] = useState<ReactNode>(null)
+  const [alertModalButtons, setAlertModalButtons] = useState<AlertButton[]>()
+  const [alertModalType, setAlertModalType] = useState<AlertModalType>("error")
 
   const showAlertModal = useCallback(
     async (
       title: string,
       message?: ReactNode,
-      buttons: AlertButton[] = [{ text: "OK" }]
+      buttons: AlertButton[] = [{ text: "OK" }],
+      type?: AlertModalType
     ) => {
       setAlertModalTitle(title)
       setAlertModalMessage(message)
       setAlertModalButtons(buttons)
       setIsAlertModalVisible(true)
+      setAlertModalType(type ?? "error")
     },
     []
   )
@@ -101,29 +108,37 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
       >
         <View style={styles.backdrop}>
           <View style={styles.content}>
-            <View style={styles.iconContainer}>
-              <ErrorIcon
-                color="red"
-                style={{
-                  height: 24,
-                  width: 24,
-                }}
-              />
+            <View
+              style={[
+                styles.iconContainer,
+                {
+                  backgroundColor: {
+                    error: COLORS.red[300],
+                    success: COLORS.green[300],
+                  }[alertModalType],
+                },
+              ]}
+            >
+              {alertModalType === "error" ? (
+                <ErrorIcon color="red" style={styles.icon} />
+              ) : (
+                <CheckIcon color="green" style={styles.icon} />
+              )}
             </View>
             <View>
-              <Text style={styles.title}>{AlertModalTitle}</Text>
-              {AlertModalMessage && (
+              <Text style={styles.title}>{alertModalTitle}</Text>
+              {alertModalMessage && (
                 <>
-                  {typeof AlertModalMessage === "string" ? (
-                    <Text style={styles.messageText}>{AlertModalMessage}</Text>
+                  {typeof alertModalMessage === "string" ? (
+                    <Text style={styles.messageText}>{alertModalMessage}</Text>
                   ) : (
-                    AlertModalMessage
+                    alertModalMessage
                   )}
                 </>
               )}
             </View>
             <View style={[styles.buttonContainer, styles.fullWidth]}>
-              {AlertModalButtons?.map((AlertModalButton) => (
+              {alertModalButtons?.map((AlertModalButton) => (
                 <TouchableOpacity
                   key={AlertModalButton.text}
                   style={styles.fullWidth}
@@ -229,9 +244,12 @@ const styles = StyleSheet.create({
   fullWidth: {
     width: "100%",
   },
+  icon: {
+    height: 24,
+    width: 24,
+  },
   iconContainer: {
     alignItems: "center",
-    backgroundColor: COLORS.red[300],
     borderRadius: SIZES.full,
     height: 48,
     justifyContent: "center",

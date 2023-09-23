@@ -11,6 +11,7 @@ export const NOTIFICATIONS_LAST_ASKED = "notificationsLastAsked"
 export const WELCOME_SHOWN = "welcomeShown"
 export const SEND_ASSETS_INTRO_SHOWN = "sendAssetsIntroShown"
 export const RECEIVE_ASSETS_INTRO_SHOWN = "receiveAssetsIntroShown"
+export const LAST_PROMPTED_APP_VERSION = "lastPromptedAppVersion"
 
 export const NONCES_BY_CHAIN_ID = "@noncesByChainId"
 export const TRANSACTIONS = "@transactions"
