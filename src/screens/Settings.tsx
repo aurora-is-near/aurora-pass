@@ -94,7 +94,7 @@ const Settings = () => {
   const onCheckForUpdatesPress = useCallback(async () => {
     const result = await checkForUpdates()
 
-    if (!result.shouldUpdate) {
+    if (!result?.shouldUpdate) {
       showAlertModal(
         "No updates available",
         `You are using the latest version (${Constants.expoConfig?.version}).`,
