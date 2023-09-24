@@ -1,6 +1,6 @@
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { navigate } from "../utils/RootNavigation"
@@ -28,6 +28,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
 const Wallet = ({ route }: Props) => {
   const [refreshing, setRefreshing] = useState(false)
   const { refetch } = useBalances()
+  const { bottom } = useSafeAreaInsets()
   const {
     remainingTransactions,
     isLoading: isLoadingTransactions,
@@ -64,11 +65,8 @@ const Wallet = ({ route }: Props) => {
 
   return (
     <SafeAreaView
-      edges={["top", "left", "right", "bottom"]}
-      style={{
-        flex: 1,
-        backgroundColor: COLORS.white,
-      }}
+      edges={["top", "left", "right"]}
+      style={styles.outerContainer}
     >
       <ScrollView
         alwaysBounceVertical={false}
@@ -77,12 +75,7 @@ const Wallet = ({ route }: Props) => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <View
-          style={{
-            backgroundColor: COLORS.white,
-            paddingTop: SIZES.lg,
-          }}
-        >
+        <View style={styles.mainContainer}>
           <Balance />
           <Actions isBackupDone={route.params?.backupDone} />
           <Tokens />
@@ -124,7 +117,15 @@ const Wallet = ({ route }: Props) => {
         <Apps />
         <Transactions />
       </ScrollView>
-      <FooterActions />
+      <SafeAreaView
+        edges={["bottom"]}
+        style={[
+          styles.footerSafeArea,
+          { paddingBottom: bottom ? 0 : SIZES.xl },
+        ]}
+      >
+        <FooterActions />
+      </SafeAreaView>
     </SafeAreaView>
   )
 }
@@ -133,6 +134,17 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: COLORS.gray[100],
     width: "100%",
+  },
+  footerSafeArea: {
+    backgroundColor: COLORS.gray[100],
+  },
+  mainContainer: {
+    backgroundColor: COLORS.white,
+    paddingTop: SIZES.lg,
+  },
+  outerContainer: {
+    backgroundColor: COLORS.white,
+    flex: 1,
   },
   progressIcon: {
     height: 20,

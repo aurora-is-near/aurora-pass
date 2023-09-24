@@ -28,18 +28,10 @@ const FooterActions = () => {
         <ConnectButton>Connect</ConnectButton>
         {Platform.OS !== "ios" && (
           <Pressable
-            style={{
-              padding: SIZES.sm,
-              marginTop: SIZES.lg,
-            }}
+            style={styles.exploreEcosystemButton}
             onPress={onExploreEcosystemPress}
           >
-            <Text
-              style={{
-                ...FONTS.md,
-                color: COLORS.green[700],
-              }}
-            >
+            <Text style={styles.exploreEcosystemButtonText}>
               {EXPLORE_ECOSYSTEM_TEXT}
             </Text>
           </Pressable>
@@ -53,6 +45,14 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: COLORS.gray[100],
     width: "100%",
+  },
+  exploreEcosystemButton: {
+    marginTop: SIZES.lg,
+    paddingTop: SIZES.sm,
+  },
+  exploreEcosystemButtonText: {
+    ...FONTS.md,
+    color: COLORS.green[700],
   },
 })
 
