@@ -121,18 +121,6 @@ const Wallet = ({ route }: Props) => {
             />
           )}
         </View>
-        {/*
-          Apple have rejected the app as they seem to fundamentally dislike any
-          app that connects to a dapp. Example rejection reason:
-
-          Please remove all cryptocurrency transactions in non-embedded software,
-          dApps, and the ability to load dApps, within your app and ensure any other
-          non-embedded software meets all the conditions of App Store Review
-          Guideline 4.7.
-
-          So instead we hide the apps section entirely and show a connect button
-          at the bottom of the screen instead.
-        */}
         <Apps />
         <Transactions />
       </ScrollView>
