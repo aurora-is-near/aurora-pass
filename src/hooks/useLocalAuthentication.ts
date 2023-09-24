@@ -7,6 +7,10 @@ type AuthenticateOptions = LocalAuthentication.LocalAuthenticationOptions & {
   alwaysAuthenticate?: boolean
 }
 
+// This is the number of seconds we'll wait before requesting local
+// authentication again.
+const AUTHENTICATION_BUFFER = 60
+
 export const useLocalAuthentication = () => {
   const lastAuthenticatedResult =
     useRef<LocalAuthentication.LocalAuthenticationResult>()
@@ -29,7 +33,7 @@ export const useLocalAuthentication = () => {
         differenceInSeconds(
           new Date(),
           new Date(lastAuthenticatedResultTime.current)
-        ) < 60
+        ) < AUTHENTICATION_BUFFER
       ) {
         return
       }
