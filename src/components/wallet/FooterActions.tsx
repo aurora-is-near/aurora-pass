@@ -47,8 +47,10 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   exploreEcosystemButton: {
+    alignItems: "center",
     marginTop: SIZES.lg,
     paddingTop: SIZES.sm,
+    width: "100%",
   },
   exploreEcosystemButtonText: {
     ...FONTS.md,
