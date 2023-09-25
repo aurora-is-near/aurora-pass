@@ -1,7 +1,9 @@
 import { useCallback } from "react"
 import InAppUpdates, {
+  IAUInstallStatus,
   IAUUpdateKind,
   StartUpdateOptions,
+  StatusUpdateEvent,
 } from "sp-react-native-in-app-updates"
 import Constants from "expo-constants"
 import { Alert, Platform } from "react-native"
@@ -11,6 +13,13 @@ import { isAndroidSimulator } from "../utils/isAndroidSimulator"
 
 const inAppUpdates = new InAppUpdates(false)
 const curVersion = Constants.expoConfig?.version
+
+const statusUpdateListener = (downloadStatus: StatusUpdateEvent) => {
+  if (downloadStatus.status === IAUInstallStatus.DOWNLOADED) {
+    inAppUpdates.installUpdate()
+    inAppUpdates.removeStatusUpdateListener(statusUpdateListener)
+  }
+}
 
 export const useInAppUpdates = () => {
   const checkForUpdates = useCallback(async () => {
@@ -33,6 +42,8 @@ export const useInAppUpdates = () => {
       updateOptions = {
         updateType: IAUUpdateKind.FLEXIBLE,
       }
+
+      inAppUpdates.addStatusUpdateListener(statusUpdateListener)
     }
 
     await inAppUpdates.startUpdate(updateOptions)
