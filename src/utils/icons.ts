@@ -1,3 +1,5 @@
+import { parse as parseHtml } from "node-html-parser"
+
 const getIconSize = (url: string) => {
   const size = url.split("/").pop()?.split("x")[0]
 
@@ -29,4 +31,28 @@ export const getDappIcon = (
   const icons = metadata.icons ?? []
 
   return getBestIcon(icons)
+}
+
+export const getDappIconFromWebpage = async (url: string) => {
+  const res = await fetch(url)
+  const html = await res.text()
+  const root = parseHtml(html)
+  const links = root.querySelectorAll("link")
+
+  const iconUrls = links.reduce<string[]>((acc, link) => {
+    const rel = link.getAttribute("rel")
+    const href = link.getAttribute("href")
+
+    if (!rel || !href) {
+      return acc
+    }
+
+    if (!["icon", "apple-touch-icon"].includes(rel)) {
+      return acc
+    }
+
+    return [...acc, new URL(href, url).href]
+  }, [])
+
+  return getBestIcon(iconUrls)
 }

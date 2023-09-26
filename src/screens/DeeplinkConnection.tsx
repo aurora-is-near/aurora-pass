@@ -4,7 +4,7 @@ import {
   useNavigation,
   useRoute,
 } from "@react-navigation/native"
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import * as Linking from "expo-linking"
 import { StyleSheet, Text, View } from "react-native"
 import { RootStackParamList } from "../components/Screens"
@@ -21,6 +21,7 @@ import { useEffectWithNavigation } from "../hooks/useEffectWithNavigation"
 import { useOnboardingRouteName } from "../hooks/useOnboardingRouteName"
 import { navigate } from "../utils/RootNavigation"
 import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
+import { getDappIconFromWebpage, getIconFromWebpage } from "../utils/icons"
 
 type DeeplinkConnectionRouteProp = RouteProp<
   RootStackParamList,
@@ -30,14 +31,32 @@ type DeeplinkConnectionRouteProp = RouteProp<
 type AppDetails = {
   name: string
   url: string
-  iconUrl: string
 }
 
 const APP_DETAILS: Record<string, AppDetails> = {
   pipeflare: {
     name: "Pipeflare",
     url: "https://pipeflare.io",
-    iconUrl: "https://statics.pipeflare.io/assets/favicons/favicon_128x128.png",
+  },
+  wordleaurora: {
+    name: "Wordle Aurora",
+    url: "https://wordleaurora.com",
+  },
+  aurigami: {
+    name: "Aurigami",
+    url: "https://app.aurigami.finance",
+  },
+  streamfi: {
+    name: "StreamFi",
+    url: "https://www.streamfi.io/",
+  },
+  "2048": {
+    name: "2048",
+    url: "https://twenty48.app",
+  },
+  auroraplus: {
+    name: "Aurora+",
+    url: "https://aurora.plus",
   },
 }
 
@@ -50,10 +69,12 @@ const DeeplinkConnection = () => {
   const [isReady, setIsReady] = useState(false)
   const { setDeepLinkAppId } = useDeepLinkConnection()
   const { getOnboardingRouteName } = useOnboardingRouteName()
+  const [iconUrl, setIconUrl] = useState<string>()
 
   const callback = useCallback(async () => {
     logger.debug(`${LOG_MSG_PREFIX} Processing app ID "${params?.appId}"`)
     setDeepLinkAppId(params.appId)
+
     const onboardingRouteName = await getOnboardingRouteName()
 
     if (onboardingRouteName) {
@@ -75,10 +96,6 @@ const DeeplinkConnection = () => {
     }
 
     setIsReady(true)
-
-    // Reload this screen if all of the above checks were successful and not
-    // already on this screen.
-    navigation.navigate("DeeplinkConnection", params)
   }, [appDetails, getOnboardingRouteName, navigation, params, setDeepLinkAppId])
 
   useEffectWithNavigation(() => {
@@ -103,6 +120,15 @@ const DeeplinkConnection = () => {
     navigation.navigate("Connection", { screen: "WalletConnect" })
   }, [navigation])
 
+  useEffect(() => {
+    if (!appDetails.url) {
+      setIconUrl(undefined)
+      return
+    }
+
+    getDappIconFromWebpage(appDetails?.url).then(setIconUrl)
+  }, [appDetails])
+
   if (!isReady) {
     return <FullScreenSpinner />
   }
@@ -116,7 +142,7 @@ const DeeplinkConnection = () => {
         <View style={styles.iconsContainer}>
           <Logo size={80} />
           <ArrowsLeftRight style={styles.icon} color={COLORS.gray[600]} />
-          <Icon style={styles.appIcon} url={appDetails.iconUrl} />
+          <Icon style={styles.appIcon} url={iconUrl} />
         </View>
 
         <View style={styles.contentContainer}>
