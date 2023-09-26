@@ -96,6 +96,7 @@ const DeeplinkConnection = () => {
     }
 
     setIsReady(true)
+    setDeepLinkAppId(null)
   }, [appDetails, getOnboardingRouteName, navigation, params, setDeepLinkAppId])
 
   useEffectWithNavigation(() => {

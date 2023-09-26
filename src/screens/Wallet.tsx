@@ -20,6 +20,7 @@ import StarIcon from "../icons/StarIcon"
 import ExclamationIcon from "../icons/ExclamationIcon"
 import { useWalletConnectDeepLink } from "../hooks/useWalletConnectDeepLink"
 import FooterActions from "../components/wallet/FooterActions"
+import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -29,6 +30,7 @@ const Wallet = ({ route }: Props) => {
   const [refreshing, setRefreshing] = useState(false)
   const { refetch } = useBalances()
   const { bottom } = useSafeAreaInsets()
+  const { deepLinkAppId } = useDeepLinkConnection()
   const {
     remainingTransactions,
     isLoading: isLoadingTransactions,
@@ -46,6 +48,13 @@ const Wallet = ({ route }: Props) => {
     refreshRemainingTransactions()
     setRefreshing(false)
   }, [refetch, refreshRemainingTransactions])
+
+  // Process deep link app ID
+  useEffect(() => {
+    if (deepLinkAppId) {
+      navigate("DeeplinkConnection", { appId: deepLinkAppId })
+    }
+  }, [deepLinkAppId])
 
   useEffect(() => {
     ;(async () => {
