@@ -8,6 +8,7 @@ import InAppUpdates, {
 import Constants from "expo-constants"
 import { Alert, Platform } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import Toast from "react-native-toast-message"
 import { LAST_PROMPTED_APP_VERSION } from "../utils/constants"
 import { isAndroidSimulator } from "../utils/isAndroidSimulator"
 
@@ -15,6 +16,13 @@ const inAppUpdates = new InAppUpdates(false)
 const curVersion = Constants.expoConfig?.version
 
 const statusUpdateListener = (downloadStatus: StatusUpdateEvent) => {
+  if (downloadStatus.status === IAUInstallStatus.DOWNLOADING) {
+    Toast.show({
+      type: "success",
+      text1: "Downloading update...",
+    })
+  }
+
   if (downloadStatus.status === IAUInstallStatus.DOWNLOADED) {
     inAppUpdates.installUpdate()
     inAppUpdates.removeStatusUpdateListener(statusUpdateListener)
