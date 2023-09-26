@@ -21,7 +21,7 @@ import { useEffectWithNavigation } from "../hooks/useEffectWithNavigation"
 import { useOnboardingRouteName } from "../hooks/useOnboardingRouteName"
 import { navigate } from "../utils/RootNavigation"
 import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
-import { getDappIconFromWebpage, getIconFromWebpage } from "../utils/icons"
+import { getDappIconFromWebpage } from "../utils/icons"
 
 type DeeplinkConnectionRouteProp = RouteProp<
   RootStackParamList,
