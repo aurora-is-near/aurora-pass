@@ -1,5 +1,10 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native"
-import { ScrollView } from "react-native-gesture-handler"
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native"
 import Animated from "react-native-reanimated"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { useIap } from "../providers/IapProvider"
