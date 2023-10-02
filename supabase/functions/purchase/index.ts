@@ -55,7 +55,7 @@ async function validateIosPayment(
   });
 }
 
-async function validatePayment(
+async function validate(
   platform: string,
   productId: string,
   receipt: string
@@ -94,7 +94,7 @@ serve(async (req: Request) => {
   // provided. For now we don't as there will be old versions of the app out
   // there where these were not being sent.
   if (platform && productId) {
-    await validatePayment(platform, productId, transactionReceipt);
+    await validate(platform, productId, transactionReceipt);
   }
 
   const viewRes = await proxyApiClient.view([
