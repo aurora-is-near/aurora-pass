@@ -60,7 +60,7 @@ async function validatePayment(
   }
 
   if (platform === 'ios') {
-    return validateIosPayment(platform, receipt);
+    return validateIosPayment(productId, receipt);
   }
 
   throw new Error(`Invalid platform: ${platform}`);
