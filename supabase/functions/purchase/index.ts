@@ -32,16 +32,9 @@ async function validateIosPayment(
   productId: string,
   receipt: string
 ) {
-  const secret = Deno.env.get('APPLE_SHARED_SECRET');
-
-  if (!secret) {
-    throw new Error('APPLE_SHARED_SECRET is required')
-  }
-
   const payment = {
     receipt,
     productId,
-    secret,
     packageName: PACKAGE_NAME,
   };
 
