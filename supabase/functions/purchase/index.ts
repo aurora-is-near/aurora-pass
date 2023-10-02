@@ -4,7 +4,27 @@ import { getBorealisApiToken } from "../_shared/borealis.ts"
 import { jsonResponse } from "../_shared/json-response.ts"
 import { proxyApiClient, getNumberValue } from "../_shared/proxy-api.ts"
 
-const PACKAGE_NAME = 'aurora.pass.app';
+async function validatePayment(
+  platform: string,
+  payment: Record<string, string>,
+) {
+  console.debug(`Validating ${platform} payment`, { payment });
+
+  return new Promise((resolve, reject) => {
+    iap.verifyPayment(platform, payment, (error, response) => {
+      if (error) {
+        console.error(`Failed to validate ${platform} payment`, { error });
+        reject(error);
+
+        return;
+      }
+
+      console.debug(`Validated ${platform} payment`, { response });
+
+      resolve(response);
+    });
+  });
+}
 
 async function validateAndroidPayment(
   productId: string,
@@ -16,31 +36,23 @@ async function validateAndroidPayment(
     throw new Error('IAP_GOOGLE_SERVICE_ACCOUNT_KEY is required')
   }
 
-  const payment = {
+  return validatePayment('android', {
     receipt,
     productId,
-    packageName: PACKAGE_NAME,
+    packageName: 'aurora.pass.android.app',
     keyObject: JSON.parse(serviceAccountKey),
-  };
-
-  console.debug('Validating Android payment', { payment });
-
-  return iap.verifyPayment('android', payment);
+  });
 }
 
 async function validateIosPayment(
   productId: string,
   receipt: string
 ) {
-  const payment = {
+  return validatePayment('ios', {
     receipt,
     productId,
-    packageName: PACKAGE_NAME,
-  };
-
-  console.debug('Validating iOS payment', { payment });
-
-  return iap.verifyPayment('ios', payment);
+    packageName: 'aurora.pass.app',
+  });
 }
 
 async function validatePayment(
@@ -81,12 +93,8 @@ serve(async (req: Request) => {
   // version of the app, we should enforce that the platform and productId are
   // provided. For now we don't as there will be old versions of the app out
   // there where these were not being sent.
-  if (
-    platform &&
-    productId &&
-    !(await validatePayment(platform, productId, transactionReceipt))
-  ) {
-    throw new Error('Purchase validation failed')
+  if (platform && productId) {
+    await validatePayment(platform, productId, transactionReceipt);
   }
 
   const viewRes = await proxyApiClient.view([
