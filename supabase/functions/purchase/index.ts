@@ -36,7 +36,7 @@ async function validateAndroidPayment(
     throw new Error('IAP_GOOGLE_SERVICE_ACCOUNT_KEY is required')
   }
 
-  return validatePayment('android', {
+  return validatePayment('google', {
     receipt,
     productId,
     packageName: 'aurora.pass.android.app',
@@ -48,7 +48,7 @@ async function validateIosPayment(
   productId: string,
   receipt: string
 ) {
-  return validatePayment('ios', {
+  return validatePayment('apple', {
     receipt,
     productId,
     packageName: 'aurora.pass.app',
