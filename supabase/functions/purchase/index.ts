@@ -1,15 +1,91 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import iap from "https://esm.sh/iap@1.1.1"
 import { getBorealisApiToken } from "../_shared/borealis.ts"
 import { jsonResponse } from "../_shared/json-response.ts"
 import { proxyApiClient, getNumberValue } from "../_shared/proxy-api.ts"
 
+const PACKAGE_NAME = 'aurora.pass.app';
+
+async function validateAndroidPayment(
+  productId: string,
+  receipt: string
+) {
+  const serviceAccountKey = Deno.env.get('IAP_GOOGLE_SERVICE_ACCOUNT_KEY');
+
+  if (!serviceAccountKey) {
+    throw new Error('IAP_GOOGLE_SERVICE_ACCOUNT_KEY is required')
+  }
+
+  return iap.verifyPayment('android', {
+    receipt,
+    productId,
+    packageName: PACKAGE_NAME,
+    keyObject: JSON.parse(serviceAccountKey),
+  });
+}
+
+async function validateIosPayment(
+  productId: string,
+  receipt: string
+) {
+  const secret = Deno.env.get('APPLE_SHARED_SECRET');
+
+  if (!secret) {
+    throw new Error('APPLE_SHARED_SECRET is required')
+  }
+
+  return iap.verifyPayment('ios', {
+    receipt,
+    productId,
+    secret,
+    packageName: PACKAGE_NAME,
+  });
+}
+
+async function validatePayment(
+  platform: string,
+  productId: string,
+  receipt: string
+) {
+  if (platform === 'android') {
+    return validateAndroidPayment(productId, receipt);
+  }
+
+  if (platform === 'ios') {
+    return validateIosPayment(platform, receipt);
+  }
+
+  throw new Error(`Invalid platform: ${platform}`);
+}
+
 serve(async (req: Request) => {
   const borealisApiToken = await getBorealisApiToken(req);
   const body = await req.json();
-  const { numberOfTransactions } = body
+  const {
+    platform,
+    productId,
+    numberOfTransactions,
+    transactionReceipt,
+  } = body
 
   if (!Number.isFinite(numberOfTransactions)) {
     throw new Error('numberOfTransactions is required')
+  }
+
+  if (!transactionReceipt) {
+    throw new Error('transactionReceipt is required')
+  }
+
+  // TODO: Once we are comfortablethat enough people have moved over to the new
+  // version of the app, we should enforce that the platform and productId are
+  // provided. For now we don't as there will be old versions of the app out
+  // there where these were not being sent.
+  if (
+    platform &&
+    productId &&
+    !(await validatePayment(platform, productId, transactionReceipt))
+  ) {
+    throw new Error('Purchase validation failed')
   }
 
   const viewRes = await proxyApiClient.view([

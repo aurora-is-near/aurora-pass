@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from "react-native"
+import { Platform, ScrollView, StyleSheet, View } from "react-native"
 import { useCallback } from "react"
 import { COLORS, SIZES } from "../constants/theme"
 import { BaseContainer } from "../components/BaseContainer"
@@ -15,9 +15,16 @@ const DevSettings = () => {
 
   const showSuccessModal = useCallback(
     (data: Record<string, string | number>) => {
-      showAlertModal("Success", JSON.stringify(data, null, 2), [
-        { text: "Yay!" },
-      ])
+      if (!data) {
+        return
+      }
+
+      showAlertModal(
+        "Success",
+        JSON.stringify(data, null, 2),
+        [{ text: "Yay!" }],
+        "success"
+      )
     },
     [showAlertModal]
   )
@@ -49,6 +56,15 @@ const DevSettings = () => {
   }, [getRemainingTransactions, handleRequest])
 
   const onPurchaseTransactionPackPress = useCallback(async () => {
+    const reciept = Platform.select({
+      ios: "fake-reciept",
+      android: "fake-reciept",
+    })
+
+    if (!reciept) {
+      throw new Error(`Invalid platform: ${Platform.OS}`)
+    }
+
     handleRequest(
       purchaseTransactionPack(
         {
@@ -59,7 +75,7 @@ const DevSettings = () => {
           price: "4.99",
           localizedPrice: "£4.99",
         },
-        "fake-reciept"
+        reciept
       )
     )
   }, [handleRequest, purchaseTransactionPack])

@@ -1,5 +1,6 @@
 import { useCallback } from "react"
 import { Purchase } from "react-native-iap"
+import { Platform } from "react-native"
 import { supabase } from "../supabase"
 import {
   IapProductDetails,
@@ -19,6 +20,8 @@ export const useAuroraPassApi = () => {
         body: {
           numberOfTransactions: productDetails.numberOfTransactions,
           transactionReceipt,
+          platform: Platform.OS,
+          productId: productDetails.sku,
         },
       })
 
