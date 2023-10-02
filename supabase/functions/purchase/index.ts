@@ -16,12 +16,16 @@ async function validateAndroidPayment(
     throw new Error('IAP_GOOGLE_SERVICE_ACCOUNT_KEY is required')
   }
 
-  return iap.verifyPayment('android', {
+  const payment = {
     receipt,
     productId,
     packageName: PACKAGE_NAME,
     keyObject: JSON.parse(serviceAccountKey),
-  });
+  };
+
+  console.debug('Validating Android payment', { payment });
+
+  return iap.verifyPayment('android', payment);
 }
 
 async function validateIosPayment(
@@ -34,12 +38,16 @@ async function validateIosPayment(
     throw new Error('APPLE_SHARED_SECRET is required')
   }
 
-  return iap.verifyPayment('ios', {
+  const payment = {
     receipt,
     productId,
     secret,
     packageName: PACKAGE_NAME,
-  });
+  };
+
+  console.debug('Validating iOS payment', { payment });
+
+  return iap.verifyPayment('ios', payment);
 }
 
 async function validatePayment(
