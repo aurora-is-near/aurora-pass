@@ -18,6 +18,9 @@ serve(async (req: Request) => {
   ]);
 
   const { responses } = await res.json();
+
+  console.debug("Proxy API responses", responses)
+
   const [remainingResponse, prepaidResponse] = responses;
 
   const freeTransactions = getNumberValue(remainingResponse.objects[0]);
