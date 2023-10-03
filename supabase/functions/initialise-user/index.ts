@@ -6,7 +6,7 @@ import { proxyApiClient } from "../_shared/proxy-api.ts"
 serve(async (req: Request) => {
   const borealisApiToken = await getBorealisApiToken(req);
 
-  const updateRes = await proxyApiClient.update([
+  await proxyApiClient.update([
     {
       op_type: 'insert',
       var_type: 'set',
