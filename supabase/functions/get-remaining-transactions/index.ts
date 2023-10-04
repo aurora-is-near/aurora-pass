@@ -5,8 +5,7 @@ import { proxyApiClient, getNumberValue } from "../_shared/proxy-api.ts"
 
 serve(async (req: Request) => {
   const borealisApiToken = await getBorealisApiToken(req);
-
-  const res = await proxyApiClient.view([
+  const requests = [
     {
       var_type: "number",
       key: `deal::apass::remaining::${borealisApiToken}`,
@@ -15,11 +14,12 @@ serve(async (req: Request) => {
       var_type: "number",
       key: `deal::apass::prepaid::${borealisApiToken}`,
     },
-  ]);
+  ];
 
+  const res = await proxyApiClient.view(requests);
   const { responses } = await res.json();
 
-  console.debug("Proxy API responses", responses)
+  console.debug("Proxy API data", { requests, responses })
 
   const [remainingResponse, prepaidResponse] = responses;
 
