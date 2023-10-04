@@ -1,10 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { getBorealisApiToken } from "../_shared/borealis.ts"
+import { getUserProfile } from "../_shared/user-profile.ts"
 import { jsonResponse } from "../_shared/json-response.ts"
 import { proxyApiClient, getNumberValue } from "../_shared/proxy-api.ts"
 
 serve(async (req: Request) => {
-  const borealisApiToken = await getBorealisApiToken(req);
+  const user = await getUserProfile(req);
+  const { borealis_api_token: borealisApiToken } = user;
   const requests = [
     {
       var_type: "number",
@@ -19,7 +20,7 @@ serve(async (req: Request) => {
   const res = await proxyApiClient.view(requests);
   const { responses } = await res.json();
 
-  console.debug("Proxy API data", { requests, responses })
+  console.debug("Proxy API data", { user, requests, responses })
 
   const [remainingResponse, prepaidResponse] = responses;
 

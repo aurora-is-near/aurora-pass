@@ -6,9 +6,19 @@ export const getUserProfile = async (req: Request) => {
     data: { user },
   } = await supabaseClient.auth.getUser()
 
-  return supabaseClient
+  const { data, error } = await supabaseClient
     .from('profile')
     .select()
     .eq('user_guid', user.id)
     .single();
+
+  if (error) {
+    throw error;
+  }
+
+  if (!data.borealis_api_token) {
+    throw new Error('No Borealis API token found for user');
+  }
+
+  return data;
 }

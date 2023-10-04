@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import iap from "https://esm.sh/iap@1.1.1"
-import { getBorealisApiToken } from "../_shared/borealis.ts"
+import { getUserProfile } from "../_shared/user-profile.ts"
 import { jsonResponse } from "../_shared/json-response.ts"
 import { proxyApiClient, getNumberValue } from "../_shared/proxy-api.ts"
 
@@ -72,7 +72,8 @@ async function validate(
 }
 
 serve(async (req: Request) => {
-  const borealisApiToken = await getBorealisApiToken(req);
+  const user = await getUserProfile(req);
+  const { borealis_api_token: borealisApiToken } = user;
   const body = await req.json();
   const {
     platform,
@@ -97,14 +98,18 @@ serve(async (req: Request) => {
     await validate(platform, productId, transactionReceipt);
   }
 
-  const viewRes = await proxyApiClient.view([
+  const requests = [
     {
       var_type: "number",
       key: `deal::apass::prepaid::${borealisApiToken}`,
     },
-  ]);
+  ];
 
+  const viewRes = await proxyApiClient.view(requests);
   const { responses } = await viewRes.json();
+
+  console.debug("Proxy API data", { user, requests, responses });
+
   const currentPrepaidTransactions = getNumberValue(responses[0].objects[0]) ?? 0;
   const prepaidTransactions = currentPrepaidTransactions + numberOfTransactions;
 
