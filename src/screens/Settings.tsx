@@ -3,10 +3,11 @@ import Constants from "expo-constants"
 import * as Linking from "expo-linking"
 import { useCallback } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import Toast from "react-native-toast-message"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ProfileIcon from "../icons/ProfileIcon"
 import { navigate } from "../utils/RootNavigation"
-import { BACKUP_DONE } from "../utils/constants"
+import { ALERT_MODAL_ANIMATION_DURATION, BACKUP_DONE } from "../utils/constants"
 import Logo from "../components/Logo"
 import { useSession } from "../providers/SessionProvider"
 import { useAlertModal } from "../providers/AlertModalProvider"
@@ -17,6 +18,8 @@ import { featureFlags } from "../feature-flags"
 import useWalletConnect from "../hooks/useWalletConnect"
 import useWallet from "../hooks/useWallet"
 import { useInAppUpdates } from "../hooks/useInAppUpdates"
+import { LocalAuthContext } from "../providers/LocalAuthProvider"
+import { useRequiredContext } from "../hooks/useRequiredContext"
 
 const Settings = () => {
   const { user, endSession } = useSession()
@@ -25,6 +28,8 @@ const Settings = () => {
   const { disconnectAllDApps } = useWalletConnect()
   const { deleteWallet } = useWallet()
   const { checkForUpdates, startUpdate } = useInAppUpdates()
+  const { isLocalAuthDisabled, toggleLocalAuth } =
+    useRequiredContext(LocalAuthContext)
 
   const deleteAccount = async () => {
     const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
@@ -108,6 +113,41 @@ const Settings = () => {
     await startUpdate()
   }, [checkForUpdates, showAlertModal, startUpdate])
 
+  const toggleLocalAuthentication = useCallback(() => {
+    if (isLocalAuthDisabled) {
+      toggleLocalAuth()
+      Toast.show({
+        type: "success",
+        text1: "Local authentication enabled",
+      })
+
+      return
+    }
+
+    showAlertModal(
+      "Disable local authentication",
+      "Are you sure you want to disable local authentication when approving transactions?",
+      [
+        {
+          text: "Yes",
+          onPress: () => {
+            setTimeout(() => {
+              toggleLocalAuth()
+              Toast.show({
+                type: "success",
+                text1: "Local authentication disabled",
+              })
+            }, ALERT_MODAL_ANIMATION_DURATION)
+          },
+        },
+        {
+          text: "No",
+          style: "cancel",
+        },
+      ]
+    )
+  }, [isLocalAuthDisabled, showAlertModal, toggleLocalAuth])
+
   if (!user) {
     return null
   }
@@ -146,6 +186,9 @@ const Settings = () => {
           </SettingsButton>
           <SettingsButton onPress={onCheckForUpdatesPress} showBorder>
             Check for updates
+          </SettingsButton>
+          <SettingsButton onPress={toggleLocalAuthentication} showBorder>
+            {isLocalAuthDisabled ? "Enable" : "Disable"} local authentication
           </SettingsButton>
           <SettingsButton type="destructive" onPress={deleteAccount}>
             Delete account

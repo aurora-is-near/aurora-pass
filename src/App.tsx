@@ -30,6 +30,7 @@ import { DeepLinkConnectionProvider } from "./providers/DeepLinkConnectionProvid
 import { useAppVisibilityListener } from "./hooks/useAppVisibilityListener"
 import { PairingProviderProvider } from "./providers/PairingProvider"
 import { useInAppUpdates } from "./hooks/useInAppUpdates"
+import { LocalAuthProvider } from "./providers/LocalAuthProvider"
 
 const queryClient = new QueryClient()
 
@@ -91,23 +92,25 @@ const App = () => {
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
           <AlertModalProvider>
-            <DeepLinkConnectionProvider>
-              <PairingProviderProvider>
-                <NavigationContainer linking={linking}>
-                  <IapProvider>
-                    <UseWalletProvider>
-                      <UseBalancesProvider>
-                        <UseWalletConnectProvider>
-                          <GestureHandlerRootView style={{ flex: 1 }}>
-                            <AppContent />
-                          </GestureHandlerRootView>
-                        </UseWalletConnectProvider>
-                      </UseBalancesProvider>
-                    </UseWalletProvider>
-                  </IapProvider>
-                </NavigationContainer>
-              </PairingProviderProvider>
-            </DeepLinkConnectionProvider>
+            <LocalAuthProvider>
+              <DeepLinkConnectionProvider>
+                <PairingProviderProvider>
+                  <NavigationContainer linking={linking}>
+                    <IapProvider>
+                      <UseWalletProvider>
+                        <UseBalancesProvider>
+                          <UseWalletConnectProvider>
+                            <GestureHandlerRootView style={{ flex: 1 }}>
+                              <AppContent />
+                            </GestureHandlerRootView>
+                          </UseWalletConnectProvider>
+                        </UseBalancesProvider>
+                      </UseWalletProvider>
+                    </IapProvider>
+                  </NavigationContainer>
+                </PairingProviderProvider>
+              </DeepLinkConnectionProvider>
+            </LocalAuthProvider>
           </AlertModalProvider>
         </SessionProvider>
       </QueryClientProvider>

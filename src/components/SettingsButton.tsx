@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text } from "react-native"
+import { ReactNode } from "react"
 import ChevronRightIcon from "../icons/ChevronRightIcon"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 
@@ -8,7 +9,7 @@ export const SettingsButton = ({
   onPress,
   type,
 }: {
-  children: string
+  children: ReactNode
   showBorder?: boolean
   onPress: () => void
   type?: "default" | "destructive"

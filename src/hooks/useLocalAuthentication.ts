@@ -2,6 +2,8 @@ import { useCallback, useRef } from "react"
 import * as LocalAuthentication from "expo-local-authentication"
 import { differenceInSeconds } from "date-fns"
 import { UnauthenticatedDeviceError, UnsecuredDeviceError } from "../errors"
+import { LocalAuthContext } from "../providers/LocalAuthProvider"
+import { useRequiredContext } from "./useRequiredContext"
 
 type AuthenticateOptions = LocalAuthentication.LocalAuthenticationOptions & {
   alwaysAuthenticate?: boolean
@@ -16,6 +18,7 @@ export const useLocalAuthentication = () => {
     useRef<LocalAuthentication.LocalAuthenticationResult>()
 
   const lastAuthenticatedResultTime = useRef<number>()
+  const { isLocalAuthDisabled } = useRequiredContext(LocalAuthContext)
 
   const resetLastAuthenticatedTime = useCallback(() => {
     lastAuthenticatedResultTime.current = new Date().getTime()
@@ -26,15 +29,15 @@ export const useLocalAuthentication = () => {
       alwaysAuthenticate,
       ...localAuthOptions
     }: AuthenticateOptions = {}): Promise<void> => {
-      if (
-        !alwaysAuthenticate &&
+      const isWithinBuffer =
         lastAuthenticatedResult.current &&
         lastAuthenticatedResultTime.current &&
         differenceInSeconds(
           new Date(),
           new Date(lastAuthenticatedResultTime.current)
         ) < AUTHENTICATION_BUFFER
-      ) {
+
+      if (!alwaysAuthenticate && (isWithinBuffer || isLocalAuthDisabled)) {
         return
       }
 
@@ -60,7 +63,7 @@ export const useLocalAuthentication = () => {
 
       throw new UnauthenticatedDeviceError("Local authentication required")
     },
-    [resetLastAuthenticatedTime]
+    [resetLastAuthenticatedTime, isLocalAuthDisabled]
   )
 
   return { authenticate }

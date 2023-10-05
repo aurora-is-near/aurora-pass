@@ -12,9 +12,12 @@ export const WELCOME_SHOWN = "welcomeShown"
 export const SEND_ASSETS_INTRO_SHOWN = "sendAssetsIntroShown"
 export const RECEIVE_ASSETS_INTRO_SHOWN = "receiveAssetsIntroShown"
 export const LAST_PROMPTED_APP_VERSION = "lastPromptedAppVersion"
+export const LOCAL_AUTH_DISABLED = "localAuthDisabled"
 
 export const NONCES_BY_CHAIN_ID = "@noncesByChainId"
 export const TRANSACTIONS = "@transactions"
 
 export const AUTH_CALLBACK_PATH = "auth-callback"
 export const AUTH_CALLBACK_URL = `${Constants.expoConfig?.scheme}://${AUTH_CALLBACK_PATH}`
+
+export const ALERT_MODAL_ANIMATION_DURATION = 200

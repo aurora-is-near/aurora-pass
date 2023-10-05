@@ -16,6 +16,7 @@ import Modal from "react-native-modal"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ErrorIcon from "../icons/ErrorIcon"
 import CheckIcon from "../icons/CheckIcon"
+import { ALERT_MODAL_ANIMATION_DURATION } from "../utils/constants"
 
 type AlertModalType = "error" | "success"
 
@@ -103,8 +104,8 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
           1: hideAnimation,
           easing: "ease-out",
         }}
-        animationInTiming={200}
-        animationOutTiming={200}
+        animationInTiming={ALERT_MODAL_ANIMATION_DURATION}
+        animationOutTiming={ALERT_MODAL_ANIMATION_DURATION}
       >
         <View style={styles.backdrop}>
           <View style={styles.content}>
