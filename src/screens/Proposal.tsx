@@ -1,9 +1,8 @@
-import { useCallback, useLayoutEffect, useState } from "react"
+import { useCallback, useLayoutEffect, useMemo, useState } from "react"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { SessionTypes } from "@walletconnect/types"
-import { getSdkError } from "@walletconnect/utils"
+import { buildApprovedNamespaces, getSdkError } from "@walletconnect/utils"
 import { PreviousAppSwitcher } from "@sleiv/react-native-previous-app-switcher"
 import { ConnectionStackParamList } from "../components/Screens"
 import { navigate } from "../utils/RootNavigation"
@@ -48,27 +47,29 @@ const Proposal = ({ route, navigation }: Props) => {
       return
     }
 
+    const approvedNamespaces = buildApprovedNamespaces({
+      proposal: proposal.params,
+      supportedNamespaces: {
+        eip155: {
+          chains: AURORA_CHAINS,
+          methods: Object.values(EIP155_SIGNING_METHODS),
+          events: ["accountsChanged", "chainChanged"],
+          accounts: AURORA_CHAINS.map((chain) => `${chain}:${walletAddress}`),
+        },
+      },
+    })
+
     const {
       id,
-      params: { relays, pairingTopic },
+      params: { pairingTopic },
     } = proposal
-
-    const namespaces: SessionTypes.Namespaces = {}
-    const accounts = AURORA_CHAINS.map((chain) => `${chain}:${walletAddress}`)
-
-    namespaces.eip155 = {
-      accounts,
-      methods: Object.values(EIP155_SIGNING_METHODS),
-      events: ["accountsChanged", "chainChanged"],
-    }
 
     navigate("Wallet")
 
     try {
       await client.approveSession({
         id,
-        relayProtocol: relays[0].protocol,
-        namespaces,
+        namespaces: approvedNamespaces,
       })
       updatePairings()
     } catch (error) {
@@ -129,6 +130,26 @@ const Proposal = ({ route, navigation }: Props) => {
     return unsubscribe
   }, [navigation, swipeListenerReady, onReject])
 
+  const invalidNetwork = useMemo(() => {
+    if (!proposal) {
+      return true
+    }
+    const noRequirement =
+      !proposal.params.requiredNamespaces?.eip155?.chains?.length
+    const incompatibleRequirement =
+      proposal.params.requiredNamespaces?.eip155?.chains?.some(
+        (chain) => !AURORA_CHAINS.includes(chain as AuroraChain)
+      )
+    const noOptionalRequirementAvailable =
+      !proposal.params.optionalNamespaces?.eip155?.chains?.some((chain) =>
+        AURORA_CHAINS.includes(chain as AuroraChain)
+      )
+    return (
+      incompatibleRequirement ||
+      (noRequirement && noOptionalRequirementAvailable)
+    )
+  }, [proposal])
+
   if (!proposal) {
     return null
   }
@@ -136,10 +157,6 @@ const Proposal = ({ route, navigation }: Props) => {
   const {
     params: { proposer },
   } = proposal
-
-  const invalidNetwork = proposal.params.requiredNamespaces.eip155.chains?.some(
-    (chain) => !AURORA_CHAINS.includes(chain as AuroraChain)
-  )
 
   return (
     <SafeAreaView
