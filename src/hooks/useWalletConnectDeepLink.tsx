@@ -1,5 +1,4 @@
 import { useCallback, useEffect } from "react"
-import { isValidUri } from "../utils/validation"
 import { logger } from "../logger"
 import { useWalletConnectUri } from "./useWalletConnectUri"
 import { useAlertModal } from "../providers/AlertModalProvider"
