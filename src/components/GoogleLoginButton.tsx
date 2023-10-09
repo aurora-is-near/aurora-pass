@@ -4,6 +4,7 @@ import analytics from "@react-native-firebase/analytics"
 import * as AuthSession from "expo-auth-session"
 import { openAuthSessionAsync } from "expo-web-browser"
 import qs from "qs"
+import { useCallback } from "react"
 import Button from "./Button"
 import GoogleIcon from "../icons/GoogleIcon"
 import { supabase } from "../supabase"
@@ -110,14 +111,14 @@ const signInViaBrowser = async (provider: "google") => {
 const GoogleLoginButton = () => {
   const { showAlertModal } = useAlertModal()
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = useCallback(async () => {
     try {
-      signInViaBrowser("google")
+      await signInViaBrowser("google")
     } catch (err) {
       logger.error(err)
       showAlertModal("Sign in failed", "Please try again")
     }
-  }
+  }, [showAlertModal])
 
   return (
     <Button
