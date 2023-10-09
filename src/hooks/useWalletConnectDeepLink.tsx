@@ -55,21 +55,19 @@ export const useWalletConnectDeepLink = () => {
 
   const logDeepLinkError = useCallback(
     (wcUri: string) => {
-      logger.error(`Invalid Wallet Connect deep link: ${wcUri}`)
-      showAlertModal("Invalid URI", wcUri)
+      logger.error(`Deep link failed: ${wcUri}`)
+      showAlertModal("Deep link failed", wcUri)
     },
     [showAlertModal]
   )
 
   const handleDeepLink = useCallback(
     async (wcUri: string) => {
-      if (!isValidUri(wcUri)) {
+      try {
+        await pairWithDeepLink(wcUri)
+      } catch (err) {
         logDeepLinkError(wcUri)
-
-        return
       }
-
-      pairWithDeepLink(wcUri)
     },
     [logDeepLinkError, pairWithDeepLink]
   )
