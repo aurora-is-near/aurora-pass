@@ -5,6 +5,7 @@ type Flags = {
   example_transactions: boolean
   featured_apps: boolean
   dev_settings_enabled: boolean
+  disable_local_auth_setting: boolean
   legacy_rpc: boolean
 }
 
@@ -19,6 +20,7 @@ const productionDefaults: Flags = {
   featured_apps: false,
   dev_settings_enabled: false,
   legacy_rpc: false,
+  disable_local_auth_setting: false,
 }
 
 // If you want to override a particular flag for local development you can do
@@ -29,6 +31,7 @@ const devModeOverrides: Flags = {
   example_transactions: false,
   featured_apps: false,
   legacy_rpc: false,
+  disable_local_auth_setting: false,
 }
 
 const getValue = (key: FlagKeys) => {

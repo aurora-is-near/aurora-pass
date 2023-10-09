@@ -187,9 +187,11 @@ const Settings = () => {
           <SettingsButton onPress={onCheckForUpdatesPress} showBorder>
             Check for updates
           </SettingsButton>
-          <SettingsButton onPress={toggleLocalAuthentication} showBorder>
-            {isLocalAuthDisabled ? "Enable" : "Disable"} local authentication
-          </SettingsButton>
+          {featureFlags.getAsBoolean("disable_local_auth_setting") && (
+            <SettingsButton onPress={toggleLocalAuthentication} showBorder>
+              {isLocalAuthDisabled ? "Enable" : "Disable"} local authentication
+            </SettingsButton>
+          )}
           <SettingsButton type="destructive" onPress={deleteAccount}>
             Delete account
           </SettingsButton>
