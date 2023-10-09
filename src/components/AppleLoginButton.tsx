@@ -1,6 +1,7 @@
 import { Platform, StyleSheet } from "react-native"
 import analytics from "@react-native-firebase/analytics"
 import * as AppleAuthentication from "expo-apple-authentication"
+import { useCallback } from "react"
 import { COLORS, SIZES } from "../constants/theme"
 import Button from "./Button"
 import AppleIcon from "../icons/AppleIcon"
@@ -10,6 +11,23 @@ import { JwtTokenSet } from "../types/jwt"
 import { env } from "../env"
 import { logger } from "../logger"
 import { useAlertModal } from "../providers/AlertModalProvider"
+
+class AppleSignInError extends Error {
+  description: string
+
+  _isAppleSignInError: boolean
+
+  constructor(message: string, description: string) {
+    super(message)
+    this.name = "AppleSignInError"
+    this.description = description
+    this._isAppleSignInError = true
+  }
+}
+
+const isAppleSignInError = (error: unknown): error is AppleSignInError => {
+  return (error as AppleSignInError)._isAppleSignInError
+}
 
 /**
  * Exchange an identity token for a full token set.
@@ -33,13 +51,24 @@ const exchangeSupabaseIdToken = async (
     },
   })
 
-  if (!res.ok) {
-    throw new Error(
-      `Failed to exchange token: ${res.status} - ${await res.text()}`
+  const data = await res.json()
+
+  if (res.ok) {
+    return data as unknown as JwtTokenSet
+  }
+
+  const errorMessage = `Failed to exchange token: ${res.status} - ${data.message}`
+
+  logger.warn(errorMessage)
+
+  if (data.code === "23505") {
+    throw new AppleSignInError(
+      errorMessage,
+      "Please try again using the method you first used to sign up."
     )
   }
 
-  return res.json() as unknown as JwtTokenSet
+  throw new AppleSignInError(errorMessage, "Please try again.")
 }
 
 const signInWithApple = async () => {
@@ -87,17 +116,20 @@ const signInWithApple = async () => {
 const AppleLoginButton = () => {
   const { showAlertModal } = useAlertModal()
 
-  if (Platform.OS !== "ios") {
-    return null
-  }
-
-  const signIn = async () => {
+  const signIn = useCallback(async () => {
     try {
-      signInWithApple()
+      await signInWithApple()
     } catch (err) {
       logger.error(err)
-      showAlertModal("Sign in failed", "Please try again")
+      showAlertModal(
+        "Sign in failed",
+        isAppleSignInError(err) ? err.description : "Please try again"
+      )
     }
+  }, [showAlertModal])
+
+  if (Platform.OS !== "ios") {
+    return null
   }
 
   return (
