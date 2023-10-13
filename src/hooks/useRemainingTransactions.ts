@@ -17,6 +17,7 @@ export const useRemainingTransactions = () => {
 
   const remainingTransactions: RemainingTransactionsResponse = data ?? {
     freeTransactions: 0,
+    freeTransactionsLastReset: "",
     prepaidTransactions: 0,
   }
 

@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native"
+import { differenceInDays, lastDayOfMonth } from "date-fns"
 import Animated from "react-native-reanimated"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { useIap } from "../providers/IapProvider"
@@ -12,6 +13,26 @@ import ModalScreen from "../components/ModalScreen"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import Spinner from "../components/Spinner"
 import { useFadeInStyle } from "../hooks/useFadeInStyle"
+
+const getNextResetDate = (freeTransactionsLastReset: string) => {
+  const now = new Date()
+  const lastResetDate = new Date(freeTransactionsLastReset)
+  const lastResetDay = lastResetDate.getDate()
+  const lastResetMonth = lastResetDate.getMonth() + 1
+  const lastDayOfCurrentMonth = lastDayOfMonth(now).getDate()
+  const daysDiff = differenceInDays(lastResetDate, now)
+  const currentMonth = now.getMonth() + 1
+
+  const nextResetDay =
+    lastResetDay <= lastDayOfCurrentMonth ? lastResetDay : lastDayOfCurrentMonth
+  const nextResetMonth = daysDiff < 0 ? currentMonth + 1 : currentMonth
+  const nextResetYear =
+    lastResetMonth === 12
+      ? lastResetDate.getFullYear() + 1
+      : lastResetDate.getFullYear()
+
+  return `${nextResetDay}/${nextResetMonth}/${nextResetYear}`
+}
 
 const IapProducts = () => {
   const { iapProducts, purchase, isProcessingPurchase } = useIap()
@@ -23,9 +44,10 @@ const IapProducts = () => {
       <ScrollView contentContainerStyle={styles.header}>
         <Text style={styles.titleText}>Get more transactions</Text>
         <Text style={styles.descriptionText}>
-          You have {remainingTransactions.freeTransactions} free transactions
-          remaining. Get a value pack as a backup to ensure a smooth and
-          uninterrupted experience.
+          Your 50 free transactions will reset on{" "}
+          {getNextResetDate(remainingTransactions.freeTransactionsLastReset)}.
+          Get a value pack as a backup to ensure a smooth and uninterrupted
+          experience.
         </Text>
         <View style={styles.products}>
           {iapProducts.map((product) => (

@@ -100,5 +100,6 @@ export type IapProductDetails = {
 
 export type RemainingTransactionsResponse = {
   freeTransactions: number
+  freeTransactionsLastReset: string
   prepaidTransactions: number
 }

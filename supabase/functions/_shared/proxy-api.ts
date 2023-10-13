@@ -46,6 +46,9 @@ export const proxyApiClient = {
   update: (body: ProxyApiBody) => request('/aclproxy/v1/update', body),
 };
 
+export const getNumberVar = (object: ProxyApiObject) => object.Data.NumberVar
+
+
 export const getNumberValue = (object: ProxyApiObject) => Number(
-  object.Data.NumberVar?.value
+  getNumberVar(object)?.value
 );
