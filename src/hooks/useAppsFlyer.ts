@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react"
-import appsFlyer, { UnifiedDeepLinkData } from "react-native-appsflyer"
+import appsFlyer, {
+  ConversionData,
+  UnifiedDeepLinkData,
+} from "react-native-appsflyer"
 import { logger } from "../logger"
 import { useInternalLink } from "./useInternalLink"
 import { RootNavigationRef } from "../utils/RootNavigation"
+import { APP_DETAILS } from "../screens/DeeplinkConnection"
 
 const APPS_FLYER_APP_ID = "6447244286"
 const APPS_FLYER_DEV_KEY = "QnhnX6TcV96dEBu9KqznM7"
@@ -32,12 +36,31 @@ export const useAppsFlyer = (navigationRef: RootNavigationRef) => {
 
     const onDeepLinkUnsubscribe = appsFlyer.onDeepLink(deepLinkCallback)
 
+    appsFlyer.onInstallConversionData((res: ConversionData) => {
+      if (res.data.af_status === "Organic") {
+        return
+      }
+
+      const { campaign } = res.data
+      const appId = Object.entries(APP_DETAILS).find(
+        ([, { appsFlyerCampaignName }]) => appsFlyerCampaignName === campaign
+      )?.[0]
+
+      if (!appId) {
+        logger.error(`Unknown AppsFlyer campaign: ${campaign}`)
+
+        return
+      }
+
+      navigationRef.navigate("DeeplinkConnection", { appId })
+    })
+
     appsFlyer.initSdk(
       {
         devKey: APPS_FLYER_DEV_KEY,
         appId: APPS_FLYER_APP_ID,
         isDebug: false,
-        onInstallConversionDataListener: false,
+        onInstallConversionDataListener: true,
         timeToWaitForATTUserAuthorization: 10,
         onDeepLinkListener: true,
       },

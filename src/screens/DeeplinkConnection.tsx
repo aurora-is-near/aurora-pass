@@ -30,32 +30,39 @@ type DeeplinkConnectionRouteProp = RouteProp<
 
 type AppDetails = {
   name: string
+  appsFlyerCampaignName: string
   url: string
 }
 
-const APP_DETAILS: Record<string, AppDetails> = {
+export const APP_DETAILS: Record<string, AppDetails> = {
   pipeflare: {
     name: "Pipeflare",
+    appsFlyerCampaignName: "Pipeflare",
     url: "https://pipeflare.io",
   },
   wordleaurora: {
     name: "Wordle Aurora",
+    appsFlyerCampaignName: "Wordle Aurora",
     url: "https://wordleaurora.com",
   },
   aurigami: {
     name: "Aurigami",
+    appsFlyerCampaignName: "Aurigami",
     url: "https://app.aurigami.finance",
   },
   streamfi: {
     name: "StreamFi",
+    appsFlyerCampaignName: "StreamFi",
     url: "https://www.streamfi.io/",
   },
   "2048": {
     name: "2048",
+    appsFlyerCampaignName: "2048",
     url: "https://twenty48.app",
   },
   auroraplus: {
     name: "Aurora+",
+    appsFlyerCampaignName: "Aurora Plus",
     url: "https://aurora.plus",
   },
 }
