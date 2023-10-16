@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native"
-import { differenceInDays, lastDayOfMonth } from "date-fns"
+import { lastDayOfMonth } from "date-fns"
 import Animated from "react-native-reanimated"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { useIap } from "../providers/IapProvider"
@@ -20,12 +20,14 @@ const getNextResetDate = (freeTransactionsLastReset: string) => {
   const lastResetDay = lastResetDate.getDate()
   const lastResetMonth = lastResetDate.getMonth() + 1
   const lastDayOfCurrentMonth = lastDayOfMonth(now).getDate()
-  const daysDiff = differenceInDays(lastResetDate, now)
+
   const currentMonth = now.getMonth() + 1
+  const currentDay = now.getDate()
 
   const nextResetDay =
     lastResetDay <= lastDayOfCurrentMonth ? lastResetDay : lastDayOfCurrentMonth
-  const nextResetMonth = daysDiff < 0 ? currentMonth + 1 : currentMonth
+  const nextResetMonth =
+    lastResetDay < currentDay ? currentMonth + 1 : currentMonth
   const nextResetYear =
     lastResetMonth === 12
       ? lastResetDate.getFullYear() + 1
