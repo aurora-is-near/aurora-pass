@@ -10,6 +10,13 @@ async function validatePayment(
 ) {
   console.debug(`Validating ${platform} payment`, { payment });
 
+  // Deno currently does not implement crypto.Sign, meaning that the JWT
+  // parsing in the IAP library throws with a "not implemented" error. Disable
+  // verification on Android until this is fixed.
+  if (platform === 'android') {
+    return;
+  }
+
   return new Promise((resolve, reject) => {
     iap.verifyPayment(platform, payment, (error, response) => {
       if (error) {
