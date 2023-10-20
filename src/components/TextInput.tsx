@@ -11,7 +11,7 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ErrorText from "./ErrorText"
 
 type TextInputProps = RnTextInputProps & {
-  label: string
+  label?: string
   setValue: Dispatch<SetStateAction<string>>
   errorMessage?: string
 }
@@ -21,15 +21,16 @@ const TextInput = ({
   value,
   setValue,
   errorMessage,
+  style,
   ...restProps
 }: TextInputProps) => {
   const inputRef = useRef<RnTextInput>(null)
   const focusInput = () => inputRef.current?.focus()
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, style]}>
       <Pressable onPress={focusInput} style={styles.inputContainer}>
-        <Text style={styles.inputLabel}>{label}</Text>
+        {label && <Text style={styles.inputLabel}>{label}</Text>}
         <RnTextInput
           {...restProps}
           onChangeText={setValue}
@@ -64,7 +65,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderRadius: SIZES.lg,
     marginBottom: SIZES.sm,
-    marginTop: SIZES.lg,
+    marginTop: SIZES.md,
     paddingBottom: SIZES.lg,
     paddingHorizontal: SIZES.xl,
     paddingTop: SIZES.md,

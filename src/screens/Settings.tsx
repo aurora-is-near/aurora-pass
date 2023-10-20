@@ -148,6 +148,10 @@ const Settings = () => {
     )
   }, [isLocalAuthDisabled, showAlertModal, toggleLocalAuth])
 
+  const onGetSupportPress = useCallback(() => {
+    navigate("Support")
+  }, [])
+
   if (!user) {
     return null
   }
@@ -183,6 +187,9 @@ const Settings = () => {
         <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
           <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
             Back up wallet
+          </SettingsButton>
+          <SettingsButton onPress={onGetSupportPress} showBorder>
+            Get support
           </SettingsButton>
           <SettingsButton onPress={onCheckForUpdatesPress} showBorder>
             Check for updates

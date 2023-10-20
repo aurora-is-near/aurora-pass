@@ -44,6 +44,7 @@ import DevSettings from "../screens/DevSettings"
 import { AuthCallback } from "../screens/AuthCallback"
 import DeeplinkConnection from "../screens/DeeplinkConnection"
 import UnsecuredDevice from "../screens/UnsecuredDevice"
+import Support from "../screens/Support"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -78,6 +79,7 @@ export type RootStackParamList = {
   AuthCallback: undefined
   DeeplinkConnection: { appId: string }
   UnsecuredDevice: undefined
+  Support: undefined
 }
 
 export type ReceiveStackParamList = {
@@ -284,6 +286,7 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
 
     <RootStack.Screen name="Settings" component={Settings} />
     <RootStack.Screen name="DevSettings" component={DevSettings} />
+    <RootStack.Screen name="Support" component={Support} />
     <RootStack.Screen
       name="ChangeEmail"
       component={ChangeEmail}
