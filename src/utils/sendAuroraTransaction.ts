@@ -19,6 +19,7 @@ const transactionExecuted = (error: any): boolean => {
       "Internal Error",
       "ERR_INCORRECT_NONCE",
       "Out Of Fund",
+      "rejected: ERR_INVALID",
     ].some((err) => error.body.includes(err))
   )
 }
