@@ -7,7 +7,7 @@ serve(async (req: Request) => {
   const user = await getUserProfile(req);
   const data = await req.json();
 
-  const viewRes = await helpscoutApiClient.createConversation(
+  await helpscoutApiClient.createConversation(
     user.email,
     data,
   );
