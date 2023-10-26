@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import { StyleSheet, Text, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -7,15 +7,35 @@ import { useSupportEmail } from "../hooks/useSupportEmail"
 import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { BaseContainer } from "../components/BaseContainer"
+import { logger } from "../logger"
+import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
+import { useAlertModal } from "../providers/AlertModalProvider"
 
 export const Support = () => {
   const [body, setBody] = useState("")
   const [subject, setSubject] = useState("")
   const { openSupportEmail } = useSupportEmail()
+  const { submitSupportRequest } = useAuroraPassApi()
+  const { showAlertModal } = useAlertModal()
 
-  const onSubmit = () => {
-    openSupportEmail(subject, body)
-  }
+  const onSubmit = useCallback(async () => {
+    try {
+      await submitSupportRequest({ subject, body })
+    } catch (err) {
+      // Log an error and open the email client as a fallback
+      logger.error(err)
+      openSupportEmail(subject, body)
+
+      return
+    }
+
+    void showAlertModal(
+      "Success",
+      "Your support request has been sent. We'll get back to you as soon as we can.",
+      [{ text: "OK" }],
+      "success"
+    )
+  }, [body, openSupportEmail, showAlertModal, subject, submitSupportRequest])
 
   return (
     <View>

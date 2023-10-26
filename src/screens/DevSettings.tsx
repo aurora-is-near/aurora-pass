@@ -8,8 +8,12 @@ import { useAlertModal } from "../providers/AlertModalProvider"
 import { toError } from "../utils/errors"
 
 const DevSettings = () => {
-  const { purchaseTransactionPack, initialiseUser, getRemainingTransactions } =
-    useAuroraPassApi()
+  const {
+    purchaseTransactionPack,
+    initialiseUser,
+    getRemainingTransactions,
+    submitSupportRequest,
+  } = useAuroraPassApi()
 
   const { showAlertModal } = useAlertModal()
 
@@ -80,6 +84,15 @@ const DevSettings = () => {
     )
   }, [handleRequest, purchaseTransactionPack])
 
+  const onSubmitSupportTicketPress = useCallback(async () => {
+    handleRequest(
+      submitSupportRequest({
+        subject: "Test subject",
+        body: "Test body",
+      })
+    )
+  }, [handleRequest, submitSupportRequest])
+
   return (
     <ScrollView
       contentContainerStyle={styles.container}
@@ -99,6 +112,11 @@ const DevSettings = () => {
         <View style={styles.buttonContainer}>
           <SettingsButton onPress={onPurchaseTransactionPackPress}>
             Purchase transaction pack
+          </SettingsButton>
+        </View>
+        <View style={styles.buttonContainer}>
+          <SettingsButton onPress={onSubmitSupportTicketPress}>
+            Submit support ticket
           </SettingsButton>
         </View>
       </BaseContainer>

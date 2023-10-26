@@ -1,6 +1,8 @@
 import { useCallback } from "react"
 import { Purchase } from "react-native-iap"
 import { Platform } from "react-native"
+import * as Device from "expo-device"
+import Constants from "expo-constants"
 import { supabase } from "../supabase"
 import {
   IapProductDetails,
@@ -75,5 +77,37 @@ export const useAuroraPassApi = () => {
       return data
     }, [])
 
-  return { purchaseTransactionPack, initialiseUser, getRemainingTransactions }
+  const submitSupportRequest = useCallback(
+    async (body: { subject: string; body: string }) => {
+      const { data, error } = await supabase.functions.invoke(
+        "submit-support-request",
+        {
+          body: {
+            subject: body.subject,
+            body: body.body,
+            appVersion: Constants.expoConfig?.version,
+            device: {
+              osVersion: Device.osVersion,
+              osName: Device.osName,
+              modelName: Device.modelName,
+            },
+          },
+        }
+      )
+
+      if (error) {
+        throw new Error(error.message)
+      }
+
+      return data
+    },
+    []
+  )
+
+  return {
+    purchaseTransactionPack,
+    initialiseUser,
+    getRemainingTransactions,
+    submitSupportRequest,
+  }
 }

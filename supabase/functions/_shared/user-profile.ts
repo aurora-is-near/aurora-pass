@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../_shared/supabase.ts"
+import { getSupabaseClient } from "./supabase.ts"
 
 export const getUserProfile = async (req: Request) => {
   const supabaseClient = getSupabaseClient(req);

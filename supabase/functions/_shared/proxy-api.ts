@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { getUserProfile } from "../_shared/user-profile.ts"
-import { jsonResponse } from "../_shared/json-response.ts"
+import { getUserProfile } from "./user-profile.ts"
+import { jsonResponse } from "./json-response.ts"
 
 type ProxyApiBody = Record<string, string | number>[];
 
@@ -47,7 +47,6 @@ export const proxyApiClient = {
 };
 
 export const getNumberVar = (object: ProxyApiObject) => object.Data.NumberVar
-
 
 export const getNumberValue = (object: ProxyApiObject) => Number(
   getNumberVar(object)?.value
