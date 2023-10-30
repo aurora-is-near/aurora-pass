@@ -4,6 +4,7 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Button from "../components/Button"
 import { navigate } from "../utils/RootNavigation"
 import { useIap } from "../providers/IapProvider"
+import { NUMBER_OF_FREE_TRANSACTIONS } from "../utils/constants"
 
 const TransactionsExplainer = () => {
   const { iapProducts } = useIap()
@@ -22,8 +23,9 @@ const TransactionsExplainer = () => {
         <Text style={styles.heading}>Transactions</Text>
         <Text style={styles.paragraph}>
           Each blockchain operation cost one transaction credit. Aurora Pass
-          provides 50 free transactions per month, with the option to purchase
-          additional transaction packs that do not expire.
+          provides {NUMBER_OF_FREE_TRANSACTIONS} free transactions per month,
+          with the option to purchase additional transaction packs that do not
+          expire.
         </Text>
       </View>
       <View style={{ width: "100%" }}>

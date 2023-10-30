@@ -13,6 +13,7 @@ import ModalScreen from "../components/ModalScreen"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import Spinner from "../components/Spinner"
 import { useFadeInStyle } from "../hooks/useFadeInStyle"
+import { NUMBER_OF_FREE_TRANSACTIONS } from "../utils/constants"
 
 const getNextResetDate = (freeTransactionsLastReset: string) => {
   const now = new Date()
@@ -46,7 +47,7 @@ const IapProducts = () => {
       <ScrollView contentContainerStyle={styles.header}>
         <Text style={styles.titleText}>Get more transactions</Text>
         <Text style={styles.descriptionText}>
-          Your 50 free transactions will reset on{" "}
+          Your {NUMBER_OF_FREE_TRANSACTIONS} free transactions will reset on{" "}
           {getNextResetDate(remainingTransactions.freeTransactionsLastReset)}.
           Get a value pack as a backup to ensure a smooth and uninterrupted
           experience.

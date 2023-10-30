@@ -13,7 +13,10 @@ import Apps from "../components/wallet/Apps"
 import Transactions from "../components/wallet/Transactions"
 import TransactionsCount from "../components/wallet/TransactionsCount"
 import { RootStackParamList } from "../components/Screens"
-import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
+import {
+  NOTIFICATIONS_LAST_ASKED,
+  NUMBER_OF_FREE_TRANSACTIONS,
+} from "../utils/constants"
 import useBalances from "../hooks/useBalances"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import StarIcon from "../icons/StarIcon"
@@ -95,7 +98,7 @@ const Wallet = ({ route }: Props) => {
             showGetMore={!isLoadingTransactions && !prepaidTransactions}
             remainingTransactions={freeTransactions}
             isLoading={isLoadingTransactions}
-            totalTransactions={50}
+            totalTransactions={NUMBER_OF_FREE_TRANSACTIONS}
             ProgressIcon={
               hasNoFreeTransactions && (
                 <ExclamationIcon
