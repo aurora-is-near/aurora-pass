@@ -40,7 +40,7 @@ const Wallet = ({ route }: Props) => {
     refreshRemainingTransactions,
   } = useRemainingTransactions()
 
-  const { freeTransactions, prepaidTransactions } = remainingTransactions
+  const { freeTransactions, prepaidTransactions } = remainingTransactions ?? {}
   const hasNoFreeTransactions = !freeTransactions && !isLoadingTransactions
 
   useWalletConnectDeepLink()
@@ -96,7 +96,7 @@ const Wallet = ({ route }: Props) => {
             isEmpty={hasNoFreeTransactions}
             title="Free transactions"
             showGetMore={!isLoadingTransactions && !prepaidTransactions}
-            remainingTransactions={freeTransactions}
+            remainingTransactions={freeTransactions ?? 0}
             isLoading={isLoadingTransactions}
             totalTransactions={NUMBER_OF_FREE_TRANSACTIONS}
             ProgressIcon={

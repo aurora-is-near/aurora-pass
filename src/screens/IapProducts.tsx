@@ -24,11 +24,13 @@ const IapProducts = () => {
     <ModalScreen>
       <ScrollView contentContainerStyle={styles.header}>
         <Text style={styles.titleText}>Get more transactions</Text>
-        <Text style={styles.descriptionText}>
-          Your {NUMBER_OF_FREE_TRANSACTIONS} free transactions will reset on{" "}
-          {format(nextResetDate, "dd/MM/yyyy")}. Get a value pack as a backup to
-          ensure a smooth and uninterrupted experience.
-        </Text>
+        {nextResetDate && (
+          <Text style={styles.descriptionText}>
+            Your {NUMBER_OF_FREE_TRANSACTIONS} free transactions will reset on{" "}
+            {format(nextResetDate, "dd/MM/yyyy")}. Get a value pack as a backup
+            to ensure a smooth and uninterrupted experience.
+          </Text>
+        )}
         <View style={styles.products}>
           {iapProducts.map((product) => (
             <TouchableOpacity

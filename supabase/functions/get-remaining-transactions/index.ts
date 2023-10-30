@@ -28,11 +28,12 @@ serve(async (req: Request) => {
 
   const [remainingResponse, prepaidResponse] = responses;
 
-  const prepaidTransactions = getNumberValue(prepaidResponse.objects[0]);
-  const freeTransactions = getNumberValue(remainingResponse.objects[0]);
-  const freeTransactionsLastReset = getNumberVar(
-    remainingResponse.objects[0]
-  )?.last_reset;
+  const prepaidObject = prepaidResponse.objects[0];
+  const remainingObject = remainingResponse.objects[0];
+  const prepaidTransactions = getNumberValue(prepaidObject);
+  const freeTransactions = getNumberValue(remainingObject);
+  const freeTransactionsLastReset = getNumberVar(remainingObject)?.last_reset;
+  const freeTransactionsLastTouch = getNumberVar(remainingObject)?.time_meta.last_touch;
 
   if (!Number.isFinite(freeTransactions)) {
     throw new Error(`Remaining transactions not found for token: ${borealisApiToken}`);
@@ -45,6 +46,7 @@ serve(async (req: Request) => {
   return jsonResponse(200, {
     freeTransactions,
     freeTransactionsLastReset,
+    freeTransactionsLastTouch,
     prepaidTransactions,
   });
 })
