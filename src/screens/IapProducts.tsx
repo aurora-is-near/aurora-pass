@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native"
-import { lastDayOfMonth } from "date-fns"
+import { format } from "date-fns"
 import Animated from "react-native-reanimated"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { useIap } from "../providers/IapProvider"
@@ -15,31 +15,9 @@ import Spinner from "../components/Spinner"
 import { useFadeInStyle } from "../hooks/useFadeInStyle"
 import { NUMBER_OF_FREE_TRANSACTIONS } from "../utils/constants"
 
-const getNextResetDate = (freeTransactionsLastReset: string) => {
-  const now = new Date()
-  const lastResetDate = new Date(freeTransactionsLastReset)
-  const lastResetDay = lastResetDate.getDate()
-  const lastResetMonth = lastResetDate.getMonth() + 1
-  const lastDayOfCurrentMonth = lastDayOfMonth(now).getDate()
-
-  const currentMonth = now.getMonth() + 1
-  const currentDay = now.getDate()
-
-  const nextResetDay =
-    lastResetDay <= lastDayOfCurrentMonth ? lastResetDay : lastDayOfCurrentMonth
-  const nextResetMonth =
-    lastResetDay < currentDay ? currentMonth + 1 : currentMonth
-  const nextResetYear =
-    lastResetMonth === 12
-      ? lastResetDate.getFullYear() + 1
-      : lastResetDate.getFullYear()
-
-  return `${nextResetDay}/${nextResetMonth}/${nextResetYear}`
-}
-
 const IapProducts = () => {
   const { iapProducts, purchase, isProcessingPurchase } = useIap()
-  const { remainingTransactions } = useRemainingTransactions()
+  const { nextResetDate } = useRemainingTransactions()
   const fadeInProcessingPurchaseStyle = useFadeInStyle(isProcessingPurchase)
 
   return (
@@ -48,9 +26,8 @@ const IapProducts = () => {
         <Text style={styles.titleText}>Get more transactions</Text>
         <Text style={styles.descriptionText}>
           Your {NUMBER_OF_FREE_TRANSACTIONS} free transactions will reset on{" "}
-          {getNextResetDate(remainingTransactions.freeTransactionsLastReset)}.
-          Get a value pack as a backup to ensure a smooth and uninterrupted
-          experience.
+          {format(nextResetDate, "dd/MM/yyyy")}. Get a value pack as a backup to
+          ensure a smooth and uninterrupted experience.
         </Text>
         <View style={styles.products}>
           {iapProducts.map((product) => (
