@@ -9,3 +9,10 @@ concurrency:
 jobs:
   test:
     uses: ./.github/workflows/test.yml
+
+  deploy:
+    needs: test
+    if: github.ref_name == 'main'
+    uses: ./.github/workflows/deploy.yml
+    secrets:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

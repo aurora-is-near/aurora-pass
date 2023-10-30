@@ -2,24 +2,9 @@ name: Deploy API
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-
-env:
-  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-  SUPABASE_PROJECT_ID: fxaswgyrcqnnzibvrvme
 
 jobs:
   deploy:
-    runs-on: self-hosted
-    timeout-minutes: 10
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-      - name: Install Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: latest
-      - name: Deploy
-        run: supabase functions deploy --project-ref $SUPABASE_PROJECT_ID
+    uses: ./.github/workflows/deploy.yml
+    secrets:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
