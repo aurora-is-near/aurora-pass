@@ -2,6 +2,9 @@ name: Deploy API
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 env:
   SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

@@ -200,6 +200,8 @@ for more details.
 To deploy the API to production trigger the GitHub Actions
 [Deploy API workflow](https://github.com/aurora-is-near/aurora-pass/actions/workflows/deploy-api.yml).
 
+This will also happen automatically when a commit is pushed to the main branch.
+
 ## Authentication
 
 We use [Supabase Auth](https://supabase.com/docs/guides/auth) for authenticating
