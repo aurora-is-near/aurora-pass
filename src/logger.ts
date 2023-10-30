@@ -1,15 +1,10 @@
 /* eslint-disable no-console */
 import crashlytics from "@react-native-firebase/crashlytics"
-import { User } from "@supabase/supabase-js"
 import { toError } from "./utils/errors"
 
 const logger = {
-  setUser: async (user: User) => {
-    await crashlytics().setUserId(String(user.id))
-  },
-
-  clearUser: async () => {
-    await crashlytics().setUserId("")
+  setUserId: async (userId: string) => {
+    await crashlytics().setUserId(userId)
   },
 
   error: (err: unknown) => {

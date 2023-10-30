@@ -128,9 +128,15 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
   useEffect(() => {
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
       setSession(newSession)
-      analytics().setUserId(newSession?.user.id ?? null)
+
+      // Set the user ID for analytics and logging.
+      await Promise.all([
+        analytics().setUserId(newSession?.user.id ?? null),
+        logger.setUserId(newSession?.user.id ?? ""),
+      ])
+
       navigate(newSession ? "Wallet" : "Login")
     })
 
