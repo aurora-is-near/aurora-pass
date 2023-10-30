@@ -1,4 +1,4 @@
-name: Test
+name: Deploy
 
 on:
   workflow_call:
@@ -11,7 +11,7 @@ env:
   SUPABASE_PROJECT_ID: fxaswgyrcqnnzibvrvme
 
 jobs:
-  test:
+  deploy:
     runs-on: self-hosted
     steps:
       - name: Checkout
