@@ -56,6 +56,7 @@ import {
   showUnauthenticatedDeviceAlert,
   showUnsecuredDeviceAlert,
 } from "../utils/alerts"
+import FailingTxWarning from "../components/FailingTxWarning"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
@@ -76,6 +77,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const [topupFreeTx, setTopUpFreeTx] = useState(false)
   const [transaction, setTransaction] = useState<WalletTransaction>()
   const [parsedData, setParsedData] = useState<TransactionDescription>()
+  const [failingTxWarning, setFailingTxWarning] = useState<string | undefined>()
   const [swipeListenerReady, setSwipeListenerReady] = useState(false)
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
@@ -91,6 +93,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     setTopUpFreeTx(false)
     setTransaction(undefined)
     setParsedData(undefined)
+    setFailingTxWarning(undefined)
   }, [])
 
   // Get required request data
@@ -185,11 +188,32 @@ const SendTransaction = ({ route, navigation }: Props) => {
         }
 
         let gasLimit
-
-        if (!tx.gas && !tx.gasLimit) {
+        try {
           gasLimit = await provider.estimateGas(transaction)
-        } else {
+        } catch (error) {
+          try {
+            const result = await provider.call(transaction)
+            const reason = new TextDecoder()
+              .decode(utils.arrayify(result))
+              .slice(2)
+            setFailingTxWarning(
+              `Warning, this transaction will fail due to error: ${reason}`
+            )
+          } catch (error) {
+            setFailingTxWarning(
+              `Warning, this transaction will fail due to an unknown error`
+            )
+          }
+        }
+
+        // NOTE: If the dApp provided a gasLimit, use it but warn the user if the tx will fail.
+        // Otherwise show an error because the user will not know how to edit the gas and the dApp
+        // should have requested the transaction correctly.
+        if (tx.gas || tx.gasLimit) {
           gasLimit = BigNumber.from(tx.gas ?? tx.gasLimit)
+        }
+        if (!gasLimit) {
+          throw new Error("Transaction execution will fail.")
         }
 
         setTransaction({ ...transaction, gasLimit })
@@ -201,7 +225,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         )
         const errDetails = error.body ?? error.message ?? error.toString()
 
-        setErrorDetails(errDetails)
+        setErrorDetails(`${errDetails.slice(0, 200)} ...`)
         await client?.respondSessionRequest({
           topic,
           response: formatJsonRpcError(requestEvent.id, errDetails),
@@ -577,9 +601,8 @@ const SendTransaction = ({ route, navigation }: Props) => {
             )}
           </View>
         </View>
-
         <View style={{ flex: 1 }} />
-
+        {failingTxWarning && <FailingTxWarning message={failingTxWarning} />}
         <View style={styles.sliderContainer}>
           <SwipeConfirm prompt={APPROVE_TEXT} onComplete={onApprove} />
           <Button
