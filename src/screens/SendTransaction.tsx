@@ -188,14 +188,13 @@ const SendTransaction = ({ route, navigation }: Props) => {
         }
 
         let gasLimit
+        let reason
         try {
           gasLimit = await provider.estimateGas(transaction)
         } catch (error) {
           try {
             const result = await provider.call(transaction)
-            const reason = new TextDecoder()
-              .decode(utils.arrayify(result))
-              .slice(2)
+            reason = new TextDecoder().decode(utils.arrayify(result)).slice(2)
             setFailingTxWarning(
               `Warning, this transaction will fail due to error: ${reason}`
             )
@@ -213,7 +212,11 @@ const SendTransaction = ({ route, navigation }: Props) => {
           gasLimit = BigNumber.from(tx.gas ?? tx.gasLimit)
         }
         if (!gasLimit) {
-          throw new Error("Transaction execution will fail.")
+          throw new Error(
+            `Transaction execution will fail ${
+              reason ? `due to error: ${reason}` : "due to an unknown error"
+            }`
+          )
         }
 
         setTransaction({ ...transaction, gasLimit })
@@ -225,7 +228,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         )
         const errDetails = error.body ?? error.message ?? error.toString()
 
-        setErrorDetails(`${errDetails.slice(0, 200)} ...`)
+        setErrorDetails(`${errDetails.slice(0, 200)}`)
         await client?.respondSessionRequest({
           topic,
           response: formatJsonRpcError(requestEvent.id, errDetails),
