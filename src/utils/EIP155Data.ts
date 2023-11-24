@@ -13,6 +13,7 @@ export type AuroraChain =
   | "eip155:1313161554"
   | "eip155:1313161555"
   | "eip155:1313161556"
+  | "eip155:1313161560"
 
 /**
  * Chains
@@ -22,12 +23,11 @@ export const EIP155_MAINNET_CHAINS = {
     chainId: 1,
     name: "Ethereum",
     logo: "/chain-logos/eip155-1.png", // TODO
-    rgb: "99, 125, 234",
     rpc: "https://cloudflare-eth.com/",
     explorer: "https://etherscan.io",
     nativeCurrency: {
       decimals: 18,
-      name: "Ethereum",
+      name: "Ether",
       symbol: "ETH",
       logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
@@ -36,14 +36,13 @@ export const EIP155_MAINNET_CHAINS = {
     chainId: 1313161554,
     name: "Aurora Mainnet",
     logo: "/chain-logos/eip155-1.png", // TODO
-    rgb: "99, 125, 234",
     rpc: featureFlags.getAsBoolean("legacy_rpc")
       ? `https://new-mainnet.aurora.dev`
       : `https://mainnet.aurora.dev`,
     explorer: "https://explorer.aurora.dev",
     nativeCurrency: {
       decimals: 18,
-      name: "Ethereum",
+      name: "Ether",
       symbol: "ETH",
       logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
@@ -52,7 +51,6 @@ export const EIP155_MAINNET_CHAINS = {
     chainId: 1313161556,
     name: "Aurora Innovation Silo",
     logo: "/chain-logos/eip155-1.png", // TODO
-    rgb: "99, 125, 234",
     rpc: `https://innovation.aurora.dev`,
     explorer: "https://explorer.innovation.aurora.dev",
     nativeCurrency: {
@@ -60,6 +58,19 @@ export const EIP155_MAINNET_CHAINS = {
       name: "InnoToken",
       symbol: "INNO",
       logoURI: "https://auroracloud.dev/static/tokens/INNO.svg",
+    },
+  },
+  "eip155:1313161560": {
+    chainId: 1313161560,
+    name: "PowerGold",
+    logo: "/chain-logos/eip155-1.png", // TODO
+    rpc: "https://powergold.aurora.dev",
+    explorer: "https://explorer.powergold.aurora.dev",
+    nativeCurrency: {
+      decimals: 18,
+      name: "Ether",
+      symbol: "ETH",
+      logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
   },
 }
@@ -74,7 +85,7 @@ export const EIP155_TEST_CHAINS = {
     explorer: "https://goerli.etherscan.io",
     nativeCurrency: {
       decimals: 18,
-      name: "Goerli ETH",
+      name: "Goerli Ether",
       symbol: "GoerliETH",
       logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
@@ -88,8 +99,8 @@ export const EIP155_TEST_CHAINS = {
     explorer: "https://explorer.testnet.aurora.dev",
     nativeCurrency: {
       decimals: 18,
-      name: "Goerli ETH",
-      symbol: "goerliETH",
+      name: "Goerli Ether",
+      symbol: "GoerliETH",
       logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
   },
@@ -101,6 +112,7 @@ export const AURORA_CHAINS: AuroraChain[] = [
   "eip155:1313161554",
   "eip155:1313161555",
   "eip155:1313161556",
+  "eip155:1313161560",
 ]
 export const TESTNET_CHAINS = Object.keys(EIP155_TEST_CHAINS)
 
