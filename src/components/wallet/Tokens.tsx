@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Pressable, Text, View } from "react-native"
 import { COLORS, FONTS, SIZES } from "../../constants/theme"
 import useBalances from "../../hooks/useBalances"
@@ -7,13 +7,22 @@ import TokenRow from "../TokenRow"
 import TokenIcon from "../TokenIcon"
 
 const Tokens = () => {
-  const { balances } = useBalances()
+  const { mergedBalances } = useBalances()
   const [showAllTokens, setShowAllTokens] = useState(false)
 
-  const visibleTokens =
-    !showAllTokens && balances.length > 3 ? balances.slice(0, 3) : balances
+  const visibleTokens = useMemo(
+    () =>
+      !showAllTokens && mergedBalances.length > 3
+        ? mergedBalances.slice(0, 3)
+        : mergedBalances,
+    [mergedBalances, showAllTokens]
+  )
 
-  const hiddenTokens = balances.length > 3 ? balances.slice(3) : []
+  const hiddenTokens = useMemo(
+    () => (mergedBalances.length > 3 ? mergedBalances.slice(3) : []),
+
+    [mergedBalances]
+  )
 
   return (
     <View

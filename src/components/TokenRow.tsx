@@ -1,19 +1,22 @@
 import { parseUnits } from "ethers/lib/utils"
 import { Pressable, Text, View } from "react-native"
-import { COLORS, FONTS } from "../constants/theme"
+import { COLORS, FONTS, SIZES } from "../constants/theme"
 import { Token } from "../types/custom"
 import formatTokenPrice from "../utils/formatTokenPrice"
 import TokenAmount from "./TokenAmount"
 import TokenIcon from "./TokenIcon"
+import { EIP155_CHAINS } from "../utils/EIP155Data"
 
 export const TokenRow = ({
   token,
   onPress,
   last = false,
+  showNetwork = false,
 }: {
   token: Token
   onPress?: () => void
   last?: boolean
+  showNetwork?: boolean
 }) => {
   const Tag = onPress ? Pressable : View
 
@@ -55,6 +58,20 @@ export const TokenRow = ({
           {token.symbol}
         </Text>
       </View>
+      {showNetwork && (
+        <View
+          style={{
+            backgroundColor: COLORS.gray[300],
+            borderRadius: SIZES.xs,
+            paddingHorizontal: 6,
+            paddingVertical: SIZES.xs,
+          }}
+        >
+          <Text style={{ ...FONTS.sm, color: COLORS.gray[900] }}>
+            {EIP155_CHAINS[token.chain]?.name}
+          </Text>
+        </View>
+      )}
       <View
         style={{
           alignItems: "flex-end",

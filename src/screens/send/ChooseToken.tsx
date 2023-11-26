@@ -25,7 +25,7 @@ const ChooseToken = ({ route }: Props) => {
   const { toAddress } = route?.params || {}
 
   const { walletAddress: address } = useWallet()
-  const { balances } = useBalances()
+  const { balances, multiChainTokens } = useBalances()
   const [searchValue, setSearchValue] = useState("")
   const analytics = useAnalytics()
 
@@ -86,6 +86,7 @@ const ChooseToken = ({ route }: Props) => {
                   key={index}
                   token={token}
                   onPress={() => onSelectTokenPress(token)}
+                  showNetwork={multiChainTokens[token.symbol]}
                 />
               ))
             ) : (
