@@ -35,6 +35,8 @@ type UseBalancesContextType = {
   balances: Token[]
   totalPortfolioValue: number
   tokenLists: TokenListsType
+  mergedBalances: Token[]
+  multiChainTokens: Record<string, boolean>
   refetch: () => Promise<void>
 }
 
@@ -179,7 +181,6 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
       return []
     }
 
-    // TODO: Update after design decision for displaying tokens on multiple silos.
     const balances = Object.values(balancesByChain).flat()
 
     if (!tokenPrices) {
@@ -196,12 +197,39 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
     }))
   }, [balancesByChain, tokenPrices])
 
+  const [multiChainTokens, mergedBalances] = useMemo(() => {
+    if (!balances) {
+      return [{}, []]
+    }
+    const multiChainTokens: Record<string, boolean> = {}
+    const mergedBalances: Token[] = []
+    balances.forEach((token) => {
+      if (multiChainTokens[token.symbol]) {
+        return
+      }
+      const tokenBalances = balances.filter((t) => t.symbol === token.symbol)
+      const totalBalance = tokenBalances
+        .map((t) => t.balance)
+        .reduce((totalBalance, balance) => totalBalance.add(balance))
+      mergedBalances.push({
+        ...token,
+        balance: totalBalance,
+      })
+      if (tokenBalances.length > 1) {
+        multiChainTokens[token.symbol] = true
+      }
+    })
+    return [multiChainTokens, mergedBalances]
+  }, [balances])
+
   return (
     <UseBalancesContext.Provider
       value={{
         balances,
         totalPortfolioValue,
         tokenLists,
+        multiChainTokens,
+        mergedBalances,
         refetch: fetchTokenBalances,
       }}
     >
