@@ -29,12 +29,12 @@ const auroraTokenListUrl =
 
 const silosTokenListUrl = `${env.AURORA_PLUS_API_URL}/ap/silo-tokens`
 
-type TokenListsType = { [key in TEIP155Chain]?: TokenInfo[] } | null
+type TokenListsType = { [key in TEIP155Chain]?: TokenInfo[] }
 
 type UseBalancesContextType = {
   balances: Token[]
   totalPortfolioValue: number
-  tokenLists: TokenListsType
+  tokenLists?: TokenListsType
   mergedBalances: Token[]
   multiChainTokens: Record<string, boolean>
   refetch: () => Promise<void>
@@ -62,46 +62,58 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   const { data: auroraMainnetTokenList } = useQuery(
     "auroraMainnetTokenList",
     async (): Promise<TokenInfo[]> => {
-      const auroraTokenListResponse = await fetch(auroraTokenListUrl)
+      try {
+        const auroraTokenListResponse = await fetch(auroraTokenListUrl)
 
-      if (!auroraTokenListResponse.ok) {
+        if (!auroraTokenListResponse.ok) {
+          return []
+        }
+
+        const { tokens } = await auroraTokenListResponse.json()
+        const auroraMainnetTokenList = tokens.filter(
+          (token: TokenInfo) => token.symbol !== "ETH"
+        )
+
+        return auroraMainnetTokenList
+      } catch (error) {
+        logger.error(error)
         return []
       }
-
-      const { tokens } = await auroraTokenListResponse.json()
-      const auroraMainnetTokenList = tokens.filter(
-        (token: TokenInfo) => token.symbol !== "ETH"
-      )
-
-      return auroraMainnetTokenList
     }
   )
 
   const { data: silosTokenList } = useQuery(
     "silosTokenList",
     async (): Promise<TokenListsType> => {
-      const silosTokenListResponse = await fetch(silosTokenListUrl)
+      try {
+        const silosTokenListResponse = await fetch(silosTokenListUrl)
 
-      if (!silosTokenListResponse.ok) {
+        if (!silosTokenListResponse.ok) {
+          return {}
+        }
+
+        const silosTokenList = await silosTokenListResponse.json()
+
+        return silosTokenList
+      } catch (error) {
+        logger.error(error)
         return {}
       }
-
-      const silosTokenList = await silosTokenListResponse.json()
-
-      return silosTokenList
     }
   )
 
-  const tokenLists = useMemo(
-    () => ({
+  const tokenLists = useMemo(() => {
+    if (!auroraMainnetTokenList || !silosTokenList) {
+      return
+    }
+    return {
       ...silosTokenList,
       "eip155:1313161554": [
         ...(auroraMainnetTokenList ?? []),
         ...(silosTokenList ? silosTokenList["eip155:1313161554"] ?? [] : []),
       ],
-    }),
-    [auroraMainnetTokenList, silosTokenList]
-  )
+    }
+  }, [auroraMainnetTokenList, silosTokenList])
 
   const fetchTokenBalances = useCallback(async () => {
     if (!address || !tokenLists) {
