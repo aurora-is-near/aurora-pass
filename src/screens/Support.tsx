@@ -14,21 +14,31 @@ import { useAlertModal } from "../providers/AlertModalProvider"
 export const Support = () => {
   const [body, setBody] = useState("")
   const [subject, setSubject] = useState("")
-  const { openSupportEmail } = useSupportEmail()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const { openSupportEmail } = useSupportEmail({
+    onError: () => {
+      setIsSubmitting(false)
+    },
+  })
+
   const { submitSupportRequest } = useAuroraPassApi()
   const { showAlertModal } = useAlertModal()
 
   const onSubmit = useCallback(async () => {
+    setIsSubmitting(true)
+
     try {
       await submitSupportRequest({ subject, body })
     } catch (err) {
       // Log an error and open the email client as a fallback
       logger.error(err)
       openSupportEmail(subject, body)
+      setIsSubmitting(true)
 
       return
     }
 
+    setIsSubmitting(true)
     void showAlertModal(
       "Success",
       "Your support request has been sent. We'll get back to you as soon as we can.",
@@ -60,7 +70,9 @@ export const Support = () => {
             />
           </View>
           <SafeAreaView edges={["bottom"]} style={styles.footerSafeArea}>
-            <Button onPress={onSubmit}>Send</Button>
+            <Button disabled={isSubmitting} onPress={onSubmit}>
+              Send
+            </Button>
           </SafeAreaView>
         </BaseContainer>
       </ScrollView>

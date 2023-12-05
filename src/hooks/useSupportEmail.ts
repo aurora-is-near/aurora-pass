@@ -36,7 +36,11 @@ const buildMailtoUrl = (
   )
 }
 
-export const useSupportEmail = () => {
+type UseSupportEmailOptions = {
+  onError?: () => void
+}
+
+export const useSupportEmail = ({ onError }: UseSupportEmailOptions = {}) => {
   const { session } = useSession()
   const { id: userId } = session?.user ?? {}
 
@@ -47,13 +51,14 @@ export const useSupportEmail = () => {
       try {
         await Linking.openURL(url)
       } catch (err) {
+        onError?.()
         Toast.show({
           type: "error",
           text1: "Failed to open email app",
         })
       }
     },
-    [userId]
+    [userId, onError]
   )
 
   return { openSupportEmail }
