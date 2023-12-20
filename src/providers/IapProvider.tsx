@@ -211,10 +211,8 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
           purchase,
         },
         {
-          onSettled: async () => {
-            await finishTransaction({ purchase, isConsumable: true })
-          },
           onSuccess: async () => {
+            await finishTransaction({ purchase, isConsumable: true })
             queryClient.invalidateQueries(["remaining-transactions"])
             navigation.goBack()
           },
