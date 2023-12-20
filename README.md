@@ -381,3 +381,50 @@ Once the review is complete:
 1. Sign into the [Google Play Console](https://play.google.com/console/about).
 2. From the sidebar on the left click on **Publishing overview**.
 3. Click **Publish changes**.
+
+## Proxy API Queries
+
+If we need to check a user's free/paid transactions we will first need their
+Borealis API token, which can be found in the `profile` table in Supabase
+(filter by email or wallet address). It can also be found in the Supabase Function
+logs.
+
+Once we have this we can export it as an environment varable:
+
+```text
+export BOREALIS_API_TOKEN=abc123
+```
+
+Along with an API token for the Proxy API:
+
+```text
+export PROXY_API_TOKEN=mysecrettoken
+```
+
+We can then query the user's free transactions like so:
+
+```text
+curl -X POST https://aclproxy.aurora.dev/aclproxy/v1/view \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer $PROXY_API_TOKEN" \
+-d '[{"var_type": "number", "key": "deal::apass::remaining::'$BOREALIS_API_TOKEN'"}]' | jq
+```
+
+Or their paid transactions:
+
+```text
+curl -X POST https://aclproxy.aurora.dev/aclproxy/v1/view \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer $PROXY_API_TOKEN" \
+-d '[{"var_type": "number", "key": "deal::apass::prepaid::'$BOREALIS_API_TOKEN'"}]' | jq
+```
+
+If the user has had a problem receiving their purchase we can manually give
+them some credits like this:
+
+```text
+curl -X POST https://aclproxy.aurora.dev/aclproxy/v1/update \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer $PROXY_API_TOKEN" \
+-d '[{"op_type": "set_value", "var_type": "number", "var_key": "deal::apass::prepaid::'$BOREALIS_API_TOKEN'", "number_value": "500"}]' | jq
+```
