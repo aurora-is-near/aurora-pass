@@ -312,14 +312,6 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.normal,
     marginTop: SIZES.xs,
   },
-  subheading: {
-    ...FONTS.md,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.normal,
-    marginTop: SIZES["2xl"],
-    paddingLeft: SIZES.md,
-    width: "100%",
-  },
 })
 
 export default Settings
