@@ -204,15 +204,6 @@ const Settings = () => {
           </SettingsButton>
         </View>
 
-        <Text style={styles.subheading}>Find out more</Text>
-        <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
-          <SettingsButton
-            onPress={() => Linking.openURL("https://auroracloud.dev/")}
-          >
-            Visit Aurora Cloud
-          </SettingsButton>
-        </View>
-
         <Pressable style={styles.logoArea} onLongPress={openDevSettings}>
           <Logo size={40} style={{ marginTop: SIZES["4xl"] }} />
           <Text
