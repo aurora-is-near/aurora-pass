@@ -204,15 +204,6 @@ const Settings = () => {
           </SettingsButton>
         </View>
 
-        <Text style={styles.subheading}>Find out more</Text>
-        <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
-          <SettingsButton
-            onPress={() => Linking.openURL("https://auroracloud.dev/")}
-          >
-            Visit Aurora Cloud
-          </SettingsButton>
-        </View>
-
         <Pressable style={styles.logoArea} onLongPress={openDevSettings}>
           <Logo size={40} style={{ marginTop: SIZES["4xl"] }} />
           <Text
@@ -320,14 +311,6 @@ const styles = StyleSheet.create({
     color: COLORS.gray[900],
     fontWeight: FONTWEIGHTS.normal,
     marginTop: SIZES.xs,
-  },
-  subheading: {
-    ...FONTS.md,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.normal,
-    marginTop: SIZES["2xl"],
-    paddingLeft: SIZES.md,
-    width: "100%",
   },
 })
 
