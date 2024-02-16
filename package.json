@@ -7,7 +7,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "android": "expo run:android",
-    "ios": "expo run:ios"
+    "ios": "expo run:ios",
+    "setup": "yarn install && yarn allow-scripts"
   },
   "dependencies": {
     "@ethersproject/shims": "5.7.0",
@@ -107,7 +108,7 @@
   },
   "lavamoat": {
     "allowScripts": {
-      "@lavamoat/preinstall-always-fail": true,
+      "@lavamoat/preinstall-always-fail": false,
       "@supabase/supabase-js>@supabase/realtime-js>websocket>es5-ext": false,
       "expo>@expo/cli>ws>bufferutil": true,
       "expo>@expo/cli>ws>utf-8-validate": true,
