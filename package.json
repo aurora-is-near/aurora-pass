@@ -8,7 +8,8 @@
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "setup": "yarn install && yarn allow-scripts"
+    "setup": "yarn install && yarn allow-scripts",
+    "lookup": "node ./bin/lookup.js"
   },
   "dependencies": {
     "@ethersproject/shims": "5.7.0",

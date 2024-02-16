@@ -428,3 +428,32 @@ curl -X POST https://aclproxy.aurora.dev/aclproxy/v1/update \
 -H "Authorization: Bearer $PROXY_API_TOKEN" \
 -d '[{"op_type": "set_value", "var_type": "number", "var_key": "deal::apass::prepaid::'$BOREALIS_API_TOKEN'", "number_value": "500"}]' | jq
 ```
+
+## User lookup
+
+A script is included to lookup users by wallet address or email. Start by
+setting some environment variables (the `SUPABASE_SERVICE_ROLE_KEY` can be taken
+from the Supabase UI).
+
+```text
+export SUPABASE_URL=https://fxaswgyrcqnnzibvrvme.supabase.co
+export SUPABASE_SERVICE_ROLE_KEY=secret
+```
+
+Then to lookup a user by email address:
+
+```text
+yarn lookup hello@example.com
+```
+
+or wallet address:
+
+```text
+yarn lookup 0x4BE19B09a607471B4eCaCeE6144C09efb6e9779f
+```
+
+or for a CSV that contains emails or wallet addresses:
+
+```text
+yarn lookup example.csv
+```
