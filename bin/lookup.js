@@ -3,15 +3,8 @@ const { createClient } = require("@supabase/supabase-js")
 const fs = require("fs")
 const path = require("path")
 
-const addresses = []
 const value = process.argv[2]
 const isCsv = value.endsWith(".csv")
-
-fs.readFileSync("winners.csv", "utf8")
-  .split("\n")
-  .forEach((line) => {
-    addresses.push(line.split(",")[0])
-  })
 
 const client = createClient(
   process.env.SUPABASE_URL,
