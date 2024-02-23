@@ -50,7 +50,7 @@ export const Support = () => {
   return (
     <View>
       <ScrollView style={styles.container}>
-        <BaseContainer style={styles.baseContainer}>
+        <BaseContainer>
           <Text style={styles.paragraph}>Got a problem or a question?</Text>
           <Text style={styles.paragraph}>
             Use the form below to get in touch.
@@ -83,7 +83,6 @@ export const Support = () => {
 export default Support
 
 const styles = StyleSheet.create({
-  baseContainer: {},
   container: {
     backgroundColor: COLORS.gray[100],
     flexGrow: 1,

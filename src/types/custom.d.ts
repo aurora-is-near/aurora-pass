@@ -76,6 +76,7 @@ export type UserProfile = {
   email: string | null
   wallet_address: string | null
   borealis_api_token: string | null
+  marketing_opt_out: boolean
 }
 
 export type FeaturedApp = {
