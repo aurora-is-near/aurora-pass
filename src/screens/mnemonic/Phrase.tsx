@@ -8,7 +8,6 @@ import {
   View,
 } from "react-native"
 import * as Clipboard from "expo-clipboard"
-import Checkbox from "expo-checkbox"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import useWallet from "../../hooks/useWallet"
@@ -23,6 +22,7 @@ import {
   showUnauthenticatedDeviceAlert,
   showUnsecuredDeviceAlert,
 } from "../../utils/alerts"
+import Checkbox from "../Checkbox"
 
 const MnemonicPhrase = ({
   children,
@@ -82,8 +82,6 @@ const Phrase = () => {
       return () => clearTimeout(timeout)
     }
   }, [didCopy])
-
-  const toggleCheckbox = () => setChecked((prev) => !prev)
 
   const copyMnemonic = async () => {
     await Clipboard.setStringAsync(mnemonic.join(" "))
@@ -163,24 +161,11 @@ const Phrase = () => {
               width: "100%",
             }}
           >
-            <View
-              style={{
-                flexDirection: "row",
-                marginTop: SIZES.md,
-              }}
-            >
-              <Checkbox
-                style={{ marginTop: SIZES.xs }}
-                value={checked}
-                onValueChange={toggleCheckbox}
-              />
-              <Pressable style={styles.checkBoxButton} onPress={toggleCheckbox}>
-                <Text style={styles.checkBoxText}>
-                  I understand that if I lose my recovery phrase, I will lose
-                  access to my funds
-                </Text>
-              </Pressable>
-            </View>
+            <Checkbox
+              text="I understand that if I lose my recovery phrase, I will lose access to my funds"
+              checked={checked}
+              setChecked={setChecked}
+            />
             <Button
               disabled={!checked || !mnemonic.length}
               style={{
@@ -200,14 +185,6 @@ const Phrase = () => {
 export default Phrase
 
 const styles = StyleSheet.create({
-  checkBoxButton: {
-    flex: 1,
-    marginLeft: 10,
-  },
-  checkBoxText: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
-  },
   container: {
     alignItems: "center",
     backgroundColor: COLORS.gray[100],

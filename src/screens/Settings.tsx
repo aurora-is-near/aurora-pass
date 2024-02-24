@@ -152,6 +152,10 @@ const Settings = () => {
     navigate("Support")
   }, [])
 
+  const onEmailPreferencesPress = useCallback(() => {
+    navigate("EmailPreferences")
+  }, [])
+
   if (!user) {
     return null
   }
@@ -193,6 +197,9 @@ const Settings = () => {
           </SettingsButton>
           <SettingsButton onPress={onCheckForUpdatesPress} showBorder>
             Check for updates
+          </SettingsButton>
+          <SettingsButton onPress={onEmailPreferencesPress} showBorder>
+            Email preferences
           </SettingsButton>
           {featureFlags.getAsBoolean("disable_local_auth_setting") && (
             <SettingsButton onPress={toggleLocalAuthentication} showBorder>

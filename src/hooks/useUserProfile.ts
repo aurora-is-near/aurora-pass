@@ -7,6 +7,7 @@ import { useAuroraPassApi } from "./useAuroraPassApi"
 
 type PartialProfile = {
   wallet_address?: string | null
+  marketing_opt_out?: boolean
 }
 
 const getProfile = async (userId?: string): Promise<UserProfile> => {
@@ -82,14 +83,12 @@ export const useUserProfile = () => {
   const userProfile = query.data ?? null
   const isUserProfileComplete = !!userProfile?.borealis_api_token
 
-  const { mutate: updateUserProfile } = useMutation(
-    (profile: PartialProfile) => updateProfile(profile, id),
-    {
+  const { mutate: updateUserProfile, isLoading: isUpdatingProfile } =
+    useMutation((profile: PartialProfile) => updateProfile(profile, id), {
       onSuccess: (data: UserProfile) => {
         queryClient.setQueryData(cacheKey, data)
       },
-    }
-  )
+    })
 
   const { mutate: deleteUserProfile } = useMutation(() => deleteProfile(id), {
     onSuccess: () => {
@@ -110,6 +109,6 @@ export const useUserProfile = () => {
     isUserProfileComplete,
     updateUserProfile,
     deleteUserProfile,
-    isLoadingUserProfile: query.isLoading,
+    isLoadingUserProfile: query.isLoading || isUpdatingProfile,
   }
 }

@@ -1,6 +1,6 @@
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { navigate } from "../utils/RootNavigation"
@@ -24,6 +24,7 @@ import ExclamationIcon from "../icons/ExclamationIcon"
 import { useWalletConnectDeepLink } from "../hooks/useWalletConnectDeepLink"
 import FooterActions from "../components/wallet/FooterActions"
 import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
+import FooterSafeAreaView from "./FooterSafeAreaView"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -32,7 +33,6 @@ type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
 const Wallet = ({ route }: Props) => {
   const [refreshing, setRefreshing] = useState(false)
   const { refetch } = useBalances()
-  const { bottom } = useSafeAreaInsets()
   const { deepLinkAppId } = useDeepLinkConnection()
   const {
     remainingTransactions,
@@ -129,15 +129,9 @@ const Wallet = ({ route }: Props) => {
         <Apps />
         <Transactions />
       </ScrollView>
-      <SafeAreaView
-        edges={["bottom"]}
-        style={[
-          styles.footerSafeArea,
-          { paddingBottom: bottom ? 0 : SIZES.xl },
-        ]}
-      >
+      <FooterSafeAreaView>
         <FooterActions />
-      </SafeAreaView>
+      </FooterSafeAreaView>
     </SafeAreaView>
   )
 }
@@ -146,9 +140,6 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: COLORS.gray[100],
     width: "100%",
-  },
-  footerSafeArea: {
-    backgroundColor: COLORS.gray[100],
   },
   mainContainer: {
     backgroundColor: COLORS.white,
