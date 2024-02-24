@@ -341,7 +341,7 @@ with access to the Aurora organisation.
 Then run the following steps.
 
 1. Run `npx eas-cli build -p ios --profile production` and follow the prompts.
-2. Once the build is complete run `eas submit -p ios` and follow the prompts to
+2. Once the build is complete run `npx eas-cli submit -p ios` and follow the prompts to
 select the latest build.
 3. Sign into [App Store Connect](https://appstoreconnect.apple.com/).
 4. Go to My Apps > Aurora Pass and click the plus icon towards the top left
