@@ -10,14 +10,26 @@ Install dependencies using [yarn](https://yarnpkg.com/):
 yarn install
 ```
 
-Install the [EAS CLI](https://github.com/expo/eas-cli) globally:
+Install [fastlane](https://fastlane.tools/) and [CocoaPods](https://cocoapods.org/):
 
-```txt
-yarn global add eas-cli
+```text
+brew install fastlane
+brew install cocoapods
 ```
 
 If you want to work with the [Aurora Pass API](#aurora-pass-api) locally
 you will also need to install [Docker](https://www.docker.com/).
+
+### Configuration
+
+Create a local `.env` file:
+
+```sh
+cp .env.template .env
+```
+
+You will need to fill in various secrets by referring to the project in Supabase
+(or you can ask someone for a copy of their `.env` file if that's easier).
 
 ## Development builds
 
@@ -33,8 +45,8 @@ the [Expo docs](https://docs.expo.dev/develop/development-builds/introduction/).
 To install the app on a simulator run the following command to build locally:
 
 ```txt
-eas build -p ios --profile development-simulator --local
-eas build -p android --profile development-simulator --local
+npx eas-cli build -p ios --profile development-simulator --local
+npx eas-cli build -p android --profile development-simulator --local
 ```
 
 Launch a simulator and drag the file output from the above command onto it to
@@ -47,8 +59,8 @@ To install the app on a real device run the following command to trigger a remot
 build via EAS
 
 ```txt
-eas build -p ios --profile development
-eas build -p android --profile development
+npx eas-cli build -p ios --profile development
+npx eas-cli build -p android --profile development
 ```
 
 Once complete, you can download the build by visiting the URL from a web browser
@@ -81,7 +93,7 @@ need to be added to the Aurora Labs organisation.
 Then, install the EAS CLI as a global dependency and login using:
 
 ```txt
-eas login
+npx eas-cli login
 ```
 
 #### Internal builds
@@ -90,8 +102,8 @@ Internal builds can be used to create shareable URLs for other members of the
 team to more easily consume and test the app.
 
 ```text
-eas build -p android --profile internal
-eas build -p ios --profile internal
+npx eas-cli build -p android --profile internal
+npx eas-cli build -p ios --profile internal
 ```
 
 Note that sharing Android builds is far easier. For iOS we have to jump through
@@ -104,8 +116,8 @@ for more details.
 Run the following commands to build for production:
 
 ```text
-eas build -p android --profile production
-eas build -p ios --profile production
+npx eas-cli build -p android --profile production
+npx eas-cli build -p ios --profile production
 ```
 
 Once you have built for production you should increment the following properties
@@ -125,17 +137,6 @@ for more details.
 By default the application will be pointed at the remote Supabase db. If you
 want to run a local variant of Supabase (e.g. when working on the API) follow
 the guide below.
-
-### Setup
-
-Create a local `.env` file:
-
-```sh
-cp .env.template .env
-```
-
-You will need to fill in various secrets by referring to the project in Supabase
-(or you can ask someone for a copy of their `.env` file if that's easier).
 
 ### Run
 
@@ -339,7 +340,7 @@ with access to the Aurora organisation.
 
 Then run the following steps.
 
-1. Run `eas build -p ios --profile production` and follow the prompts.
+1. Run `npx eas-cli build -p ios --profile production` and follow the prompts.
 2. Once the build is complete run `eas submit -p ios` and follow the prompts to
 select the latest build.
 3. Sign into [App Store Connect](https://appstoreconnect.apple.com/).
@@ -361,7 +362,7 @@ to the app version awaiting publication (as above).
 To build for Android you will need a [Google Play Console](https://play.google.com/console/about)
 account with access to the AuroraLabs organisation.
 
-1. Run `eas build -p android --profile production` and follow the prompts.
+1. Run `npx eas-cli build -p android --profile production` and follow the prompts.
 2. Once the build is complete sign into [Expo](https://expo.dev/), find the
 build and download it (it should be an `.aab` file).
 3. Sign into the [Google Play Console](https://play.google.com/console/about).
