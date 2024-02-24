@@ -332,7 +332,7 @@ properties in the `app-config.ts` file and commit this change.
 
 Now follow the following process for each platform.
 
-## iOS
+### iOS
 
 To build for iOS you will need an
 [Apple developer account](https://developer.apple.com/account)
@@ -357,7 +357,7 @@ Once the review is complete:
 to the app version awaiting publication (as above).
 2. Click **Release this version**.
 
-## Android
+### Android
 
 To build for Android you will need a [Google Play Console](https://play.google.com/console/about)
 account with access to the AuroraLabs organisation.
