@@ -35,12 +35,12 @@ const Wallet = ({ route }: Props) => {
   const { refetch } = useBalances()
   const { deepLinkAppId } = useDeepLinkConnection()
   const {
-    remainingTransactions,
+    freeTransactions,
+    prepaidTransactions,
     isLoading: isLoadingTransactions,
     refreshRemainingTransactions,
   } = useRemainingTransactions()
 
-  const { freeTransactions, prepaidTransactions } = remainingTransactions ?? {}
   const hasNoFreeTransactions = !freeTransactions && !isLoadingTransactions
 
   useWalletConnectDeepLink()
