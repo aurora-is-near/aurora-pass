@@ -29,9 +29,7 @@ describe("useRemainingTransactions", () => {
         wrapper: createWrapper(),
       })
 
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false)
-      })
+      await waitFor(() => expect(result.current.isLoading).toBe(false))
 
       expect(result.current.nextResetDate).toEqual(expectedResult)
     }
@@ -51,9 +49,7 @@ describe("useRemainingTransactions", () => {
       wrapper: createWrapper(),
     })
 
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false)
-    })
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
 
     expect(result.current.freeTransactions).toBe(50)
   })
@@ -72,9 +68,7 @@ describe("useRemainingTransactions", () => {
       wrapper: createWrapper(),
     })
 
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false)
-    })
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
 
     expect(result.current.freeTransactions).toBe(10)
   })
@@ -93,9 +87,7 @@ describe("useRemainingTransactions", () => {
       wrapper: createWrapper(),
     })
 
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false)
-    })
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
 
     expect(result.current.prepaidTransactions).toBe(5)
   })
