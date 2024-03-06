@@ -7,15 +7,28 @@ import { NUMBER_OF_FREE_TRANSACTIONS } from "../utils/constants"
 
 const CACHE_KEY = ["remaining-transactions"]
 
-const getNextResetDate = (freeTransactionsLastReset: string) => {
+const getNextResetDate = (
+  fromDate: Date,
+  freeTransactionsLastReset?: string
+) => {
+  if (!freeTransactionsLastReset) {
+    return null
+  }
+
   const lastResetDate = new Date(freeTransactionsLastReset)
   const nextResetDate = new Date(lastResetDate)
 
-  // Set the next reset date to one month after the last reset date
-  nextResetDate.setUTCMonth(nextResetDate.getUTCMonth() + 1)
+  nextResetDate.setUTCFullYear(fromDate.getUTCFullYear())
 
-  // If the next month has fewer days set the date to the last day of the next month
-  // (e.g. a next reset of February 28th if the last reset was January 31st)
+  if (lastResetDate < fromDate) {
+    nextResetDate.setUTCMonth(fromDate.getUTCMonth() + 1)
+  } else {
+    nextResetDate.setUTCMonth(fromDate.getUTCMonth())
+  }
+
+  // If the next month has fewer days set the date to the last day of that month
+  // (e.g. set a next reset date of February 28th if the last reset date was
+  // January 31st)
   if (nextResetDate.getUTCDate() !== lastResetDate.getUTCDate()) {
     nextResetDate.setUTCDate(0)
   }
@@ -31,21 +44,21 @@ const getNextResetDate = (freeTransactionsLastReset: string) => {
  * relevant variable reset on a schedule but for now we will have to work around
  * it in the app.
  */
-const getFreeTransactions = (
-  nextResetDate: Date | null,
-  data?: RemainingTransactionsResponse
-): number | undefined => {
+const getFreeTransactions = (data?: RemainingTransactionsResponse) => {
   if (!data) {
-    return undefined
+    return null
   }
 
   const now = new Date()
   const lastTouchDate = new Date(data.freeTransactionsLastTouch)
+  const nextResetDateFromLastTouch = getNextResetDate(
+    lastTouchDate,
+    data.freeTransactionsLastReset
+  )
 
-  // If the next reset date is in the past and the transactions have not been
-  // touched since the last reset, then we can assume that the free transactions
-  // should be reset (and will be the next time a transaction is made).
-  if (nextResetDate && nextResetDate <= now && lastTouchDate <= nextResetDate) {
+  // If the transactions should have been reset since they were last touched
+  // then return the default number of free transactions.
+  if (nextResetDateFromLastTouch && nextResetDateFromLastTouch <= now) {
     return NUMBER_OF_FREE_TRANSACTIONS
   }
 
@@ -65,17 +78,14 @@ export const useRemainingTransactions = () => {
     queryClient.invalidateQueries(CACHE_KEY)
   }, [queryClient])
 
-  const nextResetDate = data?.freeTransactionsLastReset
-    ? getNextResetDate(data.freeTransactionsLastReset)
-    : null
-
-  const freeTransactions = getFreeTransactions(nextResetDate, data)
-
   return {
     isLoading,
-    freeTransactions,
+    freeTransactions: getFreeTransactions(data),
     prepaidTransactions: data?.prepaidTransactions,
     refreshRemainingTransactions,
-    nextResetDate,
+    nextResetDate: getNextResetDate(
+      new Date(),
+      data?.freeTransactionsLastReset
+    ),
   }
 }
