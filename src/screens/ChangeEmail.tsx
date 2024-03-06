@@ -54,7 +54,7 @@ const ChangeEmail = () => {
       const {
         data: { user },
         error,
-      } = await supabase.auth.updateUser({ email })
+      } = await supabase().auth.updateUser({ email })
 
       if (error) {
         Toast.show({

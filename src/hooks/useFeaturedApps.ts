@@ -3,7 +3,7 @@ import { supabase } from "../supabase"
 import { FeaturedApp } from "../types/custom"
 
 const getFeaturedApps = async (): Promise<FeaturedApp[]> => {
-  const { data, error } = await supabase.from("featured_apps").select("*")
+  const { data, error } = await supabase().from("featured_apps").select("*")
 
   if (error) {
     throw new Error(error.message)

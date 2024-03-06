@@ -18,7 +18,7 @@ export const useAuroraPassApi = () => {
       productDetails: IapProductDetails,
       transactionReceipt: Purchase["transactionReceipt"]
     ) => {
-      const { data, error } = await supabase.functions.invoke("purchase", {
+      const { data, error } = await supabase().functions.invoke("purchase", {
         body: {
           numberOfTransactions: productDetails.numberOfTransactions,
           transactionReceipt,
@@ -55,7 +55,7 @@ export const useAuroraPassApi = () => {
   )
 
   const initialiseUser = useCallback(async () => {
-    const { data, error } = await supabase.functions.invoke("initialise-user")
+    const { data, error } = await supabase().functions.invoke("initialise-user")
 
     if (error) {
       throw new Error(error.message)
@@ -66,7 +66,7 @@ export const useAuroraPassApi = () => {
 
   const getRemainingTransactions =
     useCallback(async (): Promise<RemainingTransactionsResponse> => {
-      const { data, error } = await supabase.functions.invoke(
+      const { data, error } = await supabase().functions.invoke(
         "get-remaining-transactions"
       )
 
@@ -79,7 +79,7 @@ export const useAuroraPassApi = () => {
 
   const submitSupportRequest = useCallback(
     async (body: { subject: string; body: string }) => {
-      const { data, error } = await supabase.functions.invoke(
+      const { data, error } = await supabase().functions.invoke(
         "submit-support-request",
         {
           body: {

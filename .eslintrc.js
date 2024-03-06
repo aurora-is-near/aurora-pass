@@ -62,6 +62,7 @@ const commmonRules = {
   "eslint-comments/no-unused-enable": "off",
   "no-param-reassign": "off",
   "max-classes-per-file": "off",
+  "import/no-extraneous-dependencies": "off",
 }
 
 module.exports = {
@@ -155,7 +156,6 @@ module.exports = {
         "@typescript-eslint/restrict-template-expressions": "off",
         "react/jsx-no-bind": "off",
         "react-native/no-color-literals": "off",
-        "import/no-extraneous-dependencies": "off",
         "@typescript-eslint/unbound-method": "off",
         "react/jsx-no-constructed-context-values": "off",
       },
