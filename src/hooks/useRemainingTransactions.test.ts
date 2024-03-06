@@ -3,6 +3,8 @@ import { useRemainingTransactions } from "./useRemainingTransactions"
 import { createWrapper } from "../../test-utils/create-wrapper"
 import { mockSupabaseClient } from "../../test-utils/mock-supabase-client"
 
+jest.useFakeTimers().setSystemTime(new Date("2024-03-06T12:00:00.000Z"))
+
 describe("useRemainingTransactions", () => {
   it.each`
     freeTransactionsLastReset           | expectedResult
