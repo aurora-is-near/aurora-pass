@@ -15,7 +15,7 @@ import { deleteNonces } from "../utils/localNonces"
 import { logger } from "../logger"
 import { navigate } from "../utils/RootNavigation"
 
-interface ISessionContext {
+export interface ISessionContext {
   session: Session | null
   user?: User | null | undefined
   authErrorMessage?: string
@@ -37,19 +37,9 @@ export const safeParseJSON = (value: string) => {
   }
 }
 
-export const SessionContext = React.createContext<ISessionContext>({
-  session: null,
-  refreshSession: () =>
-    new Promise((resolve) => {
-      resolve(null)
-    }),
-  endSession: () =>
-    new Promise((resolve) => {
-      resolve()
-    }),
-  setAuthErrorMessage: () => {},
-  handleAuthCallback: () => {},
-})
+export const SessionContext = React.createContext<ISessionContext | undefined>(
+  undefined
+)
 
 export const SessionProvider: React.FC<SessionProviderProps> = ({
   children,
