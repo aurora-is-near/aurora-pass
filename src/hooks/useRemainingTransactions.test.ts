@@ -78,4 +78,25 @@ describe("useRemainingTransactions", () => {
 
     expect(result.current.freeTransactions).toBe(10)
   })
+
+  it("passes through the prepaid transactions", async () => {
+    mockSupabaseClient.functions.invoke.mockResolvedValue({
+      data: {
+        freeTransactions: 10,
+        freeTransactionsLastReset: "2024-01-01T12:00:00.000Z",
+        freeTransactionsLastTouch: "2024-01-02T12:00:00.000Z",
+        prepaidTransactions: 5,
+      },
+    })
+
+    const { result } = renderHook(() => useRemainingTransactions(), {
+      wrapper: createWrapper(),
+    })
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false)
+    })
+
+    expect(result.current.prepaidTransactions).toBe(5)
+  })
 })
