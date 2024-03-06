@@ -14,5 +14,5 @@ jobs:
         run: yarn run typecheck
       - name: Lint
         run: yarn run lint
-      # - name: Test
-      #   run: yarn run test
+      - name: Test
+        run: yarn run test
