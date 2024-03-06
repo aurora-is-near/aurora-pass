@@ -1,16 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react-native"
 import { useRemainingTransactions } from "./useRemainingTransactions"
 import { createWrapper } from "../../test-utils/create-wrapper"
-
-const mockSupabaseClient = {
-  functions: {
-    invoke: jest.fn(),
-  },
-}
-
-jest.mock("@supabase/supabase-js", () => ({
-  createClient: jest.fn(() => mockSupabaseClient),
-}))
+import { mockSupabaseClient } from "../../test-utils/mock-supabase-client"
 
 describe("useRemainingTransactions", () => {
   it.each`

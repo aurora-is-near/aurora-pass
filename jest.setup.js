@@ -1,3 +1,5 @@
+import { mockSupabaseClient } from "./test-utils/mock-supabase-client"
+
 // Silence debug logs
 console.debug = jest.fn()
 
@@ -35,3 +37,9 @@ jest.mock("@react-native-firebase/analytics", () => ({
     setUserId: jest.fn(),
   })),
 }))
+
+jest.mock("@supabase/supabase-js", () => {
+  return {
+    createClient: jest.fn(() => mockSupabaseClient),
+  }
+})

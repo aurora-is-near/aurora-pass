@@ -96,7 +96,7 @@ const signInViaBrowser = async (provider: "google") => {
     )
   }
 
-  const { error: sessionError } = await supabase().auth.setSession({
+  const { error: sessionError } = await supabase.auth.setSession({
     access_token: result.params.access_token,
     refresh_token: result.params.refresh_token,
   })

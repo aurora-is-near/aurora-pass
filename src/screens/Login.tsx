@@ -85,7 +85,7 @@ const Login = () => {
       return
     }
 
-    const { data, error } = await supabase().auth.signInWithOtp({
+    const { data, error } = await supabase.auth.signInWithOtp({
       email,
       options: {
         emailRedirectTo: AUTH_CALLBACK_URL,

@@ -101,7 +101,7 @@ const signInWithApple = async () => {
     throw new Error("No refresh_token was returned with the token set")
   }
 
-  const { error: sessionError } = await supabase().auth.setSession({
+  const { error: sessionError } = await supabase.auth.setSession({
     access_token: tokenSet.access_token,
     refresh_token: tokenSet.refresh_token,
   })

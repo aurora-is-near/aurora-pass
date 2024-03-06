@@ -5,6 +5,7 @@ import {
   ISessionContext,
   SessionContext,
 } from "../src/providers/SessionProvider"
+import { mockUser } from "./mock-user"
 
 type CreateWrapperProps = {
   queryClient?: QueryClient
@@ -33,14 +34,7 @@ export const createWrapper = ({
               refresh_token: "mock-refresh-token",
               expires_in: 3600,
               token_type: "bearer",
-              user: {
-                id: "mock-user-id",
-                email: "mock-user-email",
-                app_metadata: {},
-                user_metadata: {},
-                aud: "mock-aud",
-                created_at: "mock-created-at",
-              },
+              user: mockUser,
             },
             refreshSession: () =>
               new Promise((resolve) => {

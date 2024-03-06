@@ -55,7 +55,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
 
     const {
       data: { session: newSession },
-    } = await supabase().auth.setSession(session)
+    } = await supabase.auth.setSession(session)
 
     setSession(newSession)
 
@@ -63,7 +63,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
   }, [session])
 
   const endSession = useCallback(async () => {
-    await supabase().auth.signOut()
+    await supabase.auth.signOut()
     queryClient.clear() // Clear the React Query cache
     await deleteNonces() // Reset local nonces.
     setSession(null)
@@ -105,7 +105,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
         return
       }
 
-      await supabase().auth.setSession({
+      await supabase.auth.setSession({
         access_token: accessToken,
         refresh_token: refreshToken,
       })
@@ -118,7 +118,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
   useEffect(() => {
     const {
       data: { subscription },
-    } = supabase().auth.onAuthStateChange(async (_event, newSession) => {
+    } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
       setSession(newSession)
 
       // Set the user ID for analytics and logging.
