@@ -11,11 +11,12 @@ export const useOnboardingRouteName = () => {
   const { hasValidWallet } = useWallet()
 
   const getOnboardingRouteName = useCallback(async (): Promise<
-    keyof RootStackParamList | undefined
+    keyof RootStackParamList | undefined | null
   > => {
-    const [welcomeShownJson, securityLevel] = await Promise.all([
+    const [welcomeShownJson, securityLevel, validWallet] = await Promise.all([
       AsyncStorage.getItem(WELCOME_SHOWN),
       LocalAuthentication.getEnrolledLevelAsync(),
+      hasValidWallet(),
     ])
 
     const welcomeShown = JSON.parse(welcomeShownJson ?? "false")
@@ -24,7 +25,7 @@ export const useOnboardingRouteName = () => {
 
     // Not ready yet
     if (isLoadingUserProfile) {
-      return
+      return null
     }
 
     if (!welcomeShown) {
@@ -35,15 +36,13 @@ export const useOnboardingRouteName = () => {
       return "Login"
     }
 
-    if (await hasValidWallet()) {
-      return
-    }
-
     if (isUnsecureDevice) {
       return "UnsecuredDevice"
     }
 
-    return "CreateWallet"
+    if (!validWallet) {
+      return "CreateWallet"
+    }
   }, [isLoadingUserProfile, userProfile, hasValidWallet])
 
   return { getOnboardingRouteName }

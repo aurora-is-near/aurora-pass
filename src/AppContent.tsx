@@ -31,7 +31,12 @@ const AppContent = () => {
       return onboardingRouteName
     }
 
-    if (!routeName) {
+    // Not ready yet
+    if (onboardingRouteName === null) {
+      return undefined
+    }
+
+    if (onboardingRouteName === undefined && !routeName) {
       return "Wallet"
     }
   }, [getOnboardingRouteName, routeName, deepLinkAppId])

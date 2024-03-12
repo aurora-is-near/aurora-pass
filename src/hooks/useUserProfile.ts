@@ -10,9 +10,11 @@ type PartialProfile = {
   marketing_opt_out?: boolean
 }
 
-const getProfile = async (userId?: string): Promise<UserProfile> => {
+const getProfile = async (
+  userId?: string
+): Promise<UserProfile | undefined> => {
   if (!userId) {
-    throw new Error("A user GUID must be provided to retrieve their profile")
+    return undefined
   }
 
   const { data, error } = await supabase
@@ -76,11 +78,10 @@ export const useUserProfile = () => {
   const queryClient = useQueryClient()
   const { initialiseUser } = useAuroraPassApi()
 
-  const query = useQuery(cacheKey, () => getProfile(id), {
-    enabled: !!id,
-  })
+  const { data: userProfile, isLoading } = useQuery(cacheKey, () =>
+    getProfile(id)
+  )
 
-  const userProfile = query.data ?? null
   const isUserProfileComplete = !!userProfile?.borealis_api_token
 
   const { mutate: updateUserProfile, isLoading: isUpdatingProfile } =
@@ -109,6 +110,6 @@ export const useUserProfile = () => {
     isUserProfileComplete,
     updateUserProfile,
     deleteUserProfile,
-    isLoadingUserProfile: query.isLoading || isUpdatingProfile,
+    isLoadingUserProfile: isLoading || isUpdatingProfile,
   }
 }
