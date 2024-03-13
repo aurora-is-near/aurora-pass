@@ -185,17 +185,21 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   )
 
   const hasValidWallet = useCallback(async (): Promise<boolean> => {
-    const data = await Promise.all([
-      getItem(MNEMONIC),
-      getItem(SIGNERS),
-      getItem(PRIVATE_KEYS),
-    ])
+    try {
+      const data = await Promise.all([
+        getItem(MNEMONIC),
+        getItem(SIGNERS),
+        getItem(PRIVATE_KEYS),
+      ])
 
-    // Any data stored locally, such as the mnemonic, may have been deleted if
-    // the user uninstalled and re-installed the app, or cleared local storage.
-    const hasLocalData = data.every((item) => !!item)
+      // Any data stored locally, such as the mnemonic, may have been deleted if
+      // the user uninstalled and re-installed the app, or cleared local storage.
+      const hasLocalData = data.every((item) => !!item)
 
-    return !!userProfile?.wallet_address && hasLocalData
+      return !!userProfile?.wallet_address && hasLocalData
+    } catch (error) {
+      return false
+    }
   }, [getItem, userProfile?.wallet_address])
 
   return (

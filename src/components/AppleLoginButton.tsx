@@ -1,9 +1,7 @@
-import { Platform, StyleSheet } from "react-native"
+import { Platform } from "react-native"
 import analytics from "@react-native-firebase/analytics"
 import * as AppleAuthentication from "expo-apple-authentication"
 import { useCallback } from "react"
-import { COLORS, SIZES } from "../constants/theme"
-import Button from "./Button"
 import AppleIcon from "../icons/AppleIcon"
 import { getErrorCode, toError } from "../utils/errors"
 import { supabase } from "../supabase"
@@ -11,6 +9,7 @@ import { JwtTokenSet } from "../types/jwt"
 import { env } from "../env"
 import { logger } from "../logger"
 import { useAlertModal } from "../providers/AlertModalProvider"
+import ButtonNew from "./ButtonNew"
 
 class AppleSignInError extends Error {
   description: string
@@ -133,24 +132,11 @@ const AppleLoginButton = () => {
   }
 
   return (
-    <Button
-      style={{
-        marginBottom: SIZES.md,
-      }}
-      type="black"
-      onPress={signIn}
-      icon={<AppleIcon style={styles.buttonIcon} color={COLORS.white} />}
-    >
+    <ButtonNew type="dark" onPress={signIn} className="w-full">
+      <AppleIcon height={20} width={20} color="#FFF" />
       Sign in with Apple
-    </Button>
+    </ButtonNew>
   )
 }
 
 export default AppleLoginButton
-
-const styles = StyleSheet.create({
-  buttonIcon: {
-    height: 18,
-    width: 18,
-  },
-})

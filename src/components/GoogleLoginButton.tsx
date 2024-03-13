@@ -1,11 +1,9 @@
-import { StyleSheet } from "react-native"
 import Constants from "expo-constants"
 import analytics from "@react-native-firebase/analytics"
 import * as AuthSession from "expo-auth-session"
 import { openAuthSessionAsync } from "expo-web-browser"
 import qs from "qs"
 import { useCallback } from "react"
-import Button from "./Button"
 import GoogleIcon from "../icons/GoogleIcon"
 import { supabase } from "../supabase"
 import { env } from "../env"
@@ -13,6 +11,7 @@ import { AUTH_CALLBACK_URL } from "../utils/constants"
 import { logger } from "../logger"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { getQueryParams } from "../utils/query"
+import ButtonNew from "./ButtonNew"
 
 const openWebBrowserAsync = async (
   startUrl: string,
@@ -121,21 +120,11 @@ const GoogleLoginButton = () => {
   }, [showAlertModal])
 
   return (
-    <Button
-      type="white"
-      onPress={signInWithGoogle}
-      icon={<GoogleIcon style={styles.buttonIcon} />}
-    >
+    <ButtonNew type="secondary" onPress={signInWithGoogle} className="w-full">
+      <GoogleIcon height={18} width={18} className="h-4 w-4" />
       Sign in with Google
-    </Button>
+    </ButtonNew>
   )
 }
 
 export default GoogleLoginButton
-
-const styles = StyleSheet.create({
-  buttonIcon: {
-    height: 18,
-    width: 18,
-  },
-})
