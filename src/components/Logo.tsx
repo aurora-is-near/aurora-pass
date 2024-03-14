@@ -8,7 +8,7 @@ const Logo = ({ size = 110, style }: { size?: number; style?: ViewStyle }) => (
       justifyContent: "center",
       height: size,
       width: size,
-      backgroundColor: COLORS.green[600],
+      backgroundColor: COLORS.green[900],
       borderRadius: size / 4,
       ...style,
     }}

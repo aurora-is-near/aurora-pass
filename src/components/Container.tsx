@@ -16,7 +16,7 @@ interface ContainerProps {
   size?: ContainerSize
 }
 
-export const Container: FunctionComponent<ContainerProps> = ({
+const Container: FunctionComponent<ContainerProps> = ({
   children,
   className,
   size = "md",
@@ -33,3 +33,5 @@ export const Container: FunctionComponent<ContainerProps> = ({
     </View>
   )
 }
+
+export default Container

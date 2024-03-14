@@ -17,7 +17,7 @@ import { supabase } from "../supabase"
 import { AUTH_CALLBACK_URL } from "../utils/constants"
 import { logger } from "../logger"
 import { useAlertModal } from "../providers/AlertModalProvider"
-import { Container } from "../components/Container"
+import Container from "../components/Container"
 import TextInputNew from "../components/TextInputNew"
 import ButtonNew from "../components/ButtonNew"
 import AppleLoginButton from "../components/AppleLoginButton"
@@ -77,7 +77,7 @@ const Login = () => {
 
   return (
     <SafeAreaView className="bg-white flex-1">
-      <Container size="md" className="flex-1">
+      <Container className="flex-1">
         <Pressable
           onPress={Keyboard.dismiss}
           accessible={false}

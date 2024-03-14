@@ -1,16 +1,16 @@
-import { StyleSheet, View } from "react-native"
+import { View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useState } from "react"
 import Animated from "react-native-reanimated"
 import { navigate } from "../utils/RootNavigation"
-import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import Logo from "../components/Logo"
 import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { useFadeInStyle } from "../hooks/useFadeInStyle"
+import Container from "../components/Container"
+import ButtonNew from "../components/ButtonNew"
 
 const IMPORT_WALLET_TEXT = "Recover existing wallet"
 const CREATE_WALLET_TEXT = "Create wallet"
@@ -50,61 +50,39 @@ const CreateWallet = () => {
   const fadeInTextStyle = useFadeInStyle(loading)
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View />
-      <View style={styles.logoContainer}>
-        <Logo />
-        <Animated.Text style={[styles.loadingText, fadeInTextStyle]}>
-          We are creating your wallet.{"\n"}
-          This shouldn't take long...
-        </Animated.Text>
-      </View>
-      <View
-        style={{
-          width: "100%",
-        }}
-      >
-        <Button
-          disabled={loading}
-          loading={loading}
-          onPress={handleCreateWallet}
-        >
-          {CREATE_WALLET_TEXT}
-        </Button>
-        <Button
-          type="transparent"
-          disabled={loading}
-          onPress={handleImportWallet}
-          style={{
-            marginTop: SIZES.md,
-          }}
-        >
-          {IMPORT_WALLET_TEXT}
-        </Button>
-      </View>
+    <SafeAreaView className="bg-white flex-1">
+      <Container className="flex-1 justify-between items-center py-4">
+        <View />
+        <View className="items-center">
+          <Logo size={80} />
+          <Animated.Text
+            className="text-center mt-4 font-sans-medium text-base text-slate-500 opacity-0"
+            style={fadeInTextStyle}
+          >
+            Setting up your new wallet.{"\n"}
+            It should be ready shortly.
+          </Animated.Text>
+        </View>
+        <View className="w-full">
+          <ButtonNew
+            onPress={handleCreateWallet}
+            loading={loading}
+            disabled={loading}
+          >
+            {CREATE_WALLET_TEXT}
+          </ButtonNew>
+          <ButtonNew
+            type="secondary"
+            disabled={loading}
+            onPress={handleImportWallet}
+            className="mt-3"
+          >
+            {IMPORT_WALLET_TEXT}
+          </ButtonNew>
+        </View>
+      </Container>
     </SafeAreaView>
   )
 }
 
 export default CreateWallet
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
-    justifyContent: "space-between",
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
-  },
-  loadingText: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.light,
-    marginTop: SIZES.lg,
-    textAlign: "center",
-  },
-  logoContainer: {
-    alignItems: "center",
-  },
-})

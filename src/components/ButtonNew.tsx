@@ -28,7 +28,7 @@ const ButtonNew = ({
         "px-3 rounded-lg items-center justify-center h-12",
         {
           "bg-green-400": type === "primary",
-          "bg-gray-300": type === "secondary",
+          "bg-slate-200": type === "secondary",
           "bg-slate-900": type === "dark",
           "opacity-50": disabled,
         },
