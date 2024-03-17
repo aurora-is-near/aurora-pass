@@ -37,7 +37,7 @@ const AppContent = () => {
     }
 
     if (onboardingRouteName === undefined && !routeName) {
-      return "Wallet"
+      return "HomeTabs"
     }
   }, [getOnboardingRouteName, routeName, deepLinkAppId])
 

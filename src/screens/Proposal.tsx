@@ -64,7 +64,7 @@ const Proposal = ({ route, navigation }: Props) => {
       params: { pairingTopic },
     } = proposal
 
-    navigate("Wallet")
+    navigate("HomeTabs")
 
     try {
       await client.approveSession({
@@ -103,7 +103,7 @@ const Proposal = ({ route, navigation }: Props) => {
       return
     }
 
-    navigate("Wallet")
+    navigate("HomeTabs")
 
     try {
       const { id } = proposal

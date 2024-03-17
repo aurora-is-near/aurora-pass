@@ -9,6 +9,7 @@ import {
   SignClientTypes,
 } from "@walletconnect/types"
 import { NavigatorScreenParams } from "@react-navigation/native"
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
 import { navigationRef } from "../utils/RootNavigation"
 import Wallet from "../screens/Wallet"
 import WalletConnect from "../screens/WalletConnect"
@@ -46,6 +47,14 @@ import DeeplinkConnection from "../screens/DeeplinkConnection"
 import UnsecuredDevice from "../screens/UnsecuredDevice"
 import Support from "../screens/Support"
 import EmailPreferences from "../screens/EmailPreferences"
+import TabBar from "./TabBar"
+import Portfolio from "../screens/Portfolio"
+import History from "../screens/History"
+import Explore from "../screens/Explore"
+import AuroraTriangle from "../icons/AuroraTriangle"
+import WalletIcon from "../icons/WalletIcon"
+import ClockIcon from "../icons/ClockIcon"
+import SquaresIcon from "../icons/SquaresIcon"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -53,11 +62,11 @@ type SessionRequestParams = {
 }
 
 export type RootStackParamList = {
+  HomeTabs: NavigatorScreenParams<HomeTabsParamList>
   WalletCreated: undefined
   Notifications: undefined
   Login: undefined
   EmailSent: { email: string }
-  Wallet?: { backupDone?: boolean }
   WalletConnect: undefined
   Mnemonic: NavigatorScreenParams<MnemonicStackParamList>
   Connection: NavigatorScreenParams<ConnectionStackParamList>
@@ -82,6 +91,14 @@ export type RootStackParamList = {
   UnsecuredDevice: undefined
   Support: undefined
   EmailPreferences: undefined
+}
+
+export type HomeTabsParamList = {
+  Wallet?: { backupDone?: boolean }
+  Portfolio: undefined
+  WalletConnect: undefined
+  History: undefined
+  Explore: undefined
 }
 
 export type ReceiveStackParamList = {
@@ -113,6 +130,7 @@ const MnemonicStack = createNativeStackNavigator<MnemonicStackParamList>()
 const ConnectionStack = createNativeStackNavigator<ConnectionStackParamList>()
 const ReceiveStack = createNativeStackNavigator<ReceiveStackParamList>()
 const SendStack = createNativeStackNavigator<SendStackParamList>()
+const Tab = createBottomTabNavigator<HomeTabsParamList>()
 
 const MnemonicStackView = () => (
   <MnemonicStack.Navigator
@@ -230,12 +248,85 @@ const SendStackView = ({
   )
 }
 
+const Placeholder = () => null
+
+const HomeTabs = () => (
+  <Tab.Navigator
+    initialRouteName="Wallet"
+    tabBar={(props) => <TabBar {...props} />}
+  >
+    <Tab.Screen
+      name="Wallet"
+      component={Wallet}
+      options={{
+        tabBarLabel: "Home",
+        headerShown: false,
+        tabBarIcon: (props) => (
+          <AuroraTriangle
+            height={props.size}
+            width={props.size}
+            color={props.color}
+          />
+        ),
+      }}
+    />
+    <Tab.Screen
+      name="Portfolio"
+      component={Portfolio}
+      options={{
+        headerShown: false,
+        tabBarIcon: (props) => (
+          <WalletIcon
+            height={props.size}
+            width={props.size}
+            color={props.color}
+          />
+        ),
+      }}
+    />
+    <Tab.Screen name="WalletConnect" component={Placeholder} />
+    <Tab.Screen
+      name="History"
+      component={History}
+      options={{
+        headerShown: false,
+        tabBarIcon: (props) => (
+          <ClockIcon
+            height={props.size}
+            width={props.size}
+            color={props.color}
+          />
+        ),
+      }}
+    />
+    <Tab.Screen
+      name="Explore"
+      component={Explore}
+      options={{
+        headerShown: false,
+        tabBarIcon: (props) => (
+          <SquaresIcon
+            height={props.size}
+            width={props.size}
+            color={props.color}
+          />
+        ),
+      }}
+    />
+  </Tab.Navigator>
+)
+
 type ScreenProps = {
   initialRouteName?: keyof RootStackParamList
 }
 
 const Screens = ({ initialRouteName }: ScreenProps) => (
   <RootStack.Navigator initialRouteName={initialRouteName}>
+    <RootStack.Screen
+      name="HomeTabs"
+      component={HomeTabs}
+      options={{ headerShown: false }}
+    />
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen
         name="Welcome"
@@ -260,7 +351,7 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
     </RootStack.Group>
 
     <RootStack.Group screenOptions={{ headerShown: false }}>
-      <RootStack.Screen name="Wallet" component={Wallet} />
+      {/* <RootStack.Screen name="Wallet" component={Wallet} /> */}
       <RootStack.Screen name="SendTransaction" component={SendTransaction} />
     </RootStack.Group>
 

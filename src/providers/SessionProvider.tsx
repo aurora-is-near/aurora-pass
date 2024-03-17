@@ -127,7 +127,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
         logger.setUserId(newSession?.user.id ?? ""),
       ])
 
-      navigate(newSession ? "Wallet" : "Login")
+      navigate(newSession ? "HomeTabs" : "Login")
     })
 
     return () => {

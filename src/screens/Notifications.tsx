@@ -20,7 +20,7 @@ const Notifications = () => {
 
   const handleAllow = async () => {
     await requestNotificationsPermission()
-    navigate("Wallet")
+    navigate("HomeTabs")
   }
 
   return (
@@ -67,7 +67,7 @@ const Notifications = () => {
         <Button
           type="transparent"
           style={{ marginTop: SIZES.sm }}
-          onPress={() => navigate("Wallet")}
+          onPress={() => navigate("HomeTabs")}
         >
           Maybe later
         </Button>

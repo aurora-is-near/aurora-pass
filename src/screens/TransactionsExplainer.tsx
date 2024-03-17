@@ -35,7 +35,7 @@ const TransactionsExplainer = () => {
           </Button>
         )}
         <Button
-          onPress={() => navigate("Wallet")}
+          onPress={() => navigate("HomeTabs")}
           style={{ marginTop: SIZES.md }}
           type="transparent"
         >

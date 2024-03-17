@@ -95,9 +95,9 @@ const DeeplinkConnection = () => {
     // if the app ID was invalid.
     if (!appDetails) {
       logger.error(
-        `${LOG_MSG_PREFIX} No app details found, navigating to "Wallet"`
+        `${LOG_MSG_PREFIX} No app details found, navigating to "HomeTabs"`
       )
-      navigation.navigate("Wallet")
+      navigation.navigate("HomeTabs", { screen: "Wallet" })
 
       return
     }
@@ -121,7 +121,7 @@ const DeeplinkConnection = () => {
   }, [appDetails, params])
 
   const onCloseModalPress = useCallback(() => {
-    navigation.navigate("Wallet")
+    navigation.navigate("HomeTabs")
   }, [navigation])
 
   const onScanQrCodePress = useCallback(() => {

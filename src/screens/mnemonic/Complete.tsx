@@ -4,7 +4,12 @@ import { navigate } from "../../utils/RootNavigation"
 const Complete = () => (
   <Success
     heading="You're all done!"
-    onContinue={() => navigate("Wallet", { backupDone: true })}
+    onContinue={() =>
+      navigate(
+        "HomeTabs"
+        // { backupDone: true }
+      )
+    }
   />
 )
 

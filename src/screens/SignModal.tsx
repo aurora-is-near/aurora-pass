@@ -164,7 +164,7 @@ const SignModal = ({ route, navigation }: Props) => {
     }
 
     setSigning(false)
-    navigate("Wallet")
+    navigate("HomeTabs")
 
     await client?.respondSessionRequest({
       topic,
@@ -194,7 +194,7 @@ const SignModal = ({ route, navigation }: Props) => {
       return
     }
 
-    navigate("Wallet")
+    navigate("HomeTabs")
     const response = rejectEIP155Request(requestEvent)
 
     await client?.respondSessionRequest({
@@ -220,7 +220,7 @@ const SignModal = ({ route, navigation }: Props) => {
           </View>
           <Text style={styles.heading}>Missing request data</Text>
         </View>
-        <Button onPress={() => navigate("Wallet")}>Back to wallet</Button>
+        <Button onPress={() => navigate("HomeTabs")}>Back to wallet</Button>
       </View>
     )
   }
@@ -233,7 +233,7 @@ const SignModal = ({ route, navigation }: Props) => {
     return (
       <Failure
         heading={errorMessage}
-        onContinue={() => navigate("Wallet")}
+        onContinue={() => navigate("HomeTabs")}
         onContinueText="Go back to wallet"
       />
     )

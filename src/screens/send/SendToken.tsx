@@ -264,7 +264,7 @@ const SendToken = ({ route }: Props) => {
         subHeading="Top up your transactions to continue."
         onContinue={() => logger.log("TODO: top up screen")}
         onContinueText="Top up transactions"
-        onContinueAlt={() => navigate("Wallet")}
+        onContinueAlt={() => navigate("HomeTabs")}
         onContinueAltText="Go back to wallet"
       />
     )
@@ -297,7 +297,7 @@ const SendToken = ({ route }: Props) => {
         heading={`You just sent \n${amount} ${token.symbol}`}
         subHeading="It should be with the recipient in about 3 seconds."
         explorerLink={explorerLink}
-        onContinue={() => navigate("Wallet")}
+        onContinue={() => navigate("HomeTabs")}
       />
     )
   }

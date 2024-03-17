@@ -388,7 +388,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     analytics.logEvent("button_click", { click_text: REJECT_TEXT })
 
     if (requestEvent) {
-      navigate("Wallet")
+      navigate("HomeTabs")
 
       try {
         const response = rejectEIP155Request(requestEvent)
@@ -457,7 +457,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
       <Failure
         heading={errorMessage}
         subHeading={errorDetails}
-        onContinue={() => navigate("Wallet")}
+        onContinue={() => navigate("HomeTabs")}
         onContinueText="Go back to wallet"
         explorerLink={explorerLink}
       />
@@ -471,7 +471,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         subHeading="Top up your transactions to continue."
         onContinue={() => logger.log("TODO: top up screen")}
         onContinueText="Top up transactions"
-        onContinueAlt={() => navigate("Wallet")}
+        onContinueAlt={() => navigate("HomeTabs")}
         onContinueAltText="Go back to wallet"
       />
     )
@@ -489,7 +489,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         heading="Transaction succeeded"
         subHeading="You may return to the app."
         explorerLink={explorerLink}
-        onContinue={() => navigate("Wallet")}
+        onContinue={() => navigate("HomeTabs")}
       />
     )
   }

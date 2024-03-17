@@ -76,7 +76,7 @@ const WalletCreated = () => {
         </View>
 
         <View className="w-full">
-          <ButtonNew onPress={() => navigate("Wallet")}>Continue</ButtonNew>
+          <ButtonNew onPress={() => navigate("HomeTabs")}>Continue</ButtonNew>
           <ButtonNew
             type="secondary"
             className="mt-3"
