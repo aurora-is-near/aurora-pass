@@ -1,4 +1,10 @@
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import {
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
@@ -12,7 +18,7 @@ import Tokens from "../components/wallet/Tokens"
 import Apps from "../components/wallet/Apps"
 import Transactions from "../components/wallet/Transactions"
 import TransactionsCount from "../components/wallet/TransactionsCount"
-import { RootStackParamList } from "../components/Screens"
+import { HomeTabsParamList } from "../components/Screens"
 import {
   NOTIFICATIONS_LAST_ASKED,
   NUMBER_OF_FREE_TRANSACTIONS,
@@ -28,7 +34,7 @@ import FooterSafeAreaView from "./FooterSafeAreaView"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
-type Props = NativeStackScreenProps<RootStackParamList, "Wallet">
+type Props = NativeStackScreenProps<HomeTabsParamList, "Wallet">
 
 const Wallet = ({ route }: Props) => {
   const [refreshing, setRefreshing] = useState(false)
@@ -45,11 +51,17 @@ const Wallet = ({ route }: Props) => {
 
   useWalletConnectDeepLink()
 
-  const onRefresh = useCallback(async () => {
+  useEffect(() => {
+    if (refreshing) {
+      const timeout = setTimeout(() => setRefreshing(false), 500)
+      return () => clearTimeout(timeout)
+    }
+  }, [refreshing])
+
+  const onRefresh = useCallback(() => {
     setRefreshing(true)
-    await refetch()
+    refetch()
     refreshRemainingTransactions()
-    setRefreshing(false)
   }, [refetch, refreshRemainingTransactions])
 
   // Process deep link app ID
@@ -71,16 +83,26 @@ const Wallet = ({ route }: Props) => {
         }
       }
 
-      await refetch()
+      refetch()
     })()
   }, [refetch])
 
   return (
-    <SafeAreaView
-      edges={["top", "left", "right"]}
-      style={styles.outerContainer}
-    >
+    <SafeAreaView edges={["top", "left", "right"]} className="bg-[#171B49]">
       <ScrollView
+        alwaysBounceVertical={false}
+        stickyHeaderIndices={[0]}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={COLORS.white}
+          />
+        }
+      >
+        <Balance />
+      </ScrollView>
+      {/* <ScrollView
         alwaysBounceVertical={false}
         style={styles.container}
         refreshControl={
@@ -131,7 +153,7 @@ const Wallet = ({ route }: Props) => {
       </ScrollView>
       <FooterSafeAreaView>
         <FooterActions />
-      </FooterSafeAreaView>
+      </FooterSafeAreaView> */}
     </SafeAreaView>
   )
 }

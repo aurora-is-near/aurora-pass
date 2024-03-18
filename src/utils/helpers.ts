@@ -43,7 +43,10 @@ export const capitalizeFirstLetter = (string: string) => {
   return string.charAt(0).toUpperCase() + string.slice(1)
 }
 
-export const midTruncate = (string = "", maxLength = 12) => {
+export const midTruncate = (
+  string: string | null | undefined,
+  maxLength = 12
+) => {
   if (!string) {
     return string
   }
