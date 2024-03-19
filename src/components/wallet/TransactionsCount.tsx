@@ -15,11 +15,37 @@ cssInterop(LinearGradient, {
   },
 })
 
+function timeUntil(dateString: string | Date) {
+  if (Number.isNaN(new Date(dateString).getTime())) {
+    return null
+  }
+
+  const eventDate = new Date(dateString).getTime()
+  const currentDate = new Date().getTime()
+
+  const difference = eventDate - currentDate
+
+  const days = Math.floor(difference / (1000 * 60 * 60 * 24))
+  const hours = Math.floor((difference / (1000 * 60 * 60)) % 24)
+  const minutes = Math.floor((difference / (1000 * 60)) % 60)
+
+  if (days > 0) {
+    return `Renews in ${days} day${days > 1 ? "s" : ""}`
+  } else if (hours > 0) {
+    return `Renews in ${hours} hour${hours > 1 ? "s" : ""}`
+  } else if (minutes > 0) {
+    return `Renews in ${minutes} minute${minutes > 1 ? "s" : ""}`
+  } else {
+    return `Renewing soon`
+  }
+}
+
 const TransactionsCount = () => {
   const { iapProducts } = useIap()
   const {
     freeTransactions,
     prepaidTransactions,
+    nextResetDate,
     isLoading: isLoadingTransactions,
   } = useRemainingTransactions()
 
@@ -46,7 +72,7 @@ const TransactionsCount = () => {
           />
         </Pressable>
         <Text className="text-xs leading-none font-sans-medium text-slate-400">
-          Renews in <Text className="text-slate-500">13</Text> days
+          {nextResetDate && timeUntil(nextResetDate)}
         </Text>
       </View>
       <View className="relative h-[100] items-center overflow-hidden">
@@ -79,14 +105,10 @@ const TransactionsCount = () => {
         <View className="absolute items-center bottom-4">
           <Text className="text-2xl leading-7 tracking-tighter text-center font-sans-bold text-slate-900">
             {freeTransactions}
-            {NUMBER_OF_FREE_TRANSACTIONS ? (
-              <>
-                <Text className="text-slate-300">/</Text>
-                <Text className="text-slate-400">
-                  {NUMBER_OF_FREE_TRANSACTIONS}
-                </Text>
-              </>
-            ) : null}
+            <Text className="text-slate-300">/</Text>
+            <Text className="text-slate-400">
+              {NUMBER_OF_FREE_TRANSACTIONS}
+            </Text>
           </Text>
           <Text className="text-xs text-center text-slate-500">
             available transactions

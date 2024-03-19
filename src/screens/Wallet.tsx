@@ -13,10 +13,7 @@ import Apps from "../components/wallet/Apps"
 import Transactions from "../components/wallet/Transactions"
 import TransactionsCount from "../components/wallet/TransactionsCount"
 import { HomeTabsParamList } from "../components/Screens"
-import {
-  NOTIFICATIONS_LAST_ASKED,
-  NUMBER_OF_FREE_TRANSACTIONS,
-} from "../utils/constants"
+import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import useBalances from "../hooks/useBalances"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import StarIcon from "../icons/StarIcon"
