@@ -16,8 +16,8 @@ const Apps = () => {
   const { featuredApps } = useFeaturedApps()
   const noPairings = !pairings.length
 
-  // Filter to deduplicate the app list for the case someone pairs with the same
-  // app more than once.
+  // Filter to deduplicate the app list for the case
+  // someone pairs with the same app more than once.
   const uniquePairings = useMemo(
     () =>
       pairings.filter(

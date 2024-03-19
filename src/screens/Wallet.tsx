@@ -1,10 +1,4 @@
-import {
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native"
+import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
@@ -31,6 +25,10 @@ import { useWalletConnectDeepLink } from "../hooks/useWalletConnectDeepLink"
 import FooterActions from "../components/wallet/FooterActions"
 import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
 import FooterSafeAreaView from "./FooterSafeAreaView"
+import Container from "../components/Container"
+import ChevronRightIcon from "../icons/ChevronRightIcon"
+import ArrowRightIcon from "../icons/ArrowRightIcon"
+import ChevronRightIconSm from "../icons/ChevronRightIconSm"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -40,14 +38,7 @@ const Wallet = ({ route }: Props) => {
   const [refreshing, setRefreshing] = useState(false)
   const { refetch } = useBalances()
   const { deepLinkAppId } = useDeepLinkConnection()
-  const {
-    freeTransactions,
-    prepaidTransactions,
-    isLoading: isLoadingTransactions,
-    refreshRemainingTransactions,
-  } = useRemainingTransactions()
-
-  const hasNoFreeTransactions = !freeTransactions && !isLoadingTransactions
+  const { refreshRemainingTransactions } = useRemainingTransactions()
 
   useWalletConnectDeepLink()
 
@@ -88,19 +79,38 @@ const Wallet = ({ route }: Props) => {
   }, [refetch])
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="bg-[#171B49]">
+    <SafeAreaView
+      edges={["top", "left", "right"]}
+      className="bg-[#171B49] flex-1"
+    >
       <ScrollView
+        className="flex-1 bg-slate-50"
         alwaysBounceVertical={false}
         stickyHeaderIndices={[0]}
         refreshControl={
           <RefreshControl
+            style={{ backgroundColor: "#0D103A" }}
             refreshing={refreshing}
             onRefresh={onRefresh}
             tintColor={COLORS.white}
+            colors={[COLORS.white]}
           />
         }
       >
-        <Balance />
+        <View className="relative z-0 bg-[#171B49] pb-4">
+          <Balance />
+        </View>
+        <View className="relative z-10 -mt-4">
+          <View className="h-5 bg-slate-50 rounded-t-xl shadow-card" />
+          <View className="pb-5 bg-slate-50 gap-y-3">
+            <Container>
+              <TransactionsCount />
+            </Container>
+            <Container>
+              <Text>Text</Text>
+            </Container>
+          </View>
+        </View>
       </ScrollView>
       {/* <ScrollView
         alwaysBounceVertical={false}
@@ -157,24 +167,5 @@ const Wallet = ({ route }: Props) => {
     </SafeAreaView>
   )
 }
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: COLORS.gray[100],
-    width: "100%",
-  },
-  mainContainer: {
-    backgroundColor: COLORS.white,
-    paddingTop: SIZES.lg,
-  },
-  outerContainer: {
-    backgroundColor: COLORS.white,
-    flex: 1,
-  },
-  progressIcon: {
-    height: 20,
-    width: 20,
-  },
-})
 
 export default Wallet

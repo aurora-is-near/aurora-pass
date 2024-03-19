@@ -53,6 +53,7 @@ const NumberEasing = ({ value, speed = 750 }: Props) => {
 
   const formattedValue = new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 2,
+    minimumFractionDigits: 2,
   }).format(renderValue)
 
   return <Text>{formattedValue}</Text>
