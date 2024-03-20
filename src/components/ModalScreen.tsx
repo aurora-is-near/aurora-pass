@@ -1,36 +1,34 @@
-import {
-  Platform,
-  StyleProp,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from "react-native"
+import { Platform, Pressable, View } from "react-native"
 import { ReactNode } from "react"
 import { useNavigation } from "@react-navigation/native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import {
+  Edges,
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context"
+import clsx from "clsx"
 import XIcon from "../icons/XIcon"
-import { COLORS, SIZES } from "../constants/theme"
+import { COLORS } from "../constants/theme"
 import { Toast } from "./Toast"
 
 type ModalScreenProps = {
   dark?: boolean
-  fullWidth?: boolean
+  fullHeight?: boolean
   children: ReactNode
-  style?: StyleProp<ViewStyle>
+  className?: string
   onClosePress?: () => void
-  alwaysShowCloseIcon?: boolean
 }
 
 const ModalScreen = ({
   dark,
+  fullHeight,
   children,
-  style,
-  fullWidth,
+  className,
   onClosePress,
-  alwaysShowCloseIcon,
 }: ModalScreenProps) => {
   const navigation = useNavigation()
+  const { top } = useSafeAreaInsets()
+  const iOS = Platform.OS === "ios"
 
   const handleClosePress = () => {
     if (onClosePress) {
@@ -41,50 +39,48 @@ const ModalScreen = ({
     navigation.goBack()
   }
 
+  const edges = fullHeight
+    ? (["left", "right"] as Edges)
+    : iOS
+    ? (["left", "right", "bottom"] as Edges)
+    : (["left", "right", "bottom", "top"] as Edges)
+
   return (
     <SafeAreaView
-      style={[
-        styles.mainContainer,
-        {
-          backgroundColor: dark ? COLORS.black : COLORS.gray[100],
-          paddingHorizontal: fullWidth ? 0 : SIZES.xl,
-        },
-        style,
-      ]}
+      edges={edges}
+      className={clsx(
+        "relative flex-1",
+        dark ? "bg-slate-950" : "bg-white",
+        fullHeight ? "" : iOS ? "pt-8" : "pt-4",
+        className
+      )}
     >
-      {Platform.OS === "ios" && !alwaysShowCloseIcon ? (
-        <View style={styles.handleContainer}>
+      {iOS ? (
+        <View className="absolute z-10 self-center top-3">
           <View
-            style={[
-              styles.handle,
-              {
-                backgroundColor: dark
-                  ? COLORS.transparentWhite(500)
-                  : COLORS.transparentBlack(200),
-              },
-            ]}
+            className={clsx(
+              "rounded-full h-[5] w-9",
+              dark ? "bg-slate-50" : "bg-slate-950"
+            )}
           />
         </View>
       ) : (
-        <View
-          style={[
-            styles.crossContainer,
-            { paddingHorizontal: fullWidth ? SIZES.xl : 0 },
-          ]}
+        <Pressable
+          onPress={handleClosePress}
+          aria-label="Close"
+          className={clsx(
+            "absolute right-4 z-10 items-center self-end justify-center w-10 h-10 rounded-full",
+            dark ? "bg-slate-800" : "bg-slate-100"
+          )}
+          style={{ top: top + 12 }}
         >
-          <TouchableOpacity
-            style={styles.crossCircle}
-            onPress={handleClosePress}
-          >
-            <XIcon
-              color={dark ? COLORS.transparentWhite(800) : COLORS.gray[800]}
-              width={16}
-              height={16}
-            />
-          </TouchableOpacity>
-        </View>
+          <XIcon
+            color={dark ? COLORS.slate[300] : COLORS.slate[600]}
+            width={16}
+            height={16}
+          />
+        </Pressable>
       )}
-
       {children}
       {/*
         Include an instance of the Toast component to show toasts within modals.
@@ -94,42 +90,5 @@ const ModalScreen = ({
     </SafeAreaView>
   )
 }
-
-const styles = StyleSheet.create({
-  crossCircle: {
-    alignItems: "center",
-    justifyContent: "center",
-    padding: SIZES.sm,
-  },
-  crossContainer: {
-    alignItems: "flex-end",
-    alignSelf: "center",
-    paddingBottom: SIZES.md,
-    paddingLeft: SIZES.md,
-    width: "100%",
-    zIndex: 1,
-  },
-  handle: {
-    borderRadius: SIZES.full,
-    height: 5,
-    width: 36,
-  },
-  handleContainer: {
-    alignItems: "center",
-    alignSelf: "center",
-    position: "absolute",
-    top: SIZES.md,
-    width: "100%",
-    zIndex: 1,
-  },
-  mainContainer: {
-    alignItems: "center",
-    backgroundColor: COLORS.transparentBlack(200),
-    flex: 1,
-    paddingBottom: SIZES.lg,
-    paddingHorizontal: SIZES.xl,
-    paddingTop: Platform.OS === "android" ? SIZES.md : 0,
-  },
-})
 
 export default ModalScreen

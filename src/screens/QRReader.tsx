@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react"
-import { Image, Pressable, StyleSheet, Text, View } from "react-native"
+import { Image, StyleSheet, View } from "react-native"
 import { BarCodeScanner } from "expo-barcode-scanner"
 import * as Clipboard from "expo-clipboard"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { COLORS } from "../constants/theme"
 import ModalScreen from "../components/ModalScreen"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { toError } from "../utils/errors"
+import ButtonNew from "../components/ButtonNew"
 
 const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
   <View
@@ -22,6 +24,7 @@ const QRReader = ({
   onSuccess: (value: string) => Promise<void>
 }) => {
   const [scanned, setScanned] = useState(false)
+  const { bottom } = useSafeAreaInsets()
   const [hasPermission, setHasPermission] = useState<null | boolean>(null)
   const { showAlertModal } = useAlertModal()
 
@@ -49,7 +52,7 @@ const QRReader = ({
   }
 
   return (
-    <ModalScreen dark fullWidth style={styles.container}>
+    <ModalScreen dark fullHeight>
       {hasPermission && (
         <BarCodeScanner
           onBarCodeScanned={scanned ? undefined : handleRead}
@@ -57,61 +60,34 @@ const QRReader = ({
         />
       )}
 
-      <View style={styles.backgroundContainer}>
+      <View className="flex-row w-full h-full">
         <ShadedView />
         <View>
           <ShadedView />
           <Image
             source={require("../images/QRReader.png")}
-            style={styles.qrImage}
+            className="resize h-80 w-80"
+            style={{
+              resizeMode: "contain",
+            }}
           />
           <ShadedView flex={2} />
         </View>
         <ShadedView />
       </View>
 
-      <View style={styles.buttonContainer}>
-        <Pressable style={styles.button} onPress={onPaste}>
-          <Text style={styles.buttonText}>Paste</Text>
-        </Pressable>
+      <View
+        className="absolute inset-x-0 flex-row items-center justify-center pb-4"
+        style={{
+          bottom,
+        }}
+      >
+        <ButtonNew className="max-w-28" type="secondary" onPress={onPaste}>
+          Paste
+        </ButtonNew>
       </View>
     </ModalScreen>
   )
 }
 
 export default QRReader
-
-const styles = StyleSheet.create({
-  backgroundContainer: {
-    flexDirection: "row",
-    height: "100%",
-    width: "100%",
-  },
-  button: {
-    backgroundColor: COLORS.white,
-    borderRadius: 9999,
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES.sm,
-  },
-  buttonContainer: {
-    bottom: SIZES["4xl"],
-    flexDirection: "row",
-    justifyContent: "center",
-    left: 0,
-    position: "absolute",
-    right: 0,
-  },
-  buttonText: {
-    ...FONTS.sm,
-    fontWeight: FONTWEIGHTS.semibold,
-  },
-  container: {
-    flex: 1,
-    position: "relative",
-  },
-  qrImage: {
-    height: 320,
-    resizeMode: "contain",
-    width: 320,
-  },
-})

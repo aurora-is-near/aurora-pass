@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { Text, View } from "react-native"
 import QRCode from "react-native-qrcode-svg"
 import * as Clipboard from "expo-clipboard"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { COLORS } from "../../constants/theme"
 import useWallet from "../../hooks/useWallet"
-import Button from "../../components/Button"
 import ShareIcon from "../../icons/ShareIcon"
 import CheckIcon from "../../icons/CheckIcon"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import { useShare } from "../../hooks/useShare"
 import ModalScreen from "../../components/ModalScreen"
+import ButtonNew from "../../components/ButtonNew"
+import CopyIconSolid from "../../icons/CopyIconSolid"
 
 const COPY_ADDRESS_TEXT = "Copy address"
 
@@ -45,80 +46,46 @@ const ReceiveAssets = () => {
   }
 
   return (
-    <ModalScreen>
-      <View style={{ width: "100%" }}>
-        <Text style={styles.heading}>Receive</Text>
-        <Text style={styles.paragraph}>
-          This is your unique account address.
-        </Text>
-        <Text style={styles.paragraph}>
-          Share it with someone to receive tokens.
-        </Text>
-        <View style={styles.codeContainer}>
-          <QRCode value={address} size={180} />
-          <View style={styles.addressContainer}>
-            <Text style={styles.paragraph}>{half1}</Text>
-            <Text style={styles.paragraph}>{half2}</Text>
+    <ModalScreen className="pt-8">
+      <View className="justify-between flex-1">
+        <View className="justify-between flex-1 px-4">
+          <View>
+            <Text className="text-xl leading-6 tracking-tighter text-center text-slate-900 font-sans-bold">
+              Receive assets
+            </Text>
+            <Text className="mt-2 text-sm text-center text-slate-500">
+              This is your unique account address.{"\n"} Share it with someone
+              to receive tokens.
+            </Text>
           </View>
+          <View className="items-center">
+            <QRCode value={address} size={220} />
+            <Text className="mt-6 text-base leading-5 text-center text-slate-500 font-sans-medium">
+              {half1}
+              {"\n"}
+              {half2}
+            </Text>
+          </View>
+          <View />
         </View>
-      </View>
 
-      <View style={{ width: "100%", marginTop: "auto" }}>
-        <Button
-          onPress={shareAddress}
-          style={{ marginTop: SIZES.xl }}
-          icon={
-            <ShareIcon style={{ width: 18, height: 18 }} color={COLORS.white} />
-          }
-        >
-          Share
-        </Button>
-        <Button
-          type="transparent"
-          onPress={copyAddress}
-          style={{ marginTop: SIZES.md }}
-          icon={
-            didCopy ? (
-              <CheckIcon
-                color={COLORS.auroraDark}
-                style={{ width: 18, height: 18 }}
-              />
-            ) : null
-          }
-        >
-          {didCopy ? "Copied" : COPY_ADDRESS_TEXT}
-        </Button>
+        <View className="gap-3 p-4 border-t border-slate-200">
+          <ButtonNew onPress={copyAddress}>
+            {didCopy ? (
+              <CheckIcon color={COLORS.slate[900]} width={18} height={18} />
+            ) : (
+              <CopyIconSolid color={COLORS.slate[900]} width={24} height={24} />
+            )}
+            {didCopy ? "Copied!" : COPY_ADDRESS_TEXT}
+          </ButtonNew>
+          <ButtonNew type="outline" onPress={shareAddress}>
+            <ShareIcon color={COLORS.slate[900]} width={24} height={24} />
+            Share
+          </ButtonNew>
+        </View>
       </View>
     </ModalScreen>
   )
 }
 
 export default ReceiveAssets
-
-const styles = StyleSheet.create({
-  addressContainer: {
-    marginTop: SIZES["2xl"],
-  },
-  codeContainer: {
-    alignItems: "center",
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.xl,
-    justifyContent: "center",
-    marginTop: SIZES["2xl"],
-    paddingBottom: SIZES["2xl"],
-    paddingTop: SIZES["4xl"],
-    width: "100%",
-  },
-  heading: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    marginBottom: SIZES.xs,
-    textAlign: "center",
-  },
-  paragraph: {
-    ...FONTS.sm,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.normal,
-    textAlign: "center",
-  },
-})

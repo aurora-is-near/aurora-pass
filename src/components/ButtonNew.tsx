@@ -1,13 +1,11 @@
-import { Children, ReactElement } from "react"
+import { Children, ReactNode } from "react"
 import { Pressable, Text, View } from "react-native"
 import clsx from "clsx"
 import Spinner from "./Spinner"
 
-type Child = string | ReactElement
-
 type Props = {
-  children: Child | Child[]
-  type?: "primary" | "secondary" | "dark"
+  children: ReactNode | string
+  type?: "primary" | "secondary" | "dark" | "outline"
   onPress: () => void
   loading?: boolean
   disabled?: boolean
@@ -29,6 +27,7 @@ const ButtonNew = ({
         {
           "bg-green-400": type === "primary",
           "bg-slate-200": type === "secondary",
+          "bg-transparent border border-slate-400": type === "outline",
           "bg-slate-900": type === "dark",
           "opacity-50": disabled,
         },
@@ -50,7 +49,11 @@ const ButtonNew = ({
             return (
               <Text
                 className={clsx("text-base leading-6 font-sans-medium", {
-                  "text-slate-900": ["primary", "secondary"].includes(type),
+                  "text-slate-900": [
+                    "primary",
+                    "secondary",
+                    "outline",
+                  ].includes(type),
                   "text-white": type === "dark",
                 })}
               >

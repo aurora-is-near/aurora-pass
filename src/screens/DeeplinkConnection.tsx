@@ -143,7 +143,8 @@ const DeeplinkConnection = () => {
 
   return (
     <ModalScreen
-      alwaysShowCloseIcon={!navigation.canGoBack()}
+      // TODO: Add a way to close modal
+      // alwaysShowCloseIcon={!navigation.canGoBack()}
       onClosePress={onCloseModalPress}
     >
       <View style={styles.container}>

@@ -76,29 +76,29 @@ const Login = () => {
   })
 
   return (
-    <SafeAreaView className="bg-white flex-1">
+    <SafeAreaView className="flex-1 bg-white">
       <Container className="flex-1">
         <Pressable
           onPress={Keyboard.dismiss}
           accessible={false}
-          className="flex-1 justify-center"
+          className="justify-center flex-1"
         >
           <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : "height"}
             keyboardVerticalOffset={Platform.OS === "ios" ? 150 : 0}
-            className="justify-center items-center"
+            className="items-center justify-center"
           >
             <Image
               source={require("../images/AuroraTriangleLarge.png")}
-              className="h-10 w-10"
+              className="w-10 h-10"
               style={{
                 resizeMode: "contain",
               }}
             />
-            <Text className="text-xl font-sans-bold text-slate-900 leading-6 mt-3 tracking-tight">
+            <Text className="mt-3 text-xl leading-6 tracking-tight font-sans-bold text-slate-900">
               Get your pass to Aurora
             </Text>
-            <Text className="text-slate-500 text-sm mt-2 leading-none font-sans-medium">
+            <Text className="mt-2 text-sm leading-none text-slate-500 font-sans-medium">
               Explore the decentralized web today
             </Text>
             <Controller
@@ -123,23 +123,23 @@ const Login = () => {
               )}
             />
             <ButtonNew
-              className="mt-4 w-full"
+              className="w-full mt-4"
               loading={isSubmitting}
               onPress={sendMagicLink}
             >
               Send magic link
             </ButtonNew>
 
-            <View className="w-full justify-center items-center my-5 relative">
-              <View className="absolute bg-slate-300 w-full h-px" />
-              <View className="bg-white flex items-center justify-center w-16">
-                <Text className="uppercase text-slate-500 font-sans-bold text-sm leading-none tracking-widest">
+            <View className="relative items-center justify-center w-full my-5">
+              <View className="absolute w-full h-px bg-slate-300" />
+              <View className="flex items-center justify-center w-16 bg-white">
+                <Text className="text-sm leading-none tracking-widest uppercase text-slate-500 font-sans-bold">
                   or
                 </Text>
               </View>
             </View>
 
-            <View className="gap-y-3 w-full">
+            <View className="w-full gap-y-3">
               <AppleLoginButton />
               <GoogleLoginButton />
             </View>

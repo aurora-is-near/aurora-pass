@@ -50,19 +50,20 @@ const CreateWallet = () => {
   const fadeInTextStyle = useFadeInStyle(loading)
 
   return (
-    <SafeAreaView className="bg-white flex-1">
-      <Container className="flex-1 justify-between items-center py-4">
+    <SafeAreaView className="flex-1 bg-white">
+      <Container className="items-center justify-between flex-1 py-4">
         <View />
         <View className="items-center">
           <Logo size={80} />
           <Animated.Text
-            className="text-center mt-4 font-sans-medium text-base text-slate-500 opacity-0"
+            className="mt-4 text-base text-center opacity-0 font-sans-medium text-slate-500"
             style={fadeInTextStyle}
           >
             Setting up your new wallet.{"\n"}
             It should be ready shortly.
           </Animated.Text>
         </View>
+        <ButtonNew onPress={() => navigate("HomeTabs")}>clikc</ButtonNew>
         <View className="w-full">
           <ButtonNew
             onPress={handleCreateWallet}
