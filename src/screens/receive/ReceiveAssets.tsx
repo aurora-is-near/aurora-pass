@@ -55,7 +55,7 @@ const ReceiveAssets = () => {
           Share it with someone to receive tokens.
         </Text>
         <View style={styles.codeContainer}>
-          <QRCode value={address} size={180} />
+          <QRCode value={`ethereum:${address}`} size={180} />
           <View style={styles.addressContainer}>
             <Text style={styles.paragraph}>{half1}</Text>
             <Text style={styles.paragraph}>{half2}</Text>
