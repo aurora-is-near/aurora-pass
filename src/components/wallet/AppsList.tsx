@@ -39,7 +39,7 @@ export const AppsList = ({
             iconSize={50}
           />
           <Text
-            className="mt-2 text-xs leading-none text-center text-slate-500 font-sans-medium"
+            className="mt-2 text-xs leading-[1.1] text-center text-slate-500 font-sans-medium"
             numberOfLines={2}
           >
             {item.name}

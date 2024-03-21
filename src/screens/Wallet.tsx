@@ -100,11 +100,10 @@ const Wallet = ({ route }: Props) => {
         <View className="relative z-10 -mt-4">
           <View className="h-5 bg-slate-50 rounded-t-xl shadow-card" />
           <View className="pb-5 bg-slate-50 gap-y-3">
-            <Container>
+            <Container className="gap-y-3">
               <TransactionsCount />
-            </Container>
-            <Container>
               <Apps />
+              <Tokens />
             </Container>
           </View>
         </View>

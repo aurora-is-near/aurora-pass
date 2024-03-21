@@ -26,6 +26,7 @@ type TokenListsType = { [key in TEIP155Chain]?: TokenInfo[] }
 
 type UseBalancesContextType = {
   balances: Token[]
+  balancesLoading: boolean
   portfolioValue: number
   portfolioValueLoading: boolean
   tokenLists?: TokenListsType
@@ -240,6 +241,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
     <UseBalancesContext.Provider
       value={{
         balances,
+        balancesLoading: isLoading,
         portfolioValue,
         portfolioValueLoading: isLoading,
         tokenLists,

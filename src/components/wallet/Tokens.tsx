@@ -1,37 +1,111 @@
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { Pressable, Text, View } from "react-native"
-import { COLORS, FONTS, SIZES } from "../../constants/theme"
+import clsx from "clsx"
+import { COLORS } from "../../constants/theme"
 import useBalances from "../../hooks/useBalances"
-import ChevronUpIcon from "../../icons/ChevronUpIcon"
-import TokenRow from "../TokenRow"
 import TokenIcon from "../TokenIcon"
+import { navigate } from "../../utils/RootNavigation"
+import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
+import formatBalance from "../../utils/formatBalance"
+import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
 
 const Tokens = () => {
-  const { mergedBalances } = useBalances()
-  const [showAllTokens, setShowAllTokens] = useState(false)
+  const { balancesLoading, mergedBalances, portfolioValue } = useBalances()
 
-  const visibleTokens = useMemo(
-    () =>
-      !showAllTokens && mergedBalances.length > 3
-        ? mergedBalances.slice(0, 3)
-        : mergedBalances,
-    [mergedBalances, showAllTokens]
-  )
+  // const visibleTokens = useMemo(
+  //   () =>
+  //     mergedBalances.length > 3 ? mergedBalances.slice(0, 3) : mergedBalances,
+  //   [mergedBalances]
+  // )
 
-  const hiddenTokens = useMemo(
-    () => (mergedBalances.length > 3 ? mergedBalances.slice(3) : []),
+  // const hiddenTokens = useMemo(
+  //   () => (mergedBalances.length > 3 ? mergedBalances.slice(3) : []),
+  //   [mergedBalances]
+  // )
 
+  const firstTwoTokens = useMemo(
+    () => mergedBalances.slice(0, 2),
     [mergedBalances]
   )
 
   return (
-    <View
-      style={{
-        padding: SIZES.lg,
-        justifyContent: "space-between",
-      }}
-    >
-      {visibleTokens.map((token, index) => {
+    <View className="px-4 pt-1.5 pb-4 bg-white rounded-xl shadow-card-sm">
+      <View className="flex-row items-center justify-between">
+        <Pressable
+          onPress={() => navigate("HomeTabs", { screen: "Portfolio" })}
+          className="flex-row gap-x-0.5 py-2.5 pr-2.5"
+        >
+          <Text className="text-sm leading-none text-slate-500 font-sans-medium">
+            Total assets
+          </Text>
+          <ChevronRightIconSm
+            height={14}
+            width={14}
+            color={COLORS.slate[500]}
+          />
+        </Pressable>
+      </View>
+      <View>
+        {balancesLoading ? (
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center">
+              <View className="flex-row">
+                {[0, 1].map((index) => (
+                  <View
+                    key={index}
+                    className={clsx(
+                      "relative items-center justify-center w-10 h-10 overflow-hidden border-2 border-white rounded-full bg-gray-100",
+                      index === 0 ? "z-10" : "-ml-7"
+                    )}
+                  />
+                ))}
+              </View>
+              <View className="bg-gray-100 w-11 h-[14] rounded-full ml-2.5" />
+            </View>
+            <View className="bg-gray-100 w-9 h-[14] rounded-full ml-2.5" />
+          </View>
+        ) : mergedBalances.length === 0 ? (
+          <Pressable
+            onPress={() => navigate("ReceiveModal")}
+            className="items-center justify-center py-8 rounded-xl bg-slate-50"
+          >
+            <View className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-500">
+              <ArrowDownIconSm height={20} width={20} color={COLORS.white} />
+            </View>
+            <Text className="mt-2 text-sm leading-none text-center text-slate-500 font-sans-medium">
+              Receive
+            </Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            onPress={() => navigate("HomeTabs", { screen: "Portfolio" })}
+            className="flex-row items-center justify-between"
+          >
+            <View className="flex-row items-center">
+              <View className="flex-row">
+                {firstTwoTokens.map((token, index) => (
+                  <View
+                    key={token.symbol}
+                    className={clsx(
+                      "relative items-center justify-center w-10 h-10 overflow-hidden border-2 border-white rounded-full bg-gray-100",
+                      index === 0 ? "z-10" : "-ml-7"
+                    )}
+                  >
+                    <TokenIcon token={token} />
+                  </View>
+                ))}
+              </View>
+              <Text className="text-slate-900 ml-2.5 text-sm leading-none font-sans-medium">
+                Tokens
+              </Text>
+            </View>
+            <Text className="text-slate-900 ml-2.5 text-sm leading-none font-sans-medium">
+              ${formatBalance(portfolioValue)}
+            </Text>
+          </Pressable>
+        )}
+      </View>
+      {/* {visibleTokens.map((token, index) => {
         const isLast = index === visibleTokens.length - 1
 
         return <TokenRow key={index} token={token} last={isLast} />
@@ -107,7 +181,7 @@ const Tokens = () => {
             Show less
           </Text>
         </Pressable>
-      ) : null}
+      ) : null} */}
     </View>
   )
 }

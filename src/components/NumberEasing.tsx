@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Text } from "react-native"
+import formatBalance from "../utils/formatBalance"
 
 type Props = {
   value: number
@@ -28,7 +29,7 @@ function useInterval(callback: () => void, delay: number | null) {
 }
 
 const NumberEasing = ({ value, speed = 750 }: Props) => {
-  const [renderValue, renderValueSet] = useState(value)
+  const [renderValue, setRenderValue] = useState(value)
   const [lastTarget, lastTargetSet] = useState(value)
 
   const [lastUpdateTime, lastUpdateTimeSet] = useState(new Date().getTime())
@@ -44,17 +45,14 @@ const NumberEasing = ({ value, speed = 750 }: Props) => {
     const absoluteProgress = (currentTime - lastUpdateTime) / speed
 
     if (absoluteProgress >= 1) {
-      renderValueSet(value)
+      setRenderValue(value)
     } else {
       const easedProgress = quarticInOut(absoluteProgress)
-      renderValueSet(lastTarget + (value - lastTarget) * easedProgress)
+      setRenderValue(lastTarget + (value - lastTarget) * easedProgress)
     }
   }, 16)
 
-  const formattedValue = new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 2,
-  }).format(renderValue)
+  const formattedValue = formatBalance(renderValue)
 
   return <Text>{formattedValue}</Text>
 }

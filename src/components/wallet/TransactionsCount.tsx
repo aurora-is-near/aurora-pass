@@ -102,18 +102,20 @@ const TransactionsCount = () => {
             y: 1,
           }}
         />
-        <View className="absolute items-center bottom-4">
-          <Text className="text-2xl leading-7 tracking-tighter text-center font-sans-bold text-slate-900">
-            {freeTransactions}
-            <Text className="text-slate-300">/</Text>
-            <Text className="text-slate-400">
-              {NUMBER_OF_FREE_TRANSACTIONS}
+        {freeTransactions !== null && (
+          <View className="absolute items-center bottom-4">
+            <Text className="text-2xl leading-7 tracking-tighter text-center font-sans-bold text-slate-900">
+              {freeTransactions}
+              <Text className="text-slate-300">/</Text>
+              <Text className="text-slate-400">
+                {NUMBER_OF_FREE_TRANSACTIONS}
+              </Text>
             </Text>
-          </Text>
-          <Text className="text-xs text-center text-slate-500">
-            available transactions
-          </Text>
-        </View>
+            <Text className="text-xs text-center text-slate-500">
+              available transactions
+            </Text>
+          </View>
+        )}
       </View>
     </View>
   )
