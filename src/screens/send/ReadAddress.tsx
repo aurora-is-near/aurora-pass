@@ -1,33 +1,73 @@
-import { Alert } from "react-native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
+import { useCallback } from "react"
+import { NavigationProp, useNavigation } from "@react-navigation/native"
 import { SendStackParamList } from "../../components/Screens"
-import { navigate } from "../../utils/RootNavigation"
+import { ParamList } from "../../utils/RootNavigation"
 import QRReader from "../QRReader"
-import { extractEOAAddress } from "../../utils/helpers"
+import {
+  extractEOAAddress,
+  extractEOAAddressFromQrCode,
+} from "../../utils/helpers"
+import { useAlertModal } from "../../providers/AlertModalProvider"
 
 type Props = NativeStackScreenProps<SendStackParamList, "ReadAddress">
 
 const ReadAddress = ({ route }: Props) => {
   const { token } = route.params
+  const { showAlertModal } = useAlertModal()
+  const { navigate } = useNavigation<NavigationProp<ParamList>>()
 
-  const handleQrRead = async (value: string) => {
-    const address = extractEOAAddress(value)
+  const showAlert = useCallback(() => {
+    showAlertModal("Scan failed", "That is not a valid Ethereum address.", [
+      {
+        text: "OK",
+        onPress: () => {
+          navigate("SendModal", {
+            screen: "SendToken",
+            params: { token },
+          })
+        },
+      },
+    ])
+  }, [navigate, showAlertModal, token])
 
-    if (!address) {
-      Alert.alert("Scan failed, no address found.")
-      return navigate("SendModal", {
+  const onQrCodeRead = useCallback(
+    async (value: string) => {
+      const address = extractEOAAddressFromQrCode(value)
+
+      if (!address) {
+        showAlert()
+
+        return
+      }
+
+      navigate("SendModal", {
         screen: "SendToken",
-        params: { token, toAddress: "" },
+        params: { token, toAddress: address },
       })
-    }
+    },
+    [navigate, showAlert, token]
+  )
 
-    navigate("SendModal", {
-      screen: "SendToken",
-      params: { token, toAddress: address },
-    })
-  }
+  const onPaste = useCallback(
+    async (value: string) => {
+      const address = extractEOAAddress(value)
 
-  return <QRReader onSuccess={handleQrRead} />
+      if (!address) {
+        showAlert()
+
+        return
+      }
+
+      navigate("SendModal", {
+        screen: "SendToken",
+        params: { token, toAddress: address },
+      })
+    },
+    [navigate, showAlert, token]
+  )
+
+  return <QRReader onQrCodeRead={onQrCodeRead} onPaste={onPaste} />
 }
 
 export default ReadAddress

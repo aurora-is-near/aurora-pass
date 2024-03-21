@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Image, Pressable, StyleSheet, Text, View } from "react-native"
 import { BarCodeScanner } from "expo-barcode-scanner"
 import * as Clipboard from "expo-clipboard"
@@ -6,6 +6,11 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ModalScreen from "../components/ModalScreen"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { toError } from "../utils/errors"
+
+type QRReaderProps = {
+  onQrCodeRead: (value: string) => Promise<void>
+  onPaste: (value: string) => Promise<void>
+}
 
 const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
   <View
@@ -16,11 +21,7 @@ const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
   />
 )
 
-const QRReader = ({
-  onSuccess,
-}: {
-  onSuccess: (value: string) => Promise<void>
-}) => {
+const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
   const [scanned, setScanned] = useState(false)
   const [hasPermission, setHasPermission] = useState<null | boolean>(null)
   const { showAlertModal } = useAlertModal()
@@ -33,26 +34,33 @@ const QRReader = ({
     })()
   }, [])
 
-  const handleRead = async ({ data }: { data: string }) => {
-    setScanned(true)
-    await onSuccess(data)
-  }
+  const onPastePress = useCallback(async () => {
+    let value
 
-  const onPaste = async () => {
     try {
-      const value = await Clipboard.getStringAsync()
-
-      await handleRead({ data: value })
+      value = await Clipboard.getStringAsync()
     } catch (error: unknown) {
       showAlertModal("Failed to paste", toError(error).message)
+
+      return
     }
-  }
+
+    await onPaste(value)
+  }, [onPaste, showAlertModal])
+
+  const onBarCodeScanned = useCallback(
+    ({ data }: { data: string }) => {
+      setScanned(true)
+      onQrCodeRead(data)
+    },
+    [onQrCodeRead]
+  )
 
   return (
     <ModalScreen dark fullWidth style={styles.container}>
       {hasPermission && (
         <BarCodeScanner
-          onBarCodeScanned={scanned ? undefined : handleRead}
+          onBarCodeScanned={scanned ? undefined : onBarCodeScanned}
           style={StyleSheet.absoluteFillObject}
         />
       )}
@@ -71,7 +79,11 @@ const QRReader = ({
       </View>
 
       <View style={styles.buttonContainer}>
-        <Pressable style={styles.button} onPress={onPaste}>
+        <Pressable
+          style={styles.button}
+          onPress={onPastePress}
+          testID="paste-button"
+        >
           <Text style={styles.buttonText}>Paste</Text>
         </Pressable>
       </View>

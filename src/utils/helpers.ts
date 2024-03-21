@@ -1,6 +1,7 @@
 import { utils } from "ethers"
 import { AURORA_CHAINS } from "./EIP155Data"
 import { SavedTransaction } from "../types/custom"
+import { ETHEREUM_PROTOCOL } from "./constants"
 
 /**
  * Converts hex to utf8 string if it is valid bytes
@@ -76,12 +77,29 @@ export const extractEOAAddress = (str: string) => {
   const matches = str.match(addressRegex)
 
   if (matches && matches.length >= 1) {
-    const address = matches[0].toLowerCase()
+    const address = matches[0]
 
-    if (utils.isAddress(address)) {
+    if (utils.isAddress(address.toLowerCase())) {
       return address
     }
   }
 
   return null
+}
+
+export const extractEOAAddressFromQrCode = (str: string): string | null => {
+  if (!str.startsWith(ETHEREUM_PROTOCOL)) {
+    return null
+  }
+
+  const { pathname, searchParams } = new URL(str)
+  const [address] = pathname.split("@")
+
+  if (pathname.endsWith("/transfer")) {
+    const toAddress = searchParams.get("address")
+
+    return toAddress ? extractEOAAddress(toAddress) : null
+  }
+
+  return extractEOAAddress(address)
 }

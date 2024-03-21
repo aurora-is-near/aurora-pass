@@ -6,11 +6,16 @@ import {
   SessionContext,
 } from "../src/providers/SessionProvider"
 import { mockUser } from "./mock-user"
+import {
+  AlertModalContext,
+  IAlertModalContext,
+} from "../src/providers/AlertModalProvider"
 
 type CreateWrapperProps = {
   queryClient?: QueryClient
   queryCache?: QueryCache
   sessionContext?: ISessionContext
+  alertModalContext?: IAlertModalContext
 }
 
 type WrapperProps = {
@@ -21,6 +26,7 @@ export const createWrapper = ({
   queryClient,
   queryCache,
   sessionContext,
+  alertModalContext,
 }: CreateWrapperProps = {}) => {
   return function ({ children }: WrapperProps) {
     return (
@@ -49,7 +55,14 @@ export const createWrapper = ({
             ...sessionContext,
           }}
         >
-          {children}
+          <AlertModalContext.Provider
+            value={{
+              showAlertModal: () => {},
+              ...alertModalContext,
+            }}
+          >
+            {children}
+          </AlertModalContext.Provider>
         </SessionContext.Provider>
       </QueryClientProvider>
     )
