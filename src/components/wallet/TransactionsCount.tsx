@@ -56,11 +56,11 @@ const TransactionsCount = () => {
     100
 
   return (
-    <View className="px-4 bg-white rounded-xl shadow-card-sm">
+    <View className="px-4 pt-1.5 bg-white rounded-xl shadow-card-sm">
       <View className="flex-row items-center justify-between">
         <Pressable
           onPress={() => navigate("TransactionsExplainer")}
-          className="flex-row gap-x-0.5 pt-4 pb-2.5 pr-2.5"
+          className="flex-row gap-x-0.5 py-2.5 pr-2.5"
         >
           <Text className="text-sm leading-none text-slate-500 font-sans-medium">
             Free transactions

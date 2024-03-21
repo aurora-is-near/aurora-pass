@@ -28,7 +28,7 @@ const getProfile = async (
   }
 
   if (!data) {
-    throw new Error(`No user found with GUID ${userId}`)
+    return undefined
   }
 
   return data as UserProfile
@@ -78,9 +78,16 @@ export const useUserProfile = () => {
   const queryClient = useQueryClient()
   const { initialiseUser } = useAuroraPassApi()
 
-  const { data: userProfile, isLoading } = useQuery(cacheKey, () =>
-    getProfile(id)
-  )
+  const {
+    data: userProfile,
+    isLoading: isLoadingUserProfile,
+    isError,
+  } = useQuery(cacheKey, () => getProfile(id), {
+    enabled: !!id,
+    initialData: null,
+  })
+
+  const isLoading = (userProfile === null && !isError) || isLoadingUserProfile
 
   const isUserProfileComplete = !!userProfile?.borealis_api_token
 

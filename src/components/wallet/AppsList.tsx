@@ -1,5 +1,4 @@
 import { Pressable, ScrollView, Text, View } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import PairingPlaceholder from "../PairingPlaceholder"
 import Icon from "../Icon"
 
@@ -17,59 +16,39 @@ type AppsListProps = {
 
 export const AppsList = ({
   items,
-  numberOfPlaceholderItems = 4,
+  numberOfPlaceholderItems = 5,
 }: AppsListProps) => (
   <ScrollView
     horizontal
     showsHorizontalScrollIndicator={false}
-    style={{
-      marginTop: SIZES.lg,
-      marginHorizontal: -SIZES.lg,
-      paddingLeft: SIZES.lg,
-    }}
+    className="mt-1.5 -mx-4 pl-4"
+    contentContainerClassName="gap-x-2.5"
   >
     {items
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       .map((item) => (
         <Pressable
-          onPress={item.onPress}
           key={item.key}
-          style={{
-            alignItems: "center",
-            marginRight: 10,
-            width: 80,
-          }}
+          onPress={item.onPress}
+          className="items-center w-16"
         >
           <Icon
-            style={{
-              height: 80,
-              width: "100%",
-              borderRadius: SIZES.xl,
-            }}
+            className="w-full h-16 rounded-2xl"
+            bgClassName="bg-gray-50"
             url={item.icon}
             iconSize={50}
           />
           <Text
-            style={{
-              ...FONTS.sm,
-              fontWeight: FONTWEIGHTS.medium,
-              marginTop: 5,
-              textAlign: "center",
-            }}
+            className="mt-2 text-xs leading-none text-center text-slate-500 font-sans-medium"
             numberOfLines={2}
           >
             {item.name}
           </Text>
-          <Text
-            style={{
-              ...FONTS.sm,
-              fontWeight: FONTWEIGHTS.medium,
-              color: COLORS.red[400],
-              opacity: item.label ? 0 : 1,
-            }}
-          >
-            {item.label}
-          </Text>
+          {item.label && (
+            <Text className="mt-1 text-xs leading-none text-center text-red-400 font-sans-medium">
+              {item.label}
+            </Text>
+          )}
         </Pressable>
       ))}
     {numberOfPlaceholderItems &&
@@ -77,11 +56,7 @@ export const AppsList = ({
       Array(numberOfPlaceholderItems - items.length)
         .fill(null)
         .map((_, i) => <PairingPlaceholder key={i} />)}
-    <View
-      style={{
-        width: 20,
-      }}
-    />
+    <View className="w-5" />
   </ScrollView>
 )
 

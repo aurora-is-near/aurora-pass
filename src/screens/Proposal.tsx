@@ -171,9 +171,9 @@ const Proposal = ({ route, navigation }: Props) => {
       >
         <View style={{ width: "100%", alignItems: "center" }}>
           <Icon
-            style={styles.icon}
+            className="w-16 h-16 rounded-2xl"
             url={getDappIcon(proposer.metadata)}
-            iconSize={45}
+            iconSize={50}
           />
           <Text style={styles.heading}>{proposer.metadata.name}</Text>
           <Text style={styles.paragraph}>{proposer.metadata.url}</Text>
@@ -266,11 +266,6 @@ const styles = StyleSheet.create({
     fontWeight: FONTWEIGHTS.normal,
     marginTop: SIZES.xl,
     textAlign: "center",
-  },
-  icon: {
-    borderRadius: SIZES["2xl"],
-    height: 96,
-    width: 96,
   },
   infoBox: {
     backgroundColor: COLORS.white,

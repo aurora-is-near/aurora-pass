@@ -104,7 +104,7 @@ const Wallet = ({ route }: Props) => {
               <TransactionsCount />
             </Container>
             <Container>
-              <Text>Text</Text>
+              <Apps />
             </Container>
           </View>
         </View>

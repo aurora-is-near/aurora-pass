@@ -10,9 +10,14 @@ export const useOnboardingRouteName = () => {
   const { isLoadingUserProfile, userProfile } = useUserProfile()
   const { hasValidWallet } = useWallet()
 
+  // Returns `null` for loading, a route name if any part of onboarding is not done, and `undefined` if onboarding is complete
   const getOnboardingRouteName = useCallback(async (): Promise<
     keyof RootStackParamList | undefined | null
   > => {
+    if (isLoadingUserProfile) {
+      return null
+    }
+
     const [welcomeShownJson, securityLevel, validWallet] = await Promise.all([
       AsyncStorage.getItem(WELCOME_SHOWN),
       LocalAuthentication.getEnrolledLevelAsync(),
@@ -22,11 +27,6 @@ export const useOnboardingRouteName = () => {
     const welcomeShown = JSON.parse(welcomeShownJson ?? "false")
     const isUnsecureDevice =
       securityLevel === LocalAuthentication.SecurityLevel.NONE
-
-    // Not ready yet
-    if (isLoadingUserProfile) {
-      return null
-    }
 
     if (!welcomeShown) {
       return "Welcome"
