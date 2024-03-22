@@ -17,7 +17,7 @@ const WalletConnect = () => {
     if (!isValidUri(uri)) {
       Toast.show({
         type: "error",
-        text1: "Invalid URI",
+        text1: "Invalid pairing URI",
         text2: `"${uri}"`,
       })
 
@@ -39,7 +39,7 @@ const WalletConnect = () => {
     }
   }
 
-  return <QRReader onSuccess={onSuccess} />
+  return <QRReader onQrCodeRead={onSuccess} onPaste={onSuccess} />
 }
 
 export default WalletConnect
