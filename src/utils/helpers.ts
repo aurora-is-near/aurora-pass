@@ -102,23 +102,30 @@ const isAuroraChain = (chainId?: string): chainId is AuroraChain =>
  * losing their funds.
  * @see https://github.com/ethereum/ercs/blob/master/ERCS/erc-681.md
  */
-export const extractEOAAddressFromQrCode = (str: string): string | null => {
+export const extractEOAAddressFromQrCode = (str: string): string => {
   if (!str.startsWith(ETHEREUM_PROTOCOL)) {
-    return null
+    throw new Error("The ethereum protocol is missing.")
   }
 
   const { pathname, searchParams } = new URL(str)
   const [address, chainId] = pathname.split(/@|\//g)
 
+  if (!chainId) {
+    throw new Error(
+      "No chain ID was provided and the default of Ethereum Mainnet is not supported."
+    )
+  }
+
   if (!isAuroraChain(chainId)) {
-    return null
+    throw new Error(`The provided chain ID ${chainId ?? "1"} is not supported.`)
   }
 
-  if (pathname.endsWith("/transfer")) {
-    const toAddress = searchParams.get("address")
+  const toAddress = searchParams.get("address") ?? address
+  const eoaAddress = extractEOAAddress(toAddress)
 
-    return toAddress ? extractEOAAddress(toAddress) : null
+  if (!eoaAddress) {
+    throw new Error("That is not a valid Ethereum address.")
   }
 
-  return extractEOAAddress(address)
+  return eoaAddress
 }

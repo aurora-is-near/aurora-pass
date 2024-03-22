@@ -9,6 +9,8 @@ import {
   extractEOAAddressFromQrCode,
 } from "../../utils/helpers"
 import { useAlertModal } from "../../providers/AlertModalProvider"
+import { toError } from "../../utils/errors"
+import { logger } from "../../logger"
 
 type Props = NativeStackScreenProps<SendStackParamList, "ReadAddress">
 
@@ -17,26 +19,31 @@ const ReadAddress = ({ route }: Props) => {
   const { showAlertModal } = useAlertModal()
   const { navigate } = useNavigation<NavigationProp<ParamList>>()
 
-  const showAlert = useCallback(() => {
-    showAlertModal("Scan failed", "That is not a valid Ethereum address.", [
-      {
-        text: "OK",
-        onPress: () => {
-          navigate("SendModal", {
-            screen: "SendToken",
-            params: { token },
-          })
+  const showAlert = useCallback(
+    (title: string, message: string) => {
+      showAlertModal(title, message, [
+        {
+          text: "OK",
+          onPress: () => {
+            navigate("SendModal", {
+              screen: "SendToken",
+              params: { token },
+            })
+          },
         },
-      },
-    ])
-  }, [navigate, showAlertModal, token])
+      ])
+    },
+    [navigate, showAlertModal, token]
+  )
 
   const onQrCodeRead = useCallback(
     async (value: string) => {
-      const address = extractEOAAddressFromQrCode(value)
+      let address
 
-      if (!address) {
-        showAlert()
+      try {
+        address = extractEOAAddressFromQrCode(value)
+      } catch (error) {
+        showAlert("Invalid QR code", toError(error).message)
 
         return
       }
@@ -54,7 +61,7 @@ const ReadAddress = ({ route }: Props) => {
       const address = extractEOAAddress(value)
 
       if (!address) {
-        showAlert()
+        showAlert("Invalid address", "That is not a valid Ethereum address.")
 
         return
       }

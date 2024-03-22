@@ -115,56 +115,61 @@ describe("ReadAddress", () => {
       }
     )
 
-    it.each([
-      "invalid",
-      "0xc0ffee254729296a45a3885639AC7E10F9d54979",
-      "ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979",
-      "ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979@1",
-    ])('does not parse an invalid address of "%s"', async (address) => {
-      const showAlertModal = jest.fn()
+    it.each`
+      data                                                       | errorMessage
+      ${"invalid"}                                               | ${"The ethereum protocol is missing."}
+      ${"0xc0ffee254729296a45a3885639AC7E10F9d54979"}            | ${"The ethereum protocol is missing."}
+      ${"ethereum:invalid@1313161554"}                           | ${"That is not a valid Ethereum address."}
+      ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979"}   | ${"No chain ID was provided and the default of Ethereum Mainnet is not supported."}
+      ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979@1"} | ${"The provided chain ID 1 is not supported."}
+    `(
+      'does not parse an invalid address of "$data"',
+      async ({ data, errorMessage }) => {
+        const showAlertModal = jest.fn()
 
-      render(
-        <ReadAddress
-          navigation={mockNavigation}
-          route={{
-            key: "key",
-            name: "ReadAddress",
-            params: { token: mockToken },
-          }}
-        />,
-        {
-          wrapper: createWrapper({
-            alertModalContext: { showAlertModal },
-          }),
-        }
-      )
+        render(
+          <ReadAddress
+            navigation={mockNavigation}
+            route={{
+              key: "key",
+              name: "ReadAddress",
+              params: { token: mockToken },
+            }}
+          />,
+          {
+            wrapper: createWrapper({
+              alertModalContext: { showAlertModal },
+            }),
+          }
+        )
 
-      const barCodeReader = await screen.findByTestId("bar-code-scanner")
-      const { onBarCodeScanned } = barCodeReader.props
+        const barCodeReader = await screen.findByTestId("bar-code-scanner")
+        const { onBarCodeScanned } = barCodeReader.props
 
-      onBarCodeScanned({ data: address })
+        onBarCodeScanned({ data })
 
-      await waitFor(() => {
-        expect(showAlertModal).toHaveBeenCalled()
-      })
+        await waitFor(() => {
+          expect(showAlertModal).toHaveBeenCalled()
+        })
 
-      expect(showAlertModal).toHaveBeenCalledWith(
-        "Scan failed",
-        "That is not a valid Ethereum address.",
-        [{ onPress: expect.any(Function), text: "OK" }]
-      )
+        expect(showAlertModal).toHaveBeenCalledWith(
+          "Invalid QR code",
+          errorMessage,
+          [{ onPress: expect.any(Function), text: "OK" }]
+        )
 
-      showAlertModal.mock.calls[0][2][0].onPress()
+        showAlertModal.mock.calls[0][2][0].onPress()
 
-      await waitFor(() => {
-        expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
-      })
+        await waitFor(() => {
+          expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
+        })
 
-      expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-        screen: "SendToken",
-        params: { token: mockToken },
-      })
-    })
+        expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
+          screen: "SendToken",
+          params: { token: mockToken },
+        })
+      }
+    )
   })
 
   describe("paste button", () => {
@@ -237,7 +242,7 @@ describe("ReadAddress", () => {
       })
 
       expect(showAlertModal).toHaveBeenCalledWith(
-        "Scan failed",
+        "Invalid address",
         "That is not a valid Ethereum address.",
         [{ onPress: expect.any(Function), text: "OK" }]
       )
