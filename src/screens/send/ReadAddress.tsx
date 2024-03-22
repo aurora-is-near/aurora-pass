@@ -10,7 +10,6 @@ import {
 } from "../../utils/helpers"
 import { useAlertModal } from "../../providers/AlertModalProvider"
 import { toError } from "../../utils/errors"
-import { logger } from "../../logger"
 
 type Props = NativeStackScreenProps<SendStackParamList, "ReadAddress">
 
