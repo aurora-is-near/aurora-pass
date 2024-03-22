@@ -27,90 +27,15 @@ jest.mock("expo-barcode-scanner", () => {
   }
 })
 
+const VALID_CHAINS = ["1313161554", "1313161555", "1313161556", "1313161560"]
+
 describe("ReadAddress", () => {
   describe("QR code reader", () => {
-    it("correctly parses an ethereum request using the transfer function", async () => {
-      const showAlertModal = jest.fn()
-      const toAddress = "0xAE2De4e0909EcDdb81C8897DE0A0FF446d9745fc"
-
-      render(
-        <ReadAddress
-          navigation={mockNavigation}
-          route={{
-            key: "key",
-            name: "ReadAddress",
-            params: { token: mockToken },
-          }}
-        />,
-        {
-          wrapper: createWrapper({
-            alertModalContext: { showAlertModal },
-          }),
-        }
-      )
-
-      const barCodeReader = await screen.findByTestId("bar-code-scanner")
-      const { onBarCodeScanned } = barCodeReader.props
-
-      onBarCodeScanned({
-        data: `ethereum:0xAaAAAA20D9E0e2461697782ef11675f668207961/transfer?address=${toAddress}`,
-      })
-
-      await waitFor(() => {
-        expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
-      })
-
-      expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-        screen: "SendToken",
-        params: { token: mockToken, toAddress },
-      })
-
-      expect(showAlertModal).not.toHaveBeenCalled()
-    })
-
-    it("correctly parses a request using the transfer function", async () => {
-      const showAlertModal = jest.fn()
-      const toAddress = "0xAE2De4e0909EcDdb81C8897DE0A0FF446d9745fc"
-
-      render(
-        <ReadAddress
-          navigation={mockNavigation}
-          route={{
-            key: "key",
-            name: "ReadAddress",
-            params: { token: mockToken },
-          }}
-        />,
-        {
-          wrapper: createWrapper({
-            alertModalContext: { showAlertModal },
-          }),
-        }
-      )
-
-      const barCodeReader = await screen.findByTestId("bar-code-scanner")
-      const { onBarCodeScanned } = barCodeReader.props
-
-      onBarCodeScanned({
-        data: `ethereum:0xAaAAAA20D9E0e2461697782ef11675f668207961/transfer?address=${toAddress}`,
-      })
-
-      await waitFor(() => {
-        expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
-      })
-
-      expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-        screen: "SendToken",
-        params: { token: mockToken, toAddress },
-      })
-
-      expect(showAlertModal).not.toHaveBeenCalled()
-    })
-
-    it.each(["invalid", "0xc0ffee254729296a45a3885639AC7E10F9d54979"])(
-      'does not parse an invalid address of "%s"',
-      async (address) => {
+    it.each(VALID_CHAINS)(
+      "correctly parses a request using chain %s",
+      async (chainId) => {
         const showAlertModal = jest.fn()
+        const toAddress = "0xAE2De4e0909EcDdb81C8897DE0A0FF446d9745fc"
 
         render(
           <ReadAddress
@@ -131,19 +56,9 @@ describe("ReadAddress", () => {
         const barCodeReader = await screen.findByTestId("bar-code-scanner")
         const { onBarCodeScanned } = barCodeReader.props
 
-        onBarCodeScanned({ data: address })
-
-        await waitFor(() => {
-          expect(showAlertModal).toHaveBeenCalled()
+        onBarCodeScanned({
+          data: `ethereum:${toAddress}@${chainId}`,
         })
-
-        expect(showAlertModal).toHaveBeenCalledWith(
-          "Scan failed",
-          "That is not a valid Ethereum address.",
-          [{ onPress: expect.any(Function), text: "OK" }]
-        )
-
-        showAlertModal.mock.calls[0][2][0].onPress()
 
         await waitFor(() => {
           expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
@@ -151,14 +66,109 @@ describe("ReadAddress", () => {
 
         expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
           screen: "SendToken",
-          params: { token: mockToken },
+          params: { token: mockToken, toAddress },
         })
+
+        expect(showAlertModal).not.toHaveBeenCalled()
       }
     )
+
+    it.each(["1313161554", "1313161555", "1313161556", "1313161560"])(
+      "correctly parses a request using the transfer function and chain %s",
+      async (chainId) => {
+        const showAlertModal = jest.fn()
+        const toAddress = "0xAE2De4e0909EcDdb81C8897DE0A0FF446d9745fc"
+
+        render(
+          <ReadAddress
+            navigation={mockNavigation}
+            route={{
+              key: "key",
+              name: "ReadAddress",
+              params: { token: mockToken },
+            }}
+          />,
+          {
+            wrapper: createWrapper({
+              alertModalContext: { showAlertModal },
+            }),
+          }
+        )
+
+        const barCodeReader = await screen.findByTestId("bar-code-scanner")
+        const { onBarCodeScanned } = barCodeReader.props
+
+        onBarCodeScanned({
+          data: `ethereum:0xAaAAAA20D9E0e2461697782ef11675f668207961@${chainId}/transfer?address=${toAddress}`,
+        })
+
+        await waitFor(() => {
+          expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
+        })
+
+        expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
+          screen: "SendToken",
+          params: { token: mockToken, toAddress },
+        })
+
+        expect(showAlertModal).not.toHaveBeenCalled()
+      }
+    )
+
+    it.each([
+      "invalid",
+      "0xc0ffee254729296a45a3885639AC7E10F9d54979",
+      "ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979",
+      "ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979@1",
+    ])('does not parse an invalid address of "%s"', async (address) => {
+      const showAlertModal = jest.fn()
+
+      render(
+        <ReadAddress
+          navigation={mockNavigation}
+          route={{
+            key: "key",
+            name: "ReadAddress",
+            params: { token: mockToken },
+          }}
+        />,
+        {
+          wrapper: createWrapper({
+            alertModalContext: { showAlertModal },
+          }),
+        }
+      )
+
+      const barCodeReader = await screen.findByTestId("bar-code-scanner")
+      const { onBarCodeScanned } = barCodeReader.props
+
+      onBarCodeScanned({ data: address })
+
+      await waitFor(() => {
+        expect(showAlertModal).toHaveBeenCalled()
+      })
+
+      expect(showAlertModal).toHaveBeenCalledWith(
+        "Scan failed",
+        "That is not a valid Ethereum address.",
+        [{ onPress: expect.any(Function), text: "OK" }]
+      )
+
+      showAlertModal.mock.calls[0][2][0].onPress()
+
+      await waitFor(() => {
+        expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
+      })
+
+      expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
+        screen: "SendToken",
+        params: { token: mockToken },
+      })
+    })
   })
 
   describe("paste button", () => {
-    it("correctly parses a valid ethereum address", async () => {
+    it("correctly parses a valid address", async () => {
       const showAlertModal = jest.fn()
       const toAddress = "0xc0ffee254729296a45a3885639AC7E10F9d54979"
 

@@ -1,5 +1,5 @@
 import { utils } from "ethers"
-import { AURORA_CHAINS } from "./EIP155Data"
+import { AURORA_CHAINS, AuroraChain, TEIP155Chain } from "./EIP155Data"
 import { SavedTransaction } from "../types/custom"
 import { ETHEREUM_PROTOCOL } from "./constants"
 
@@ -87,13 +87,32 @@ export const extractEOAAddress = (str: string) => {
   return null
 }
 
+export const hasEthereumProtocol = (str: string) =>
+  str.startsWith(ETHEREUM_PROTOCOL)
+
+const isAuroraChain = (chainId?: string): chainId is AuroraChain =>
+  typeof chainId === "string" &&
+  AURORA_CHAINS.some((auroraChain) => auroraChain.split(":")[1] === chainId)
+
+/**
+ * Parses the Ethereum address from a QR code string.
+ *
+ * We require the chain ID as if it is not there it means Ethereum Mainnet by
+ * default, which AP doesn't support. Without this we had some issues with users
+ * losing their funds.
+ * @see https://github.com/ethereum/ercs/blob/master/ERCS/erc-681.md
+ */
 export const extractEOAAddressFromQrCode = (str: string): string | null => {
   if (!str.startsWith(ETHEREUM_PROTOCOL)) {
     return null
   }
 
   const { pathname, searchParams } = new URL(str)
-  const [address] = pathname.split("@")
+  const [address, chainId] = pathname.split(/@|\//g)
+
+  if (!isAuroraChain(chainId)) {
+    return null
+  }
 
   if (pathname.endsWith("/transfer")) {
     const toAddress = searchParams.get("address")
