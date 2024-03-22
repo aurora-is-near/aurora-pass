@@ -59,7 +59,7 @@ const Apps = () => {
               key: pairing.topic,
               icon: getDappIcon(pairing.peerMetadata),
               name: pairing.peerMetadata?.name,
-              label: pairing.active ? "Inactive" : "Inactive",
+              label: pairing.active ? "" : "Inactive",
               onPress: () => {
                 navigate("AppDetails", { pairing })
               },

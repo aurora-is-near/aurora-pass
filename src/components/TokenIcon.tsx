@@ -1,6 +1,5 @@
 import { SvgCssUri } from "react-native-svg"
 import EthIcon from "../icons/EthIcon"
-import { COLORS } from "../constants/theme"
 import { Token } from "../types/custom"
 
 const TokenIcon = ({ token }: { token: Token }) =>
@@ -12,12 +11,7 @@ const TokenIcon = ({ token }: { token: Token }) =>
       }}
     />
   ) : (
-    <SvgCssUri
-      uri={token.logoURI}
-      height="100%"
-      width="100%"
-      style={{ backgroundColor: COLORS.gray[300] }}
-    />
+    <SvgCssUri uri={token.logoURI} height="100%" width="100%" />
   )
 
 export default TokenIcon
