@@ -1,5 +1,5 @@
 import { utils } from "ethers"
-import { AURORA_CHAINS, AuroraChain, TEIP155Chain } from "./EIP155Data"
+import { AURORA_CHAINS, AuroraChain } from "./EIP155Data"
 import { SavedTransaction } from "../types/custom"
 import { ETHEREUM_PROTOCOL } from "./constants"
 
