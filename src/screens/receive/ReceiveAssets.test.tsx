@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { setStringAsync } from "expo-clipboard"
 import ReceiveAssets from "./ReceiveAssets"
-import { mockToken } from "../../../test-utils/mock-token"
 import { createWrapper } from "../../../test-utils/create-wrapper"
 
 jest.mock("expo-clipboard")
