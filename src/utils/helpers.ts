@@ -1,7 +1,7 @@
 import { utils } from "ethers"
 import { AURORA_CHAINS, AuroraChain } from "./EIP155Data"
 import { SavedTransaction } from "../types/custom"
-import { ETHEREUM_PROTOCOL } from "./constants"
+import { AURORA_PROTOCOL, ETHEREUM_PROTOCOL } from "./constants"
 
 /**
  * Converts hex to utf8 string if it is valid bytes
@@ -103,20 +103,29 @@ const isAuroraChain = (chainId?: string): chainId is AuroraChain =>
  * @see https://github.com/ethereum/ercs/blob/master/ERCS/erc-681.md
  */
 export const extractEOAAddressFromQrCode = (str: string): string => {
-  if (!str.startsWith(ETHEREUM_PROTOCOL)) {
-    throw new Error("The ethereum protocol is missing.")
+  if (!/^.+:/.test(str)) {
+    throw new Error("No protocol was specified.")
   }
 
-  const { pathname, searchParams } = new URL(str)
-  const [address, chainId] = pathname.split(/@|\//g)
+  if (
+    ![AURORA_PROTOCOL, ETHEREUM_PROTOCOL].some((protocol) =>
+      str.startsWith(protocol)
+    )
+  ) {
+    throw new Error("That is not a known protocol.")
+  }
 
-  if (!chainId) {
+  const { protocol, pathname, searchParams } = new URL(str)
+  const [address, chainId] = pathname.split(/@|\//g)
+  const isAuroraProtocol = protocol === AURORA_PROTOCOL
+
+  if (!chainId && !isAuroraProtocol) {
     throw new Error(
       "No chain ID was provided and the default of Ethereum Mainnet is not supported."
     )
   }
 
-  if (!isAuroraChain(chainId)) {
+  if (!isAuroraChain(chainId) && !isAuroraProtocol) {
     throw new Error(`The provided chain ID ${chainId ?? "1"} is not supported.`)
   }
 

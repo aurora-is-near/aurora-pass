@@ -27,98 +27,60 @@ jest.mock("expo-barcode-scanner", () => {
   }
 })
 
-const VALID_CHAINS = ["1313161554", "1313161555", "1313161556", "1313161560"]
+const TO_ADDRESS = "0xAE2De4e0909EcDdb81C8897DE0A0FF446d9745fc"
 
 describe("ReadAddress", () => {
   describe("QR code reader", () => {
-    it.each(VALID_CHAINS)(
-      "correctly parses a request using chain %s",
-      async (chainId) => {
-        const showAlertModal = jest.fn()
-        const toAddress = "0xAE2De4e0909EcDdb81C8897DE0A0FF446d9745fc"
+    it.each([
+      `ethereum:${TO_ADDRESS}@1313161554`,
+      `ethereum:${TO_ADDRESS}@1313161555`,
+      `ethereum:${TO_ADDRESS}@1313161556`,
+      `ethereum:${TO_ADDRESS}@1313161560`,
+      `ethereum:0xAaAAAA20D9E0e2461697782ef11675f668207961@1313161554/transfer?address=${TO_ADDRESS}`,
+      `aurora:${TO_ADDRESS}`,
+      `aurora:${TO_ADDRESS}@1313161554`,
+      `aurora:0xAaAAAA20D9E0e2461697782ef11675f668207961@1313161554/transfer?address=${TO_ADDRESS}`,
+    ])('parse an invalid address of "%s"', async (data) => {
+      const showAlertModal = jest.fn()
 
-        render(
-          <ReadAddress
-            navigation={mockNavigation}
-            route={{
-              key: "key",
-              name: "ReadAddress",
-              params: { token: mockToken },
-            }}
-          />,
-          {
-            wrapper: createWrapper({
-              alertModalContext: { showAlertModal },
-            }),
-          }
-        )
+      render(
+        <ReadAddress
+          navigation={mockNavigation}
+          route={{
+            key: "key",
+            name: "ReadAddress",
+            params: { token: mockToken },
+          }}
+        />,
+        {
+          wrapper: createWrapper({
+            alertModalContext: { showAlertModal },
+          }),
+        }
+      )
 
-        const barCodeReader = await screen.findByTestId("bar-code-scanner")
-        const { onBarCodeScanned } = barCodeReader.props
+      const barCodeReader = await screen.findByTestId("bar-code-scanner")
+      const { onBarCodeScanned } = barCodeReader.props
 
-        onBarCodeScanned({
-          data: `ethereum:${toAddress}@${chainId}`,
-        })
+      onBarCodeScanned({ data })
 
-        await waitFor(() => {
-          expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
-        })
+      await waitFor(() => {
+        expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
+      })
 
-        expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-          screen: "SendToken",
-          params: { token: mockToken, toAddress },
-        })
+      expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
+        screen: "SendToken",
+        params: { token: mockToken, toAddress: TO_ADDRESS },
+      })
 
-        expect(showAlertModal).not.toHaveBeenCalled()
-      }
-    )
-
-    it.each(["1313161554", "1313161555", "1313161556", "1313161560"])(
-      "correctly parses a request using the transfer function and chain %s",
-      async (chainId) => {
-        const showAlertModal = jest.fn()
-        const toAddress = "0xAE2De4e0909EcDdb81C8897DE0A0FF446d9745fc"
-
-        render(
-          <ReadAddress
-            navigation={mockNavigation}
-            route={{
-              key: "key",
-              name: "ReadAddress",
-              params: { token: mockToken },
-            }}
-          />,
-          {
-            wrapper: createWrapper({
-              alertModalContext: { showAlertModal },
-            }),
-          }
-        )
-
-        const barCodeReader = await screen.findByTestId("bar-code-scanner")
-        const { onBarCodeScanned } = barCodeReader.props
-
-        onBarCodeScanned({
-          data: `ethereum:0xAaAAAA20D9E0e2461697782ef11675f668207961@${chainId}/transfer?address=${toAddress}`,
-        })
-
-        await waitFor(() => {
-          expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
-        })
-
-        expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-          screen: "SendToken",
-          params: { token: mockToken, toAddress },
-        })
-
-        expect(showAlertModal).not.toHaveBeenCalled()
-      }
-    )
+      expect(showAlertModal).not.toHaveBeenCalled()
+    })
 
     it.each`
       data                                                       | errorMessage
-      ${"invalid"}                                               | ${"The ethereum protocol is missing."}
-      ${"0xc0ffee254729296a45a3885639AC7E10F9d54979"}            | ${"The ethereum protocol is missing."}
+      ${"invalid"}                                               | ${"No protocol was specified."}
+      ${"0xc0ffee254729296a45a3885639AC7E10F9d54979"}            | ${"No protocol was specified."}
+      ${"unknown:0xc0ffee254729296a45a3885639AC7E10F9d54979"}    | ${"That is not a known protocol."}
       ${"ethereum:invalid@1313161554"}                           | ${"That is not a valid Ethereum address."}
       ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979"}   | ${"No chain ID was provided and the default of Ethereum Mainnet is not supported."}
       ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979@1"} | ${"The provided chain ID 1 is not supported."}
