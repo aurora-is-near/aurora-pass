@@ -47,7 +47,7 @@ export const TokenRow = ({
             justifyContent: "center",
           }}
         >
-          <TokenIcon token={token} />
+          <TokenIcon token={token} backgroundColor={COLORS.gray[300]} />
         </View>
         <Text
           style={{

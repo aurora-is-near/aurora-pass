@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react"
 import { StyleSheet, Text, View } from "react-native"
 import QRCode from "react-native-qrcode-svg"
+import { SvgFromUri } from "react-native-svg"
 import * as Clipboard from "expo-clipboard"
+import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import useWallet from "../../hooks/useWallet"
 import Button from "../../components/Button"
@@ -10,10 +12,19 @@ import CheckIcon from "../../icons/CheckIcon"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import { useShare } from "../../hooks/useShare"
 import ModalScreen from "../../components/ModalScreen"
+import { ReceiveStackParamList } from "../../components/Screens"
+import { NetworkPill } from "../../components/NetworkPill"
+import TokenIcon from "../../components/TokenIcon"
+
+type Props = NativeStackScreenProps<ReceiveStackParamList, "ReceiveAssets">
 
 const COPY_ADDRESS_TEXT = "Copy address"
+const QR_CODE_SIZE = 180
+const QR_CODE_LOGO_SIZE = 30
+const QR_CODE_LOGO_OFFSET = (QR_CODE_SIZE - QR_CODE_LOGO_SIZE) / 2
 
-const ReceiveAssets = () => {
+const ReceiveAssets = ({ route }: Props) => {
+  const { token } = route.params
   const [didCopy, setDidCopy] = useState(false)
   const { walletAddress: address } = useWallet()
   const analytics = useAnalytics()
@@ -47,15 +58,35 @@ const ReceiveAssets = () => {
   return (
     <ModalScreen>
       <View style={{ width: "100%" }}>
-        <Text style={styles.heading}>Receive</Text>
-        <Text style={styles.paragraph}>
+        <Text style={styles.heading}>Receive assets</Text>
+        <NetworkPill token={token} />
+        <Text style={[styles.paragraph, { marginTop: SIZES.md }]}>
           This is your unique account address.
         </Text>
         <Text style={styles.paragraph}>
           Share it with someone to receive tokens.
         </Text>
         <View style={styles.codeContainer}>
-          <QRCode value={`ethereum:${address}`} size={180} />
+          <View style={{ position: "relative" }}>
+            <QRCode
+              value={`ethereum:${address}@${token.chain.split(":")[1]}`}
+              size={QR_CODE_SIZE}
+              logo={require("../../images/WhiteBox.png")}
+              logoSize={QR_CODE_LOGO_SIZE}
+              logoBackgroundColor={COLORS.white}
+            />
+            <View
+              style={{
+                width: QR_CODE_LOGO_SIZE,
+                height: QR_CODE_LOGO_SIZE,
+                position: "absolute",
+                top: QR_CODE_LOGO_OFFSET,
+                left: QR_CODE_LOGO_OFFSET,
+              }}
+            >
+              <TokenIcon token={token} />
+            </View>
+          </View>
           <View style={styles.addressContainer}>
             <Text style={styles.paragraph}>{half1}</Text>
             <Text style={styles.paragraph}>{half2}</Text>
@@ -104,7 +135,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderRadius: SIZES.xl,
     justifyContent: "center",
-    marginTop: SIZES["2xl"],
+    marginTop: SIZES.xl,
     paddingBottom: SIZES["2xl"],
     paddingTop: SIZES["4xl"],
     width: "100%",

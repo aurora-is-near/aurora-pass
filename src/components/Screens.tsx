@@ -29,7 +29,7 @@ import Settings from "../screens/Settings"
 import CreateWallet from "../screens/CreateWallet"
 import ReceiveAssets from "../screens/receive/ReceiveAssets"
 import SendToken from "../screens/send/SendToken"
-import ChooseToken from "../screens/send/ChooseToken"
+import ChooseTokenToSend from "../screens/send/ChooseTokenToSend"
 import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
 import Transaction from "../screens/Transaction"
@@ -46,6 +46,7 @@ import DeeplinkConnection from "../screens/DeeplinkConnection"
 import UnsecuredDevice from "../screens/UnsecuredDevice"
 import Support from "../screens/Support"
 import EmailPreferences from "../screens/EmailPreferences"
+import ChooseTokenToReceive from "../screens/receive/ChooseTokenToReceive"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -86,12 +87,13 @@ export type RootStackParamList = {
 
 export type ReceiveStackParamList = {
   ReceiveIntro: undefined
-  ReceiveAssets: undefined
+  ChooseTokenToReceive: undefined
+  ReceiveAssets: { token: Token }
 }
 
 export type SendStackParamList = {
   SendIntro: undefined
-  ChooseToken?: { toAddress?: string }
+  ChooseTokenToSend?: { toAddress?: string }
   SendToken: { token: Token; toAddress?: string }
   ReadAddress: { token: Token }
 }
@@ -199,6 +201,10 @@ const ReceiveStackView = ({
       {showIntro && (
         <ReceiveStack.Screen name="ReceiveIntro" component={ReceiveIntro} />
       )}
+      <ReceiveStack.Screen
+        name="ChooseTokenToReceive"
+        component={ChooseTokenToReceive}
+      />
       <ReceiveStack.Screen name="ReceiveAssets" component={ReceiveAssets} />
     </ReceiveStack.Navigator>
   )
@@ -217,7 +223,10 @@ const SendStackView = ({
       }}
     >
       {showIntro && <SendStack.Screen name="SendIntro" component={SendIntro} />}
-      <SendStack.Screen name="ChooseToken" component={ChooseToken} />
+      <SendStack.Screen
+        name="ChooseTokenToSend"
+        component={ChooseTokenToSend}
+      />
       <SendStack.Screen name="SendToken" component={SendToken} />
       <SendStack.Screen
         name="ReadAddress"

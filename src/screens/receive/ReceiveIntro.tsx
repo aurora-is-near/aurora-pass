@@ -17,7 +17,9 @@ const ReceiveIntro = () => {
     } else {
       await AsyncStorage.setItem(RECEIVE_ASSETS_INTRO_SHOWN, "true")
 
-      return navigate("ReceiveModal")
+      return navigate("ReceiveModal", {
+        screen: "ChooseTokenToReceive",
+      })
     }
   }
 

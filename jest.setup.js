@@ -35,6 +35,7 @@ jest.mock("@react-native-firebase/analytics", () => ({
     logScreenView: jest.fn(),
     logLogin: jest.fn(),
     setUserId: jest.fn(),
+    logEvent: jest.fn(),
   })),
 }))
 

@@ -7,23 +7,20 @@ import {
   TouchableWithoutFeedback,
   View,
 } from "react-native"
-import { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import useWallet from "../../hooks/useWallet"
-import useBalances from "../../hooks/useBalances"
-import TokenRow from "../../components/TokenRow"
-import SearchInput from "../../components/SearchInput"
-import { navigate } from "../../utils/RootNavigation"
-import { Token } from "../../types/custom"
-import { SendStackParamList } from "../../components/Screens"
-import { useAnalytics } from "../../hooks/useAnalytics"
-import ModalScreen from "../../components/ModalScreen"
+import { FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import useWallet from "../hooks/useWallet"
+import useBalances from "../hooks/useBalances"
+import TokenRow from "./TokenRow"
+import SearchInput from "./SearchInput"
+import { Token } from "../types/custom"
+import { useAnalytics } from "../hooks/useAnalytics"
+import ModalScreen from "./ModalScreen"
 
-type Props = NativeStackScreenProps<SendStackParamList, "ChooseToken">
+type ChooseTokenProps = {
+  onSelectToken: (token: Token) => void
+}
 
-const ChooseToken = ({ route }: Props) => {
-  const { toAddress } = route?.params || {}
-
+export const ChooseToken = ({ onSelectToken }: ChooseTokenProps) => {
   const { walletAddress: address } = useWallet()
   const { balances, multiChainTokens } = useBalances()
   const [searchValue, setSearchValue] = useState("")
@@ -53,12 +50,9 @@ const ChooseToken = ({ route }: Props) => {
         content_id: token.symbol,
       })
 
-      navigate("SendModal", {
-        screen: "SendToken",
-        params: { token, toAddress },
-      })
+      onSelectToken(token)
     },
-    [analytics, toAddress]
+    [analytics, onSelectToken]
   )
 
   if (!address) {
@@ -100,8 +94,6 @@ const ChooseToken = ({ route }: Props) => {
     </TouchableWithoutFeedback>
   )
 }
-
-export default ChooseToken
 
 const styles = StyleSheet.create({
   container: {

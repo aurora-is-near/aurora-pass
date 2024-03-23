@@ -1,9 +1,13 @@
 import { SvgCssUri } from "react-native-svg"
 import EthIcon from "../icons/EthIcon"
-import { COLORS } from "../constants/theme"
 import { Token } from "../types/custom"
 
-const TokenIcon = ({ token }: { token: Token }) =>
+type TokenIconProps = {
+  token: Token
+  backgroundColor?: string
+}
+
+const TokenIcon = ({ token, backgroundColor }: TokenIconProps) =>
   token.symbol === "ETH" ? (
     <EthIcon
       style={{
@@ -16,7 +20,7 @@ const TokenIcon = ({ token }: { token: Token }) =>
       uri={token.logoURI}
       height="100%"
       width="100%"
-      style={{ backgroundColor: COLORS.gray[300] }}
+      style={{ backgroundColor }}
     />
   )
 

@@ -67,7 +67,7 @@ const Tokens = () => {
                   marginLeft: index === 0 ? 0 : -12,
                 }}
               >
-                <TokenIcon token={token} />
+                <TokenIcon token={token} backgroundColor={COLORS.gray[300]} />
               </View>
             ))}
           </View>

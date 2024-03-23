@@ -19,7 +19,7 @@ const SendIntro = () => {
       await AsyncStorage.setItem(SEND_ASSETS_INTRO_SHOWN, "true")
 
       return navigate("SendModal", {
-        screen: "ChooseToken",
+        screen: "ChooseTokenToSend",
       })
     }
   }

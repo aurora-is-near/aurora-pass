@@ -46,6 +46,7 @@ import {
   showUnauthenticatedDeviceAlert,
   showUnsecuredDeviceAlert,
 } from "../../utils/alerts"
+import { NetworkPill } from "../../components/NetworkPill"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -255,8 +256,6 @@ const SendToken = ({ route }: Props) => {
     userProfile?.borealis_api_token,
   ])
 
-  const network = EIP155_CHAINS[token.chain]?.name
-
   if (error === "topUpFreeTx") {
     return (
       <Failure
@@ -313,11 +312,7 @@ const SendToken = ({ route }: Props) => {
           <View style={{ width: "100%", flex: 1 }}>
             <Text style={styles.heading}>Send assets</Text>
 
-            {network && (
-              <View style={styles.networkContainer}>
-                <Text style={styles.networkText}>{network}</Text>
-              </View>
-            )}
+            <NetworkPill token={token} />
 
             <Pressable
               onPress={focusInput}
@@ -410,13 +405,16 @@ const SendToken = ({ route }: Props) => {
                   style={styles.tokenSelector}
                   onPress={() =>
                     navigate("SendModal", {
-                      screen: "ChooseToken",
+                      screen: "ChooseTokenToSend",
                       params: { toAddress },
                     })
                   }
                 >
                   <View style={styles.iconContainer}>
-                    <TokenIcon token={token} />
+                    <TokenIcon
+                      token={token}
+                      backgroundColor={COLORS.gray[300]}
+                    />
                   </View>
                   <Text style={styles.tokenSelectorText}>{token.symbol}</Text>
                   <ChevronDownIcon
@@ -490,18 +488,6 @@ const styles = StyleSheet.create({
     color: COLORS.gray[900],
     fontWeight: FONTWEIGHTS.normal,
     marginBottom: SIZES.xs,
-  },
-  networkContainer: {
-    alignSelf: "center",
-    backgroundColor: COLORS.gray[300],
-    borderRadius: SIZES.xs,
-    marginTop: SIZES.xs,
-    paddingHorizontal: 6,
-    paddingVertical: SIZES.xs,
-  },
-  networkText: {
-    ...FONTS.sm,
-    color: COLORS.gray[900],
   },
   pasteButtonText: {
     ...FONTS.md,
