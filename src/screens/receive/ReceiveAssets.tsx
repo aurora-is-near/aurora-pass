@@ -10,6 +10,7 @@ import CheckIcon from "../../icons/CheckIcon"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import { useShare } from "../../hooks/useShare"
 import ModalScreen from "../../components/ModalScreen"
+import { AURORA_PROTOCOL } from "../../utils/constants"
 
 const COPY_ADDRESS_TEXT = "Copy address"
 
@@ -55,7 +56,7 @@ const ReceiveAssets = () => {
           Share it with someone to receive tokens.
         </Text>
         <View style={styles.codeContainer}>
-          <QRCode value={`ethereum:${address}`} size={180} />
+          <QRCode value={`${AURORA_PROTOCOL}${address}`} size={180} />
           <View style={styles.addressContainer}>
             <Text style={styles.paragraph}>{half1}</Text>
             <Text style={styles.paragraph}>{half2}</Text>
