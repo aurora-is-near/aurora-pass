@@ -9,10 +9,14 @@ import useBalances from "../hooks/useBalances"
 import TokenIcon from "../components/TokenIcon"
 import TokenAmount from "../components/TokenAmount"
 import formatTokenPrice from "../utils/formatTokenPrice"
+import { navigate } from "../utils/RootNavigation"
+import ArrowDownIconSm from "../icons/ArrowDownIconSm"
 
 const Portfolio = () => {
   const [refreshing, setRefreshing] = useState(false)
   const { balancesLoading, mergedBalances, refetch } = useBalances()
+
+  const noTokens = !balancesLoading && mergedBalances.length === 0
 
   useEffect(() => {
     if (refreshing) {
@@ -46,7 +50,7 @@ const Portfolio = () => {
         }
       >
         <Container className="pt-2 pb-9 bg-slate-50">
-          <View className="flex-row items-center justify-between ">
+          <View className="flex-row items-center justify-between">
             <Text className="text-2xl leading-7 tracking-tighter text-slate-900 font-sans-bold">
               Portfolio
             </Text>
@@ -110,6 +114,31 @@ const Portfolio = () => {
                     )
                   })}
                 </>
+              ) : noTokens ? (
+                <View className="items-center pt-36">
+                  <Text className="text-base leading-none text-center text-slate-900 font-sans-medium">
+                    Add tokens to get started
+                  </Text>
+                  <Text className="mt-2.5 text-sm leading-5 text-center text-slate-500">
+                    You can add funds by{"\n"} transferring to your wallet
+                    ddress.
+                  </Text>
+                  <Pressable
+                    onPress={() => navigate("ReceiveModal")}
+                    className="items-center justify-center w-1/2 mt-6 rounded-xl bg-slate-50 p-11"
+                  >
+                    <View className="items-center justify-center w-10 h-10 rounded-full bg-slate-500">
+                      <ArrowDownIconSm
+                        height={20}
+                        width={20}
+                        color={COLORS.white}
+                      />
+                    </View>
+                    <Text className="mt-2 text-sm leading-none text-slate-500">
+                      Receive
+                    </Text>
+                  </Pressable>
+                </View>
               ) : (
                 <>
                   {mergedBalances.map((token, index) => {
