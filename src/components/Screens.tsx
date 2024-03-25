@@ -55,6 +55,7 @@ import AuroraTriangle from "../icons/AuroraTriangle"
 import WalletIcon from "../icons/WalletIcon"
 import ClockIcon from "../icons/ClockIcon"
 import SquaresIcon from "../icons/SquaresIcon"
+import TokenModal from "../screens/TokenModal"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -81,6 +82,7 @@ export type RootStackParamList = {
     | NavigatorScreenParams<ReceiveStackParamList>
     | { showIntro: boolean }
   SendModal: NavigatorScreenParams<SendStackParamList> | { showIntro: boolean }
+  TokenModal: { token: string }
   ChangeEmail: undefined
   AppDetails: { pairing: PairingTypes.Struct }
   Welcome: undefined
@@ -363,6 +365,7 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
       <RootStack.Screen name="Notifications" component={Notifications} />
       <RootStack.Screen name="SignModal" component={SignModal} />
       <RootStack.Screen name="ReceiveModal" component={ReceiveStackView} />
+      <RootStack.Screen name="TokenModal" component={TokenModal} />
       <RootStack.Screen name="SendModal" component={SendStackView} />
       <RootStack.Screen name="Transaction" component={Transaction} />
       <RootStack.Screen name="AppDetails" component={AppDetails} />

@@ -148,6 +148,9 @@ const Portfolio = () => {
                     return (
                       <Pressable
                         key={token.symbol}
+                        onPress={() =>
+                          navigate("TokenModal", { token: token.symbol })
+                        }
                         className={clsx(
                           "flex-row items-center justify-between",
                           isFirst ? "pb-2.5" : "py-2.5",
