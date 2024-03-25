@@ -1,12 +1,12 @@
 import { useEffect } from "react"
 import { StyleSheet, Text, View } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import { requestNotificationsPermission } from "../utils/notifications"
-import { navigate } from "../utils/RootNavigation"
-import Button from "../components/Button"
-import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
-import Logo from "../components/Logo"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { requestNotificationsPermission } from "../../utils/notifications"
+import { navigate } from "../../utils/RootNavigation"
+import Button from "../../components/Button"
+import { NOTIFICATIONS_LAST_ASKED } from "../../utils/constants"
+import Logo from "../../components/Logo"
 
 const Notifications = () => {
   useEffect(() => {

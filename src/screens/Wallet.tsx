@@ -67,6 +67,7 @@ const Wallet = ({ route }: Props) => {
         const lastAsked = await AsyncStorage.getItem(NOTIFICATIONS_LAST_ASKED)
 
         if (Date.now() - Number(lastAsked) > ONE_DAY) {
+          // TODO: Show notifications permission request in a modal
           navigate("Notifications")
         }
       }

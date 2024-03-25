@@ -36,7 +36,6 @@ module.exports = {
       boxShadow: {
         light: "0 4 8 0 rgba(0, 0, 0, 0.04)",
         card: "0 -10 20 5 rgba(0, 0, 0, 0.15)",
-        "card-sm": "0 4 8 0 rgba(0, 0, 0, 0.04)",
       },
       fontFamily: {
         sans: ["Circular-Book"],

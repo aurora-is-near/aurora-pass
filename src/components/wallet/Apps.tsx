@@ -48,7 +48,7 @@ const Apps = () => {
   }
 
   return (
-    <View className="px-4 pt-1.5 pb-4 bg-white rounded-xl shadow-card-sm">
+    <View className="px-4 pt-1.5 pb-4 bg-white rounded-xl shadow-light">
       {hasPairings ? (
         <>
           <Text className="text-sm leading-none text-slate-500 font-sans-medium py-2.5">

@@ -22,7 +22,7 @@ const ImportWallet = () => {
   const submit = async () => {
     setLoading(true)
 
-    const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, " ")
+    const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, " ").trim()
 
     await new Promise((r) => {
       setTimeout(r, 100)

@@ -44,7 +44,6 @@ const ReceiveAssets = () => {
   const shareAddress = async () => {
     share({ url: address })
   }
-
   return (
     <ModalScreen className="pt-8">
       <View className="justify-between flex-1">
@@ -59,7 +58,7 @@ const ReceiveAssets = () => {
             </Text>
           </View>
           <View className="items-center">
-            <QRCode value={address} size={220} />
+            <QRCode value={`ethereum:${address}`} size={220} />
             <Text className="mt-6 text-base leading-5 text-center text-slate-500 font-sans-medium">
               {half1}
               {"\n"}

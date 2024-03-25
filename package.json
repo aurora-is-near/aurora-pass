@@ -99,6 +99,7 @@
     "@walletconnect/types": "2.8.5",
     "babel-plugin-transform-remove-console": "^6.9.4",
     "dotenv": "^16.0.3",
+    "eas-cli": "^7.6.0",
     "eslint": "^8.39.0",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-config-airbnb-typescript": "^17.0.0",

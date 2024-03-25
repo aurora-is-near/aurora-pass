@@ -4,22 +4,65 @@ import * as Linking from "expo-linking"
 import { useCallback } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import Toast from "react-native-toast-message"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import ProfileIcon from "../icons/ProfileIcon"
-import { navigate } from "../utils/RootNavigation"
-import { ALERT_MODAL_ANIMATION_DURATION, BACKUP_DONE } from "../utils/constants"
-import Logo from "../components/Logo"
-import { useSession } from "../providers/SessionProvider"
-import { useAlertModal } from "../providers/AlertModalProvider"
-import { useUserProfile } from "../hooks/useUserProfile"
-import { BaseContainer } from "../components/BaseContainer"
-import { SettingsButton } from "../components/SettingsButton"
-import { featureFlags } from "../feature-flags"
-import useWalletConnect from "../hooks/useWalletConnect"
-import useWallet from "../hooks/useWallet"
-import { useInAppUpdates } from "../hooks/useInAppUpdates"
-import { LocalAuthContext } from "../providers/LocalAuthProvider"
-import { useRequiredContext } from "../hooks/useRequiredContext"
+import { SafeAreaView } from "react-native-safe-area-context"
+import clsx from "clsx"
+import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import ProfileIcon from "../../icons/ProfileIcon"
+import { navigate } from "../../utils/RootNavigation"
+import {
+  ALERT_MODAL_ANIMATION_DURATION,
+  BACKUP_DONE,
+} from "../../utils/constants"
+import Logo from "../../components/Logo"
+import { useSession } from "../../providers/SessionProvider"
+import { useAlertModal } from "../../providers/AlertModalProvider"
+import { useUserProfile } from "../../hooks/useUserProfile"
+import { BaseContainer } from "../../components/BaseContainer"
+import { SettingsButton } from "../../components/SettingsButton"
+import { featureFlags } from "../../feature-flags"
+import useWalletConnect from "../../hooks/useWalletConnect"
+import useWallet from "../../hooks/useWallet"
+import { useInAppUpdates } from "../../hooks/useInAppUpdates"
+import { LocalAuthContext } from "../../providers/LocalAuthProvider"
+import { useRequiredContext } from "../../hooks/useRequiredContext"
+import Container from "../../components/Container"
+import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
+import WalletIcon from "../../icons/WalletIcon"
+import UserIcon from "../../icons/UserIcon"
+import LockIcon from "../../icons/LockIcon"
+import BellIcon from "../../icons/BellIcon"
+import ChatIcon from "../../icons/ChatIcon"
+import ExternalLinkIcon from "../../icons/ExternalLinkIcon"
+import { SettingsStackParamList } from "../../components/Screens"
+
+type RouteItem = {
+  icon: React.ElementType
+  name: string
+  screen: keyof SettingsStackParamList
+}
+
+const routes: RouteItem[] = [
+  {
+    icon: WalletIcon,
+    name: "Wallet",
+    screen: "WalletSettings",
+  },
+  {
+    icon: UserIcon,
+    name: "Account",
+    screen: "Account",
+  },
+  {
+    icon: LockIcon,
+    name: "Security",
+    screen: "Security",
+  },
+  {
+    icon: BellIcon,
+    name: "Notifications",
+    screen: "Notifications",
+  },
+]
 
 const Settings = () => {
   const { user, endSession } = useSession()
@@ -149,7 +192,7 @@ const Settings = () => {
   }, [isLocalAuthDisabled, showAlertModal, toggleLocalAuth])
 
   const onGetSupportPress = useCallback(() => {
-    navigate("Support")
+    navigate("Settings", { screen: "Support" })
   }, [])
 
   const onEmailPreferencesPress = useCallback(() => {
@@ -159,6 +202,86 @@ const Settings = () => {
   if (!user) {
     return null
   }
+
+  return (
+    <ScrollView
+      className="bg-slate-50"
+      contentContainerClassName="flex-grow pt-4"
+      alwaysBounceVertical={false}
+    >
+      <SafeAreaView edges={["bottom", "left", "right"]} className="flex-1">
+        <Container className="justify-between flex-1">
+          <View className="gap-y-4">
+            <View className="bg-white shadow-light rounded-xl">
+              <View className="overflow-hidden rounded-xl">
+                {routes.map(({ name, screen, icon: Icon }) => (
+                  <Pressable
+                    key={name}
+                    onPress={() => navigate("Settings", { screen })}
+                    className="flex-row items-center justify-between px-4 py-3 bg-white border-b border-slate-100"
+                  >
+                    <View className="flex-row items-center">
+                      <View className="items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-200">
+                        {Icon && (
+                          <Icon
+                            height={20}
+                            width={20}
+                            color={COLORS.slate[900]}
+                          />
+                        )}
+                      </View>
+                      <Text className="ml-2.5 text-slate-900 font-sans-medium text-base leading-none">
+                        {name}
+                      </Text>
+                    </View>
+                    <ChevronRightIconSm
+                      height={16}
+                      width={16}
+                      color={COLORS.slate[500]}
+                    />
+                  </Pressable>
+                ))}
+                <Pressable
+                  className={clsx(
+                    "flex-row items-center justify-between px-4 py-3 bg-white"
+                  )}
+                  onPress={onGetSupportPress}
+                >
+                  <View className="flex-row items-center">
+                    <View className="items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-200">
+                      <ChatIcon
+                        height={20}
+                        width={20}
+                        color={COLORS.slate[900]}
+                      />
+                    </View>
+                    <Text className="ml-2.5 text-slate-900 font-sans-medium text-base leading-none">
+                      Help center
+                    </Text>
+                  </View>
+                  <ExternalLinkIcon
+                    height={20}
+                    width={20}
+                    color={COLORS.slate[500]}
+                  />
+                </Pressable>
+              </View>
+            </View>
+          </View>
+          <View className="mt-16">
+            <Pressable className="items-center" onLongPress={openDevSettings}>
+              <Text className="text-xs leading-none text-center text-slate-900 font-sans-medium">
+                Aurora Pass v{Constants.expoConfig?.version}
+              </Text>
+              <Text className="mt-1 text-xs leading-4 text-center text-slate-500">
+                &copy; Aurora Labs. All Rights Reserved.
+              </Text>
+            </Pressable>
+          </View>
+        </Container>
+      </SafeAreaView>
+    </ScrollView>
+  )
 
   return (
     <ScrollView
