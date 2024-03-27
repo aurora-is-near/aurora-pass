@@ -39,12 +39,13 @@ export const Support = () => {
     }
 
     setIsSubmitting(true)
-    void showAlertModal(
-      "Success",
-      "Your support request has been sent. We'll get back to you as soon as we can.",
-      [{ text: "OK" }],
-      "success"
-    )
+    void showAlertModal({
+      title: "Success",
+      message:
+        "Your support request has been sent. We'll get back to you as soon as we can.",
+      buttons: [{ text: "OK" }],
+      type: "success",
+    })
   }, [body, openSupportEmail, showAlertModal, subject, submitSupportRequest])
 
   return (

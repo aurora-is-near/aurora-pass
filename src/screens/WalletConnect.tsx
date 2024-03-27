@@ -35,7 +35,10 @@ const WalletConnect = () => {
     try {
       await pair(value)
     } catch (error: unknown) {
-      showAlertModal("Pairing failed", toError(error).message)
+      showAlertModal({
+        title: "Pairing failed",
+        message: toError(error).message,
+      })
     }
   }
 

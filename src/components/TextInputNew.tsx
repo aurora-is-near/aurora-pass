@@ -28,16 +28,20 @@ const TextInputNew = ({ label, className, error, ...rest }: TextInputProps) => {
         )}
       >
         <Pressable onPress={focusInput} className="p-3">
-          {label && <Text className="text-xs leading-none mb-1">{label}</Text>}
+          {label && (
+            <Text className="mb-1 text-xs leading-none text-slate-500">
+              {label}
+            </Text>
+          )}
           <TextInput
             ref={inputRef}
-            className="text-base font-sans text-slate-900 leading-5"
+            className="font-sans text-base leading-5 text-slate-900"
             {...rest}
           />
         </Pressable>
       </View>
       {error && (
-        <Text className="text-sm font-sans-medium leading-none text-red-500 mt-4">
+        <Text className="mt-2.5 text-sm leading-none text-red-500 font-sans-medium">
           {error}
         </Text>
       )}

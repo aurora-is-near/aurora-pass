@@ -24,7 +24,7 @@ import NumberEasing from "../NumberEasing"
 import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
 import ArrowUpRightIconSm from "../../icons/ArrowUpRightIconSm"
 
-const COPY_ADDRESS_TEXT = "Copy address"
+export const COPY_ADDRESS_TEXT = "Copy address"
 
 const Balance = () => {
   const { userProfile } = useUserProfile()
@@ -101,9 +101,7 @@ const Balance = () => {
               )}
             </Pressable>
             <Pressable
-              onPress={() =>
-                navigate("Connection", { screen: "WalletConnect" })
-              }
+              onPress={() => navigate("ReceiveModal")}
               className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
               accessibilityLabel="Open WalletConnect"
             >

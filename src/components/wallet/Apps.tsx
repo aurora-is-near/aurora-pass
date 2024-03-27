@@ -1,6 +1,5 @@
 import { Platform, Pressable, Text, View } from "react-native"
 import * as Linking from "expo-linking"
-import { useMemo } from "react"
 import { COLORS } from "../../constants/theme"
 import useWalletConnect from "../../hooks/useWalletConnect"
 import { navigate } from "../../utils/RootNavigation"
@@ -14,22 +13,6 @@ const Apps = () => {
   const { pairings } = useWalletConnect()
   const { featuredApps } = useFeaturedApps()
   const hasPairings = !!pairings.length
-
-  // Filter to deduplicate the app list for the case
-  // someone pairs with the same app more than once.
-  const uniquePairings = useMemo(
-    () =>
-      pairings.filter(
-        (pairing, index, arr) =>
-          arr.findIndex(
-            ({ peerMetadata }) =>
-              pairing.peerMetadata?.url &&
-              peerMetadata?.url &&
-              pairing.peerMetadata.url === peerMetadata.url
-          ) === index
-      ),
-    [pairings]
-  )
 
   // Apple have rejected the app as they seem to fundamentally dislike any
   // app that connects to a dapp. Example rejection reason:
@@ -55,7 +38,7 @@ const Apps = () => {
             Your apps
           </Text>
           <AppsList
-            items={uniquePairings.map((pairing) => ({
+            items={pairings.map((pairing) => ({
               key: pairing.topic,
               icon: getDappIcon(pairing.peerMetadata),
               name: pairing.peerMetadata?.name,

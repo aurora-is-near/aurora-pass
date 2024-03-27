@@ -32,10 +32,10 @@ const ImportWallet = () => {
       await importWallet(cleanedMnemonic)
       navigate("HomeTabs", { backupDone: true })
     } catch (error) {
-      showAlertModal(
-        "Import failed",
-        "Please make sure you entered the recovery phrase correctly."
-      )
+      showAlertModal({
+        title: "Import failed",
+        message: "Please make sure you entered the recovery phrase correctly.",
+      })
     }
 
     setLoading(false)

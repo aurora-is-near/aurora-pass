@@ -1,7 +1,7 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const QRCodeIcon = ({ color, ...rest }: IconProps) => (
+const QRCodeIconSm = ({ color, ...rest }: IconProps) => (
   <Svg viewBox="0 0 16 16" fill="none" {...rest}>
     <Path
       fillRule="evenodd"
@@ -12,4 +12,4 @@ const QRCodeIcon = ({ color, ...rest }: IconProps) => (
   </Svg>
 )
 
-export default QRCodeIcon
+export default QRCodeIconSm

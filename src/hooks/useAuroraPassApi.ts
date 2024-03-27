@@ -28,13 +28,13 @@ export const useAuroraPassApi = () => {
       })
 
       if (error) {
-        showAlertModal(
-          "Uh oh",
-          "Sorry, something went wrong while completing your purchase, please try again.",
-          [
+        showAlertModal({
+          title: "Uh oh",
+          message:
+            "Sorry, something went wrong while completing your purchase, please try again.",
+          buttons: [
             {
               text: "Try again",
-              style: "default",
               onPress: () => {
                 void purchaseTransactionPack(productDetails, transactionReceipt)
               },
@@ -43,8 +43,8 @@ export const useAuroraPassApi = () => {
               text: "Cancel",
               style: "cancel",
             },
-          ]
-        )
+          ],
+        })
 
         return
       }

@@ -33,7 +33,7 @@ export const AppsList = ({
           className="items-center w-16"
         >
           <Icon
-            className="w-full h-16 rounded-2xl"
+            className="w-16 h-16 rounded-2xl"
             bgClassName="bg-gray-50"
             url={item.icon}
             iconSize={50}

@@ -5,7 +5,7 @@ import Spinner from "./Spinner"
 
 type Props = {
   children: ReactNode | string
-  type?: "primary" | "secondary" | "dark" | "outline"
+  type?: "primary" | "secondary" | "dark" | "outline" | "destructive"
   onPress: () => void
   loading?: boolean
   disabled?: boolean
@@ -29,6 +29,7 @@ const ButtonNew = ({
           "bg-slate-200": type === "secondary",
           "bg-transparent border border-slate-400": type === "outline",
           "bg-slate-900": type === "dark",
+          "bg-red-500": type === "destructive",
           "opacity-50": disabled,
         },
         className
@@ -54,7 +55,7 @@ const ButtonNew = ({
                     "secondary",
                     "outline",
                   ].includes(type),
-                  "text-white": type === "dark",
+                  "text-white": ["dark", "destructive"].includes(type),
                 })}
               >
                 {child}

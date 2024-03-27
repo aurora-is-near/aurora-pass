@@ -60,12 +60,12 @@ const Login = () => {
         logger.error(error)
       }
 
-      showAlertModal(
-        "Something went wrong",
-        isAuthError(error)
+      showAlertModal({
+        title: "Something went wrong",
+        message: isAuthError(error)
           ? error.message
-          : "Please try again. If problem persists, please contact support."
-      )
+          : "Please try again. If problem persists, please contact support.",
+      })
 
       return
     }

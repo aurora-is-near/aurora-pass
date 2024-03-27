@@ -11,6 +11,7 @@ import { useShare } from "../../hooks/useShare"
 import ModalScreen from "../../components/ModalScreen"
 import ButtonNew from "../../components/ButtonNew"
 import CopyIconSolid from "../../icons/CopyIconSolid"
+import Container from "../../components/Container"
 
 const COPY_ADDRESS_TEXT = "Copy address"
 
@@ -47,7 +48,7 @@ const ReceiveAssets = () => {
   return (
     <ModalScreen className="pt-8">
       <View className="justify-between flex-1">
-        <View className="justify-between flex-1 px-4">
+        <Container className="justify-between flex-1 px-4">
           <View>
             <Text className="text-xl leading-6 tracking-tighter text-center text-slate-900 font-sans-bold">
               Receive assets
@@ -66,9 +67,9 @@ const ReceiveAssets = () => {
             </Text>
           </View>
           <View />
-        </View>
+        </Container>
 
-        <View className="gap-3 p-4 border-t border-slate-200">
+        <Container className="gap-3 p-4 border-t border-slate-200">
           <ButtonNew onPress={copyAddress}>
             {didCopy ? (
               <CheckIcon color={COLORS.slate[900]} width={18} height={18} />
@@ -81,7 +82,7 @@ const ReceiveAssets = () => {
             <ShareIcon color={COLORS.slate[900]} width={24} height={24} />
             Share
           </ButtonNew>
-        </View>
+        </Container>
       </View>
     </ModalScreen>
   )

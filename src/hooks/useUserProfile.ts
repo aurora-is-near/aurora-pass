@@ -12,9 +12,13 @@ type PartialProfile = {
 
 const getProfile = async (
   userId?: string
-): Promise<UserProfile | undefined> => {
-  if (!userId) {
+): Promise<UserProfile | undefined | null> => {
+  if (userId === undefined) {
     return undefined
+  }
+
+  if (userId === null) {
+    return null
   }
 
   const { data, error } = await supabase
@@ -83,7 +87,6 @@ export const useUserProfile = () => {
     isLoading: isLoadingUserProfile,
     isError,
   } = useQuery(cacheKey, () => getProfile(id), {
-    enabled: !!id,
     initialData: null,
   })
 

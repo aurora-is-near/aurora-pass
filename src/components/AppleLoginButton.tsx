@@ -120,10 +120,10 @@ const AppleLoginButton = () => {
       await signInWithApple()
     } catch (err) {
       logger.error(err)
-      showAlertModal(
-        "Sign in failed",
-        isAppleSignInError(err) ? err.description : "Please try again"
-      )
+      showAlertModal({
+        title: "Sign in failed",
+        message: isAppleSignInError(err) ? err.description : "Please try again",
+      })
     }
   }, [showAlertModal])
 

@@ -1,5 +1,5 @@
 import { FunctionComponent, ReactNode } from "react"
-import { View } from "react-native"
+import { View, ViewStyle } from "react-native"
 import clsx from "clsx"
 
 type ContainerSize = "sm" | "md" | "lg"
@@ -14,12 +14,14 @@ interface ContainerProps {
   children: ReactNode
   className?: string
   size?: ContainerSize
+  style?: ViewStyle
 }
 
 const Container: FunctionComponent<ContainerProps> = ({
   children,
   className,
   size = "md",
+  style,
 }: ContainerProps) => {
   return (
     <View
@@ -28,6 +30,7 @@ const Container: FunctionComponent<ContainerProps> = ({
         MAX_WIDTH_CLASSNAMES[size],
         className
       )}
+      style={style}
     >
       {children}
     </View>

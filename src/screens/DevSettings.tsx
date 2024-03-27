@@ -2,7 +2,7 @@ import { Platform, ScrollView, StyleSheet, View } from "react-native"
 import { useCallback } from "react"
 import { COLORS, SIZES } from "../constants/theme"
 import { BaseContainer } from "../components/BaseContainer"
-import { SettingsButton } from "../components/SettingsButton"
+import SettingsButton from "../components/SettingsButton"
 import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { toError } from "../utils/errors"
@@ -23,19 +23,23 @@ const DevSettings = () => {
         return
       }
 
-      showAlertModal(
-        "Success",
-        JSON.stringify(data, null, 2),
-        [{ text: "Yay!" }],
-        "success"
-      )
+      showAlertModal({
+        title: "Success",
+        message: JSON.stringify(data, null, 2),
+        buttons: [{ text: "Yay!" }],
+        type: "success",
+      })
     },
     [showAlertModal]
   )
 
   const showErrorModal = useCallback(
     (message: string) => {
-      showAlertModal("Uh oh", message, [{ text: "OK" }])
+      showAlertModal({
+        title: "Uh oh",
+        message,
+        buttons: [{ text: "OK" }],
+      })
     },
     [showAlertModal]
   )

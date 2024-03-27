@@ -115,13 +115,16 @@ const GoogleLoginButton = () => {
       await signInViaBrowser("google")
     } catch (err) {
       logger.error(err)
-      showAlertModal("Sign in failed", "Please try again")
+      showAlertModal({
+        title: "Sign in failed",
+        message: "Please try again",
+      })
     }
   }, [showAlertModal])
 
   return (
     <ButtonNew type="secondary" onPress={signInWithGoogle} className="w-full">
-      <GoogleIcon height={18} width={18} className="h-4 w-4" />
+      <GoogleIcon height={18} width={18} className="w-4 h-4" />
       Sign in with Google
     </ButtonNew>
   )

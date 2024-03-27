@@ -60,6 +60,7 @@ import ScreenHeader from "./ScreenHeader"
 import WalletSettings from "../screens/settings/WalletSettings"
 import Account from "../screens/settings/Account"
 import Security from "../screens/settings/Security"
+import ConnectedApps from "../screens/settings/ConnectedApps"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -112,6 +113,8 @@ export type SettingsStackParamList = {
   Security: undefined
   Notifications: undefined
   Support: undefined
+  ConnectedApps: undefined
+  ChangeEmail: undefined
 }
 
 export type ReceiveStackParamList = {
@@ -286,6 +289,22 @@ const SettingsStackView = () => (
     <SettingsStack.Screen name="Security" component={Security} />
     <SettingsStack.Screen name="Notifications" component={Notifications} />
     <SettingsStack.Screen name="Support" component={Support} />
+    <SettingsStack.Screen
+      name="ConnectedApps"
+      component={ConnectedApps}
+      options={{
+        headerShown: false,
+        presentation: "modal",
+      }}
+    />
+    <SettingsStack.Screen
+      name="ChangeEmail"
+      component={ChangeEmail}
+      options={{
+        headerShown: false,
+        presentation: "modal",
+      }}
+    />
   </SettingsStack.Navigator>
 )
 
@@ -430,11 +449,6 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
       name="EmailPreferences"
       component={EmailPreferences}
       options={{ title: "Email Preferences" }}
-    />
-    <RootStack.Screen
-      name="ChangeEmail"
-      component={ChangeEmail}
-      options={{ title: "Change email" }}
     />
     <RootStack.Screen
       name="WalletCreated"

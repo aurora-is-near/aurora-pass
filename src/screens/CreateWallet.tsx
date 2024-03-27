@@ -35,10 +35,14 @@ const CreateWallet = () => {
     } catch (err) {
       setLoading(false)
       logger.error(err)
-      showAlertModal("Something went wrong.", "Wallet could not be created.", [
-        { text: "Try again", onPress: handleCreateWallet },
-        { text: "Cancel", style: "cancel" },
-      ])
+      showAlertModal({
+        title: "Something went wrong.",
+        message: "Wallet could not be created.",
+        buttons: [
+          { text: "Try again", onPress: handleCreateWallet },
+          { text: "Cancel", style: "cancel" },
+        ],
+      })
     }
   }
 
@@ -63,7 +67,6 @@ const CreateWallet = () => {
             It should be ready shortly.
           </Animated.Text>
         </View>
-        <ButtonNew onPress={() => navigate("HomeTabs")}>clikc</ButtonNew>
         <View className="w-full">
           <ButtonNew
             onPress={handleCreateWallet}

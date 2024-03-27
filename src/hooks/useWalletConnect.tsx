@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from "react"
 import { getSdkError } from "@walletconnect/utils"
@@ -296,10 +297,26 @@ export const UseWalletConnectProvider = ({
     setPendingNavigate(null)
   }, [pendingNavigate])
 
+  // Filter to deduplicate the app list for the case
+  // someone pairs with the same app more than once.
+  const uniquePairings = useMemo(
+    () =>
+      pairings.filter(
+        (pairing, index, arr) =>
+          arr.findIndex(
+            ({ peerMetadata }) =>
+              pairing.peerMetadata?.url &&
+              peerMetadata?.url &&
+              pairing.peerMetadata.url === peerMetadata.url
+          ) === index
+      ),
+    [pairings]
+  )
+
   return (
     <UseWalletConnectContext.Provider
       value={{
-        pairings,
+        pairings: uniquePairings,
         client,
         deletePairing,
         deleteAllPairings,

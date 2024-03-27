@@ -55,7 +55,7 @@ export const useWalletConnectDeepLink = () => {
   const logDeepLinkError = useCallback(
     (wcUri: string) => {
       logger.error(`Deep link failed: ${wcUri}`)
-      showAlertModal("Deep link failed", wcUri)
+      showAlertModal({ title: "Deep link failed", message: wcUri })
     },
     [showAlertModal]
   )

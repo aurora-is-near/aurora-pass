@@ -47,7 +47,10 @@ const QRReader = ({
 
       await handleRead({ data: value })
     } catch (error: unknown) {
-      showAlertModal("Failed to paste", toError(error).message)
+      showAlertModal({
+        title: "Failed to paste",
+        message: toError(error).message,
+      })
     }
   }
 
