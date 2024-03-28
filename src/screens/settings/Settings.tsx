@@ -171,6 +171,7 @@ const Settings = () => {
                   onPress={() => Linking.openURL("https://aurora.dev")}
                   isAuroraIcon
                   external
+                  showBorder
                 >
                   About Aurora
                 </SettingsButton>

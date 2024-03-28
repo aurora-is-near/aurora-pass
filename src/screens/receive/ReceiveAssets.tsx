@@ -48,7 +48,7 @@ const ReceiveAssets = () => {
   return (
     <ModalScreen className="pt-8">
       <View className="justify-between flex-1">
-        <Container className="justify-between flex-1 px-4">
+        <Container className="justify-between flex-1">
           <View>
             <Text className="text-xl leading-6 tracking-tighter text-center text-slate-900 font-sans-bold">
               Receive assets
