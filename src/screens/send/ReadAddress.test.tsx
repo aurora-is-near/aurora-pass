@@ -77,13 +77,14 @@ describe("ReadAddress", () => {
     })
 
     it.each`
-      data                                                       | errorMessage
-      ${"invalid"}                                               | ${"No protocol was specified."}
-      ${"0xc0ffee254729296a45a3885639AC7E10F9d54979"}            | ${"No protocol was specified."}
-      ${"unknown:0xc0ffee254729296a45a3885639AC7E10F9d54979"}    | ${"That is not a known protocol."}
-      ${"ethereum:invalid@1313161554"}                           | ${"That is not a valid Ethereum address."}
-      ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979"}   | ${"No chain ID was provided and the default of Ethereum Mainnet is not supported."}
-      ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979@1"} | ${"The provided chain ID 1 is not supported."}
+      data                                                                            | errorMessage
+      ${"invalid"}                                                                    | ${"No protocol was specified."}
+      ${"0xc0ffee254729296a45a3885639AC7E10F9d54979"}                                 | ${"No protocol was specified."}
+      ${"unknown:0xc0ffee254729296a45a3885639AC7E10F9d54979"}                         | ${"That is not a known protocol."}
+      ${"ethereum:invalid@1313161554"}                                                | ${"That is not a valid Ethereum address."}
+      ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979"}                        | ${"No chain ID was provided and the default of Ethereum Mainnet is not supported."}
+      ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979@1"}                      | ${"The provided chain ID 1 is not supported."}
+      ${"ethereum:0xAaAAAA20D9E0e2461697782ef11675f668207961/transfer?address=0x123"} | ${"No chain ID was provided and the default of Ethereum Mainnet is not supported."}
     `(
       'does not parse an invalid address of "$data"',
       async ({ data, errorMessage }) => {

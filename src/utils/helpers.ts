@@ -116,7 +116,8 @@ export const extractEOAAddressFromQrCode = (str: string): string => {
   }
 
   const { protocol, pathname, searchParams } = new URL(str)
-  const [address, chainId] = pathname.split(/@|\//g)
+  const [address, ...restParts] = pathname.split(/@|\//g)
+  const chainId = pathname.includes("@") ? restParts[0] : undefined
   const isAuroraProtocol = protocol === AURORA_PROTOCOL
 
   if (!chainId && !isAuroraProtocol) {
