@@ -1,6 +1,7 @@
 import { utils } from "ethers"
-import { AURORA_CHAINS } from "./EIP155Data"
+import { AURORA_CHAINS, AuroraChain } from "./EIP155Data"
 import { SavedTransaction } from "../types/custom"
+import { AURORA_PROTOCOL, ETHEREUM_PROTOCOL } from "./constants"
 
 /**
  * Converts hex to utf8 string if it is valid bytes
@@ -76,12 +77,65 @@ export const extractEOAAddress = (str: string) => {
   const matches = str.match(addressRegex)
 
   if (matches && matches.length >= 1) {
-    const address = matches[0].toLowerCase()
+    const address = matches[0]
 
-    if (utils.isAddress(address)) {
+    if (utils.isAddress(address.toLowerCase())) {
       return address
     }
   }
 
   return null
+}
+
+export const hasEthereumProtocol = (str: string) =>
+  str.startsWith(ETHEREUM_PROTOCOL)
+
+const isAuroraChain = (chainId?: string): chainId is AuroraChain =>
+  typeof chainId === "string" &&
+  AURORA_CHAINS.some((auroraChain) => auroraChain.split(":")[1] === chainId)
+
+/**
+ * Parses the Ethereum address from a QR code string.
+ *
+ * We require the chain ID as if it is not there it means Ethereum Mainnet by
+ * default, which AP doesn't support. Without this we had some issues with users
+ * losing their funds.
+ * @see https://github.com/ethereum/ercs/blob/master/ERCS/erc-681.md
+ */
+export const extractEOAAddressFromQrCode = (str: string): string => {
+  if (!/^.+:/.test(str)) {
+    throw new Error("No protocol was specified.")
+  }
+
+  if (
+    ![AURORA_PROTOCOL, ETHEREUM_PROTOCOL].some((protocol) =>
+      str.startsWith(protocol)
+    )
+  ) {
+    throw new Error("That is not a known protocol.")
+  }
+
+  const { protocol, pathname, searchParams } = new URL(str)
+  const [address, ...restParts] = pathname.split(/@|\//g)
+  const chainId = pathname.includes("@") ? restParts[0] : undefined
+  const isAuroraProtocol = protocol === AURORA_PROTOCOL
+
+  if (!chainId && !isAuroraProtocol) {
+    throw new Error(
+      "No chain ID was provided and the default of Ethereum Mainnet is not supported."
+    )
+  }
+
+  if (!isAuroraChain(chainId) && !isAuroraProtocol) {
+    throw new Error(`The provided chain ID ${chainId ?? "1"} is not supported.`)
+  }
+
+  const toAddress = searchParams.get("address") ?? address
+  const eoaAddress = extractEOAAddress(toAddress)
+
+  if (!eoaAddress) {
+    throw new Error("That is not a valid Ethereum address.")
+  }
+
+  return eoaAddress
 }

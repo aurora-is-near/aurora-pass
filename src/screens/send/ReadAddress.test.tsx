@@ -1,0 +1,225 @@
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react-native"
+import { getStringAsync } from "expo-clipboard"
+import ReadAddress from "./ReadAddress"
+import { mockNavigation } from "../../../test-utils/mock-navigation"
+import { mockToken } from "../../../test-utils/mock-token"
+import { createWrapper } from "../../../test-utils/create-wrapper"
+
+jest.mock("expo-clipboard")
+jest.mock("expo-barcode-scanner", () => {
+  const { View } = jest.requireActual("react-native")
+
+  const BarCodeScanner = (props: any) => (
+    <View {...props} testID="bar-code-scanner" />
+  )
+
+  BarCodeScanner.requestPermissionsAsync = jest.fn(() => ({
+    status: "granted",
+  }))
+
+  return {
+    BarCodeScanner,
+  }
+})
+
+const TO_ADDRESS = "0xAE2De4e0909EcDdb81C8897DE0A0FF446d9745fc"
+
+describe("ReadAddress", () => {
+  describe("QR code reader", () => {
+    it.each([
+      `ethereum:${TO_ADDRESS}@1313161554`,
+      `ethereum:${TO_ADDRESS}@1313161555`,
+      `ethereum:${TO_ADDRESS}@1313161556`,
+      `ethereum:${TO_ADDRESS}@1313161560`,
+      `ethereum:0xAaAAAA20D9E0e2461697782ef11675f668207961@1313161554/transfer?address=${TO_ADDRESS}`,
+      `aurora:${TO_ADDRESS}`,
+      `aurora:${TO_ADDRESS}@1313161554`,
+      `aurora:0xAaAAAA20D9E0e2461697782ef11675f668207961@1313161554/transfer?address=${TO_ADDRESS}`,
+    ])('parse an invalid address of "%s"', async (data) => {
+      const showAlertModal = jest.fn()
+
+      render(
+        <ReadAddress
+          navigation={mockNavigation}
+          route={{
+            key: "key",
+            name: "ReadAddress",
+            params: { token: mockToken },
+          }}
+        />,
+        {
+          wrapper: createWrapper({
+            alertModalContext: { showAlertModal },
+          }),
+        }
+      )
+
+      const barCodeReader = await screen.findByTestId("bar-code-scanner")
+      const { onBarCodeScanned } = barCodeReader.props
+
+      onBarCodeScanned({ data })
+
+      await waitFor(() => {
+        expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
+      })
+
+      expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
+        screen: "SendToken",
+        params: { token: mockToken, toAddress: TO_ADDRESS },
+      })
+
+      expect(showAlertModal).not.toHaveBeenCalled()
+    })
+
+    it.each`
+      data                                                                            | errorMessage
+      ${"invalid"}                                                                    | ${"No protocol was specified."}
+      ${"0xc0ffee254729296a45a3885639AC7E10F9d54979"}                                 | ${"No protocol was specified."}
+      ${"unknown:0xc0ffee254729296a45a3885639AC7E10F9d54979"}                         | ${"That is not a known protocol."}
+      ${"ethereum:invalid@1313161554"}                                                | ${"That is not a valid Ethereum address."}
+      ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979"}                        | ${"No chain ID was provided and the default of Ethereum Mainnet is not supported."}
+      ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979@1"}                      | ${"The provided chain ID 1 is not supported."}
+      ${"ethereum:0xAaAAAA20D9E0e2461697782ef11675f668207961/transfer?address=0x123"} | ${"No chain ID was provided and the default of Ethereum Mainnet is not supported."}
+    `(
+      'does not parse an invalid address of "$data"',
+      async ({ data, errorMessage }) => {
+        const showAlertModal = jest.fn()
+
+        render(
+          <ReadAddress
+            navigation={mockNavigation}
+            route={{
+              key: "key",
+              name: "ReadAddress",
+              params: { token: mockToken },
+            }}
+          />,
+          {
+            wrapper: createWrapper({
+              alertModalContext: { showAlertModal },
+            }),
+          }
+        )
+
+        const barCodeReader = await screen.findByTestId("bar-code-scanner")
+        const { onBarCodeScanned } = barCodeReader.props
+
+        onBarCodeScanned({ data })
+
+        await waitFor(() => {
+          expect(showAlertModal).toHaveBeenCalled()
+        })
+
+        expect(showAlertModal).toHaveBeenCalledWith(
+          "Invalid QR code",
+          errorMessage,
+          [{ onPress: expect.any(Function), text: "OK" }]
+        )
+
+        showAlertModal.mock.calls[0][2][0].onPress()
+
+        await waitFor(() => {
+          expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
+        })
+
+        expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
+          screen: "SendToken",
+          params: { token: mockToken },
+        })
+      }
+    )
+  })
+
+  describe("paste button", () => {
+    it("correctly parses a valid address", async () => {
+      const showAlertModal = jest.fn()
+      const toAddress = "0xc0ffee254729296a45a3885639AC7E10F9d54979"
+
+      ;(getStringAsync as jest.Mock).mockResolvedValue(toAddress)
+
+      render(
+        <ReadAddress
+          navigation={mockNavigation}
+          route={{
+            key: "key",
+            name: "ReadAddress",
+            params: { token: mockToken },
+          }}
+        />,
+        {
+          wrapper: createWrapper({
+            alertModalContext: { showAlertModal },
+          }),
+        }
+      )
+
+      const pasteButton = await screen.findByTestId("paste-button")
+
+      fireEvent.press(pasteButton)
+
+      await waitFor(() => {
+        expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
+      })
+
+      expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
+        screen: "SendToken",
+        params: { token: mockToken, toAddress },
+      })
+
+      expect(showAlertModal).not.toHaveBeenCalled()
+    })
+
+    it("does not parses an invalid address", async () => {
+      const showAlertModal = jest.fn()
+      const toAddress = "invalid"
+
+      ;(getStringAsync as jest.Mock).mockResolvedValue(toAddress)
+
+      render(
+        <ReadAddress
+          navigation={mockNavigation}
+          route={{
+            key: "key",
+            name: "ReadAddress",
+            params: { token: mockToken },
+          }}
+        />,
+        {
+          wrapper: createWrapper({
+            alertModalContext: { showAlertModal },
+          }),
+        }
+      )
+
+      const pasteButton = await screen.findByTestId("paste-button")
+
+      fireEvent.press(pasteButton)
+
+      await waitFor(() => {
+        expect(showAlertModal).toHaveBeenCalled()
+      })
+
+      expect(showAlertModal).toHaveBeenCalledWith(
+        "Invalid address",
+        "That is not a valid Ethereum address.",
+        [{ onPress: expect.any(Function), text: "OK" }]
+      )
+
+      showAlertModal.mock.calls[0][2][0].onPress()
+
+      await waitFor(() => {
+        expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
+      })
+
+      expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
+        screen: "SendToken",
+        params: { token: mockToken },
+      })
+    })
+  })
+})

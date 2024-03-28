@@ -1,16 +1,23 @@
 import { ReactNode } from "react"
 import { QueryCache, QueryClient, QueryClientProvider } from "react-query"
 import { createQueryClient } from "./create-query-client"
+import { UseWalletContext, UseWalletContextType } from "../src/hooks/useWallet"
 import {
   ISessionContext,
   SessionContext,
 } from "../src/providers/SessionProvider"
 import { mockUser } from "./mock-user"
+import {
+  AlertModalContext,
+  IAlertModalContext,
+} from "../src/providers/AlertModalProvider"
 
 type CreateWrapperProps = {
   queryClient?: QueryClient
   queryCache?: QueryCache
-  sessionContext?: ISessionContext
+  sessionContext?: Partial<ISessionContext>
+  alertModalContext?: Partial<IAlertModalContext>
+  walletContext?: Partial<UseWalletContextType>
 }
 
 type WrapperProps = {
@@ -21,6 +28,8 @@ export const createWrapper = ({
   queryClient,
   queryCache,
   sessionContext,
+  alertModalContext,
+  walletContext,
 }: CreateWrapperProps = {}) => {
   return function ({ children }: WrapperProps) {
     return (
@@ -49,7 +58,27 @@ export const createWrapper = ({
             ...sessionContext,
           }}
         >
-          {children}
+          <AlertModalContext.Provider
+            value={{
+              showAlertModal: () => {},
+              ...alertModalContext,
+            }}
+          >
+            <UseWalletContext.Provider
+              value={{
+                walletAddress: "0x1234567890",
+                createWallet: async () => {},
+                importWallet: async () => {},
+                deleteWallet: async () => {},
+                getSignerWallet: async () => undefined,
+                getMnemonic: async () => "mock-mnemonic",
+                hasValidWallet: async () => true,
+                ...walletContext,
+              }}
+            >
+              {children}
+            </UseWalletContext.Provider>
+          </AlertModalContext.Provider>
         </SessionContext.Provider>
       </QueryClientProvider>
     )

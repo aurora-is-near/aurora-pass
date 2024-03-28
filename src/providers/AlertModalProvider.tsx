@@ -20,7 +20,7 @@ import { ALERT_MODAL_ANIMATION_DURATION } from "../utils/constants"
 
 type AlertModalType = "error" | "success"
 
-interface IAlertModalContext {
+export interface IAlertModalContext {
   showAlertModal: (
     title: string,
     message?: ReactNode,
