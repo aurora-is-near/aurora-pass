@@ -11,3 +11,13 @@ export class UnsecuredDeviceError extends Error {
     this.name = "UnsecuredDeviceError"
   }
 }
+
+export class QrCodeParsingError extends Error {
+  details?: string
+
+  constructor(message?: string, details?: string) {
+    super(message)
+    this.details = details
+    this.name = "QrCodeParsingError"
+  }
+}

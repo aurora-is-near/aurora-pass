@@ -2,6 +2,7 @@ import { utils } from "ethers"
 import { AURORA_CHAINS, AuroraChain } from "./EIP155Data"
 import { SavedTransaction } from "../types/custom"
 import { AURORA_PROTOCOL, ETHEREUM_PROTOCOL } from "./constants"
+import { QrCodeParsingError } from "../errors"
 
 /**
  * Converts hex to utf8 string if it is valid bytes
@@ -104,7 +105,7 @@ const isAuroraChain = (chainId?: string): chainId is AuroraChain =>
  */
 export const extractEOAAddressFromQrCode = (str: string): string => {
   if (!/^.+:/.test(str)) {
-    throw new Error("No protocol was specified.")
+    throw new QrCodeParsingError("No protocol was specified.")
   }
 
   if (
@@ -112,7 +113,7 @@ export const extractEOAAddressFromQrCode = (str: string): string => {
       str.startsWith(protocol)
     )
   ) {
-    throw new Error("That is not a known protocol.")
+    throw new QrCodeParsingError("That is not a known protocol.")
   }
 
   const { protocol, pathname, searchParams } = new URL(str)
@@ -121,20 +122,27 @@ export const extractEOAAddressFromQrCode = (str: string): string => {
   const isAuroraProtocol = protocol === AURORA_PROTOCOL
 
   if (!chainId && !isAuroraProtocol) {
-    throw new Error(
-      "No chain ID was provided and the default of Ethereum Mainnet is not supported."
+    throw new QrCodeParsingError(
+      "No chain ID was provided and the default of Ethereum Mainnet is not supported.",
+      "You can only send assets on the Aurora networks."
     )
   }
 
   if (!isAuroraChain(chainId) && !isAuroraProtocol) {
-    throw new Error(`The provided chain ID ${chainId ?? "1"} is not supported.`)
+    throw new QrCodeParsingError(
+      `The provided chain ID ${chainId ?? "1"} is not supported.`,
+      "You can only send assets on the Aurora networks."
+    )
   }
 
   const toAddress = searchParams.get("address") ?? address
   const eoaAddress = extractEOAAddress(toAddress)
 
   if (!eoaAddress) {
-    throw new Error("That is not a valid Ethereum address.")
+    throw new QrCodeParsingError(
+      "That is not a valid Ethereum address.",
+      "You can only send assets to Ethereum addresses on the Aurora networks."
+    )
   }
 
   return eoaAddress

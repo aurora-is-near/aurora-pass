@@ -10,8 +10,12 @@ import {
 } from "../../utils/helpers"
 import { useAlertModal } from "../../providers/AlertModalProvider"
 import { toError } from "../../utils/errors"
+import { QrCodeParsingError } from "../../errors"
 
 type Props = NativeStackScreenProps<SendStackParamList, "ReadAddress">
+
+const isQrCodeParsingError = (error: unknown): error is QrCodeParsingError =>
+  error instanceof Error && error.name === "QrCodeParsingError"
 
 const ReadAddress = ({ route }: Props) => {
   const { token } = route.params
@@ -19,7 +23,7 @@ const ReadAddress = ({ route }: Props) => {
   const { navigate } = useNavigation<NavigationProp<ParamList>>()
 
   const showAlert = useCallback(
-    (title: string, message: string) => {
+    (title: string, message: string | string[]) => {
       showAlertModal(title, message, [
         {
           text: "OK",
@@ -42,7 +46,14 @@ const ReadAddress = ({ route }: Props) => {
       try {
         address = extractEOAAddressFromQrCode(value)
       } catch (error) {
-        showAlert("Invalid QR code", toError(error).message)
+        showAlert(
+          "Invalid QR code",
+          isQrCodeParsingError(error)
+            ? [error.message, error.details].filter((x): x is string =>
+                Boolean(x)
+              )
+            : toError(error).message
+        )
 
         return
       }
