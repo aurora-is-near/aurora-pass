@@ -26,6 +26,7 @@ import Container from "../components/Container"
 import ButtonNew from "../components/ButtonNew"
 import CheckCircleIconSm from "../icons/CheckCircleIconSm"
 import XCircleIconSm from "../icons/XCircleIconSm"
+import ExclamationCircleIconSm from "../icons/ExclamationCircleIconSm"
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
@@ -225,8 +226,9 @@ const Proposal = ({ route, navigation }: Props) => {
 
       <Container className="gap-3 p-4 bg-white border-t border-slate-200">
         {invalidNetwork && (
-          <View className="p-4 bg-red-100 rounded-xl">
-            <Text className="text-sm leading-none text-center text-red-900 font-sans-medium">
+          <View className="flex-row items-center justify-center p-4 bg-rose-100 rounded-xl gap-x-2">
+            <ExclamationCircleIconSm height={20} width={20} color="#FB7185" />
+            <Text className="text-sm text-center text-rose-900 font-sans-medium">
               Unsupported network requested.
             </Text>
           </View>
