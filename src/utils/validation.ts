@@ -1,7 +1,20 @@
 import * as Yup from "yup"
 
-export const isValidUri = (uri?: string): boolean =>
-  !!uri?.includes("@2?relay-protocol=")
+export const isValidUri = (uri?: string): boolean => {
+  if (!uri) {
+    return false
+  }
+
+  let url: URL
+
+  try {
+    url = new URL(uri)
+  } catch {
+    return false
+  }
+
+  return url.pathname.endsWith("@2") && url.searchParams.has("relay-protocol")
+}
 
 export const isValidEmail = (email: string) => /^\S+@\S+\.\S+$/.test(email)
 
