@@ -19,11 +19,10 @@ const getNextResetDate = (
   const nextResetDate = new Date(lastResetDate)
 
   nextResetDate.setUTCFullYear(fromDate.getUTCFullYear())
+  nextResetDate.setUTCMonth(fromDate.getUTCMonth())
 
-  if (lastResetDate < fromDate) {
-    nextResetDate.setUTCMonth(fromDate.getUTCMonth() + 1)
-  } else {
-    nextResetDate.setUTCMonth(fromDate.getUTCMonth())
+  if (nextResetDate < fromDate) {
+    nextResetDate.setUTCMonth(nextResetDate.getUTCMonth() + 1)
   }
 
   // If the next month has fewer days set the date to the last day of that month
