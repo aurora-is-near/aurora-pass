@@ -20,5 +20,7 @@ jobs:
         uses: supabase/setup-cli@v1
         with:
           version: latest
+      - name: Setup env
+        run: cp ./.env.template ./supabase/.env
       - name: Deploy
         run: supabase functions deploy --project-ref ${{ env.SUPABASE_PROJECT_ID }}
