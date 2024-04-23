@@ -1,10 +1,4 @@
-import React, {
-  ReactNode,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from "react"
+import React, { useCallback, useContext, useMemo, useState } from "react"
 import {
   AlertButton,
   StyleSheet,
@@ -23,7 +17,7 @@ type AlertModalType = "error" | "success"
 export interface IAlertModalContext {
   showAlertModal: (
     title: string,
-    message?: ReactNode,
+    message?: string | string[],
     buttons?: AlertButton[],
     type?: AlertModalType
   ) => void
@@ -56,14 +50,17 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
 }) => {
   const [isAlertModalVisible, setIsAlertModalVisible] = useState(false)
   const [alertModalTitle, setAlertModalTitle] = useState<string>()
-  const [alertModalMessage, setAlertModalMessage] = useState<ReactNode>(null)
+  const [alertModalMessage, setAlertModalMessage] = useState<
+    string | string[]
+  >()
+
   const [alertModalButtons, setAlertModalButtons] = useState<AlertButton[]>()
   const [alertModalType, setAlertModalType] = useState<AlertModalType>("error")
 
   const showAlertModal = useCallback(
     async (
       title: string,
-      message?: ReactNode,
+      message?: string | string[],
       buttons: AlertButton[] = [{ text: "OK" }],
       type?: AlertModalType
     ) => {
@@ -86,6 +83,10 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
     }),
     [showAlertModal]
   )
+
+  const alertModalMessages = Array.isArray(alertModalMessage)
+    ? alertModalMessage
+    : [alertModalMessage]
 
   return (
     <AlertModalContext.Provider value={ctx}>
@@ -128,13 +129,19 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
             </View>
             <View>
               <Text style={styles.title}>{alertModalTitle}</Text>
-              {alertModalMessage && (
+              {!!alertModalMessage && (
                 <>
-                  {typeof alertModalMessage === "string" ? (
-                    <Text style={styles.messageText}>{alertModalMessage}</Text>
-                  ) : (
-                    alertModalMessage
-                  )}
+                  {alertModalMessages.map((msg, i) => (
+                    <Text
+                      key={msg}
+                      style={[
+                        styles.messageText,
+                        { marginTop: i ? SIZES.lg : undefined },
+                      ]}
+                    >
+                      {msg}
+                    </Text>
+                  ))}
                 </>
               )}
             </View>
