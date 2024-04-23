@@ -3,8 +3,8 @@ import dotenv from "dotenv"
 
 dotenv.config()
 
-const VERSION = "1.9.10"
-const BUILD_NUMBER = 92
+const VERSION = "1.9.11"
+const BUILD_NUMBER = 93
 
 const config: ExpoConfig = {
   scheme: "aurora-pass",
