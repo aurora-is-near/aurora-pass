@@ -4,7 +4,7 @@ import android.content.Context
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
-class ExpoPreviousAppSwitcher : Module() {
+class ExpoPreviousAppSwitcherModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ExpoPreviousAppSwitcher")
 

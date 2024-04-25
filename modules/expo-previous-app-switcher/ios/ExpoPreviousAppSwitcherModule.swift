@@ -5,7 +5,7 @@ import ExpoModulesCore
 	func sendResponseForDestination(_ destination: NSNumber)
 }
 
-public class ExpoPreviousAppSwitcher: Module {
+public class ExpoPreviousAppSwitcherModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ExpoPreviousAppSwitcher")
 
