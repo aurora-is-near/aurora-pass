@@ -3944,11 +3944,6 @@
   dependencies:
     "@sinonjs/commons" "^2.0.0"
 
-"@sleiv/react-native-previous-app-switcher@^0.1.1":
-  version "0.1.1"
-  resolved "https://registry.yarnpkg.com/@sleiv/react-native-previous-app-switcher/-/react-native-previous-app-switcher-0.1.1.tgz#074148025ff65b0f0c99bc9de431588824c83572"
-  integrity sha512-0VB5tjWPJQ6CgrnGYhMHMI4b6MNt7KHXfCD2ej0qAclhOSJxWQDbDxKU+9j4HCqr4rQ5auO0OlRJCrYWbST2lA==
-
 "@stablelib/aead@^1.0.1":
   version "1.0.1"
   resolved "https://registry.yarnpkg.com/@stablelib/aead/-/aead-1.0.1.tgz#c4b1106df9c23d1b867eb9b276d8f42d5fc4c0c3"

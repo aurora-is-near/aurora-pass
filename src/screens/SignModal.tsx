@@ -3,7 +3,7 @@ import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
-import { PreviousAppSwitcher } from "@sleiv/react-native-previous-app-switcher"
+import * as PreviousAppSwitcher from "../../modules/expo-previous-app-switcher"
 import { RootStackParamList } from "../components/Screens"
 import { navigate } from "../utils/RootNavigation"
 import {
@@ -173,7 +173,7 @@ const SignModal = ({ route, navigation }: Props) => {
 
     if (isPairingViaDeepLink) {
       setIsPairingViaDeepLink(false)
-      PreviousAppSwitcher.switchBack()
+      await PreviousAppSwitcher.switchBack()
     }
   }, [
     analytics,
