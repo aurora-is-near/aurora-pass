@@ -1,15 +1,11 @@
 import ExpoModulesCore
 
-import Foundation
-import UIKit
-import React
-
 @objc private protocol PrivateSelectors: NSObjectProtocol {
 	var destinations: [NSNumber] { get }
 	func sendResponseForDestination(_ destination: NSNumber)
 }
 
-public class ExpoPreviousAppSwitcherModule: Module {
+public class ExpoPreviousAppSwitcher: Module {
   public func definition() -> ModuleDefinition {
     Name("ExpoPreviousAppSwitcher")
 
@@ -20,7 +16,7 @@ public class ExpoPreviousAppSwitcherModule: Module {
 				let destinations = action.perform(#selector(getter: PrivateSelectors.destinations))?.takeUnretainedValue() as? [NSNumber],
 				let firstDestination = destinations.first
 			else {
-				promise.reject("NO_NAVIGATION_ACTION", "System navigation action or destination not found.", nil)
+				promise.reject("NO_NAVIGATION_ACTION", "System navigation action or destination not found.")
 				return
 			}
 
