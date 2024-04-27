@@ -45,7 +45,7 @@ const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
       return
     }
 
-    await onQrCodeRead(value)
+    await onPaste(value)
   }, [onPaste, showAlertModal])
 
   const onBarCodeScanned = useCallback(
