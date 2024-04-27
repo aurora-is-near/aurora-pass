@@ -1,5 +1,5 @@
 Pod::Spec.new do |s|
-  s.name             = 'ExpoPreviousAppSwitcher'
+  s.name             = 'ExpoPreviousAppSwitcherModule'
   s.version          = '1.0.0'
   s.summary          = 'A local Expo module for switching to the previous app'
   s.description      = 'A local Expo module for switching to the previous app'
