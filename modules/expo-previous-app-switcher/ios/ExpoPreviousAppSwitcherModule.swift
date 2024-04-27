@@ -10,13 +10,17 @@ public class ExpoPreviousAppSwitcherModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ExpoPreviousAppSwitcher")
 
-    AsyncFunction("switchBack") { (promise: Promise) -> Void in
+    AsyncFunction("switchBack") { (
+			title: String?,
+			message: String?,
+			promise: Promise
+		) -> Void in
 			// Switching back to the previous app is not possible on iOS 17 and above.
       if #available(iOS 17.0, *) {
 				DispatchQueue.main.async {
 					let alertController = UIAlertController(
-						title: "Return to app",
-						message: "Please return to the app to continue.",
+						title: title ?? "Return to app",
+						message: message ?? "Please return to the app to continue.",
 						preferredStyle: .alert
 					)
 

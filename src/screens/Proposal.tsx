@@ -82,7 +82,10 @@ const Proposal = ({ route, navigation }: Props) => {
 
     if (isPairingViaDeepLink) {
       setIsPairingViaDeepLink(false)
-      await PreviousAppSwitcher.switchBack()
+      await PreviousAppSwitcher.switchBack(
+        "Pairing approved",
+        `Please return to ${proposal.params.proposer.metadata.name} to continue.`
+      )
     }
   }, [
     analytics,
