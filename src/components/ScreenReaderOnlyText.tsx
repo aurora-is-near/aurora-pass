@@ -16,7 +16,6 @@ export const ScreenReaderOnlyText = ({
 
 const styles = StyleSheet.create({
   container: {
-    border: 0,
     height: 1,
     margin: -1,
     overflow: "hidden",
