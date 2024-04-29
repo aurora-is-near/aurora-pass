@@ -12009,7 +12009,7 @@ react-native-get-random-values@~1.8.0:
   dependencies:
     fast-base64-decode "^1.0.0"
 
-react-native-iap@^12.13.0:
+react-native-iap@^12.13.1:
   version "12.13.1"
   resolved "https://registry.yarnpkg.com/react-native-iap/-/react-native-iap-12.13.1.tgz#43d583d8ba927d9fa28baa4b2d1eb4e0dc467996"
   integrity sha512-vR2OhtynstRmh7qvW/XmTyjnuvYXJN45ZTA4+h6Z2lWzyRNoLlUuUUIgAclToj/VpC48zUPbIqfSTVW0xpG9ag==
