@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { Image, Pressable, StyleSheet, Text, View } from "react-native"
-import { BarCodeScanner } from "expo-barcode-scanner"
+import { Camera, CameraView } from "expo-camera/next"
 import * as Clipboard from "expo-clipboard"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ModalScreen from "../components/ModalScreen"
@@ -28,7 +28,7 @@ const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
 
   useEffect(() => {
     ;(async () => {
-      const { status } = await BarCodeScanner.requestPermissionsAsync()
+      const { status } = await Camera.requestCameraPermissionsAsync()
 
       setHasPermission(status === "granted")
     })()
@@ -59,9 +59,12 @@ const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
   return (
     <ModalScreen dark fullWidth style={styles.container}>
       {hasPermission && (
-        <BarCodeScanner
-          onBarCodeScanned={scanned ? undefined : onBarCodeScanned}
+        <CameraView
+          onBarcodeScanned={scanned ? undefined : onBarCodeScanned}
           style={StyleSheet.absoluteFillObject}
+          barcodeScannerSettings={{
+            barcodeTypes: ["qr"],
+          }}
         />
       )}
 
