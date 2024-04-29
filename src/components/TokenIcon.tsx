@@ -1,4 +1,4 @@
-import { SvgCssUri } from "react-native-svg"
+import { SvgCssUri } from "react-native-svg/css"
 import EthIcon from "../icons/EthIcon"
 import { COLORS } from "../constants/theme"
 import { Token } from "../types/custom"
