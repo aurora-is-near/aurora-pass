@@ -58,6 +58,7 @@ const config: ExpoConfig = {
   android: {
     package: "aurora.pass.android.app",
     versionCode: BUILD_NUMBER,
+    allowBackup: false,
     googleServicesFile:
       process.env.FIREBASE_ENV === "production"
         ? "./firebase/google-services.json"
