@@ -3,7 +3,7 @@ import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ScrollView, StyleSheet, Text, View } from "react-native"
-import { PreviousAppSwitcher } from "@sleiv/react-native-previous-app-switcher"
+import * as PreviousAppSwitcher from "../../modules/expo-previous-app-switcher"
 import { RootStackParamList } from "../components/Screens"
 import { navigate } from "../utils/RootNavigation"
 import {
@@ -31,7 +31,6 @@ import {
   showUnauthenticatedDeviceAlert,
   showUnsecuredDeviceAlert,
 } from "../utils/alerts"
-import { usePairingProvider } from "../hooks/usePairingProvider"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
@@ -47,7 +46,6 @@ const SignModal = ({ route, navigation }: Props) => {
   const { walletAddress, getSignerWallet } = useWallet()
   const { client } = useWalletConnect()
   const analytics = useAnalytics()
-  const { isPairingViaDeepLink, setIsPairingViaDeepLink } = usePairingProvider()
   const { requestEvent, requestSession } = route.params
 
   const resetRequest = useCallback(() => {
@@ -171,10 +169,12 @@ const SignModal = ({ route, navigation }: Props) => {
       response,
     })
 
-    if (isPairingViaDeepLink) {
-      setIsPairingViaDeepLink(false)
-      PreviousAppSwitcher.switchBack()
-    }
+    await PreviousAppSwitcher.switchBack(
+      "Signing successful",
+      `Please return to ${
+        requestSession?.peer.metadata.name ?? "the app"
+      } to continue.`
+    )
   }, [
     analytics,
     client,
@@ -182,8 +182,7 @@ const SignModal = ({ route, navigation }: Props) => {
     requestEvent,
     topic,
     walletAddress,
-    isPairingViaDeepLink,
-    setIsPairingViaDeepLink,
+    requestSession?.peer.metadata.name,
   ])
 
   // Handle reject action

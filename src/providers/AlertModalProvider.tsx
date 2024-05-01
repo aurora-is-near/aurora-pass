@@ -1,10 +1,4 @@
-import React, {
-  ReactNode,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from "react"
+import React, { useCallback, useContext, useMemo, useState } from "react"
 import { Text, View } from "react-native"
 import Modal from "react-native-modal"
 import clsx from "clsx"
@@ -24,12 +18,12 @@ type AlertModalButton = {
 
 type AlertModalProps = {
   title: string
-  message?: ReactNode
+  message?: string | string[]
   buttons?: AlertModalButton[]
   type?: AlertModalType
 }
 
-interface IAlertModalContext {
+export interface IAlertModalContext {
   showAlertModal: (props: AlertModalProps) => void
 }
 
@@ -60,7 +54,10 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
 }) => {
   const [isAlertModalVisible, setIsAlertModalVisible] = useState(false)
   const [alertModalTitle, setAlertModalTitle] = useState<string>()
-  const [alertModalMessage, setAlertModalMessage] = useState<ReactNode>(null)
+  const [alertModalMessage, setAlertModalMessage] = useState<
+    string | string[]
+  >()
+
   const [alertModalButtons, setAlertModalButtons] =
     useState<AlertModalButton[]>()
   const [alertModalType, setAlertModalType] = useState<AlertModalType>("error")
@@ -70,13 +67,13 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
       title,
       message,
       buttons = [{ text: "OK" }],
-      type,
+      type = "error",
     }: AlertModalProps) => {
       setAlertModalTitle(title)
       setAlertModalMessage(message)
       setAlertModalButtons(buttons)
       setIsAlertModalVisible(true)
-      setAlertModalType(type ?? "error")
+      setAlertModalType(type)
     },
     []
   )
@@ -91,6 +88,10 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
     }),
     [showAlertModal]
   )
+
+  const alertModalMessages = Array.isArray(alertModalMessage)
+    ? alertModalMessage
+    : [alertModalMessage]
 
   return (
     <AlertModalContext.Provider value={ctx}>
@@ -133,15 +134,22 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
               <Text className="mt-3 text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
                 {alertModalTitle}
               </Text>
-              {alertModalMessage && (
+
+              {!!alertModalMessage && (
                 <>
-                  {typeof alertModalMessage === "string" ? (
-                    <Text className="mt-2 text-sm leading-5 text-center text-slate-500">
-                      {alertModalMessage}
+                  {alertModalMessages.map((msg, i) => (
+                    <Text
+                      key={msg}
+                      className={clsx(
+                        "mt-2 text-sm leading-5 text-center text-slate-500",
+                        {
+                          "mt-1.5": i > 0,
+                        }
+                      )}
+                    >
+                      {msg}
                     </Text>
-                  ) : (
-                    alertModalMessage
-                  )}
+                  ))}
                 </>
               )}
             </View>

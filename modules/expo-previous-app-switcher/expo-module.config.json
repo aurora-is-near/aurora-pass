@@ -1,0 +1,9 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": {
+    "modules": ["ExpoPreviousAppSwitcherModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.previousappswitcher.ExpoPreviousAppSwitcherModule"]
+  }
+}

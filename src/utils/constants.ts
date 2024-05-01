@@ -22,3 +22,6 @@ export const AUTH_CALLBACK_URL = `${Constants.expoConfig?.scheme}://${AUTH_CALLB
 
 export const ALERT_MODAL_ANIMATION_DURATION = 200
 export const NUMBER_OF_FREE_TRANSACTIONS = 50
+
+export const AURORA_PROTOCOL = "aurora:"
+export const ETHEREUM_PROTOCOL = "ethereum:"

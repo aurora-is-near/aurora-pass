@@ -26,7 +26,7 @@ type GetMnemonicOptions = {
   alwaysAuthenticate?: boolean
 }
 
-type UseWalletContextType = {
+export type UseWalletContextType = {
   walletAddress: string | null | undefined
   createWallet: () => Promise<void>
   importWallet: (mnemonic: string) => Promise<void>
@@ -38,7 +38,7 @@ type UseWalletContextType = {
 
 const DEFAULT_PATH = "m/44'/60'/0'/0/0"
 
-const UseWalletContext = createContext({} as UseWalletContextType)
+export const UseWalletContext = createContext({} as UseWalletContextType)
 
 const useWallet = () => {
   const context = useContext(UseWalletContext)

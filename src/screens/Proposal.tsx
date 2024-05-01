@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useState } from "react"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ScrollView, Text, View } from "react-native"
 import { buildApprovedNamespaces, getSdkError } from "@walletconnect/utils"
-import { PreviousAppSwitcher } from "@sleiv/react-native-previous-app-switcher"
+import * as PreviousAppSwitcher from "../../modules/expo-previous-app-switcher"
 import { ConnectionStackParamList } from "../components/Screens"
 import { navigate } from "../utils/RootNavigation"
 import useWalletConnect from "../hooks/useWalletConnect"
@@ -87,7 +87,10 @@ const Proposal = ({ route, navigation }: Props) => {
 
     if (isPairingViaDeepLink) {
       setIsPairingViaDeepLink(false)
-      PreviousAppSwitcher.switchBack()
+      await PreviousAppSwitcher.switchBack(
+        "Pairing approved",
+        `Please return to ${proposal.params.proposer.metadata.name} to continue.`
+      )
     }
   }, [
     analytics,

@@ -12,6 +12,7 @@ import ModalScreen from "../../components/ModalScreen"
 import ButtonNew from "../../components/ButtonNew"
 import CopyIconSolid from "../../icons/CopyIconSolid"
 import Container from "../../components/Container"
+import { AURORA_PROTOCOL } from "../../utils/constants"
 
 const COPY_ADDRESS_TEXT = "Copy address"
 
@@ -57,16 +58,17 @@ const ReceiveAssets = () => {
               This is your unique account address.{"\n"} Share it with someone
               to receive tokens.
             </Text>
+
+            <View className="items-center">
+              <QRCode value={`${AURORA_PROTOCOL}${address}`} size={220} />
+              <Text className="mt-6 text-base leading-5 text-center text-slate-500 font-sans-medium">
+                {half1}
+                {"\n"}
+                {half2}
+              </Text>
+            </View>
+            <View />
           </View>
-          <View className="items-center">
-            <QRCode value={`ethereum:${address}`} size={220} />
-            <Text className="mt-6 text-base leading-5 text-center text-slate-500 font-sans-medium">
-              {half1}
-              {"\n"}
-              {half2}
-            </Text>
-          </View>
-          <View />
         </Container>
 
         <Container className="gap-3 p-4 border-t border-slate-200">
