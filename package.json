@@ -90,6 +90,7 @@
     "@typescript-eslint/parser": "^5.59.2",
     "@walletconnect/jsonrpc-types": "^1.0.3",
     "@walletconnect/types": "2.11.3",
+    "babel-plugin-module-resolver": "^5.0.2",
     "babel-plugin-transform-remove-console": "^6.9.4",
     "dotenv": "^16.0.3",
     "eas-cli": "^7.6.0",
