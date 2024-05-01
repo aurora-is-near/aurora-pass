@@ -10,8 +10,8 @@ web-build/
 *.tar.gz
 *.apk
 *.app
-android/
-ios/
+/android/
+/ios/
 
 # Secret keys
 *.jks
