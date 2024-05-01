@@ -30,6 +30,7 @@
     "@walletconnect/react-native-compat": "2.11.3",
     "@walletconnect/utils": "2.11.3",
     "@walletconnect/web3wallet": "1.10.3",
+    "clsx": "^2.1.1",
     "date-fns": "^2.29.3",
     "ethers": "5.7.2",
     "expo": "~49.0.0",
