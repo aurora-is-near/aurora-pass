@@ -2,23 +2,18 @@ import { RefreshControl, ScrollView, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import { navigate } from "../utils/RootNavigation"
-import { allowsNotifications } from "../utils/notifications"
 import { COLORS } from "../constants/theme"
 import Balance from "../components/wallet/Balance"
 import Tokens from "../components/wallet/Tokens"
 import Apps from "../components/wallet/Apps"
 import TransactionsCount from "../components/wallet/TransactionsCount"
 import { HomeTabsParamList } from "../components/Screens"
-import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import useBalances from "../hooks/useBalances"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import { useWalletConnectDeepLink } from "../hooks/useWalletConnectDeepLink"
 import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
 import Container from "../components/Container"
-
-const ONE_DAY = 60 * 60 * 24 * 1000
 
 type Props = NativeStackScreenProps<HomeTabsParamList, "Wallet">
 
@@ -51,55 +46,45 @@ const Wallet = ({ route }: Props) => {
   }, [deepLinkAppId])
 
   useEffect(() => {
-    ;(async () => {
-      const { granted, canAskAgain } = await allowsNotifications()
-
-      if (!granted && canAskAgain) {
-        const lastAsked = await AsyncStorage.getItem(NOTIFICATIONS_LAST_ASKED)
-
-        if (Date.now() - Number(lastAsked) > ONE_DAY) {
-          // TODO: Show notifications permission request in a modal
-          navigate("Notifications")
-        }
-      }
-
-      refetch()
-    })()
+    refetch()
   }, [refetch])
 
   return (
-    <SafeAreaView
-      edges={["top", "left", "right"]}
-      className="bg-[#171B49] flex-1"
-    >
-      <ScrollView
-        className="flex-1 bg-slate-50"
-        alwaysBounceVertical={false}
-        stickyHeaderIndices={[0]}
-        refreshControl={
-          <RefreshControl
-            style={{ backgroundColor: "#0D103A" }}
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={COLORS.white}
-            colors={[COLORS.white]}
-          />
-        }
+    <>
+      <SafeAreaView
+        edges={["top", "left", "right"]}
+        className="bg-[#171B49] flex-1"
       >
-        <View className="relative z-0 bg-[#171B49] pb-4">
-          <Balance />
-        </View>
-        <View className="relative z-10 -mt-4">
-          <View className="h-5 bg-slate-50 rounded-t-xl shadow-card" />
-          <View className="pb-5 bg-slate-50 gap-y-3">
-            <Container className="gap-y-3">
-              <TransactionsCount />
-              <Apps />
-              <Tokens />
-            </Container>
+        <ScrollView
+          className="flex-1 bg-slate-50"
+          alwaysBounceVertical={false}
+          stickyHeaderIndices={[0]}
+          refreshControl={
+            <RefreshControl
+              style={{ backgroundColor: "#0D103A" }}
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={COLORS.white}
+              colors={[COLORS.white]}
+            />
+          }
+        >
+          <View className="relative z-0 bg-[#171B49] pb-4">
+            <Balance />
           </View>
-        </View>
-      </ScrollView>
+          <View className="relative z-10 -mt-4">
+            <View className="h-5 bg-slate-50 rounded-t-xl shadow-card" />
+            <View className="pb-5 bg-slate-50 gap-y-3">
+              <Container className="gap-y-3">
+                <TransactionsCount />
+                <Apps />
+                <Tokens />
+              </Container>
+            </View>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+
       {/* <ScrollView
         alwaysBounceVertical={false}
         style={styles.container}
@@ -152,7 +137,7 @@ const Wallet = ({ route }: Props) => {
       <FooterSafeAreaView>
         <FooterActions />
       </FooterSafeAreaView> */}
-    </SafeAreaView>
+    </>
   )
 }
 

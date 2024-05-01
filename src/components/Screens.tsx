@@ -22,7 +22,7 @@ import Phrase from "../screens/mnemonic/Phrase"
 import Test from "../screens/mnemonic/Test"
 import Complete from "../screens/mnemonic/Complete"
 import SendTransaction from "../screens/SendTransaction"
-import Notifications from "../screens/settings/Notifications"
+import NotificationsSettings from "../screens/settings/NotificationsSettings"
 import { COLORS } from "../constants/theme"
 import EmailSent from "../screens/EmailSent"
 import ImportWallet from "../screens/ImportWallet"
@@ -111,7 +111,7 @@ export type SettingsStackParamList = {
   WalletSettings: undefined
   Account: undefined
   Security: undefined
-  Notifications: undefined
+  NotificationsSettings: undefined
   Support: undefined
   ConnectedApps: undefined
   ChangeEmail: undefined
@@ -287,7 +287,10 @@ const SettingsStackView = () => (
     />
     <SettingsStack.Screen name="Account" component={Account} />
     <SettingsStack.Screen name="Security" component={Security} />
-    <SettingsStack.Screen name="Notifications" component={Notifications} />
+    <SettingsStack.Screen
+      name="NotificationsSettings"
+      component={NotificationsSettings}
+    />
     <SettingsStack.Screen name="Support" component={Support} />
     <SettingsStack.Screen
       name="ConnectedApps"

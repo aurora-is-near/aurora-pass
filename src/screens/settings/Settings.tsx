@@ -59,7 +59,7 @@ const routes: RouteItem[] = [
   {
     icon: BellIcon,
     name: "Notifications",
-    screen: "Notifications",
+    screen: "NotificationsSettings",
   },
   {
     icon: ChatIcon,
