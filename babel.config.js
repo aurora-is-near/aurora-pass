@@ -3,7 +3,18 @@ module.exports = function (api) {
 
   return {
     presets: ["babel-preset-expo"],
-    plugins: ["react-native-reanimated/plugin"],
+    plugins: [
+      "react-native-reanimated/plugin",
+      [
+        "module-resolver",
+        {
+          root: ["."],
+          alias: {
+            "react-native-device-info": "./react-native-device-info.js",
+          },
+        },
+      ],
+    ],
     env: {
       production: {
         plugins: ["transform-remove-console"],
