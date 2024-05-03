@@ -1,16 +1,13 @@
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { parseUnits } from "ethers/lib/utils"
 import clsx from "clsx"
 import { useCallback, useEffect, useState } from "react"
 import Container from "../components/Container"
 import { COLORS } from "../constants/theme"
 import useBalances from "../hooks/useBalances"
-import TokenIcon from "../components/TokenIcon"
-import TokenAmount from "../components/TokenAmount"
-import formatTokenPrice from "../utils/formatTokenPrice"
 import { navigate } from "../utils/RootNavigation"
 import ArrowDownIconSm from "../icons/ArrowDownIconSm"
+import TokenRow from "../components/TokenRow"
 
 const Portfolio = () => {
   const [refreshing, setRefreshing] = useState(false)
@@ -93,9 +90,9 @@ const Portfolio = () => {
                     <View
                       key={index}
                       className={clsx(
-                        "flex-row items-center justify-between",
-                        isFirst ? "pb-2.5" : "py-2.5",
+                        "flex-row items-center justify-between pb-2.5",
                         {
+                          "pt-2.5": !isFirst,
                           "border-b border-slate-100": !isLast,
                         }
                       )}
@@ -118,7 +115,8 @@ const Portfolio = () => {
                   Add tokens to get started
                 </Text>
                 <Text className="mt-2.5 text-sm leading-5 text-center text-slate-500">
-                  You can add funds by{"\n"} transferring to your wallet ddress.
+                  You can add funds by{"\n"} transferring to your wallet
+                  address.
                 </Text>
                 <Pressable
                   onPress={() => navigate("ReceiveModal")}
@@ -138,53 +136,17 @@ const Portfolio = () => {
               </View>
             ) : (
               <>
-                {mergedBalances.map((token, index) => {
-                  const isFirst = index === 0
-                  const isLast = index === mergedBalances.length - 1
-
-                  return (
-                    <Pressable
-                      key={token.symbol}
-                      onPress={() =>
-                        navigate("TokenModal", { token: token.symbol })
-                      }
-                      className={clsx(
-                        "flex-row items-center justify-between",
-                        isFirst ? "pb-2.5" : "py-2.5",
-                        {
-                          "border-b border-slate-100": !isLast,
-                        }
-                      )}
-                    >
-                      <View className="flex-row items-center gap-2.5">
-                        <View className="items-center justify-center flex-shrink-0 w-10 h-10 overflow-hidden rounded-full bg-slate-100">
-                          <TokenIcon token={token} />
-                        </View>
-                        <View>
-                          <Text className="text-sm font-medium leading-none text-slate-900">
-                            {token.symbol}
-                          </Text>
-                          <Text className="mt-1 leading-4 tracking-wide text-[13px] text-slate-500">
-                            <TokenAmount
-                              amount={token.balance}
-                              decimals={token.decimals}
-                              digits={
-                                token.balance.lt(
-                                  parseUnits("0.0001", token.decimals)
-                                )
-                                  ? 6
-                                  : undefined
-                              }
-                            />
-                          </Text>
-                        </View>
-                      </View>
-                      <Text className="text-base font-medium leading-none text-slate-900">
-                        {token ? formatTokenPrice(token) : ""}
-                      </Text>
-                    </Pressable>
-                  )
-                })}
+                {mergedBalances.map((token, index) => (
+                  <TokenRow
+                    key={token.symbol}
+                    token={token}
+                    onPress={() =>
+                      navigate("TokenModal", { token: token.symbol })
+                    }
+                    isFirst={index === 0}
+                    isLast={index === mergedBalances.length - 1}
+                  />
+                ))}
               </>
             )}
           </Container>

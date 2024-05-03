@@ -61,6 +61,7 @@ import WalletSettings from "../screens/settings/WalletSettings"
 import Account from "../screens/settings/Account"
 import Security from "../screens/settings/Security"
 import ConnectedApps from "../screens/settings/ConnectedApps"
+import Amount from "../screens/send/Amount"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -125,6 +126,7 @@ export type ReceiveStackParamList = {
 export type SendStackParamList = {
   SendIntro: undefined
   ChooseToken?: { toAddress?: string }
+  Amount: { token: Token; toAddress?: string }
   SendToken: { token: Token; toAddress?: string }
   ReadAddress: { token: Token }
 }
@@ -253,6 +255,7 @@ const SendStackView = ({
     >
       {showIntro && <SendStack.Screen name="SendIntro" component={SendIntro} />}
       <SendStack.Screen name="ChooseToken" component={ChooseToken} />
+      <SendStack.Screen name="Amount" component={Amount} />
       <SendStack.Screen name="SendToken" component={SendToken} />
       <SendStack.Screen
         name="ReadAddress"

@@ -1,6 +1,6 @@
 import { providers, utils } from "ethers"
 import { createContext, ReactNode, useContext, useMemo } from "react"
-import { useQuery } from "react-query"
+import { useQuery, UseQueryResult } from "react-query"
 import { env } from "../env"
 import { Token, TokenInfo } from "../types/custom"
 import coingeckoTokensMap from "../utils/coingeckoTokensMap"
@@ -32,7 +32,10 @@ type UseBalancesContextType = {
   tokenLists?: TokenListsType
   mergedBalances: Token[]
   multiChainTokens: Record<string, boolean>
-  refetch: () => void
+  refetch: (options?: {
+    throwOnError: boolean
+    cancelRefetch: boolean
+  }) => Promise<UseQueryResult>
 }
 
 const UseBalancesContext = createContext({} as UseBalancesContextType)

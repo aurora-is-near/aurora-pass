@@ -1,103 +1,68 @@
 import { parseUnits } from "ethers/lib/utils"
 import { Pressable, Text, View } from "react-native"
-import { COLORS, FONTS, SIZES } from "../constants/theme"
+import clsx from "clsx"
 import { Token } from "../types/custom"
 import formatTokenPrice from "../utils/formatTokenPrice"
 import TokenAmount from "./TokenAmount"
 import TokenIcon from "./TokenIcon"
 import { EIP155_CHAINS } from "../utils/EIP155Data"
 
-export const TokenRow = ({
+const TokenRow = ({
   token,
   onPress,
-  last = false,
   showNetwork = false,
+  isFirst = false,
+  isLast = false,
 }: {
   token: Token
   onPress?: () => void
-  last?: boolean
   showNetwork?: boolean
+  isFirst?: boolean
+  isLast?: boolean
 }) => {
   const Tag = onPress ? Pressable : View
 
   return (
     <Tag
-      style={{
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: last ? 0 : 8,
-      }}
       onPress={onPress}
+      className={clsx("flex-row items-center justify-between pb-2.5", {
+        "pt-2.5": !isFirst,
+        "border-b border-slate-100": !isLast,
+      })}
     >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-        }}
-      >
-        <View
-          style={{
-            height: 32,
-            width: 32,
-            borderRadius: 9999,
-            backgroundColor: COLORS.gray[100],
-            overflow: "hidden",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
+      <View className="flex-row items-center gap-2.5">
+        <View className="items-center justify-center flex-shrink-0 w-10 h-10 overflow-hidden rounded-full bg-slate-100">
           <TokenIcon token={token} />
         </View>
-        <Text
-          style={{
-            ...FONTS.md,
-            marginLeft: 8,
-          }}
-        >
-          {token.symbol}
-        </Text>
-      </View>
-      {showNetwork && (
-        <View
-          style={{
-            backgroundColor: COLORS.gray[300],
-            borderRadius: SIZES.xs,
-            paddingHorizontal: 6,
-            paddingVertical: SIZES.xs,
-          }}
-        >
-          <Text style={{ ...FONTS.sm, color: COLORS.gray[900] }}>
-            {EIP155_CHAINS[token.chain]?.name}
+        <View>
+          <View className="flex-row items-center gap-x-2.5">
+            <Text className="text-sm font-medium leading-4 text-slate-900">
+              {token.symbol}
+            </Text>
+            {showNetwork && (
+              <View className="items-center justify-center h-4 px-1.5 rounded bg-slate-200">
+                <Text className="text-[11px] mt-px leading-none text-slate-800">
+                  {EIP155_CHAINS[token.chain]?.name}
+                </Text>
+              </View>
+            )}
+          </View>
+          <Text className="mt-1 leading-4 tracking-wide text-[13px] text-slate-500">
+            <TokenAmount
+              amount={token.balance}
+              decimals={token.decimals}
+              digits={
+                token.balance.lt(parseUnits("0.0001", token.decimals))
+                  ? 6
+                  : undefined
+              }
+            />
           </Text>
         </View>
-      )}
-      <View
-        style={{
-          alignItems: "flex-end",
-        }}
-      >
-        <Text style={FONTS.md}>
-          <TokenAmount
-            amount={token.balance}
-            decimals={token.decimals}
-            digits={
-              token.balance.lt(parseUnits("0.0001", token.decimals))
-                ? 6
-                : undefined
-            }
-          />
-        </Text>
-        <Text
-          style={{
-            ...FONTS.sm,
-            color: COLORS.gray[900],
-            height: 18,
-          }}
-        >
-          {token ? formatTokenPrice(token) : ""}
-        </Text>
       </View>
+      <Text className="text-base font-medium leading-none text-slate-900">
+        {token ? formatTokenPrice(token) : ""}
+      </Text>
     </Tag>
   )
 }
