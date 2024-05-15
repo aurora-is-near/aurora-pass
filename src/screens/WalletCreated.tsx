@@ -48,7 +48,7 @@ const WalletCreated = () => {
           <Text className="text-center mt-4 font-sans-bold text-xl leading-6 text-slate-900 tracking-tight">
             Wallet created!
           </Text>
-          <Text className="text-center font-sans-medium text-slate-500 text-sm leading-tight mt-2 max-w-72">
+          <Text className="text-center text-slate-500 text-sm mt-2 max-w-72">
             Your wallet address is your public identifier. It is used to receive
             digital assets and to connect to decentralized applications.
           </Text>
@@ -58,10 +58,10 @@ const WalletCreated = () => {
             className="bg-slate-100 flex-row items-center justify-center rounded-xl px-6 py-4 mt-4 gap-x-4"
           >
             <View>
-              <Text className="text-slate-900 font-sans-medium text-base leading-none">
+              <Text className="text-slate-900 font-sans-medium text-base leading-5 text-center">
                 {half1}
               </Text>
-              <Text className="text-slate-900 font-sans-medium text-base leading-none">
+              <Text className="text-slate-900 font-sans-medium text-base leading-5 text-center">
                 {half2}
               </Text>
             </View>

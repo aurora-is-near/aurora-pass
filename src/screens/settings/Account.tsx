@@ -90,6 +90,7 @@ const Account = () => {
                 disconnectAllDApps()
                 deleteWallet()
                 endSession()
+                hideBottomSheet()
               },
             })
           },
