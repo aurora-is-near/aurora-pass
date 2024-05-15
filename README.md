@@ -430,6 +430,15 @@ curl -X POST https://aclproxy.aurora.dev/aclproxy/v1/update \
 -d '[{"op_type": "set_value", "var_type": "number", "var_key": "deal::apass::prepaid::'$BOREALIS_API_TOKEN'", "number_value": "500"}]' | jq
 ```
 
+If there are errors initialising a user we can manually initialise:
+
+```text
+curl -X POST https://aclproxy.aurora.dev/aclproxy/v1/update \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer $PROXY_API_TOKEN" \
+-d '[{"op_type":"insert","var_type":"set","var_key":"deal::apass::authtoken","set_element":"'$BOREALIS_API_TOKEN'"},{"op_type":"set","var_type":"number","var_key":"deal::apass::remaining::'$BOREALIS_API_TOKEN'","template_key":"template::deal::apass::remaining"},{"op_type":"set","var_type":"number","var_key":"deal::apass::prepaid::'$BOREALIS_API_TOKEN'","template_key":"template::deal::apass::prepaid"}]' | jq
+```
+
 ## User lookup
 
 A script is included to lookup users by wallet address or email. Start by
