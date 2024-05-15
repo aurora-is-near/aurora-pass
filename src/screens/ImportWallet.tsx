@@ -8,10 +8,10 @@ import {
   View,
 } from "react-native"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import Button from "../components/Button"
 import useWallet from "../hooks/useWallet"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { navigate } from "../utils/RootNavigation"
+import ButtonNew from "../components/ButtonNew"
 
 const ImportWallet = () => {
   const { importWallet } = useWallet()
@@ -30,7 +30,7 @@ const ImportWallet = () => {
 
     try {
       await importWallet(cleanedMnemonic)
-      navigate("HomeTabs", { backupDone: true })
+      navigate("HomeTabs")
     } catch (error) {
       showAlertModal({
         title: "Import failed",
@@ -57,9 +57,14 @@ const ImportWallet = () => {
             />
           </View>
         </View>
-        <Button onPress={submit} disabled={loading} loading={loading}>
+        <ButtonNew
+          onPress={submit}
+          disabled={loading}
+          loading={loading}
+          className="w-full"
+        >
           Import
-        </Button>
+        </ButtonNew>
       </View>
     </TouchableWithoutFeedback>
   )

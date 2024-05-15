@@ -31,6 +31,7 @@ module.exports = {
           700: COLORS.green[700],
           800: COLORS.green[800],
           900: COLORS.green[900],
+          950: COLORS.green[950],
         },
       },
       boxShadow: {

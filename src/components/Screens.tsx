@@ -35,7 +35,6 @@ import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
 import Transaction from "../screens/Transaction"
 import ChangeEmail from "../screens/ChangeEmail"
-import Welcome from "../screens/Welcome"
 import AppDetails from "../screens/AppDetails"
 import SendIntro from "../screens/send/SendIntro"
 import ReceiveIntro from "../screens/receive/ReceiveIntro"
@@ -62,6 +61,7 @@ import Account from "../screens/settings/Account"
 import Security from "../screens/settings/Security"
 import ConnectedApps from "../screens/settings/ConnectedApps"
 import Amount from "../screens/send/Amount"
+import Welcome from "../screens/Welcome"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
