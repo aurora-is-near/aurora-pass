@@ -32,7 +32,7 @@ import { useAppVisibilityListener } from "./hooks/useAppVisibilityListener"
 import { PairingProviderProvider } from "./providers/PairingProvider"
 import { useInAppUpdates } from "./hooks/useInAppUpdates"
 import { LocalAuthProvider } from "./providers/LocalAuthProvider"
-import NotificationsPrompt from "./screens/NotificationsPrompt"
+import { BottomSheetProvider } from "./providers/BottomSheetProvider"
 
 const queryClient = new QueryClient()
 
@@ -103,8 +103,9 @@ const App = () => {
                         <UseBalancesProvider>
                           <UseWalletConnectProvider>
                             <GestureHandlerRootView style={{ flex: 1 }}>
-                              <AppContent />
-                              <NotificationsPrompt />
+                              <BottomSheetProvider>
+                                <AppContent />
+                              </BottomSheetProvider>
                             </GestureHandlerRootView>
                           </UseWalletConnectProvider>
                         </UseBalancesProvider>

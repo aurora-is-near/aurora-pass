@@ -14,10 +14,12 @@ import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import { useWalletConnectDeepLink } from "../hooks/useWalletConnectDeepLink"
 import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
 import Container from "../components/Container"
+import useNotificationPermission from "../hooks/useNotificationPermission"
 
 type Props = NativeStackScreenProps<HomeTabsParamList, "Wallet">
 
 const Wallet = ({ route }: Props) => {
+  useNotificationPermission()
   const [refreshing, setRefreshing] = useState(false)
   const { refetch } = useBalances()
   const { deepLinkAppId } = useDeepLinkConnection()

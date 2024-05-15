@@ -34,7 +34,7 @@ import ChooseToken from "../screens/send/ChooseToken"
 import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
 import Transaction from "../screens/Transaction"
-import ChangeEmail from "../screens/ChangeEmail"
+import ChangeEmail from "../screens/settings/ChangeEmail"
 import AppDetails from "../screens/AppDetails"
 import SendIntro from "../screens/send/SendIntro"
 import ReceiveIntro from "../screens/receive/ReceiveIntro"
@@ -88,7 +88,6 @@ export type RootStackParamList = {
     | { showIntro: boolean }
   SendModal: NavigatorScreenParams<SendStackParamList> | { showIntro: boolean }
   TokenModal: { token: string }
-  ChangeEmail: undefined
   AppDetails: { pairing: PairingTypes.Struct }
   Welcome: undefined
   IapProducts: undefined

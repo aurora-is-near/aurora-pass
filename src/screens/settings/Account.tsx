@@ -1,7 +1,6 @@
 import { ScrollView, Text, View } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { useAlertModal } from "../../providers/AlertModalProvider"
 import { BACKUP_DONE } from "../../utils/constants"
 import { navigate } from "../../utils/RootNavigation"
 import { useUserProfile } from "../../hooks/useUserProfile"
@@ -11,53 +10,80 @@ import { useSession } from "../../providers/SessionProvider"
 import Container from "../../components/Container"
 import AvatarIcon from "../../icons/AvatarIcon"
 import SettingsButton from "../../components/SettingsButton"
+import { useBottomSheet } from "../../providers/BottomSheetProvider"
+import DeleteWalletIcon from "../../icons/DeleteWalletIcon"
 
 const Account = () => {
-  const { showAlertModal } = useAlertModal()
   const { userProfile, deleteUserProfile } = useUserProfile()
   const { disconnectAllDApps } = useWalletConnect()
   const { deleteWallet } = useWallet()
   const { endSession } = useSession()
+  const { showBottomSheet, hideBottomSheet } = useBottomSheet()
 
   const deleteAccount = async () => {
     const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
 
     if (backupDone) {
-      showDeleteAlert()
+      showDeleteBottomSheet()
 
       return
     }
 
-    showAlertModal({
-      title: "Wallet not backed up!",
-      message:
-        "You can only recover your wallet with your Secret Recovery Phrase. Aurora Pass does not have your Secret Recovery Phrase.",
+    showBottomSheet({
+      content: (
+        <>
+          <DeleteWalletIcon height={80} width={100} />
+          <Text className="mt-3 text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+            Wallet not backed up!
+          </Text>
+          <Text className="mt-2 text-sm text-center text-slate-500 max-w-72">
+            You can only recover your wallet with your Secret Recovery Phrase.
+            Aurora Pass does not have your Secret Recovery Phrase.
+          </Text>
+        </>
+      ),
       buttons: [
         {
-          text: "Continue",
-          style: "destructive",
-          onPress: showDeleteAlert,
-        },
-        {
           text: "Backup wallet",
+          type: "secondary",
           onPress: () => {
+            hideBottomSheet()
             navigate("Mnemonic")
           },
         },
-        { text: "Cancel", style: "cancel" },
+        {
+          text: "Continue",
+          type: "destructive",
+          onPress: showDeleteBottomSheet,
+        },
       ],
     })
   }
 
-  const showDeleteAlert = () => {
-    showAlertModal({
-      title: "Are you sure you want to delete your account?",
-      message:
-        "Your wallet, accounts and assets will be removed from this app permanently. This cannot be undone. You can only recover your wallet with your Secret Recovery Phrase backup.",
+  const showDeleteBottomSheet = () => {
+    showBottomSheet({
+      content: (
+        <>
+          <DeleteWalletIcon height={80} width={100} />
+          <Text className="mt-3 text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+            Delete account?
+          </Text>
+          <Text className="mt-2 text-sm text-center text-slate-500 max-w-72">
+            Your wallet and its assets will be removed from this app
+            permanently. This cannot be undone. You can only recover your wallet
+            with your secret recovery phrase.
+          </Text>
+        </>
+      ),
       buttons: [
         {
-          text: "Continue",
-          style: "destructive",
+          text: "Cancel",
+          type: "secondary",
+          onPress: hideBottomSheet,
+        },
+        {
+          text: "Delete",
+          type: "destructive",
           onPress: () => {
             deleteUserProfile(undefined, {
               onSuccess: () => {
@@ -68,48 +94,45 @@ const Account = () => {
             })
           },
         },
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
       ],
     })
   }
 
   return (
-    <ScrollView
-      className="bg-slate-50"
-      contentContainerClassName="flex-grow pt-4"
-      alwaysBounceVertical={false}
-    >
-      <SafeAreaView edges={["bottom", "left", "right"]}>
-        <Container className="gap-y-4">
-          <View className="relative h-44 bg-slate-100 rounded-[20] overflow-hidden items-center justify-center p-4">
-            <AvatarIcon height={56} width={56} />
-            <Text className="mt-3 text-base leading-none text-center text-slate-900 font-sans-medium">
-              {userProfile?.email}
-            </Text>
-          </View>
-
-          <View className="bg-white shadow-light rounded-xl">
-            <View className="overflow-hidden rounded-xl">
-              <SettingsButton
-                onPress={() => navigate("Settings", { screen: "ChangeEmail" })}
-                showBorder
-              >
-                Change email
-              </SettingsButton>
-              <SettingsButton
-                // onPress={() => navigate("Settings", { screen })}
-                destructive
-              >
-                Delete account
-              </SettingsButton>
+    <>
+      <ScrollView
+        className="bg-slate-50"
+        contentContainerClassName="flex-grow pt-4"
+        alwaysBounceVertical={false}
+      >
+        <SafeAreaView edges={["bottom", "left", "right"]}>
+          <Container className="gap-y-4">
+            <View className="relative h-44 bg-slate-100 rounded-[20] overflow-hidden items-center justify-center p-4">
+              <AvatarIcon height={56} width={56} />
+              <Text className="mt-3 text-base leading-none text-center text-slate-900 font-sans-medium">
+                {userProfile?.email}
+              </Text>
             </View>
-          </View>
-        </Container>
-      </SafeAreaView>
-    </ScrollView>
+
+            <View className="bg-white shadow-light rounded-xl">
+              <View className="overflow-hidden rounded-xl">
+                <SettingsButton
+                  onPress={() =>
+                    navigate("Settings", { screen: "ChangeEmail" })
+                  }
+                  showBorder
+                >
+                  Change email
+                </SettingsButton>
+                <SettingsButton onPress={deleteAccount} destructive>
+                  Delete account
+                </SettingsButton>
+              </View>
+            </View>
+          </Container>
+        </SafeAreaView>
+      </ScrollView>
+    </>
   )
 }
 

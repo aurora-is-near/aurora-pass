@@ -3,9 +3,16 @@ import { Pressable, Text, View } from "react-native"
 import clsx from "clsx"
 import Spinner from "./Spinner"
 
+export type ButtonType =
+  | "primary"
+  | "secondary"
+  | "dark"
+  | "outline"
+  | "destructive"
+
 type Props = {
   children: ReactNode | string
-  type?: "primary" | "secondary" | "dark" | "outline" | "destructive"
+  type?: ButtonType
   onPress: () => void
   loading?: boolean
   disabled?: boolean
