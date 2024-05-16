@@ -109,7 +109,7 @@ const ThemedToast: FunctionComponent<ThemedToastProps> = ({
         renderLeadingIcon={getIcon(type)}
         // @ts-ignore
         className={clsx(
-          "items-start rounded-xl bg-white p-3 border border-l border-l-slate-200 border-slate-200 h-full",
+          "items-center rounded-xl bg-white p-3 border border-l border-l-slate-200 border-slate-200 h-full",
           // Opening a web browser on Android for some reason causes an empty
           // toast to appear. For now hide it if no text content.
           text1 ?? text2 ? "flex" : "hidden"

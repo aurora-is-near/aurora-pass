@@ -1,113 +1,143 @@
-import { useCallback, useState } from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { Keyboard, Pressable, Text } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
-import { SafeAreaView } from "react-native-safe-area-context"
-import TextInput from "../../components/TextInput"
+import { Controller, useForm } from "react-hook-form"
+import { yupResolver } from "@hookform/resolvers/yup"
+import * as Yup from "yup"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useSupportEmail } from "../../hooks/useSupportEmail"
-import Button from "../../components/Button"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import { BaseContainer } from "../../components/BaseContainer"
 import { logger } from "../../logger"
 import { useAuroraPassApi } from "../../hooks/useAuroraPassApi"
 import { useAlertModal } from "../../providers/AlertModalProvider"
+import Container from "../../components/Container"
+import ButtonNew from "../../components/ButtonNew"
+import TextInputNew from "../../components/TextInputNew"
+import KeyboardAvoidingBottomView from "../KeyboardAvoidingBottomView"
+import { navigationRef } from "../../utils/RootNavigation"
+
+type FormData = {
+  subject: string
+  body: string
+}
+
+const schema = Yup.object().shape({
+  subject: Yup.string().required("Subject is required"),
+  body: Yup.string().required("Message is required"),
+})
 
 export const Support = () => {
-  const [body, setBody] = useState("")
-  const [subject, setSubject] = useState("")
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const { openSupportEmail } = useSupportEmail({
-    onError: () => {
-      setIsSubmitting(false)
-    },
+  const { bottom } = useSafeAreaInsets()
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<FormData>({
+    resolver: yupResolver(schema),
   })
 
+  const { openSupportEmail } = useSupportEmail()
   const { submitSupportRequest } = useAuroraPassApi()
   const { showAlertModal } = useAlertModal()
 
-  const onSubmit = useCallback(async () => {
-    setIsSubmitting(true)
+  const closeSupportScreen = () => {
+    reset()
+    navigationRef?.canGoBack() && navigationRef.goBack()
+  }
 
+  const submit = handleSubmit(async ({ subject, body }) => {
     try {
       await submitSupportRequest({ subject, body })
     } catch (err) {
       // Log an error and open the email client as a fallback
       logger.error(err)
       openSupportEmail(subject, body)
-      setIsSubmitting(true)
 
       return
     }
 
-    setIsSubmitting(true)
     void showAlertModal({
-      title: "Success",
+      title: "Enquiry sent!",
       message:
         "Your support request has been sent. We'll get back to you as soon as we can.",
-      buttons: [{ text: "OK" }],
+      buttons: [{ text: "OK", onPress: () => closeSupportScreen() }],
       type: "success",
     })
-  }, [body, openSupportEmail, showAlertModal, subject, submitSupportRequest])
+  })
 
   return (
-    <View>
-      <ScrollView style={styles.container}>
-        <BaseContainer>
-          <Text style={styles.paragraph}>Got a problem or a question?</Text>
-          <Text style={styles.paragraph}>
-            Use the form below to get in touch.
+    <ScrollView
+      className="bg-slate-50"
+      contentContainerClassName="flex-grow pt-4"
+      alwaysBounceVertical={false}
+    >
+      <Pressable
+        onPress={Keyboard.dismiss}
+        accessible={false}
+        className="justify-between flex-grow"
+      >
+        <Container>
+          <Text className="mt-2 text-sm leading-5 text-slate-500">
+            Have a problem or a question?{"\n"}Use the form below to get in
+            touch.
           </Text>
-          <View style={styles.form}>
-            <Text style={styles.inputLabel}>Subject</Text>
-            <TextInput value={subject} setValue={setSubject} />
-            <Text style={styles.inputLabel}>Your enquiry</Text>
-            <TextInput
-              multiline
-              value={body}
-              setValue={setBody}
-              onSubmitEditing={onSubmit}
-              returnKeyType="send"
-              numberOfLines={6}
-              textAlignVertical="top"
-            />
-          </View>
-          <SafeAreaView edges={["bottom"]} style={styles.footerSafeArea}>
-            <Button disabled={isSubmitting} onPress={onSubmit}>
+
+          <Controller
+            control={control}
+            name="subject"
+            rules={{
+              required: true,
+            }}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <TextInputNew
+                label="Subject"
+                keyboardType="default"
+                error={errors?.subject?.message}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                value={value}
+                className="mt-4"
+              />
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="body"
+            rules={{
+              required: true,
+            }}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <TextInputNew
+                label="Your enquiry"
+                multiline
+                textAlignVertical="top"
+                keyboardType="default"
+                numberOfLines={6}
+                error={errors?.body?.message}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                value={value}
+                className="mt-4 h-40"
+              />
+            )}
+          />
+        </Container>
+
+        <KeyboardAvoidingBottomView>
+          <Container
+            className="gap-3 p-4 border-t border-slate-200"
+            style={{
+              marginBottom: bottom,
+            }}
+          >
+            <ButtonNew onPress={submit} loading={isSubmitting}>
               Send
-            </Button>
-          </SafeAreaView>
-        </BaseContainer>
-      </ScrollView>
-    </View>
+            </ButtonNew>
+          </Container>
+        </KeyboardAvoidingBottomView>
+      </Pressable>
+    </ScrollView>
   )
 }
 
 export default Support
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: COLORS.gray[100],
-    flexGrow: 1,
-    paddingBottom: 60,
-    paddingTop: SIZES["2xl"],
-  },
-  footerSafeArea: {
-    backgroundColor: COLORS.gray[100],
-    paddingBottom: SIZES["4xl"],
-  },
-  form: {
-    flex: 1,
-    marginTop: SIZES.xl,
-  },
-  inputLabel: {
-    ...FONTS.md,
-    color: COLORS.black,
-    fontWeight: FONTWEIGHTS.normal,
-  },
-  paragraph: {
-    ...FONTS.md,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.normal,
-    marginBottom: SIZES.sm,
-    textAlign: "center",
-  },
-})
