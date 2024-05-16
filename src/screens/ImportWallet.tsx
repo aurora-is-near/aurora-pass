@@ -1,27 +1,28 @@
-import { useState } from "react"
-import {
-  Keyboard,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { Keyboard, Pressable, Text } from "react-native"
+import { Controller, useForm } from "react-hook-form"
+import Toast from "react-native-toast-message"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import useWallet from "../hooks/useWallet"
-import { useAlertModal } from "../providers/AlertModalProvider"
 import { navigate } from "../utils/RootNavigation"
 import ButtonNew from "../components/ButtonNew"
+import Container from "../components/Container"
+import KeyboardAvoidingBottomView from "./KeyboardAvoidingBottomView"
+import TextInputNew from "../components/TextInputNew"
+
+type FormData = {
+  mnemonic: string
+}
 
 const ImportWallet = () => {
+  const { bottom } = useSafeAreaInsets()
   const { importWallet } = useWallet()
-  const [loading, setLoading] = useState(false)
-  const [mnemonic, setMnemonic] = useState("")
-  const { showAlertModal } = useAlertModal()
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<FormData>()
 
-  const submit = async () => {
-    setLoading(true)
-
+  const submit = handleSubmit(async ({ mnemonic }) => {
     const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, " ").trim()
 
     await new Promise((r) => {
@@ -30,83 +31,64 @@ const ImportWallet = () => {
 
     try {
       await importWallet(cleanedMnemonic)
-      navigate("HomeTabs")
+      navigate("HomeTabs", { screen: "Wallet" })
     } catch (error) {
-      showAlertModal({
-        title: "Import failed",
-        message: "Please make sure you entered the recovery phrase correctly.",
+      Toast.show({
+        type: "error",
+        text1: "Import failed",
+        text2: "Please make sure you entered your recovery phrase correctly.",
       })
     }
-
-    setLoading(false)
-  }
+  })
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-      <View style={styles.container}>
-        <View style={styles.contentContainer}>
-          <Text style={styles.paragraph}>Enter wallet recovery phrase</Text>
-          <View style={styles.inputContainer}>
-            <TextInput
-              onChangeText={setMnemonic}
-              value={mnemonic}
-              style={styles.input}
+    <Pressable
+      onPress={Keyboard.dismiss}
+      accessible={false}
+      className="flex-grow bg-slate-50"
+    >
+      <Container className="mt-4">
+        <Text className="text-sm leading-5 text-slate-500">
+          Enter your wallet recovery phrase. It’s a list of 12 to 24 words
+          entered in a specific order.
+        </Text>
+        <Controller
+          control={control}
+          name="mnemonic"
+          rules={{
+            required: true,
+          }}
+          render={({ field: { onChange, onBlur, value } }) => (
+            <TextInputNew
+              label="Wallet recovery phrase"
+              autoCapitalize="none"
               multiline
               textAlignVertical="top"
               keyboardType="default"
+              error={errors?.mnemonic?.message}
+              onBlur={onBlur}
+              onChangeText={onChange}
+              value={value}
+              className="mt-4 h-40"
             />
-          </View>
-        </View>
-        <ButtonNew
-          onPress={submit}
-          disabled={loading}
-          loading={loading}
-          className="w-full"
+          )}
+        />
+      </Container>
+
+      <KeyboardAvoidingBottomView>
+        <Container
+          className="gap-3 p-4 border-t border-slate-200"
+          style={{
+            marginBottom: bottom,
+          }}
         >
-          Import
-        </ButtonNew>
-      </View>
-    </TouchableWithoutFeedback>
+          <ButtonNew onPress={submit} loading={isSubmitting}>
+            Import
+          </ButtonNew>
+        </Container>
+      </KeyboardAvoidingBottomView>
+    </Pressable>
   )
 }
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
-    justifyContent: "space-between",
-    paddingBottom: SIZES["4xl"],
-    paddingHorizontal: SIZES.xl,
-    paddingTop: 25,
-  },
-  contentContainer: {
-    alignItems: "center",
-    width: "100%",
-  },
-  input: {
-    ...FONTS.md,
-    height: "100%",
-    width: "100%",
-  },
-  inputContainer: {
-    backgroundColor: COLORS.white,
-    borderColor: COLORS.gray[300],
-    borderRadius: SIZES.lg,
-    borderWidth: 1,
-    height: 200,
-    marginTop: SIZES.xl,
-    paddingHorizontal: SIZES.md,
-    paddingVertical: SIZES.sm,
-    width: "100%",
-  },
-  paragraph: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.light,
-    maxWidth: 250,
-    textAlign: "center",
-  },
-})
 
 export default ImportWallet

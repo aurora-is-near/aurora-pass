@@ -392,6 +392,7 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
       component={HomeTabs}
       options={{ headerShown: false }}
     />
+
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen
         name="Welcome"
@@ -408,17 +409,21 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
           headerShown: false,
         }}
       />
-      <RootStack.Screen
-        name="ImportWallet"
-        component={ImportWallet}
-        options={{ headerShown: true, title: "Import wallet" }}
-      />
-    </RootStack.Group>
-
-    <RootStack.Group screenOptions={{ headerShown: false }}>
-      {/* <RootStack.Screen name="Wallet" component={Wallet} /> */}
       <RootStack.Screen name="SendTransaction" component={SendTransaction} />
     </RootStack.Group>
+
+    <RootStack.Screen
+      name="ImportWallet"
+      component={ImportWallet}
+      options={{
+        header: (props) => <ScreenHeader {...props} />,
+        title: "Import wallet",
+      }}
+    />
+
+    {/* <RootStack.Group screenOptions={{ headerShown: false }}>
+       <RootStack.Screen name="Wallet" component={Wallet} />
+    </RootStack.Group> */}
 
     <RootStack.Group
       screenOptions={{ presentation: "modal", headerShown: false }}
