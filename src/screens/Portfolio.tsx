@@ -129,7 +129,7 @@ const Portfolio = () => {
                       color={COLORS.white}
                     />
                   </View>
-                  <Text className="mt-2 text-sm leading-none text-slate-500">
+                  <Text className="mt-2 text-sm leading-none text-slate-500 font-sans-medium">
                     Receive
                   </Text>
                 </Pressable>

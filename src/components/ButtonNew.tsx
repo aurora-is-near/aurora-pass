@@ -8,11 +8,13 @@ export type ButtonType =
   | "secondary"
   | "dark"
   | "outline"
+  | "outline-white"
   | "destructive"
 
 type Props = {
   children: ReactNode | string
   type?: ButtonType
+  size?: "sm" | "md"
   onPress: () => void
   loading?: boolean
   disabled?: boolean
@@ -22,6 +24,7 @@ type Props = {
 const ButtonNew = ({
   children,
   type = "primary",
+  size = "md",
   onPress,
   loading,
   disabled,
@@ -30,11 +33,14 @@ const ButtonNew = ({
   return (
     <Pressable
       className={clsx(
-        "px-3 rounded-lg items-center justify-center h-12",
+        "px-3 rounded-lg items-center justify-center",
         {
+          "h-9": size === "sm",
+          "h-12": size === "md",
           "bg-green-400": type === "primary",
           "bg-slate-200": type === "secondary",
-          "bg-transparent border border-slate-400": type === "outline",
+          "bg-transparent border border-black/40": type === "outline",
+          "bg-transparent border border-white/40": type === "outline-white",
           "bg-slate-900": type === "dark",
           "bg-red-500": type === "destructive",
           "opacity-50": disabled,
@@ -56,13 +62,19 @@ const ButtonNew = ({
           if (typeof child === "string") {
             return (
               <Text
-                className={clsx("text-base leading-6 font-sans-medium", {
+                className={clsx("font-sans-medium", {
+                  "text-base leading-6": size === "md",
+                  "text-sm leading-5": size === "sm",
                   "text-slate-900": [
                     "primary",
                     "secondary",
                     "outline",
                   ].includes(type),
-                  "text-white": ["dark", "destructive"].includes(type),
+                  "text-white": [
+                    "dark",
+                    "destructive",
+                    "outline-white",
+                  ].includes(type),
                 })}
               >
                 {child}

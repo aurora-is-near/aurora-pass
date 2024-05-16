@@ -1,55 +1,29 @@
-import { Image, Platform, StyleSheet, Text, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { Text, View } from "react-native"
 import { navigate } from "../../utils/RootNavigation"
-import Button from "../../components/Button"
+import ModalScreen from "../../components/ModalScreen"
+import Container from "../../components/Container"
+import ButtonNew from "../../components/ButtonNew"
 
 const Intro = () => (
-  <SafeAreaView style={styles.container}>
-    <View style={{ alignItems: "center" }}>
-      <Image
-        source={require("../../images/BackupIntro.png")}
-        style={{
-          height: 200,
-          width: 200,
-          resizeMode: "contain",
-        }}
-      />
-      <Text style={styles.heading}>Recovery phrase backup</Text>
-      <Text style={styles.paragraph}>
-        The seed phrase is a readable version of your private key which enables
-        wallet recovery and gives full access to your digital assets. Keep it
-        private, write it down, and store securely.
-      </Text>
-    </View>
-    <Button onPress={() => navigate("MnemonicPhrase")}>Ready</Button>
-  </SafeAreaView>
+  <ModalScreen>
+    <Container className="flex-grow items-center justify-between">
+      <View>
+        <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+          Backup your wallet
+        </Text>
+        <Text className="mt-2 text-sm leading-5 text-center text-slate-500">
+          The recovery phrase is a readable version of your private key which
+          enables wallet recovery and gives full access to your digital assets.
+          Keep it private, write it down, and store securely.
+        </Text>
+      </View>
+      <View className="w-44 h-44 bg-slate-100 rounded-full" />
+      <View className="h-20" />
+    </Container>
+    <Container className="gap-3 p-4 border-t border-slate-200">
+      <ButtonNew onPress={() => navigate("MnemonicPhrase")}>Continue</ButtonNew>
+    </Container>
+  </ModalScreen>
 )
 
 export default Intro
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
-    justifyContent: "space-between",
-    paddingBottom: SIZES["2xl"],
-    paddingHorizontal: SIZES.xl,
-    paddingTop: Platform.select({
-      android: SIZES["4xl"],
-    }),
-  },
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.medium,
-    marginTop: SIZES["2xl"],
-    textAlign: "center",
-  },
-  paragraph: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    marginTop: SIZES.md,
-    textAlign: "center",
-  },
-})

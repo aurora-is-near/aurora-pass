@@ -1,20 +1,9 @@
 import { useEffect, useState } from "react"
-import {
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native"
+import { Pressable, ScrollView, Text, View } from "react-native"
 import * as Clipboard from "expo-clipboard"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { COLORS } from "../../constants/theme"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import useWallet from "../../hooks/useWallet"
-import Button from "../../components/Button"
-import InfoIcon from "../../icons/InfoIcon"
-import CopyIcon from "../../icons/CopyIcon"
-import CheckIcon from "../../icons/CheckIcon"
 import { logger } from "../../logger"
 import { SecureScreen } from "../../components/SecureScreen"
 import { UnauthenticatedDeviceError, UnsecuredDeviceError } from "../../errors"
@@ -22,7 +11,14 @@ import {
   showUnauthenticatedDeviceAlert,
   showUnsecuredDeviceAlert,
 } from "../../utils/alerts"
-import Checkbox from "../Checkbox"
+import Checkbox from "../../components/Checkbox"
+import ModalScreen from "../../components/ModalScreen"
+import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
+import Container from "../../components/Container"
+import InfoIconSmall from "../../icons/InfoIconSmall"
+import ButtonNew from "../../components/ButtonNew"
+import CopyIconSolid from "../../icons/CopyIconSolid"
+import CheckIconSm from "../../icons/CheckIconSm"
 
 const MnemonicPhrase = ({
   children,
@@ -31,9 +27,13 @@ const MnemonicPhrase = ({
   children: string
   number: number
 }) => (
-  <View style={styles.mnemonicPhraseContainer}>
-    <Text style={styles.mnemonicNumber}>{number}</Text>
-    <Text style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.medium }}>
+  <View className="flex-row items-center">
+    <View className="items-center justify-center w-6 h-6 rounded-full bg-slate-200">
+      <Text className="text-slate-900 leading-none text-sm font-sans-medium mt-0.5">
+        {number}
+      </Text>
+    </View>
+    <Text className="ml-2.5 text-slate-900 text-base leading-none font-sans-medium">
       {children}
     </Text>
   </View>
@@ -90,41 +90,53 @@ const Phrase = () => {
 
   return (
     <SecureScreen>
-      <SafeAreaView style={{ flex: 1 }}>
+      <ModalScreen>
         <ScrollView
           alwaysBounceVertical={false}
-          contentContainerStyle={styles.container}
+          contentContainerClassName="flex-grow"
         >
-          <View>
-            <Text style={styles.heading}>Your recovery phrase</Text>
-            <Text style={styles.paragraph}>
+          <Container className="items-center flex-row justify-between">
+            {navigationRef.canGoBack() ? (
+              <Pressable
+                onPress={() => navigationRef.goBack()}
+                aria-label="Go back"
+                className="p-2.5 -ml-2.5"
+              >
+                <ArrowLeftSmIcon
+                  height={20}
+                  width={20}
+                  color={COLORS.slate[900]}
+                />
+              </Pressable>
+            ) : (
+              <View className="w-6" />
+            )}
+            <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+              Your recovery phrase
+            </Text>
+            <View className="w-6" />
+          </Container>
+
+          <Container className="flex-grow">
+            <Text className="mt-2 text-sm leading-5 text-center text-slate-500">
               Write down your recovery phrase in the correct order and store it
               in a safe place.
             </Text>
-
-            <View style={styles.infoContainer}>
-              <InfoIcon
-                color="#62563D"
-                style={{
-                  height: 24,
-                  width: 24,
-                  flex: 1,
-                  marginRight: SIZES.sm,
-                }}
-              />
-              <Text style={styles.infoText}>
-                Never share your recovery phrase with anyone, store it securely!
+            <View className="bg-orange-100 flex-row rounded-xl px-4 py-2 mt-4">
+              <InfoIconSmall height={20} width={20} color="#FB923C" />
+              <Text className="ml-2 text-orange-900 text-sm leading-tight font-sans-medium">
+                Never share your recovery phrase with anyone. Store it securely!
               </Text>
             </View>
-            <View style={styles.mnemonicBox}>
-              <View style={styles.mnemonicHalf}>
+            <View className="mt-4 bg-slate-50 rounded-xl flex-row p-6">
+              <View className="w-1/2 gap-y-4">
                 {mnemonic.slice(0, 6).map((word: string, index) => (
                   <MnemonicPhrase key={index} number={index + 1}>
                     {word}
                   </MnemonicPhrase>
                 ))}
               </View>
-              <View style={styles.mnemonicHalf}>
+              <View className="w-1/2 gap-y-4">
                 {mnemonic.slice(6, 12).map((word: string, index) => (
                   <MnemonicPhrase key={index} number={index + 7}>
                     {word}
@@ -132,132 +144,50 @@ const Phrase = () => {
                 ))}
               </View>
             </View>
-            <Pressable onPress={copyMnemonic} style={styles.copyButton}>
-              <View style={styles.copyIcon}>
-                {didCopy ? (
-                  <CheckIcon
-                    color={COLORS.gray[900]}
-                    style={{
-                      height: 18,
-                      width: 18,
-                    }}
-                  />
-                ) : (
-                  <CopyIcon
-                    color={COLORS.gray[900]}
-                    style={{
-                      height: 28,
-                      width: 28,
-                    }}
-                  />
-                )}
-              </View>
-              <Text style={styles.copyText}>Copy</Text>
-            </Pressable>
-          </View>
+            <ButtonNew
+              className="mt-4"
+              type="outline"
+              size="sm"
+              onPress={copyMnemonic}
+            >
+              {didCopy ? (
+                <CheckIconSm
+                  color={COLORS.slate[900]}
+                  style={{
+                    height: 20,
+                    width: 20,
+                  }}
+                />
+              ) : (
+                <CopyIconSolid
+                  color={COLORS.slate[900]}
+                  style={{
+                    height: 20,
+                    width: 20,
+                  }}
+                />
+              )}
+              Copy to clipboard
+            </ButtonNew>
+          </Container>
 
-          <View
-            style={{
-              width: "100%",
-            }}
-          >
+          <Container className="gap-3 p-4 border-t border-slate-200">
             <Checkbox
               text="I understand that if I lose my recovery phrase, I will lose access to my funds"
               checked={checked}
               setChecked={setChecked}
             />
-            <Button
+            <ButtonNew
               disabled={!checked || !mnemonic.length}
-              style={{
-                marginTop: SIZES.lg,
-              }}
               onPress={() => navigate("MnemonicTest")}
             >
               Continue
-            </Button>
-          </View>
+            </ButtonNew>
+          </Container>
         </ScrollView>
-      </SafeAreaView>
+      </ModalScreen>
     </SecureScreen>
   )
 }
 
 export default Phrase
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[100],
-    flexGrow: 1,
-    justifyContent: "space-between",
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["2xl"],
-  },
-  copyButton: {
-    alignItems: "center",
-    alignSelf: "center",
-    flexDirection: "row",
-    marginTop: SIZES.md,
-  },
-  copyIcon: {
-    alignItems: "center",
-    height: 28,
-    justifyContent: "center",
-    width: 28,
-  },
-  copyText: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.medium,
-    marginLeft: SIZES.sm,
-  },
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.medium,
-    textAlign: "center",
-  },
-  infoContainer: {
-    backgroundColor: COLORS.yellow[400],
-    borderRadius: SIZES.lg,
-    flexDirection: "row",
-    marginTop: SIZES.xl,
-    paddingHorizontal: SIZES.md,
-    paddingVertical: SIZES.sm,
-    width: "100%",
-  },
-  infoText: {
-    ...FONTS.sm,
-    color: "#62563D",
-    flexShrink: 1,
-    fontWeight: FONTWEIGHTS.normal,
-  },
-  mnemonicBox: {
-    backgroundColor: COLORS.gray[300],
-    borderRadius: SIZES.lg,
-    flexDirection: "row",
-    marginTop: SIZES.xl,
-    padding: SIZES.xl,
-    width: "100%",
-  },
-  mnemonicHalf: {
-    marginBottom: -SIZES.md,
-    width: "50%",
-  },
-  mnemonicNumber: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.medium,
-    width: 30,
-  },
-  mnemonicPhraseContainer: {
-    alignItems: "flex-end",
-    flexDirection: "row",
-    marginBottom: SIZES.md,
-  },
-  paragraph: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    marginTop: SIZES.sm,
-    textAlign: "center",
-  },
-})

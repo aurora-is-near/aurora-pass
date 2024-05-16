@@ -6,7 +6,7 @@ import Button from "../components/Button"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import { BaseContainer } from "../components/BaseContainer"
 import FooterSafeAreaView from "./FooterSafeAreaView"
-import Checkbox from "./Checkbox"
+import Checkbox from "../components/Checkbox"
 import { useUserProfile } from "../hooks/useUserProfile"
 
 export const EmailPreferences = () => {

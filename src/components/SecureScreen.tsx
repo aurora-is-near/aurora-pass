@@ -1,5 +1,5 @@
 import { ReactNode, useState } from "react"
-import { StyleSheet, View } from "react-native"
+import { View } from "react-native"
 import { useAppVisibilityListener } from "../hooks/useAppVisibilityListener"
 
 type SecureScreenProps = {
@@ -14,21 +14,10 @@ export const SecureScreen = ({ children }: SecureScreenProps) => {
   })
 
   if (showSecureScreen) {
-    return <View style={styles.screen} />
+    return (
+      <View className="bg-white flex-1 h-full w-full inset-0 absolute z-10" />
+    )
   }
 
   return <>{children}</>
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    backgroundColor: "white",
-    flex: 1,
-    height: "100%",
-    left: 0,
-    position: "absolute",
-    top: 0,
-    width: "100%",
-    zIndex: 1,
-  },
-})

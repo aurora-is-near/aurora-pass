@@ -1,4 +1,3 @@
-import { Button, Platform } from "react-native"
 import {
   createNativeStackNavigator,
   NativeStackScreenProps,
@@ -10,7 +9,6 @@ import {
 } from "@walletconnect/types"
 import { NavigatorScreenParams } from "@react-navigation/native"
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
-import { navigationRef } from "../utils/RootNavigation"
 import Wallet from "../screens/Wallet"
 import WalletConnect from "../screens/WalletConnect"
 import Proposal from "../screens/Proposal"
@@ -23,7 +21,6 @@ import Test from "../screens/mnemonic/Test"
 import Complete from "../screens/mnemonic/Complete"
 import SendTransaction from "../screens/SendTransaction"
 import NotificationsSettings from "../screens/settings/NotificationsSettings"
-import { COLORS } from "../constants/theme"
 import EmailSent from "../screens/EmailSent"
 import ImportWallet from "../screens/ImportWallet"
 import Settings from "../screens/settings/Settings"
@@ -153,24 +150,11 @@ const Tab = createBottomTabNavigator<HomeTabsParamList>()
 const MnemonicStackView = () => (
   <MnemonicStack.Navigator
     screenOptions={{
-      headerTitle: "",
-      headerShadowVisible: false,
-      headerStyle: {
-        backgroundColor: COLORS.gray[100],
-      },
+      presentation: "modal",
+      headerShown: false,
     }}
   >
-    <MnemonicStack.Screen
-      name="MnemonicIntro"
-      component={Intro}
-      options={{
-        presentation: "modal",
-        headerLeft:
-          Platform.OS === "ios"
-            ? () => <Button onPress={navigationRef.goBack} title="Cancel" />
-            : undefined,
-      }}
-    />
+    <MnemonicStack.Screen name="MnemonicIntro" component={Intro} />
     <MnemonicStack.Screen
       name="MnemonicPhrase"
       component={Phrase}
@@ -190,10 +174,8 @@ const MnemonicStackView = () => (
       component={Complete}
       options={{
         presentation: "card",
-        headerShown: false,
       }}
     />
-    <RootStack.Screen name="UnsecuredDevice" component={UnsecuredDevice} />
   </MnemonicStack.Navigator>
 )
 
