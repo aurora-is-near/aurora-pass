@@ -154,20 +154,19 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
               )}
             </View>
             <View className="w-full gap-2.5 mt-4">
-              {alertModalButtons?.map((button) => {
-                return (
-                  <ButtonNew
-                    type={button.style === "cancel" ? "outline" : button.style}
-                    onPress={() => {
-                      dismissAlertModal()
-                      button.onPress?.()
-                    }}
-                    className="w-full"
-                  >
-                    {button.text ?? ""}
-                  </ButtonNew>
-                )
-              })}
+              {alertModalButtons?.map((button) => (
+                <ButtonNew
+                  key={button.text}
+                  type={button.style === "cancel" ? "outline" : button.style}
+                  onPress={() => {
+                    dismissAlertModal()
+                    button.onPress?.()
+                  }}
+                  className="w-full"
+                >
+                  {button.text ?? ""}
+                </ButtonNew>
+              ))}
             </View>
           </View>
         </View>
