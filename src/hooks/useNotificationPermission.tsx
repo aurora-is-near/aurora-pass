@@ -9,6 +9,7 @@ import {
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import NotificationsBellIcon from "../icons/NotificationsBellIcon"
 import { useBottomSheet } from "../providers/BottomSheetProvider"
+import ButtonNew from "../components/ButtonNew"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -57,15 +58,10 @@ const useNotificationPermission = () => {
               </>
             ),
             buttons: [
-              {
-                text: "Dismiss",
-                onPress: () => hideBottomSheet(),
-                type: "secondary",
-              },
-              {
-                text: "Enable",
-                onPress: handleAllow,
-              },
+              <ButtonNew type="secondary" onPress={hideBottomSheet}>
+                Dismiss
+              </ButtonNew>,
+              <ButtonNew onPress={handleAllow}>Enable</ButtonNew>,
             ],
           })
         }

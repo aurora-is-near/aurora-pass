@@ -181,7 +181,7 @@ const Proposal = ({ route, navigation }: Props) => {
           <Text className="mt-3 text-2xl leading-7 tracking-tighter text-slate-900 font-sans-bold">
             {proposer.metadata.name}
           </Text>
-          <Text className="mt-1 text-sm leading-5 text-slate-500">
+          <Text className="mt-1 text-sm text-slate-500">
             {proposer.metadata.url}
           </Text>
           <View className="gap-y-2.5 mt-6 w-full">

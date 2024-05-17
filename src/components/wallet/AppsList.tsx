@@ -14,10 +14,7 @@ type AppsListProps = {
   numberOfPlaceholderItems?: number
 }
 
-export const AppsList = ({
-  items,
-  numberOfPlaceholderItems = 5,
-}: AppsListProps) => (
+const AppsList = ({ items, numberOfPlaceholderItems = 5 }: AppsListProps) => (
   <ScrollView
     horizontal
     showsHorizontalScrollIndicator={false}
@@ -33,7 +30,7 @@ export const AppsList = ({
           className="items-center w-16"
         >
           <Icon
-            className="w-16 h-16 rounded-2xl"
+            className="w-16 h-16 border border-slate-200 rounded-2xl"
             bgClassName="bg-gray-50"
             url={item.icon}
             iconSize={50}

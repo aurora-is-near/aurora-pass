@@ -3,15 +3,17 @@ import * as Linking from "expo-linking"
 import { COLORS } from "../../constants/theme"
 import useWalletConnect from "../../hooks/useWalletConnect"
 import { navigate } from "../../utils/RootNavigation"
-import { AppsList } from "./AppsList"
+import AppsList from "./AppsList"
 import { useFeaturedApps } from "../../hooks/useFeaturedApps"
 import { featureFlags } from "../../feature-flags"
 import { getDappIcon } from "../../utils/icons"
 import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
+import useOpenAppDetails from "../../hooks/useOpenAppDetails"
 
 const Apps = () => {
   const { pairings } = useWalletConnect()
   const { featuredApps } = useFeaturedApps()
+  const { openAppDetails } = useOpenAppDetails()
   const hasPairings = !!pairings.length
 
   // Apple have rejected the app as they seem to fundamentally dislike any
@@ -43,9 +45,7 @@ const Apps = () => {
               icon: getDappIcon(pairing.peerMetadata),
               name: pairing.peerMetadata?.name,
               label: pairing.active ? "" : "Inactive",
-              onPress: () => {
-                navigate("AppDetails", { pairing })
-              },
+              onPress: () => openAppDetails(pairing),
             }))}
           />
         </>

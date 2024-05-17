@@ -1,4 +1,7 @@
 import React, {
+  cloneElement,
+  createContext,
+  ReactElement,
   ReactNode,
   useCallback,
   useContext,
@@ -13,18 +16,11 @@ import BottomSheet, {
 } from "@gorhom/bottom-sheet"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { COLORS } from "../constants/theme"
-import ButtonNew, { ButtonType } from "../components/ButtonNew"
 import Container from "../components/Container"
-
-type BottomSheetButton = {
-  text: string
-  onPress?: () => void
-  type?: ButtonType
-}
 
 type BottomSheetProps = {
   content: ReactNode
-  buttons?: BottomSheetButton[]
+  buttons?: ReactElement[]
 }
 
 export interface IBottomSheetContext {
@@ -33,10 +29,10 @@ export interface IBottomSheetContext {
 }
 
 type BottomSheetProviderProps = {
-  children: React.ReactNode
+  children: ReactNode
 }
 
-export const BottomSheetContext = React.createContext<IBottomSheetContext>({
+export const BottomSheetContext = createContext<IBottomSheetContext>({
   showBottomSheet: () => {},
   hideBottomSheet: () => {},
 })
@@ -45,7 +41,7 @@ export const BottomSheetProvider: React.FC<BottomSheetProviderProps> = ({
   children,
 }) => {
   const [content, setContent] = useState<ReactNode>()
-  const [buttons, setButtons] = useState<BottomSheetButton[]>()
+  const [buttons, setButtons] = useState<ReactElement[]>()
   const { bottom } = useSafeAreaInsets()
   const bottomSheetRef = useRef<BottomSheet>(null)
 
@@ -75,6 +71,11 @@ export const BottomSheetProvider: React.FC<BottomSheetProviderProps> = ({
         ref={bottomSheetRef}
         index={-1}
         enableDynamicSizing
+        enablePanDownToClose
+        onClose={() => {
+          setContent(undefined)
+          setButtons(undefined)
+        }}
         backdropComponent={(props) => (
           <BottomSheetBackdrop
             {...props}
@@ -95,18 +96,17 @@ export const BottomSheetProvider: React.FC<BottomSheetProviderProps> = ({
           }}
         >
           <Container className="items-center pt-2 pb-6">{content}</Container>
-          <Container className="border-t border-slate-300 pt-3 gap-2.5 flex-row">
-            {buttons?.map((button) => (
-              <ButtonNew
-                key={button.text}
-                className="flex-1"
-                type={button.type}
-                onPress={() => button.onPress?.()}
-              >
-                {button.text}
-              </ButtonNew>
-            ))}
-          </Container>
+          {buttons?.length ? (
+            <Container className="border-t border-slate-300 pt-3 gap-2.5 flex-row">
+              {buttons.map((button) => {
+                const buttonWithClassName = cloneElement(button, {
+                  className: `${button.props.className} flex-1`,
+                })
+
+                return buttonWithClassName
+              })}
+            </Container>
+          ) : null}
         </BottomSheetView>
       </BottomSheet>
     </BottomSheetContext.Provider>

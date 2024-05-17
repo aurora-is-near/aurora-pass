@@ -12,6 +12,7 @@ import AvatarIcon from "../../icons/AvatarIcon"
 import SettingsButton from "../../components/SettingsButton"
 import { useBottomSheet } from "../../providers/BottomSheetProvider"
 import DeleteWalletIcon from "../../icons/DeleteWalletIcon"
+import ButtonNew from "../../components/ButtonNew"
 
 const Account = () => {
   const { userProfile, deleteUserProfile } = useUserProfile()
@@ -43,19 +44,18 @@ const Account = () => {
         </>
       ),
       buttons: [
-        {
-          text: "Backup wallet",
-          type: "secondary",
-          onPress: () => {
+        <ButtonNew
+          type="secondary"
+          onPress={() => {
             hideBottomSheet()
             navigate("Mnemonic")
-          },
-        },
-        {
-          text: "Continue",
-          type: "destructive",
-          onPress: showDeleteBottomSheet,
-        },
+          }}
+        >
+          Backup wallet
+        </ButtonNew>,
+        <ButtonNew type="destructive" onPress={showDeleteBottomSheet}>
+          Continue
+        </ButtonNew>,
       ],
     })
   }
@@ -76,15 +76,12 @@ const Account = () => {
         </>
       ),
       buttons: [
-        {
-          text: "Cancel",
-          type: "secondary",
-          onPress: hideBottomSheet,
-        },
-        {
-          text: "Delete",
-          type: "destructive",
-          onPress: () => {
+        <ButtonNew type="secondary" onPress={hideBottomSheet}>
+          Cancel
+        </ButtonNew>,
+        <ButtonNew
+          type="destructive"
+          onPress={() => {
             deleteUserProfile(undefined, {
               onSuccess: () => {
                 disconnectAllDApps()
@@ -93,8 +90,10 @@ const Account = () => {
                 hideBottomSheet()
               },
             })
-          },
-        },
+          }}
+        >
+          Delete
+        </ButtonNew>,
       ],
     })
   }
