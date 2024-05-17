@@ -74,7 +74,7 @@ const Portfolio = () => {
             />
           }
         >
-          <View className="flex-1 pb-5 bg-white">
+          <View className="flex-1 py-5 bg-white">
             <Container>
               {balancesLoading ? (
                 <>
