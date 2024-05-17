@@ -1,14 +1,12 @@
 import { RefreshControl, ScrollView, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
-import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS } from "../constants/theme"
 import Balance from "../components/wallet/Balance"
 import Tokens from "../components/wallet/Tokens"
 import Apps from "../components/wallet/Apps"
 import TransactionsCount from "../components/wallet/TransactionsCount"
-import { HomeTabsParamList } from "../components/Screens"
 import useBalances from "../hooks/useBalances"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import { useWalletConnectDeepLink } from "../hooks/useWalletConnectDeepLink"
@@ -16,9 +14,7 @@ import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
 import Container from "../components/Container"
 import useNotificationPermission from "../hooks/useNotificationPermission"
 
-type Props = NativeStackScreenProps<HomeTabsParamList, "Wallet">
-
-const Wallet = ({ route }: Props) => {
+const Wallet = () => {
   useNotificationPermission()
   const [refreshing, setRefreshing] = useState(false)
   const { refetch } = useBalances()
@@ -27,17 +23,11 @@ const Wallet = ({ route }: Props) => {
 
   useWalletConnectDeepLink()
 
-  useEffect(() => {
-    if (refreshing) {
-      const timeout = setTimeout(() => setRefreshing(false), 500)
-      return () => clearTimeout(timeout)
-    }
-  }, [refreshing])
-
-  const onRefresh = useCallback(() => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true)
-    refetch()
     refreshRemainingTransactions()
+    await refetch()
+    setRefreshing(false)
   }, [refetch, refreshRemainingTransactions])
 
   // Process deep link app ID
@@ -46,10 +36,6 @@ const Wallet = ({ route }: Props) => {
       navigate("DeeplinkConnection", { appId: deepLinkAppId })
     }
   }, [deepLinkAppId])
-
-  useEffect(() => {
-    refetch()
-  }, [refetch])
 
   return (
     <>
