@@ -31,7 +31,11 @@ import Button from "../components/Button"
 import Icon from "../components/Icon"
 import ChevronDownIcon from "../icons/ChevronDownIcon"
 import { getBorealisProvider } from "../utils/provider"
-import { TokenInfo, WalletTransaction } from "../types/custom"
+import {
+  SavedTransactionStatus,
+  TokenInfo,
+  WalletTransaction,
+} from "../types/custom"
 import useWallet from "../hooks/useWallet"
 import parseTxData, {
   ERC20_APPROVE_SIGHASH,
@@ -332,7 +336,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     }
 
     const { response, result, error } = requestResult
-    let status = "succeded"
+    let status: SavedTransactionStatus = "pending"
 
     if (error) {
       setError(true)
@@ -486,7 +490,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
     return (
       <Success
-        heading="Transaction succeeded"
+        heading="Transaction sent"
         subHeading="You may return to the app."
         explorerLink={explorerLink}
         onContinue={() => navigate("Wallet")}

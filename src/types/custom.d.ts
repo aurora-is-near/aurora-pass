@@ -47,10 +47,12 @@ export type WalletTransaction = {
   hash?: string
 }
 
+export type SavedTransactionStatus = "pending" | "succeded" | "failed"
+
 export type SavedTransaction = {
   hash: string
   type: string
-  status: string
+  status: SavedTransactionStatus
   date: string
   tx: WalletTransaction
   parsedData?: TransactionDescription

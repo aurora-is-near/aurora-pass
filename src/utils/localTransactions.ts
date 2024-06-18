@@ -1,7 +1,9 @@
+import { providers } from "ethers"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
 import { TRANSACTIONS } from "./constants"
 import { featureFlags } from "../feature-flags"
+import { EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
 
 export const saveTransaction = async (transaction: SavedTransaction) => {
   const transactions = JSON.parse(
@@ -18,9 +20,33 @@ export const deleteTransactions = async () => {
 }
 
 export const getTransactions = async (): Promise<SavedTransaction[]> => {
-  const transactions = JSON.parse(
+  let transactions: SavedTransaction[] = JSON.parse(
     (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
   )
+  // Update the pending transactions status.
+  let updated = false
+  transactions = await Promise.all(
+    transactions.map(async (transaction) => {
+      if (transaction.status !== "pending") {
+        return transaction
+      }
+      const provider = new providers.JsonRpcProvider(
+        EIP155_CHAINS[`eip155:${transaction.tx.chainId}` as TEIP155Chain].rpc
+      )
+      let receipt
+      try {
+        receipt = await provider.getTransactionReceipt(transaction.hash)
+      } catch (error) {}
+      if (!receipt) {
+        return transaction
+      }
+      updated = true
+      return { ...transaction, status: receipt.status ? "succeded" : "failed" }
+    })
+  )
+  if (updated) {
+    await AsyncStorage.setItem(TRANSACTIONS, JSON.stringify(transactions))
+  }
 
   if (!featureFlags.getAsBoolean("example_transactions")) {
     return transactions
