@@ -1,5 +1,5 @@
-import { TransactionDescription } from "ethers/lib/utils"
 import { BigNumber } from "ethers"
+import { TransactionDescription } from "../utils/parseTxData"
 import { TEIP155Chain } from "../utils/EIP155Data"
 
 export type UserStatus =

@@ -11,7 +11,6 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, constants, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { formatJsonRpcError } from "@json-rpc-tools/utils"
-import { TransactionDescription } from "ethers/lib/utils"
 import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
@@ -40,6 +39,7 @@ import useWallet from "../hooks/useWallet"
 import parseTxData, {
   ERC20_APPROVE_SIGHASH,
   erc20ApproveInterface,
+  TransactionDescription,
 } from "../utils/parseTxData"
 import useBalances from "../hooks/useBalances"
 import SetApproveAmount from "../components/SetApproveAmount"
@@ -547,7 +547,10 @@ const SendTransaction = ({ route, navigation }: Props) => {
               </TransactionInfo>
             )}
             <TransactionInfo title="Recipient">
-              {transaction.to ? midTruncate(transaction.to) : "Deploy contract"}
+              {parsedData?.nearReceiverId ??
+                (transaction.to
+                  ? midTruncate(transaction.to)
+                  : "Deploy contract")}
             </TransactionInfo>
             {parsedData?.sighash === ERC20_APPROVE_SIGHASH ? (
               <SetApproveAmount
@@ -559,7 +562,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
               />
             ) : parsedData ? (
               <TransactionInfo title="Function">
-                {parsedData.name}
+                {parsedData.nearFunctionName ?? parsedData.name}
               </TransactionInfo>
             ) : null}
 

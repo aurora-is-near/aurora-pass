@@ -1,4 +1,4 @@
-import { TransactionDescription } from "ethers/lib/utils"
+import { TransactionDescription as EthersTransactionDescription } from "ethers/lib/utils"
 import { BigNumberish, utils } from "ethers"
 import { EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
 
@@ -6,6 +6,18 @@ export const ERC20_APPROVE_SIGHASH = "0x095ea7b3"
 export const erc20ApproveInterface = new utils.Interface([
   "function approve(address spender, uint amount) public",
 ])
+export const ethereumAccountInterface = new utils.Interface([
+  "function functionCall(string receiver_id, string method_name, bytes args, uint64 gas, uint32 yoctoNear) payable",
+  "function transfer(string receiver_id, uint32 yoctoNear) payable",
+  "function addKey(uint8 public_key_kind, bytes public_key, uint64 nonce, bool is_full_access, bool is_limited_allowance, uint128 allowance, string receiver_id, string[] method_names) external",
+  "function deleteKey(uint8 public_key_kind, bytes public_key) external",
+])
+
+export type TransactionDescription = EthersTransactionDescription & {
+  nearData?: string
+  nearFunctionName?: string
+  nearReceiverId?: string
+}
 
 /**
  * Queries a contract abi from aurora explorer and parse tx.data.
@@ -27,6 +39,27 @@ export const parseTxData = async (
     if (parsedData) {
       return parsedData
     }
+  }
+
+  if (chainId === "eip155:398" || chainId === "eip155:397") {
+    const parsedData = ethereumAccountInterface.parseTransaction({
+      data: tx.data,
+      value: tx.value,
+    })
+    try {
+      if (parsedData.name === "functionCall") {
+        const nearReceiverId = parsedData.args.receiver_id
+        const nearFunctionName = parsedData.args.method_name
+        const nearData = JSON.parse(
+          Buffer.from(parsedData.args[2].slice(2), "hex").toString()
+        )
+        return { ...parsedData, nearData, nearFunctionName, nearReceiverId }
+      } else if (parsedData.name === "transfer") {
+        const nearReceiverId = parsedData.args.receiver_id
+        return { ...parsedData, nearReceiverId }
+      }
+    } catch (error) {}
+    return parsedData
   }
 
   const result = await fetch(
