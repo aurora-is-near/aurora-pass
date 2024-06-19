@@ -32,10 +32,7 @@ export const checkTransactionsStatus = async () => {
       const provider = new providers.JsonRpcProvider(
         EIP155_CHAINS[`eip155:${transaction.tx.chainId}` as TEIP155Chain].rpc
       )
-      let receipt
-      try {
-        receipt = await provider.getTransactionReceipt(transaction.hash)
-      } catch (error) {}
+      const receipt = await provider.getTransactionReceipt(transaction.hash)
       if (!receipt) {
         const isMempoolTx = await provider.getTransaction(transaction.hash)
         if (!isMempoolTx) {
