@@ -19,11 +19,10 @@ export const deleteTransactions = async () => {
   await AsyncStorage.removeItem(TRANSACTIONS)
 }
 
-export const getTransactions = async (): Promise<SavedTransaction[]> => {
+export const checkTransactionsStatus = async () => {
   let transactions: SavedTransaction[] = JSON.parse(
     (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
   )
-  // Update the pending transactions status.
   let updated = false
   transactions = await Promise.all(
     transactions.map(async (transaction) => {
@@ -38,6 +37,11 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
         receipt = await provider.getTransactionReceipt(transaction.hash)
       } catch (error) {}
       if (!receipt) {
+        const isMempoolTx = await provider.getTransaction(transaction.hash)
+        if (!isMempoolTx) {
+          updated = true
+          return { ...transaction, status: "dropped" }
+        }
         return transaction
       }
       updated = true
@@ -47,6 +51,13 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
   if (updated) {
     await AsyncStorage.setItem(TRANSACTIONS, JSON.stringify(transactions))
   }
+}
+
+export const getTransactions = async (): Promise<SavedTransaction[]> => {
+  const transactions: SavedTransaction[] = JSON.parse(
+    (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
+  )
+  checkTransactionsStatus()
 
   if (!featureFlags.getAsBoolean("example_transactions")) {
     return transactions
