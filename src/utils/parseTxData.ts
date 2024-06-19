@@ -46,19 +46,20 @@ export const parseTxData = async (
       data: tx.data,
       value: tx.value,
     })
-    try {
-      if (parsedData.name === "functionCall") {
-        const nearReceiverId = parsedData.args.receiver_id
-        const nearFunctionName = parsedData.args.method_name
-        const nearData = JSON.parse(
+    if (parsedData.name === "functionCall") {
+      const nearReceiverId = parsedData.args.receiver_id
+      const nearFunctionName = parsedData.args.method_name
+      let nearData = parsedData.args[2]
+      try {
+        nearData = JSON.parse(
           Buffer.from(parsedData.args[2].slice(2), "hex").toString()
         )
-        return { ...parsedData, nearData, nearFunctionName, nearReceiverId }
-      } else if (parsedData.name === "transfer") {
-        const nearReceiverId = parsedData.args.receiver_id
-        return { ...parsedData, nearReceiverId }
-      }
-    } catch (error) {}
+      } catch (error) {}
+      return { ...parsedData, nearData, nearFunctionName, nearReceiverId }
+    } else if (parsedData.name === "transfer") {
+      const nearReceiverId = parsedData.args.receiver_id
+      return { ...parsedData, nearReceiverId }
+    }
     return parsedData
   }
 

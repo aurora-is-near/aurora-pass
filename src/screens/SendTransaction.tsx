@@ -593,9 +593,11 @@ const SendTransaction = ({ route, navigation }: Props) => {
                 </TransactionInfo>
                 {parsedData && (
                   <TransactionInfo title="Parsed Data">
-                    {`${parsedData.signature}\n${JSON.stringify(
-                      parsedData.args.map((arg) => arg.toString())
-                    )}`}
+                    {(parsedData.nearData &&
+                      JSON.stringify(parsedData.nearData)) ??
+                      `${parsedData.signature}\n${JSON.stringify(
+                        parsedData.args.map((arg) => arg.toString())
+                      )}`}
                   </TransactionInfo>
                 )}
                 <TransactionInfo title="Data">
