@@ -38,8 +38,12 @@ export const checkTransactionsStatus = async () => {
       }
       updated = true
       const receipt = await provider.getTransactionReceipt(transaction.hash)
-      if (!receipt) {
+      if (!receipt && nonce > transaction.tx.nonce + 1) {
+        // Aurora rpc infra doens't guaranty that a mined nonce will have its tx receipt available.
+        // We keep the transaction as pending until we are sure the tx is dropped (tx is replaced and new tx executed on top).
         return { ...transaction, status: "dropped" }
+      } else if (!receipt) {
+        return transaction
       }
       return {
         ...transaction,
