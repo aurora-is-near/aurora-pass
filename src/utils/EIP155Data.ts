@@ -14,6 +14,8 @@ export type AuroraChain =
   | "eip155:1313161555"
   | "eip155:1313161556"
   | "eip155:1313161560"
+  | "eip155:398"
+  | "eip155:397"
 
 /**
  * Chains
@@ -104,6 +106,34 @@ export const EIP155_TEST_CHAINS = {
       logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
   },
+  "eip155:398": {
+    chainId: 398,
+    name: "NEAR wallet playground",
+    logo: "/chain-logos/eip155-1.png", // TODO
+    rgb: "99, 125, 234",
+    rpc: "https://near-wallet-relayer.testnet.aurora.dev",
+    explorer: "https://testnet.nearblocks.io",
+    nativeCurrency: {
+      decimals: 18,
+      name: "NEAR",
+      symbol: "NEAR",
+      logoURI: "https://rainbowbridge.app/static/tokens/near.svg",
+    },
+  },
+  "eip155:397": {
+    chainId: 397,
+    name: "NEAR Protocol",
+    logo: "/chain-logos/eip155-1.png", // TODO
+    rgb: "99, 125, 234",
+    rpc: "TODO",
+    explorer: "https://nearblocks.io",
+    nativeCurrency: {
+      decimals: 18,
+      name: "NEAR",
+      symbol: "NEAR",
+      logoURI: "https://rainbowbridge.app/static/tokens/near.svg",
+    },
+  },
 }
 
 export const EIP155_CHAINS = { ...EIP155_MAINNET_CHAINS, ...EIP155_TEST_CHAINS }
@@ -113,6 +143,8 @@ export const AURORA_CHAINS: AuroraChain[] = [
   "eip155:1313161555",
   "eip155:1313161556",
   "eip155:1313161560",
+  "eip155:398",
+  "eip155:397",
 ]
 export const TESTNET_CHAINS = Object.keys(EIP155_TEST_CHAINS)
 

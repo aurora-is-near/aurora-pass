@@ -36,7 +36,8 @@ export const TransactionTypeText = ({
       ) : (
         <Text style={textStyle}>
           {transaction.dappName}:{" "}
-          {transaction.parsedData?.name ??
+          {transaction.parsedData?.nearFunctionName ??
+            transaction.parsedData?.name ??
             (transaction.tx.to ? "function call" : "deploy contract")}
         </Text>
       )}
