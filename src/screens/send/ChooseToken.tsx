@@ -75,7 +75,7 @@ const ChooseToken = ({ route }: Props) => {
           </Text>
 
           <SearchInput
-            onChangeText={setSearchValue}
+            onChange={setSearchValue}
             value={searchValue}
             placeholder="Search tokens"
             className="mt-3"

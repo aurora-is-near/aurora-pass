@@ -1,9 +1,7 @@
-import { PairingTypes } from "@walletconnect/types"
 import { Pressable, Text, View } from "react-native"
 import * as Linking from "expo-linking"
 import { useBottomSheet } from "../providers/BottomSheetProvider"
 import Icon from "../components/Icon"
-import { getDappIcon } from "../utils/icons"
 import GlobeIcon from "../icons/GlobeIcon"
 import { COLORS } from "../constants/theme"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
@@ -14,52 +12,42 @@ import ButtonNew from "../components/ButtonNew"
 const OPEN_APP_TEXT = "Open app"
 
 const useOpenAppDetails = () => {
-  const { showBottomSheet, hideBottomSheet } = useBottomSheet()
+  const { showBottomSheet } = useBottomSheet()
   const { logEvent } = useAnalytics()
 
-  const openApp = (pairing: PairingTypes.Struct) => {
-    if (!pairing.peerMetadata?.url) {
+  const openApp = (url: string) => {
+    if (!url) {
       return
     }
 
-    Linking.openURL(pairing.peerMetadata.url)
+    Linking.openURL(url)
     logEvent("button_click", {
       click_text: OPEN_APP_TEXT,
-      click_url: pairing.peerMetadata.url,
+      click_url: url,
     })
   }
 
-  const openAppDetails = (pairing: PairingTypes.Struct) => {
-    if (!pairing) {
+  const openAppDetails = (app: any) => {
+    if (!app) {
       return
     }
 
     showBottomSheet({
       content: (
         <View className="items-center w-full">
-          <View className="flex-shrink-0 h-[72] w-[72] rounded-2xl border border-slate-200 overflow-hidden bg-slate-50">
-            {!!pairing.peerMetadata?.icons.length && (
-              <Icon
-                className="w-full h-full"
-                url={getDappIcon(pairing.peerMetadata)}
-                iconSize={50}
-              />
-            )}
-          </View>
-
+          <Icon
+            className="flex-shrink-0 h-[72] w-[72] rounded-2xl"
+            bgClassName="bg-slate-200"
+            url={app.logo.url}
+          />
           <Text className="mt-3 text-2xl leading-7 tracking-tighter text-center text-slate-900 font-sans-bold">
-            {pairing.peerMetadata?.name ?? "Unknown app"}
+            {app.name}
           </Text>
-          {!!pairing.peerMetadata?.description && (
-            <View className="w-full p-4 mt-4 bg-slate-100 rounded-xl">
-              <Text className="text-sm text-slate-900">
-                {pairing.peerMetadata.description}
-              </Text>
-            </View>
-          )}
-
-          {pairing.peerMetadata?.url && (
-            <View className="flex-row items-center justify-between w-full p-4 mt-1 bg-slate-100 rounded-xl">
+          <Text className="mt-1 font-sans text-base leading-5 text-center text-slate-500">
+            {app.description}
+          </Text>
+          {app.website && (
+            <View className="flex-row items-center justify-between w-full p-4 mt-5 bg-slate-100 rounded-xl">
               <View className="flex-row items-center gap-x-1.5">
                 <GlobeIcon height={16} width={16} color={COLORS.slate[500]} />
                 <Text className="mt-0.5 text-slate-500 text-sm leading-none font-sans-medium">
@@ -68,10 +56,10 @@ const useOpenAppDetails = () => {
               </View>
               <Pressable
                 className="py-1.5 -my-1.5 flex-row items-center gap-x-1.5"
-                onPress={() => openApp(pairing)}
+                onPress={() => openApp(app.website)}
               >
                 <Text className="text-sm leading-none text-green-600 underline font-sans-medium">
-                  {removeProtocol(pairing.peerMetadata.url)}
+                  {removeProtocol(app.website)}
                 </Text>
                 <ExternalLinkIcon
                   color={COLORS.green[600]}
@@ -84,10 +72,7 @@ const useOpenAppDetails = () => {
         </View>
       ),
       buttons: [
-        <ButtonNew type="secondary" onPress={hideBottomSheet}>
-          Dismiss
-        </ButtonNew>,
-        <ButtonNew onPress={() => openApp(pairing)}>Open app</ButtonNew>,
+        <ButtonNew onPress={() => openApp(app.website)}>Open app</ButtonNew>,
       ],
     })
   }

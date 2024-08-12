@@ -101,6 +101,7 @@ export const BottomSheetProvider: React.FC<BottomSheetProviderProps> = ({
               {buttons.map((button) => {
                 const buttonWithClassName = cloneElement(button, {
                   className: `${button.props.className} flex-1`,
+                  key: button.props.children,
                 })
 
                 return buttonWithClassName

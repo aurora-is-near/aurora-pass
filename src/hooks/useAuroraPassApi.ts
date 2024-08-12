@@ -3,12 +3,28 @@ import { Purchase } from "react-native-iap"
 import { Platform } from "react-native"
 import * as Device from "expo-device"
 import Constants from "expo-constants"
+import { createClient } from "@supabase/supabase-js"
 import { supabase } from "../supabase"
 import {
   IapProductDetails,
   RemainingTransactionsResponse,
 } from "../types/custom"
 import { useAlertModal } from "../providers/AlertModalProvider"
+import { env } from "../env"
+
+export const localSupabase = createClient(
+  "http://localhost:54321",
+  env.SUPABASE_ANON_KEY,
+  {
+    auth: {
+      detectSessionInUrl: false,
+      storageKey: "aurorapass",
+      // storage: AsyncStorage,
+      persistSession: true,
+      autoRefreshToken: true,
+    },
+  }
+)
 
 export const useAuroraPassApi = () => {
   const { showAlertModal } = useAlertModal()
@@ -104,10 +120,21 @@ export const useAuroraPassApi = () => {
     []
   )
 
+  const getApps = async () => {
+    const { data, error } = await localSupabase.functions.invoke("get-apps")
+
+    if (error) {
+      throw new Error(error.message)
+    }
+
+    return data
+  }
+
   return {
     purchaseTransactionPack,
     initialiseUser,
     getRemainingTransactions,
     submitSupportRequest,
+    getApps,
   }
 }
