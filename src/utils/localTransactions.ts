@@ -1,7 +1,9 @@
+import { providers } from "ethers"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
 import { TRANSACTIONS } from "./constants"
 import { featureFlags } from "../feature-flags"
+import { EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
 
 export const saveTransaction = async (transaction: SavedTransaction) => {
   const transactions = JSON.parse(
@@ -17,10 +19,48 @@ export const deleteTransactions = async () => {
   await AsyncStorage.removeItem(TRANSACTIONS)
 }
 
-export const getTransactions = async (): Promise<SavedTransaction[]> => {
-  const transactions = JSON.parse(
+export const checkTransactionsStatus = async () => {
+  let transactions: SavedTransaction[] = JSON.parse(
     (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
   )
+  let updated = false
+  transactions = await Promise.all(
+    transactions.map(async (transaction) => {
+      if (transaction.status !== "pending") {
+        return transaction
+      }
+      const provider = new providers.JsonRpcProvider(
+        EIP155_CHAINS[`eip155:${transaction.tx.chainId}` as TEIP155Chain].rpc
+      )
+      const nonce = await provider.getTransactionCount(transaction.tx.from)
+      if (nonce <= transaction.tx.nonce) {
+        return transaction
+      }
+      updated = true
+      const receipt = await provider.getTransactionReceipt(transaction.hash)
+      if (!receipt && nonce > transaction.tx.nonce + 1) {
+        // Aurora rpc infra doens't guaranty that a mined nonce will have its tx receipt available.
+        // We keep the transaction as pending until we are sure the tx is dropped (tx is replaced and new tx executed on top).
+        return { ...transaction, status: "dropped" }
+      } else if (!receipt) {
+        return transaction
+      }
+      return {
+        ...transaction,
+        status: receipt.status ? "succeded" : "failed",
+      }
+    })
+  )
+  if (updated) {
+    await AsyncStorage.setItem(TRANSACTIONS, JSON.stringify(transactions))
+  }
+}
+
+export const getTransactions = async (): Promise<SavedTransaction[]> => {
+  const transactions: SavedTransaction[] = JSON.parse(
+    (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
+  )
+  checkTransactionsStatus()
 
   if (!featureFlags.getAsBoolean("example_transactions")) {
     return transactions

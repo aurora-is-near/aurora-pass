@@ -8,7 +8,11 @@ const getGasPrice = async (
   provider: providers.JsonRpcProvider
 ): Promise<BigNumber> => {
   try {
-    if (chainId === "eip155:1313161556") {
+    if (
+      chainId === "eip155:1313161556" ||
+      chainId === "eip155:398" ||
+      chainId === "eip155:397"
+    ) {
       // NOTE: innovation silo doesn't have free transactions so query gasPrice.
       const gasPrice = await provider.getGasPrice()
 

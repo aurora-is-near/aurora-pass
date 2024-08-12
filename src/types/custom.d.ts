@@ -1,5 +1,5 @@
-import { TransactionDescription } from "ethers/lib/utils"
 import { BigNumber } from "ethers"
+import { TransactionDescription } from "../utils/parseTxData"
 import { TEIP155Chain } from "../utils/EIP155Data"
 
 export type UserStatus =
@@ -47,10 +47,16 @@ export type WalletTransaction = {
   hash?: string
 }
 
+export type SavedTransactionStatus =
+  | "pending"
+  | "succeded"
+  | "failed"
+  | "dropped"
+
 export type SavedTransaction = {
   hash: string
   type: string
-  status: string
+  status: SavedTransactionStatus
   date: string
   tx: WalletTransaction
   parsedData?: TransactionDescription

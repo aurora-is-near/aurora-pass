@@ -84,9 +84,10 @@ const Transaction = () => {
             <TransactionRow
               title="Contract address"
               value={`${
-                transaction.tx.to
+                transaction.parsedData?.nearReceiverId ??
+                (transaction.tx.to
                   ? midTruncate(transaction.tx.to)
-                  : "Deploy contract"
+                  : "Deploy contract")
               }`}
             />
             <TransactionRow title="Nonce" value={transaction.tx.nonce} />

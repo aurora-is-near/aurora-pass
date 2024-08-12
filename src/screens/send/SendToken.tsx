@@ -46,6 +46,7 @@ import {
   showUnauthenticatedDeviceAlert,
   showUnsecuredDeviceAlert,
 } from "../../utils/alerts"
+import { SavedTransactionStatus } from "../../types/custom"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendToken">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -221,7 +222,7 @@ const SendToken = ({ route }: Props) => {
     }
 
     const { hash, error } = txResult
-    let status = "succeded"
+    let status: SavedTransactionStatus = "pending"
 
     if (error) {
       setError("unknown")

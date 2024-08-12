@@ -11,7 +11,6 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, constants, utils } from "ethers"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { formatJsonRpcError } from "@json-rpc-tools/utils"
-import { TransactionDescription } from "ethers/lib/utils"
 import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
@@ -31,11 +30,16 @@ import Button from "../components/Button"
 import Icon from "../components/Icon"
 import ChevronDownIcon from "../icons/ChevronDownIcon"
 import { getBorealisProvider } from "../utils/provider"
-import { TokenInfo, WalletTransaction } from "../types/custom"
+import {
+  SavedTransactionStatus,
+  TokenInfo,
+  WalletTransaction,
+} from "../types/custom"
 import useWallet from "../hooks/useWallet"
 import parseTxData, {
   ERC20_APPROVE_SIGHASH,
   erc20ApproveInterface,
+  TransactionDescription,
 } from "../utils/parseTxData"
 import useBalances from "../hooks/useBalances"
 import SetApproveAmount from "../components/SetApproveAmount"
@@ -332,7 +336,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     }
 
     const { response, result, error } = requestResult
-    let status = "succeded"
+    let status: SavedTransactionStatus = "pending"
 
     if (error) {
       setError(true)
@@ -486,7 +490,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
     return (
       <Success
-        heading="Transaction succeeded"
+        heading="Transaction sent"
         subHeading="You may return to the app."
         explorerLink={explorerLink}
         onContinue={() => navigate("HomeTabs")}
@@ -543,7 +547,10 @@ const SendTransaction = ({ route, navigation }: Props) => {
               </TransactionInfo>
             )}
             <TransactionInfo title="Recipient">
-              {transaction.to ? midTruncate(transaction.to) : "Deploy contract"}
+              {parsedData?.nearReceiverId ??
+                (transaction.to
+                  ? midTruncate(transaction.to)
+                  : "Deploy contract")}
             </TransactionInfo>
             {parsedData?.sighash === ERC20_APPROVE_SIGHASH ? (
               <SetApproveAmount
@@ -555,7 +562,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
               />
             ) : parsedData ? (
               <TransactionInfo title="Function">
-                {parsedData.name}
+                {parsedData.nearFunctionName ?? parsedData.name}
               </TransactionInfo>
             ) : null}
 
@@ -586,9 +593,11 @@ const SendTransaction = ({ route, navigation }: Props) => {
                 </TransactionInfo>
                 {parsedData && (
                   <TransactionInfo title="Parsed Data">
-                    {`${parsedData.signature}\n${JSON.stringify(
-                      parsedData.args.map((arg) => arg.toString())
-                    )}`}
+                    {(parsedData.nearData &&
+                      JSON.stringify(parsedData.nearData)) ??
+                      `${parsedData.signature}\n${JSON.stringify(
+                        parsedData.args.map((arg) => arg.toString())
+                      )}`}
                   </TransactionInfo>
                 )}
                 <TransactionInfo title="Data">
