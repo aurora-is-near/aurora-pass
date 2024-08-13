@@ -104,10 +104,21 @@ export const useAuroraPassApi = () => {
     []
   )
 
+  const getApps = async () => {
+    const { data, error } = await supabase.functions.invoke("get-apps")
+
+    if (error) {
+      throw new Error(error.message)
+    }
+
+    return data
+  }
+
   return {
     purchaseTransactionPack,
     initialiseUser,
     getRemainingTransactions,
     submitSupportRequest,
+    getApps,
   }
 }

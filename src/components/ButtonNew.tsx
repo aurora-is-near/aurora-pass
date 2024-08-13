@@ -19,6 +19,7 @@ type Props = {
   loading?: boolean
   disabled?: boolean
   className?: string
+  [key: string]: any
 }
 
 const ButtonNew = ({
@@ -29,6 +30,7 @@ const ButtonNew = ({
   loading,
   disabled,
   className,
+  ...rest
 }: Props) => {
   return (
     <Pressable
@@ -49,6 +51,7 @@ const ButtonNew = ({
       )}
       onPress={onPress}
       disabled={disabled || loading}
+      {...rest}
     >
       <View
         className={clsx(

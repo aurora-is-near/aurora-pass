@@ -3,17 +3,17 @@ import * as Linking from "expo-linking"
 import { COLORS } from "../../constants/theme"
 import useWalletConnect from "../../hooks/useWalletConnect"
 import { navigate } from "../../utils/RootNavigation"
-import AppsList from "./AppsList"
+import AppsListHorizontal from "./AppsListHorizontal"
 import { useFeaturedApps } from "../../hooks/useFeaturedApps"
 import { featureFlags } from "../../feature-flags"
 import { getDappIcon } from "../../utils/icons"
 import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
-import useOpenAppDetails from "../../hooks/useOpenAppDetails"
+import useOpenPairingDetails from "../../hooks/useOpenPairingDetails"
 
-const Apps = () => {
+const Apps = ({ hideExploreApps = false }: { hideExploreApps?: boolean }) => {
   const { pairings } = useWalletConnect()
   const { featuredApps } = useFeaturedApps()
-  const { openAppDetails } = useOpenAppDetails()
+  const { openPairingDetails } = useOpenPairingDetails()
   const hasPairings = !!pairings.length
 
   // Apple have rejected the app as they seem to fundamentally dislike any
@@ -26,7 +26,9 @@ const Apps = () => {
   //
   // So for iOS we hide the apps section entirely, unless there are any pairings.
   const showApps =
-    Platform.OS !== "ios" && featureFlags.getAsBoolean("featured_apps")
+    !hideExploreApps &&
+    Platform.OS !== "ios" &&
+    featureFlags.getAsBoolean("featured_apps")
 
   if (!hasPairings && !showApps) {
     return null
@@ -39,17 +41,17 @@ const Apps = () => {
           <Text className="text-sm leading-none text-slate-500 font-sans-medium py-2.5">
             Your apps
           </Text>
-          <AppsList
+          <AppsListHorizontal
             items={pairings.map((pairing) => ({
               key: pairing.topic,
               icon: getDappIcon(pairing.peerMetadata),
               name: pairing.peerMetadata?.name,
               label: pairing.active ? "" : "Inactive",
-              onPress: () => openAppDetails(pairing),
+              onPress: () => openPairingDetails(pairing),
             }))}
           />
         </>
-      ) : showApps ? (
+      ) : (
         <>
           <View className="flex-row items-center justify-between">
             <Pressable
@@ -66,7 +68,7 @@ const Apps = () => {
               />
             </Pressable>
           </View>
-          <AppsList
+          <AppsListHorizontal
             items={featuredApps.map((featuredApp) => ({
               key: featuredApp.id,
               icon: featuredApp.logo_url,
@@ -78,7 +80,7 @@ const Apps = () => {
             }))}
           />
         </>
-      ) : null}
+      )}
     </View>
   )
 }

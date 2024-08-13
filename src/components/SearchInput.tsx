@@ -1,16 +1,17 @@
 import { useRef } from "react"
-import { TextInput, TouchableWithoutFeedback, View } from "react-native"
+import { Pressable, TextInput, View } from "react-native"
 import clsx from "clsx"
 import SearchIcon from "../icons/SearchIcon"
 import { COLORS } from "../constants/theme"
+import XIconSm from "../icons/XIconSm"
 
 const SearchInput = ({
-  onChangeText,
+  onChange,
   value,
   placeholder = "Search",
   className,
 }: {
-  onChangeText: (value: string) => void
+  onChange: (value: string) => void
   value: string
   placeholder?: string
   className?: string
@@ -19,10 +20,10 @@ const SearchInput = ({
   const focusInput = () => inputRef.current?.focus()
 
   return (
-    <TouchableWithoutFeedback onPress={focusInput} accessible={false}>
+    <Pressable onPress={focusInput} accessible={false}>
       <View
         className={clsx(
-          "flex-row items-center justify-start px-2.5 rounded-full bg-slate-100 h-9 gap-x-2.5",
+          "flex-row items-center justify-start px-2.5 rounded-full bg-slate-200 h-9 gap-x-2.5",
           className
         )}
       >
@@ -34,15 +35,29 @@ const SearchInput = ({
           }}
         />
         <TextInput
-          onChangeText={onChangeText}
+          onChangeText={onChange}
           value={value}
           placeholder={placeholder}
           placeholderTextColor={COLORS.slate[500]}
-          className="text-sm leading-4 text-slate-800"
+          className="flex-1 text-sm leading-4 text-slate-900"
           ref={inputRef}
         />
+        {value && (
+          <Pressable
+            onPress={() => onChange("")}
+            className="items-center justify-center p-2 -m-2"
+          >
+            <XIconSm
+              color={COLORS.slate[900]}
+              style={{
+                height: 20,
+                width: 20,
+              }}
+            />
+          </Pressable>
+        )}
       </View>
-    </TouchableWithoutFeedback>
+    </Pressable>
   )
 }
 

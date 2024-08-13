@@ -45,8 +45,9 @@ export const capitalizeFirstLetter = (string: string) => {
   return string.charAt(0).toUpperCase() + string.slice(1)
 }
 
-// Remove https:// or http:// from the URL
-export const removeProtocol = (url: string) => url.replace(/(^\w+:|^)\/\//, "")
+// Remove https:// or http:// and a trailing slash from the URL
+export const removeProtocol = (url: string) =>
+  url.replace(/(^\w+:|^)\/\//, "").replace(/\/$/, "")
 
 export const midTruncate = (
   string: string | null | undefined,

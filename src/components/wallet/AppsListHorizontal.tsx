@@ -14,7 +14,10 @@ type AppsListProps = {
   numberOfPlaceholderItems?: number
 }
 
-const AppsList = ({ items, numberOfPlaceholderItems = 5 }: AppsListProps) => (
+const AppsListHorizontal = ({
+  items,
+  numberOfPlaceholderItems = 5,
+}: AppsListProps) => (
   <ScrollView
     horizontal
     showsHorizontalScrollIndicator={false}
@@ -57,4 +60,4 @@ const AppsList = ({ items, numberOfPlaceholderItems = 5 }: AppsListProps) => (
   </ScrollView>
 )
 
-export default AppsList
+export default AppsListHorizontal

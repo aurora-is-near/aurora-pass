@@ -17,7 +17,7 @@ import useNotificationPermission from "../hooks/useNotificationPermission"
 const Wallet = () => {
   useNotificationPermission()
   const [refreshing, setRefreshing] = useState(false)
-  const { refetch } = useBalances()
+  const { refetch: refetchBalances } = useBalances()
   const { deepLinkAppId } = useDeepLinkConnection()
   const { refreshRemainingTransactions } = useRemainingTransactions()
 
@@ -26,9 +26,9 @@ const Wallet = () => {
   const onRefresh = useCallback(async () => {
     setRefreshing(true)
     refreshRemainingTransactions()
-    await refetch()
+    await refetchBalances()
     setRefreshing(false)
-  }, [refetch, refreshRemainingTransactions])
+  }, [refetchBalances, refreshRemainingTransactions])
 
   // Process deep link app ID
   useEffect(() => {

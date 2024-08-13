@@ -76,7 +76,7 @@ export const Support = () => {
         className="justify-between flex-grow"
       >
         <Container>
-          <Text className="mt-2 text-sm leading-5 text-slate-500">
+          <Text className="text-sm leading-5 text-slate-500">
             Have a problem or a question?{"\n"}Use the form below to get in
             touch.
           </Text>
@@ -117,7 +117,7 @@ export const Support = () => {
                 onBlur={onBlur}
                 onChangeText={onChange}
                 value={value}
-                className="mt-4 h-40"
+                className="h-40 mt-4"
               />
             )}
           />
