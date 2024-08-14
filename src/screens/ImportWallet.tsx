@@ -48,7 +48,7 @@ const ImportWallet = () => {
       className="flex-grow bg-slate-50"
     >
       <Container className="mt-4">
-        <Text className="text-sm leading-5 text-slate-500">
+        <Text className="font-sans text-sm leading-5 text-slate-500">
           Enter your wallet recovery phrase. It’s a list of 12 to 24 words
           entered in a specific order.
         </Text>
@@ -69,7 +69,7 @@ const ImportWallet = () => {
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
-              className="mt-4 h-40"
+              className="h-40 mt-4"
             />
           )}
         />

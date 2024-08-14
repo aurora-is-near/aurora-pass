@@ -141,7 +141,7 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
                     <Text
                       key={msg}
                       className={clsx(
-                        "mt-2 text-sm leading-5 text-center text-slate-500",
+                        "mt-2 text-sm leading-5 text-center text-slate-500 font-sans",
                         {
                           "mt-1.5": i > 0,
                         }

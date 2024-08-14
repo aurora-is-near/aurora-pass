@@ -39,7 +39,7 @@ const SearchInput = ({
           value={value}
           placeholder={placeholder}
           placeholderTextColor={COLORS.slate[500]}
-          className="flex-1 text-sm leading-4 text-slate-900"
+          className="flex-1 font-sans text-sm leading-4 text-slate-900"
           ref={inputRef}
         />
         {value && (

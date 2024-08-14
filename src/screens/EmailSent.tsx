@@ -84,25 +84,25 @@ const EmailSent = ({ route }: Props) => {
 
   return (
     <SafeAreaView className="flex-1">
-      <View className="flex-1 items-center justify-center">
+      <View className="items-center justify-center flex-1">
         <View className="relative">
           <Envelope height={40} width={40} color={COLORS.green[500]} />
-          <View className="bg-rose-500 h-2 w-2 rounded-full absolute top-0 -right-2" />
+          <View className="absolute top-0 w-2 h-2 rounded-full bg-rose-500 -right-2" />
         </View>
-        <Text className="text-center mt-3 font-sans-bold text-xl leading-6 text-slate-900 tracking-tight">
+        <Text className="mt-3 text-xl leading-6 tracking-tight text-center font-sans-bold text-slate-900">
           Check your email
         </Text>
-        <Text className="text-center font-sans-medium text-slate-500 text-sm leading-none mt-2">
+        <Text className="mt-2 text-sm leading-none text-center font-sans-medium text-slate-500">
           We sent a link to {email.toLowerCase()}.
         </Text>
-        <Text className="text-center font-sans-medium text-slate-500 text-sm leading-none mt-2">
+        <Text className="mt-2 text-sm leading-none text-center font-sans-medium text-slate-500">
           Click the link in the email to login.
         </Text>
-        <Text className="mt-6 text-center text-xs leading-4 text-slate-500">
+        <Text className="mt-6 font-sans text-xs leading-4 text-center text-slate-500">
           Didn’t receive an email?
         </Text>
         <Pressable className="p-1.5" onPress={() => navigate("Login")}>
-          <Text className="text-green-600 font-sans-medium text-sm leading-none">
+          <Text className="text-sm leading-none text-green-600 font-sans-medium">
             Try again
           </Text>
         </Pressable>

@@ -40,32 +40,32 @@ const WalletCreated = () => {
   const half2 = address.substring(address.length / 2)
 
   return (
-    <SafeAreaView className="bg-white flex-1">
-      <Container className="flex-1 justify-between py-4">
+    <SafeAreaView className="flex-1 bg-white">
+      <Container className="justify-between flex-1 py-4">
         <View />
         <View className="items-center">
           <Logo size={80} />
-          <Text className="text-center mt-4 font-sans-bold text-xl leading-6 text-slate-900 tracking-tight">
+          <Text className="mt-4 text-xl leading-6 tracking-tight text-center font-sans-bold text-slate-900">
             Wallet created!
           </Text>
-          <Text className="text-center text-slate-500 text-sm mt-2 max-w-72">
+          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
             Your wallet address is your public identifier. It is used to receive
             digital assets and to connect to decentralized applications.
           </Text>
 
           <Pressable
             onPress={copyAddress}
-            className="bg-slate-100 flex-row items-center justify-center rounded-xl px-6 py-4 mt-4 gap-x-4"
+            className="flex-row items-center justify-center px-6 py-4 mt-4 bg-slate-100 rounded-xl gap-x-4"
           >
             <View>
-              <Text className="text-slate-900 font-sans-medium text-base leading-5 text-center">
+              <Text className="text-base leading-5 text-center text-slate-900 font-sans-medium">
                 {half1}
               </Text>
-              <Text className="text-slate-900 font-sans-medium text-base leading-5 text-center">
+              <Text className="text-base leading-5 text-center text-slate-900 font-sans-medium">
                 {half2}
               </Text>
             </View>
-            <View className="justify-center items-center h-5 w-5">
+            <View className="items-center justify-center w-5 h-5">
               {didCopy ? (
                 <CheckIcon color={COLORS.green[600]} height={18} width={18} />
               ) : (

@@ -37,7 +37,7 @@ const Account = () => {
           <Text className="mt-3 text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
             Wallet not backed up!
           </Text>
-          <Text className="mt-2 text-sm text-center text-slate-500 max-w-72">
+          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
             You can only recover your wallet with your Secret Recovery Phrase.
             Aurora Pass does not have your Secret Recovery Phrase.
           </Text>
@@ -68,7 +68,7 @@ const Account = () => {
           <Text className="mt-3 text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
             Delete account?
           </Text>
-          <Text className="mt-2 text-sm text-center text-slate-500 max-w-72">
+          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
             Your wallet and its assets will be removed from this app
             permanently. This cannot be undone. You can only recover your wallet
             with your secret recovery phrase.

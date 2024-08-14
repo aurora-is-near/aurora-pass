@@ -36,12 +36,12 @@ const TokenRow = ({
         </View>
         <View>
           <View className="flex-row items-center gap-x-2.5">
-            <Text className="text-sm font-medium leading-4 font-sans-medium text-slate-900">
+            <Text className="text-sm leading-4 font-sans-medium text-slate-900">
               {token.symbol}
             </Text>
             {showNetwork && (
               <View className="items-center justify-center h-4 px-1.5 rounded bg-slate-200">
-                <Text className="text-[11px] mt-px leading-none text-slate-800">
+                <Text className="text-[11px] mt-px leading-none text-slate-800 font-sans">
                   {EIP155_CHAINS[token.chain]?.name}
                 </Text>
               </View>
@@ -60,7 +60,7 @@ const TokenRow = ({
           </Text>
         </View>
       </View>
-      <Text className="text-base font-medium leading-none text-right text-slate-900 font-sans-medium">
+      <Text className="text-base leading-none text-right font-sans-medium text-slate-900">
         {token ? formatTokenPrice(token) : ""}
       </Text>
     </Tag>

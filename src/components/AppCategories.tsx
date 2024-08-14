@@ -7,7 +7,7 @@ const AppCategories = ({ categories }: { categories: any[] | undefined }) => {
 
   return (
     <View className="p-4 bg-white border rounded-xl border-slate-100">
-      <Text className="text-sm font-medium leading-none text-slate-500">
+      <Text className="text-sm leading-none font-sans-medium text-slate-500">
         Categories
       </Text>
       <View className="flex-row flex-wrap justify-between mt-3 gap-y-2.5 gap-x-2.5">
@@ -21,7 +21,7 @@ const AppCategories = ({ categories }: { categories: any[] | undefined }) => {
               flexBasis: "45%",
             }}
           >
-            <Text className="text-sm font-medium leading-none text-slate-900">
+            <Text className="text-sm leading-none font-sans-medium text-slate-900">
               {key}
             </Text>
             <View className="flex-shrink-0 w-12 h-12 rounded-full bg-slate-200" />

@@ -54,7 +54,7 @@ const ReceiveAssets = () => {
             <Text className="text-xl leading-6 tracking-tighter text-center text-slate-900 font-sans-bold">
               Receive assets
             </Text>
-            <Text className="mt-2 text-sm text-center text-slate-500">
+            <Text className="mt-2 font-sans text-sm text-center text-slate-500">
               This is your unique account address.{"\n"} Share it with someone
               to receive tokens.
             </Text>

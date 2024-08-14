@@ -83,7 +83,7 @@ const Explore = () => {
                 <Text className="text-base leading-none text-center text-slate-900 font-sans-medium">
                   Nothing found
                 </Text>
-                <Text className="mt-2.5 text-center leading-5 text-sm text-slate-500">
+                <Text className="mt-2.5 text-center leading-5 text-sm text-slate-500 font-sans">
                   Try searching something else
                 </Text>
                 <View className="mt-3">

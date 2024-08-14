@@ -54,7 +54,7 @@ const useOpenPairingDetails = () => {
           </Text>
           {!!pairing.peerMetadata?.description && (
             <View className="w-full p-4 mt-4 bg-slate-100 rounded-xl">
-              <Text className="text-sm text-slate-900">
+              <Text className="font-sans text-sm text-slate-900">
                 {pairing.peerMetadata.description}
               </Text>
             </View>

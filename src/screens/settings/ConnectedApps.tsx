@@ -27,7 +27,7 @@ const ConnectedApps = () => {
           <Text className="text-2xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
             Connected apps
           </Text>
-          <Text className="mt-2 text-sm leading-5 text-center text-slate-500">
+          <Text className="mt-2 font-sans text-sm leading-5 text-center text-slate-500">
             {hasConnectedApps ? (
               <>
                 These apps are connected to your wallet{"\n"} through your
@@ -50,11 +50,12 @@ const ConnectedApps = () => {
                   <View className="flex-row items-center gap-x-2.5">
                     <Icon
                       className="w-10 h-10 rounded-xl"
-                      bgClassName="bg-gray-50"
+                      bgClassName="bg-gray-100"
                       url={getDappIcon(pairing.peerMetadata)}
-                      iconSize={50}
                     />
-                    <Text>{pairing.peerMetadata?.name}</Text>
+                    <Text className="text-sm font-sans-medium text-slate-900">
+                      {pairing.peerMetadata?.name}
+                    </Text>
                   </View>
                   <Pressable
                     onPress={async () =>

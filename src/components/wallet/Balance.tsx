@@ -83,7 +83,7 @@ const Balance = () => {
               <Text className="text-sm leading-none text-white font-sans-medium">
                 {userProfile?.email}
               </Text>
-              <Text className="text-xs leading-none mt-1.5 text-white/80 font-medium-sans">
+              <Text className="text-xs leading-none mt-1.5 text-white/80 font-sans-medium">
                 {midTruncate(address)}
               </Text>
             </View>

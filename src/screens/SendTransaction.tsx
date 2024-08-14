@@ -441,11 +441,6 @@ const SendTransaction = ({ route, navigation }: Props) => {
     [parsedData, approvedToken]
   )
 
-  console.log("*********************")
-  console.log(requestEvent)
-  console.log(requestSession)
-  console.log(transaction)
-
   // Ensure request and wallet are defined
   if (!requestEvent || !requestSession) {
     return (

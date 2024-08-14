@@ -111,7 +111,7 @@ const TransactionsCount = () => {
                 {NUMBER_OF_FREE_TRANSACTIONS}
               </Text>
             </Text>
-            <Text className="text-xs text-center text-slate-500">
+            <Text className="font-sans text-xs text-center text-slate-500">
               available transactions
             </Text>
           </View>

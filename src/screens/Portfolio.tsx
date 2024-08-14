@@ -26,7 +26,7 @@ const Portfolio = () => {
       edges={["top", "left", "right"]}
       className="flex-1 bg-slate-50"
     >
-      <Container className="pt-2 pb-5 bg-slate-50 relative">
+      <Container className="relative pt-2 pb-5 bg-slate-50">
         <View className="flex-row items-center justify-between">
           <Text className="text-2xl leading-7 tracking-tighter text-slate-900 font-sans-bold">
             Portfolio
@@ -110,7 +110,7 @@ const Portfolio = () => {
                   <Text className="text-base leading-none text-center text-slate-900 font-sans-medium">
                     Add tokens to get started
                   </Text>
-                  <Text className="mt-2.5 text-sm leading-5 text-center text-slate-500">
+                  <Text className="mt-2.5 text-sm leading-5 text-center text-slate-500 font-sans">
                     You can add funds by{"\n"} transferring to your wallet
                     address.
                   </Text>

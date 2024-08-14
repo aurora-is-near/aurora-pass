@@ -107,7 +107,7 @@ const Test = () => {
           alwaysBounceVertical={false}
           contentContainerClassName="flex-grow"
         >
-          <Container className="items-center flex-row justify-between">
+          <Container className="flex-row items-center justify-between">
             {navigationRef.canGoBack() ? (
               <Pressable
                 onPress={() => navigationRef.goBack()}
@@ -130,7 +130,7 @@ const Test = () => {
           </Container>
 
           <Container className="flex-grow">
-            <Text className="mt-2 text-sm leading-5 text-center text-slate-500">
+            <Text className="mt-2 font-sans text-sm leading-5 text-center text-slate-500">
               To be sure you wrote down your recovery phrase correctly, please
               select the correct words in the fields below.
             </Text>

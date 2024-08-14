@@ -31,18 +31,18 @@ const Success = ({
 
   return (
     <SafeAreaView className="bg-[#193910] flex-grow pb-4">
-      <Container className="flex-grow justify-between items-center">
+      <Container className="items-center justify-between flex-grow">
         <View />
 
         <View className="items-center">
-          <View className="h-20 w-20 bg-green-800 rounded-full items-center justify-center">
+          <View className="items-center justify-center w-20 h-20 bg-green-800 rounded-full">
             <CheckIcon color={COLORS.green[400]} height={32} width={32} />
           </View>
-          <Text className="text-xl leading-6 tracking-tighter font-sans-bold text-white mt-4 text-center">
+          <Text className="mt-4 text-xl leading-6 tracking-tighter text-center text-white font-sans-bold">
             {heading}
           </Text>
           {subHeading && (
-            <Text className="mt-2 text-white/80 text-sm leading-5 text-center">
+            <Text className="mt-2 font-sans text-sm leading-5 text-center text-white/80">
               {subHeading}
             </Text>
           )}

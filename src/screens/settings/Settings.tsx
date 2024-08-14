@@ -197,7 +197,7 @@ const Settings = () => {
               <Text className="text-xs leading-none text-center text-slate-900 font-sans-medium">
                 Aurora Pass v{Constants.expoConfig?.version}
               </Text>
-              <Text className="mt-1 text-xs leading-4 text-center text-slate-500">
+              <Text className="mt-1 font-sans text-xs leading-4 text-center text-slate-500">
                 &copy; Aurora Labs. All Rights Reserved.
               </Text>
             </Pressable>
@@ -207,7 +207,7 @@ const Settings = () => {
                   Linking.openURL("https://auroracloud.dev/pass/terms")
                 }
               >
-                <Text className="text-xs leading-4 text-center text-slate-900">
+                <Text className="font-sans text-xs leading-4 text-center text-slate-900">
                   Terms of Use
                 </Text>
               </Pressable>
@@ -216,7 +216,7 @@ const Settings = () => {
                   Linking.openURL("https://auroracloud.dev/pass/privacy")
                 }
               >
-                <Text className="text-xs leading-4 text-center text-slate-900">
+                <Text className="font-sans text-xs leading-4 text-center text-slate-900">
                   Privacy Policy
                 </Text>
               </Pressable>

@@ -52,7 +52,8 @@ const AppDetails = () => {
         {!!pairing.peerMetadata?.icons.length && (
           <View style={styles.iconContainer}>
             <Icon
-              style={styles.icon}
+              className="flex-shrink-0 h-[72] w-[72] rounded-2xl"
+              bgClassName="bg-slate-200"
               url={getDappIcon(pairing.peerMetadata)}
               iconSize={50}
             />

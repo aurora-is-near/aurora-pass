@@ -27,15 +27,15 @@ const TextInputNew = ({ label, className, error, ...rest }: TextInputProps) => {
           className
         )}
       >
-        <Pressable onPress={focusInput} className="p-3 flex-grow">
+        <Pressable onPress={focusInput} className="flex-grow p-3">
           {label && (
-            <Text className="mb-1 text-xs leading-none text-slate-500">
+            <Text className="mb-1 font-sans text-xs leading-none text-slate-500">
               {label}
             </Text>
           )}
           <TextInput
             ref={inputRef}
-            className="font-sans text-base leading-5 text-slate-900 flex-grow"
+            className="flex-grow font-sans text-base leading-5 text-slate-900"
             {...rest}
           />
         </Pressable>

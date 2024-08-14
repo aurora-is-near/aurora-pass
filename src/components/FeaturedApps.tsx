@@ -47,12 +47,12 @@ const FeaturedApps = ({ apps }: { apps: any[] | undefined }) => {
                   contentFit="contain"
                 />
                 <View className="flex-1">
-                  <Text className="text-base font-medium leading-4 text-white">
+                  <Text className="text-base leading-4 text-white font-sans-medium">
                     {app.name}
                   </Text>
                   {app.description ? (
                     <Text
-                      className="mt-1 text-xs leading-4 text-white/80"
+                      className="mt-1 font-sans text-xs leading-4 text-white/80"
                       numberOfLines={1}
                       ellipsizeMode="tail"
                     >

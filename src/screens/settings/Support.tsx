@@ -76,7 +76,7 @@ export const Support = () => {
         className="justify-between flex-grow"
       >
         <Container>
-          <Text className="text-sm leading-5 text-slate-500">
+          <Text className="font-sans text-sm leading-5 text-slate-500">
             Have a problem or a question?{"\n"}Use the form below to get in
             touch.
           </Text>

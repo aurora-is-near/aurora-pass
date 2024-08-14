@@ -181,12 +181,12 @@ const Proposal = ({ route, navigation }: Props) => {
           <Text className="mt-3 text-2xl leading-7 tracking-tighter text-slate-900 font-sans-bold">
             {proposer.metadata.name}
           </Text>
-          <Text className="mt-1 text-sm text-slate-500">
+          <Text className="mt-1 font-sans text-sm text-slate-500">
             {proposer.metadata.url}
           </Text>
           <View className="gap-y-2.5 mt-6 w-full">
             <View className="p-4 bg-slate-100 rounded-xl">
-              <Text className="text-xs leading-4 text-slate-500">
+              <Text className="font-sans text-xs leading-4 text-slate-500">
                 This app wants permission to:
               </Text>
               {[
@@ -211,7 +211,7 @@ const Proposal = ({ route, navigation }: Props) => {
             </View>
 
             <View className="p-4 bg-slate-100 rounded-xl">
-              <Text className="text-xs leading-4 text-slate-500">
+              <Text className="font-sans text-xs leading-4 text-slate-500">
                 This app will not be able to:
               </Text>
               <View className="flex-row items-center mt-2 gap-x-1.5">

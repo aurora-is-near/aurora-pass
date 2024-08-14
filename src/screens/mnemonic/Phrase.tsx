@@ -95,7 +95,7 @@ const Phrase = () => {
           alwaysBounceVertical={false}
           contentContainerClassName="flex-grow"
         >
-          <Container className="items-center flex-row justify-between">
+          <Container className="flex-row items-center justify-between">
             {navigationRef.canGoBack() ? (
               <Pressable
                 onPress={() => navigationRef.goBack()}
@@ -118,17 +118,17 @@ const Phrase = () => {
           </Container>
 
           <Container className="flex-grow">
-            <Text className="mt-2 text-sm leading-5 text-center text-slate-500">
+            <Text className="mt-2 font-sans text-sm leading-5 text-center text-slate-500">
               Write down your recovery phrase in the correct order and store it
               in a safe place.
             </Text>
-            <View className="bg-orange-100 flex-row rounded-xl px-4 py-2 mt-4">
+            <View className="flex-row px-4 py-2 mt-4 bg-orange-100 rounded-xl">
               <InfoIconSmall height={20} width={20} color="#FB923C" />
-              <Text className="ml-2 text-orange-900 text-sm leading-tight font-sans-medium">
+              <Text className="ml-2 text-sm leading-tight text-orange-900 font-sans-medium">
                 Never share your recovery phrase with anyone. Store it securely!
               </Text>
             </View>
-            <View className="mt-4 bg-slate-50 rounded-xl flex-row p-6">
+            <View className="flex-row p-6 mt-4 bg-slate-50 rounded-xl">
               <View className="w-1/2 gap-y-4">
                 {mnemonic.slice(0, 6).map((word: string, index) => (
                   <MnemonicPhrase key={index} number={index + 1}>
