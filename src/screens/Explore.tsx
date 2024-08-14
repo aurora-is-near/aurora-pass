@@ -5,26 +5,19 @@ import { useState } from "react"
 import Container from "../components/Container"
 import Apps from "../components/wallet/Apps"
 import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
-import { logger } from "../logger"
 import FeaturedApps from "../components/FeaturedApps"
 // import AppCategories from "../components/AppCategories"
 import AppsList from "../components/AppsList"
 import SearchInput from "../components/SearchInput"
 import ButtonNew from "../components/ButtonNew"
+import WarningTriangle from "../icons/WarningTriangle"
+import { COLORS } from "../constants/theme"
 
 const Explore = () => {
   const { getApps } = useAuroraPassApi()
   const [searchValue, setSearchValue] = useState("")
 
-  const { data } = useQuery("apps", async () => {
-    try {
-      return await getApps()
-    } catch (error) {
-      logger.error(error)
-      return {}
-    }
-  })
-
+  const { data, isError } = useQuery("apps", getApps)
   const { apps } = data || {}
 
   const featuredApps = apps?.filter(
@@ -57,15 +50,30 @@ const Explore = () => {
               </Text>
             </View>
 
-            <SearchInput
-              onChange={setSearchValue}
-              value={searchValue}
-              placeholder="Search apps"
-              className="mt-3"
-            />
+            {!isError && (
+              <SearchInput
+                onChange={setSearchValue}
+                value={searchValue}
+                placeholder="Search apps"
+                className="mt-3"
+              />
+            )}
           </Container>
 
-          {searchValue ? (
+          {isError ? (
+            <Container className="items-center justify-center flex-grow gap-y-2.5">
+              <View className="items-center justify-center w-10 h-10 rounded-full bg-slate-200">
+                <WarningTriangle
+                  color={COLORS.slate[900]}
+                  height={20}
+                  width={20}
+                />
+              </View>
+              <Text className="text-base leading-none text-center text-slate-900 font-sans-medium">
+                Failed to get apps.
+              </Text>
+            </Container>
+          ) : searchValue ? (
             searchResults.length > 0 ? (
               <Container className="gap-y-2.5">
                 <AppsList apps={searchResults} title="Search results" />

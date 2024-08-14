@@ -104,7 +104,7 @@ export const useAuroraPassApi = () => {
     []
   )
 
-  const getApps = async () => {
+  const getApps = useCallback(async () => {
     const { data, error } = await supabase.functions.invoke("get-apps")
 
     if (error) {
@@ -112,7 +112,7 @@ export const useAuroraPassApi = () => {
     }
 
     return data
-  }
+  }, [])
 
   return {
     purchaseTransactionPack,
