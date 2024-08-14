@@ -31,12 +31,12 @@ const TokenRow = ({
       })}
     >
       <View className="flex-row items-center gap-2.5">
-        <View className="items-center justify-center flex-shrink-0 w-10 h-10 overflow-hidden rounded-full bg-slate-100">
+        <View className="items-center justify-center flex-shrink-0 w-10 h-10 overflow-hidden rounded-full bg-slate-200">
           <TokenIcon token={token} />
         </View>
         <View>
           <View className="flex-row items-center gap-x-2.5">
-            <Text className="text-sm font-medium leading-4 text-slate-900">
+            <Text className="text-sm font-medium leading-4 font-sans-medium text-slate-900">
               {token.symbol}
             </Text>
             {showNetwork && (
@@ -47,7 +47,7 @@ const TokenRow = ({
               </View>
             )}
           </View>
-          <Text className="mt-1 leading-4 tracking-wide text-[13px] text-slate-500">
+          <Text className="mt-0.5 leading-4 tracking-wide text-[13px] text-slate-500 font-sans">
             <TokenAmount
               amount={token.balance}
               decimals={token.decimals}
@@ -60,7 +60,7 @@ const TokenRow = ({
           </Text>
         </View>
       </View>
-      <Text className="text-base font-medium leading-none text-slate-900">
+      <Text className="text-base font-medium leading-none text-right text-slate-900 font-sans-medium">
         {token ? formatTokenPrice(token) : ""}
       </Text>
     </Tag>
