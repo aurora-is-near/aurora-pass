@@ -111,7 +111,7 @@ const Balance = () => {
         </View>
       </View>
 
-      <View className="items-center justify-center my-7">
+      <View className="items-center justify-center mt-8">
         <Animated.Text
           className="text-center text-5xl tracking-[-2] font-sans-bold text-white"
           style={animatedStyles}
@@ -123,27 +123,23 @@ const Balance = () => {
         </Text>
       </View>
 
-      <View className="flex-row justify-center items-center mt-1.5 gap-x-3">
+      <View className="flex-row justify-center items-center gap-x-4 w-[296px] mx-auto mt-10">
         <Pressable
-          onPress={() => navigate("ReceiveModal")}
-          className="items-center justify-center px-2"
+          onPress={() => navigate("SendModal")}
+          className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 flex-1 border-white/50"
         >
-          <View className="items-center justify-center w-10 h-10 rounded-full bg-white/20">
-            <ArrowDownIconSm height={20} width={20} color={COLORS.white} />
-          </View>
-          <Text className="mt-1.5 text-xs leading-none text-center text-white font-sans-medium">
-            Receive
+          <ArrowUpRightIconSm height={24} width={24} color={COLORS.white} />
+          <Text className="text-base leading-6 text-white font-sans-medium">
+            Send
           </Text>
         </Pressable>
         <Pressable
-          onPress={() => navigate("SendModal")}
-          className="items-center justify-center px-2"
+          onPress={() => navigate("ReceiveModal")}
+          className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 flex-1 border-white/50"
         >
-          <View className="items-center justify-center w-10 h-10 rounded-full bg-white/20">
-            <ArrowUpRightIconSm height={20} width={20} color={COLORS.white} />
-          </View>
-          <Text className="mt-1.5 text-xs leading-none text-center text-white font-sans-medium">
-            Send
+          <ArrowDownIconSm height={24} width={24} color={COLORS.white} />
+          <Text className="text-base leading-6 text-white font-sans-medium">
+            Receive
           </Text>
         </Pressable>
       </View>
