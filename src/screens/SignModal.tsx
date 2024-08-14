@@ -255,9 +255,9 @@ const SignModal = ({ route, navigation }: Props) => {
         <View style={styles.container}>
           <View style={{ width: "100%", alignItems: "center" }}>
             <Icon
-              style={styles.icon}
+              className="flex-shrink-0 h-[72] w-[72] rounded-2xl"
+              bgClassName="bg-slate-200"
               url={getDappIcon(requestSession.peer.metadata)}
-              iconSize={45}
             />
             <Text style={styles.heading}>
               {requestSession.peer.metadata.name}

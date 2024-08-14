@@ -407,6 +407,10 @@ const SendTransaction = ({ route, navigation }: Props) => {
     }
   }, [analytics, requestEvent, client, topic])
 
+  // useEffect(() => {
+  //   onReject()
+  // }, [])
+
   const approvedToken = tokenLists?.[chainId as TEIP155Chain]?.find(
     (t: TokenInfo) => t.address.toLowerCase() === transaction?.to?.toLowerCase()
   )
@@ -436,6 +440,11 @@ const SendTransaction = ({ route, navigation }: Props) => {
     },
     [parsedData, approvedToken]
   )
+
+  console.log("*********************")
+  console.log(requestEvent)
+  console.log(requestSession)
+  console.log(transaction)
 
   // Ensure request and wallet are defined
   if (!requestEvent || !requestSession) {
@@ -532,9 +541,9 @@ const SendTransaction = ({ route, navigation }: Props) => {
           }}
         >
           <Icon
-            style={styles.icon}
+            className="flex-shrink-0 h-[72] w-[72] rounded-2xl"
+            bgClassName="bg-slate-200"
             url={getDappIcon(requestSession.peer.metadata)}
-            iconSize={45}
           />
           <Text style={styles.heading}>Review transaction</Text>
           {requestSession.peer.metadata.name === "Rainbow Bridge" && (
