@@ -4,8 +4,8 @@ import {
   useFocusEffect,
   useNavigation,
 } from "@react-navigation/native"
-import { Pressable, StyleSheet, Text, View } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { Pressable, StyleSheet, View } from "react-native"
+import { COLORS, SIZES } from "../../constants/theme"
 import ChevronRightIcon from "../../icons/ChevronRightIcon"
 import { getTransactions } from "../../utils/localTransactions"
 import { SavedTransaction } from "../../types/custom"
@@ -47,8 +47,6 @@ const Transactions = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Recent transactions</Text>
-
       <View style={styles.transactionsContainer}>
         {transactions.map((transaction, index) => {
           const isLast = index === transactions.length - 1
@@ -119,10 +117,6 @@ const styles = StyleSheet.create({
     marginTop: SIZES["2xl"],
     paddingBottom: SIZES.lg,
     paddingHorizontal: SIZES.lg,
-  },
-  heading: {
-    ...FONTS.xl,
-    fontWeight: FONTWEIGHTS.medium,
   },
   transactionRow: {
     alignItems: "center",

@@ -1,6 +1,7 @@
 import { ScrollView, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import Container from "../components/Container"
+import Transactions from "../components/wallet/Transactions"
 
 const History = () => {
   return (
@@ -15,6 +16,8 @@ const History = () => {
               History
             </Text>
           </View>
+
+          <Transactions />
         </Container>
       </ScrollView>
     </SafeAreaView>
