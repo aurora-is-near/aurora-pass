@@ -32,7 +32,7 @@ const ReadAddress = ({ route }: Props) => {
             text: "OK",
             onPress: () => {
               navigate("SendModal", {
-                screen: "SendToken",
+                screen: "SendDetails",
                 params: { token },
               })
             },
@@ -63,7 +63,7 @@ const ReadAddress = ({ route }: Props) => {
       }
 
       navigate("SendModal", {
-        screen: "SendToken",
+        screen: "SendDetails",
         params: { token, toAddress: address },
       })
     },
@@ -81,7 +81,7 @@ const ReadAddress = ({ route }: Props) => {
       }
 
       navigate("SendModal", {
-        screen: "SendToken",
+        screen: "SendDetails",
         params: { token, toAddress: address },
       })
     },

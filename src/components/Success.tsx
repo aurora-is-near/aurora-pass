@@ -30,12 +30,12 @@ const Success = ({
   }
 
   return (
-    <SafeAreaView className="bg-[#193910] flex-grow pb-4">
+    <SafeAreaView className="flex-grow pb-4 bg-slate-800">
       <Container className="items-center justify-between flex-grow">
         <View />
 
         <View className="items-center">
-          <View className="items-center justify-center w-20 h-20 bg-green-800 rounded-full">
+          <View className="items-center justify-center w-20 h-20 pt-1 bg-green-800 rounded-full">
             <CheckIcon color={COLORS.green[400]} height={32} width={32} />
           </View>
           <Text className="mt-4 text-xl leading-6 tracking-tighter text-center text-white font-sans-bold">
@@ -49,7 +49,6 @@ const Success = ({
         </View>
 
         <View className="w-full gap-y-3">
-          <ButtonNew onPress={onContinue}>Done</ButtonNew>
           {explorerLink && (
             <>
               <ButtonNew
@@ -68,6 +67,7 @@ const Success = ({
               </ButtonNew>
             </>
           )}
+          <ButtonNew onPress={onContinue}>Done</ButtonNew>
         </View>
       </Container>
     </SafeAreaView>

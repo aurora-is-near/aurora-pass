@@ -41,7 +41,7 @@ const TokenRow = ({
             </Text>
             {showNetwork && (
               <View className="items-center justify-center h-4 px-1.5 rounded bg-slate-200">
-                <Text className="text-[11px] mt-px leading-none text-slate-800 font-sans">
+                <Text className="text-[11px] mt-px leading-none text-slate-900 font-sans">
                   {EIP155_CHAINS[token.chain]?.name}
                 </Text>
               </View>

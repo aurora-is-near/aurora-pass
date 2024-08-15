@@ -2,7 +2,7 @@ import { Pressable, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs"
 import clsx from "clsx"
-import ConnectIcon from "../icons/ConnectIcon"
+import ScanIcon from "../icons/ScanIcon"
 import { COLORS } from "../constants/theme"
 
 const TabBar: React.FC<BottomTabBarProps> = ({
@@ -25,11 +25,7 @@ const TabBar: React.FC<BottomTabBarProps> = ({
                 }
               >
                 <View className="items-center justify-center h-12 bg-green-400 rounded-[10] border-2 border-green-500 w-14">
-                  <ConnectIcon
-                    height={28}
-                    width={28}
-                    color={COLORS.green[900]}
-                  />
+                  <ScanIcon height={28} width={28} color={COLORS.green[900]} />
                 </View>
               </Pressable>
             )

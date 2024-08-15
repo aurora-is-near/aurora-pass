@@ -26,7 +26,7 @@ import ImportWallet from "../screens/ImportWallet"
 import Settings from "../screens/settings/Settings"
 import CreateWallet from "../screens/CreateWallet"
 import ReceiveAssets from "../screens/receive/ReceiveAssets"
-import SendToken from "../screens/send/SendToken"
+import SendDetails from "../screens/send/SendDetails"
 import ChooseToken from "../screens/send/ChooseToken"
 import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
@@ -57,8 +57,8 @@ import WalletSettings from "../screens/settings/WalletSettings"
 import Account from "../screens/settings/Account"
 import Security from "../screens/settings/Security"
 import ConnectedApps from "../screens/settings/ConnectedApps"
-import Amount from "../screens/send/Amount"
 import Welcome from "../screens/Welcome"
+import SendReview from "../screens/send/SendReview"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -123,7 +123,8 @@ export type SendStackParamList = {
   SendIntro: undefined
   ChooseToken?: { toAddress?: string }
   Amount: { token: Token; toAddress?: string }
-  SendToken: { token: Token; toAddress?: string }
+  SendDetails: { token: Token; toAddress?: string }
+  SendReview: { amount: string; token: Token; toAddress: string }
   ReadAddress: { token: Token }
 }
 
@@ -236,8 +237,8 @@ const SendStackView = ({
     >
       {showIntro && <SendStack.Screen name="SendIntro" component={SendIntro} />}
       <SendStack.Screen name="ChooseToken" component={ChooseToken} />
-      <SendStack.Screen name="Amount" component={Amount} />
-      <SendStack.Screen name="SendToken" component={SendToken} />
+      <SendStack.Screen name="SendDetails" component={SendDetails} />
+      <SendStack.Screen name="SendReview" component={SendReview} />
       <SendStack.Screen
         name="ReadAddress"
         component={ReadAddress}

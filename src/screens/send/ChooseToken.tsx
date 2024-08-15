@@ -55,8 +55,7 @@ const ChooseToken = ({ route }: Props) => {
       })
 
       navigate("SendModal", {
-        // screen: "Amount",
-        screen: "SendToken",
+        screen: "SendDetails",
         params: { token, toAddress },
       })
     },

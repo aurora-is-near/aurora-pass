@@ -69,7 +69,7 @@ describe("ReadAddress", () => {
       })
 
       expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-        screen: "SendToken",
+        screen: "SendDetails",
         params: { token: mockToken, toAddress: TO_ADDRESS },
       })
 
@@ -128,7 +128,7 @@ describe("ReadAddress", () => {
         })
 
         expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-          screen: "SendToken",
+          screen: "SendDetails",
           params: { token: mockToken },
         })
       }
@@ -167,7 +167,7 @@ describe("ReadAddress", () => {
       })
 
       expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-        screen: "SendToken",
+        screen: "SendDetails",
         params: { token: mockToken, toAddress },
       })
 
@@ -217,7 +217,7 @@ describe("ReadAddress", () => {
       })
 
       expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-        screen: "SendToken",
+        screen: "SendDetails",
         params: { token: mockToken },
       })
     })
