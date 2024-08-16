@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useRef } from "react"
 import {
   Alert,
   Keyboard,
@@ -12,10 +12,11 @@ import {
 } from "react-native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { parseUnits } from "ethers/lib/utils"
-import { ethers, utils } from "ethers"
+import { utils } from "ethers"
 import * as Clipboard from "expo-clipboard"
 import { useFocusEffect } from "@react-navigation/native"
 import clsx from "clsx"
+import { Controller, useForm } from "react-hook-form"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { SendStackParamList } from "../../components/Screens"
 import { COLORS } from "../../constants/theme"
@@ -23,7 +24,6 @@ import { COLORS } from "../../constants/theme"
 import TokenAmount from "../../components/TokenAmount"
 import TokenIcon from "../../components/TokenIcon"
 import { EIP155_CHAINS } from "../../utils/EIP155Data"
-import getBigNumberAmount from "../../utils/getBigNumberAmount"
 import { toError } from "../../utils/errors"
 import { logger } from "../../logger"
 import ModalScreen from "../../components/ModalScreen"
@@ -39,47 +39,60 @@ import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendDetails">
 
+type FormData = {
+  amount: string
+  toAddress: string
+}
+
 const SendDetails = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params
-  const [amount, setAmount] = useState("")
+  const network = EIP155_CHAINS[token.chain]?.name
 
-  const [toAddress, setToAddress] = useState("")
   const toInputRef = useRef<TextInput>(null)
   const focusInput = () => toInputRef.current?.focus()
+
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<FormData>()
+
+  const amount = watch("amount")
+  const toAddress = watch("toAddress")
+  const hasValues = amount && toAddress
+
+  const handleNextPress = handleSubmit(async ({ amount, toAddress }) =>
+    navigate("SendModal", {
+      screen: "SendReview",
+      params: { amount, token, toAddress },
+    })
+  )
 
   useFocusEffect(
     useCallback(() => {
       if (initialToAddress && !toAddress) {
-        setToAddress(initialToAddress)
+        setValue("toAddress", initialToAddress)
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [initialToAddress, setToAddress])
+    }, [initialToAddress])
   )
-
-  const amountBigNumber = getBigNumberAmount(amount, token.decimals)
-  const isValid =
-    toAddress &&
-    // TODO uncomment (allow sending to the same address for testing)
-    // toAddress.toLowerCase() !== walletAddress.toLowerCase() &&
-    !amountBigNumber.isZero() &&
-    amountBigNumber.lte(token.balance)
 
   const pasteToAddress = async () => {
     try {
       const pastedAddress = await Clipboard.getStringAsync()
 
       if (!utils.isAddress(pastedAddress)) {
-        throw "Invalid address."
+        throw "Invalid address"
       }
 
-      setToAddress(pastedAddress)
+      setValue("toAddress", pastedAddress)
     } catch (error) {
       logger.log(toError(error).message)
       Alert.alert("Invalid address")
     }
   }
-
-  const network = EIP155_CHAINS[token.chain]?.name
 
   return (
     <ModalScreen>
@@ -126,50 +139,92 @@ const SendDetails = ({ route }: Props) => {
               </View>
             )}
 
-            <View className="flex-row items-center justify-center flex-1 w-full px-4 mt-12">
-              <Pressable
-                onPress={() =>
-                  setAmount(
-                    ethers.utils.formatUnits(token.balance, token.decimals)
-                  )
-                }
-                className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-100"
-              >
-                <Text className="text-xs tracking-wide uppercase font-sans-bold text-slate-900">
-                  Max
-                </Text>
-              </Pressable>
+            <View className="items-center justify-center flex-1 px-4 mt-12">
+              <View className="relative flex-row items-center justify-center w-full">
+                <Pressable
+                  onPress={() =>
+                    setValue(
+                      "amount",
+                      utils.formatUnits(token.balance, token.decimals)
+                    )
+                  }
+                  className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-100"
+                >
+                  <Text className="text-xs tracking-wide uppercase font-sans-bold text-slate-900">
+                    Max
+                  </Text>
+                </Pressable>
 
-              <View className="items-center justify-center flex-1">
-                <TextInput
-                  keyboardType="numeric"
-                  textAlign="center"
-                  className={clsx(
-                    "w-full leading-10 tracking-tighter font-sans-bold px-2",
-                    {
-                      "text-4xl": amount.length <= 10,
-                      "text-3xl": amount.length > 10 && amount.length < 16,
-                      "text-2xl": amount.length >= 16,
-                    }
-                  )}
-                  onChangeText={(value) => {
-                    if (value === ".") {
-                      setAmount("0.")
-                    } else if (value === ",") {
-                      setAmount("0,")
-                    } else {
-                      setAmount(value.replace(/[^\d.,]/g, ""))
-                    }
-                  }}
-                  value={amount}
-                  placeholder="0"
-                />
-                <Text className="mt-1 text-sm leading-none text-center uppercase font-sans-medium text-slate-500">
-                  {token.symbol}
-                </Text>
+                <View className="items-center justify-center flex-1">
+                  <Controller
+                    control={control}
+                    name="amount"
+                    rules={{
+                      required: true,
+                      validate: {
+                        positive: (value) => {
+                          value = value.replace(",", ".")
+                          const bigNumAmount = utils.parseUnits(
+                            value,
+                            token.decimals
+                          )
+                          return bigNumAmount.gt(0) || "Enter a valid amount"
+                        },
+                        lessThanBalance: (value) => {
+                          value = value.replace(",", ".")
+                          const bigNumAmount = utils.parseUnits(
+                            value,
+                            token.decimals
+                          )
+                          return (
+                            bigNumAmount.lte(token.balance) ||
+                            "Insufficient balance"
+                          )
+                        },
+                      },
+                    }}
+                    render={({ field: { onChange, onBlur, value } }) => (
+                      <TextInput
+                        keyboardType="numeric"
+                        textAlign="center"
+                        placeholder="0"
+                        onBlur={onBlur}
+                        onChangeText={(value) => {
+                          if (value === ".") {
+                            onChange("0.")
+                          } else if (value === ",") {
+                            onChange("0,")
+                          } else {
+                            onChange(value.replace(/[^\d.,]/g, ""))
+                          }
+                        }}
+                        value={value}
+                        className={clsx(
+                          "w-full leading-10 tracking-tighter font-sans-bold px-2 h-10",
+                          {
+                            "text-4xl": !amount || amount?.length <= 10,
+                            "text-3xl":
+                              amount?.length > 10 && amount?.length < 16,
+                            "text-2xl": amount?.length >= 16,
+                          }
+                        )}
+                      />
+                    )}
+                  />
+
+                  <Text className="mt-1 text-sm leading-none text-center uppercase font-sans-medium text-slate-500">
+                    {token.symbol}
+                  </Text>
+                </View>
+
+                <View className="flex-shrink-0 w-10" />
+
+                {errors?.amount?.message ? (
+                  <Text className="absolute text-sm text-center text-red-500 -bottom-8 font-sans-medium">
+                    {errors.amount.message}
+                  </Text>
+                ) : null}
               </View>
-
-              <View className="flex-shrink-0 w-10" />
             </View>
 
             <View className="mt-16 overflow-hidden rounded-xl gap-y-1">
@@ -221,15 +276,33 @@ const SendDetails = ({ route }: Props) => {
                   onPress={focusInput}
                   className="flex-1 flex-row items-center gap-x-2.5 py-3 pl-4"
                 >
-                  <AvatarIcon2 height={40} width={40} grayscale={!isValid} />
-                  <TextInput
-                    multiline
-                    autoCapitalize="none"
-                    onChangeText={setToAddress}
-                    value={toAddress}
-                    ref={toInputRef}
-                    placeholder="Receiver address"
-                    className="flex-1 text-sm leading-4 font-sans-medium placeholder:text-slate-500 text-slate-900"
+                  <AvatarIcon2
+                    height={40}
+                    width={40}
+                    grayscale={Boolean(toAddress) && !!errors.toAddress}
+                  />
+                  <Controller
+                    control={control}
+                    name="toAddress"
+                    rules={{
+                      required: true,
+                      validate: {
+                        valid: (value) =>
+                          utils.isAddress(value) || "Enter a valid address",
+                      },
+                    }}
+                    render={({ field: { onChange, onBlur, value } }) => (
+                      <TextInput
+                        ref={toInputRef}
+                        multiline
+                        autoCapitalize="none"
+                        placeholder="Receiver address"
+                        onBlur={onBlur}
+                        onChangeText={onChange}
+                        value={value}
+                        className="flex-1 text-sm leading-4 font-sans-medium placeholder:text-slate-500 text-slate-900"
+                      />
+                    )}
                   />
                 </Pressable>
                 <View className="flex-row items-center">
@@ -244,13 +317,12 @@ const SendDetails = ({ route }: Props) => {
                     />
                   </Pressable>
                   <Pressable
-                    onPress={() => {
-                      setToAddress("")
+                    onPress={() =>
                       navigate("SendModal", {
                         screen: "ReadAddress",
                         params: { token },
                       })
-                    }}
+                    }
                     className="items-center justify-center flex-shrink-0 h-10 w-9"
                   >
                     <ScanIconSm
@@ -267,16 +339,10 @@ const SendDetails = ({ route }: Props) => {
           <KeyboardAvoidingBottomView>
             <Container className="gap-3 p-4 border-t border-slate-200">
               <ButtonNew
-                disabled={!isValid}
-                onPress={() =>
-                  navigate("SendModal", {
-                    screen: "SendReview",
-                    params: { amount, token, toAddress },
-                  })
-                }
-                type={isValid ? "primary" : "secondary"}
+                onPress={handleNextPress}
+                type={hasValues ? "primary" : "secondary"}
               >
-                {isValid ? "Next" : "Enter amount and address"}
+                {hasValues ? "Next" : "Enter amount and address"}
               </ButtonNew>
             </Container>
           </KeyboardAvoidingBottomView>
