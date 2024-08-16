@@ -279,7 +279,7 @@ const SendDetails = ({ route }: Props) => {
                   <AvatarIcon2
                     height={40}
                     width={40}
-                    grayscale={Boolean(toAddress) && !!errors.toAddress}
+                    grayscale={!toAddress || !!errors.toAddress}
                   />
                   <Controller
                     control={control}
@@ -334,6 +334,12 @@ const SendDetails = ({ route }: Props) => {
                 </View>
               </View>
             </View>
+
+            {errors?.toAddress?.message ? (
+              <Text className="mt-2 text-sm text-center text-red-500 font-sans-medium">
+                {errors.toAddress.message}
+              </Text>
+            ) : null}
           </Container>
 
           <KeyboardAvoidingBottomView>
