@@ -10,7 +10,7 @@ type Props = {
 
 const TokenAmount = ({ amount, decimals = 18, digits = 4 }: Props) => {
   if (amount === undefined) {
-    return <span>n/a</span>
+    return <Text>n/a</Text>
   }
 
   if (

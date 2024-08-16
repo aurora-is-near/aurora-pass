@@ -12,9 +12,10 @@ import {
 } from "react-native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { parseUnits } from "ethers/lib/utils"
-import { utils } from "ethers"
+import { ethers, utils } from "ethers"
 import * as Clipboard from "expo-clipboard"
 import { useFocusEffect } from "@react-navigation/native"
+import clsx from "clsx"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { SendStackParamList } from "../../components/Screens"
 import { COLORS } from "../../constants/theme"
@@ -126,7 +127,14 @@ const SendDetails = ({ route }: Props) => {
             )}
 
             <View className="flex-row items-center justify-center flex-1 w-full px-4 mt-12">
-              <Pressable className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-100">
+              <Pressable
+                onPress={() =>
+                  setAmount(
+                    ethers.utils.formatUnits(token.balance, token.decimals)
+                  )
+                }
+                className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-100"
+              >
                 <Text className="text-xs tracking-wide uppercase font-sans-bold text-slate-900">
                   Max
                 </Text>
@@ -136,7 +144,14 @@ const SendDetails = ({ route }: Props) => {
                 <TextInput
                   keyboardType="numeric"
                   textAlign="center"
-                  className="w-full text-4xl leading-10 tracking-tighter font-sans-bold"
+                  className={clsx(
+                    "w-full leading-10 tracking-tighter font-sans-bold px-2",
+                    {
+                      "text-4xl": amount.length <= 10,
+                      "text-3xl": amount.length > 10 && amount.length < 16,
+                      "text-2xl": amount.length >= 16,
+                    }
+                  )}
                   onChangeText={(value) => {
                     if (value === ".") {
                       setAmount("0.")
