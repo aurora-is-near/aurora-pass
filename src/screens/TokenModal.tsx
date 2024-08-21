@@ -57,53 +57,35 @@ const TokenModal = (
           </Text>
         </View>
 
-        {token?.price ? (
-          <View className="p-4 mt-5 bg-white border shadow-light rounded-xl border-slate-100">
-            <View className="">
-              <Text className="text-sm leading-none text-slate-500 font-sans-medium">
-                {token?.symbol} price
-              </Text>
-              <Text className="mt-1 text-2xl leading-7 tracking-tighter font-sans-bold text-slate-900">
-                ${+token.price.toFixed(3)}
-              </Text>
+        <View className="mt-5">
+          {token?.price ? (
+            <View className="p-4 bg-white border shadow-light rounded-xl border-slate-100">
+              <View className="">
+                <Text className="text-sm leading-none text-slate-500 font-sans-medium">
+                  {token?.symbol} price
+                </Text>
+                <Text className="mt-1 text-2xl leading-7 tracking-tighter font-sans-bold text-slate-900">
+                  ${+token.price.toFixed(3)}
+                </Text>
+              </View>
             </View>
-          </View>
-        ) : null}
+          ) : null}
 
-        <View className="gap-y-1">
-          <View className="flex-row items-center justify-between p-4 rounded-xl bg-slate-100 gap-x-4">
-            <Text className="text-sm leading-none font-sans-medium text-slate-500">
-              Address
-            </Text>
-            <Pressable
-              onPress={() =>
-                Linking.openURL(
-                  `https://explorer.aurora.dev/token/${token?.address}`
-                )
-              }
-              className="flex-row items-center gap-x-1.5"
-            >
-              <Text className="text-sm leading-none text-green-600 underline font-sans-medium">
-                {midTruncate(token?.address)}
-              </Text>
-              <ExternalLinkIcon
-                height={16}
-                width={16}
-                color={COLORS.green[600]}
-              />
-            </Pressable>
-          </View>
-          {coingeckoUrl ? (
+          <View className="gap-y-1">
             <View className="flex-row items-center justify-between p-4 rounded-xl bg-slate-100 gap-x-4">
               <Text className="text-sm leading-none font-sans-medium text-slate-500">
-                Read more
+                Address
               </Text>
               <Pressable
-                onPress={() => Linking.openURL(coingeckoUrl)}
+                onPress={() =>
+                  Linking.openURL(
+                    `https://explorer.aurora.dev/token/${token?.address}`
+                  )
+                }
                 className="flex-row items-center gap-x-1.5"
               >
                 <Text className="text-sm leading-none text-green-600 underline font-sans-medium">
-                  CoinGecko
+                  {midTruncate(token?.address)}
                 </Text>
                 <ExternalLinkIcon
                   height={16}
@@ -112,7 +94,27 @@ const TokenModal = (
                 />
               </Pressable>
             </View>
-          ) : null}
+            {coingeckoUrl ? (
+              <View className="flex-row items-center justify-between p-4 rounded-xl bg-slate-100 gap-x-4">
+                <Text className="text-sm leading-none font-sans-medium text-slate-500">
+                  Read more
+                </Text>
+                <Pressable
+                  onPress={() => Linking.openURL(coingeckoUrl)}
+                  className="flex-row items-center gap-x-1.5"
+                >
+                  <Text className="text-sm leading-none text-green-600 underline font-sans-medium">
+                    CoinGecko
+                  </Text>
+                  <ExternalLinkIcon
+                    height={16}
+                    width={16}
+                    color={COLORS.green[600]}
+                  />
+                </Pressable>
+              </View>
+            ) : null}
+          </View>
         </View>
       </Container>
       <Container className="flex-row items-center justify-center py-4 mx-auto border-t gap-x-4 border-slate-200">
