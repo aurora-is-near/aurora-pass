@@ -97,7 +97,7 @@ export const BottomSheetProvider: React.FC<BottomSheetProviderProps> = ({
         >
           <Container className="items-center pt-2 pb-6">{content}</Container>
           {buttons?.length ? (
-            <Container className="border-t border-slate-300 pt-3 gap-2.5 flex-row">
+            <Container className="border-t border-slate-300 py-3 gap-2.5 flex-row">
               {buttons.map((button) => {
                 const buttonWithClassName = cloneElement(button, {
                   className: `${button.props.className} flex-1`,

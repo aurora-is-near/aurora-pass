@@ -72,7 +72,9 @@ const useOpenAppDetails = () => {
         </View>
       ),
       buttons: [
-        <ButtonNew onPress={() => openApp(app.website)}>Open app</ButtonNew>,
+        <ButtonNew onPress={() => openApp(app.website)}>
+          {OPEN_APP_TEXT}
+        </ButtonNew>,
       ],
     })
   }

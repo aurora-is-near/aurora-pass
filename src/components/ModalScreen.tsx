@@ -51,7 +51,7 @@ const ModalScreen = ({
       className={clsx(
         "relative flex-1",
         dark ? "bg-slate-950" : "bg-white",
-        fullHeight ? "" : iOS ? "pt-8" : "pt-4",
+        !fullHeight && "pt-8",
         className
       )}
     >

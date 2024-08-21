@@ -26,7 +26,7 @@ const FeaturedApps = ({ apps }: { apps: any[] | undefined }) => {
       contentContainerClassName="flex-row h-72 gap-x-2.5 px-4"
     >
       {apps
-        ? apps?.map((app) => (
+        ? apps.map((app) => (
             <Pressable
               key={app.slug}
               className={clsx(

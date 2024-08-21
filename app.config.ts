@@ -87,6 +87,7 @@ const config: ExpoConfig = {
     "@react-native-firebase/crashlytics",
     "expo-apple-authentication",
     "react-native-iap",
+    "expo-font",
     "expo-secure-store",
     [
       "expo-notifications",

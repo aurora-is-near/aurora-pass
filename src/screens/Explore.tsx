@@ -41,7 +41,7 @@ const Explore = () => {
       >
         <ScrollView
           alwaysBounceVertical={false}
-          contentContainerClassName="gap-y-5 pb-5 flex-grow"
+          contentContainerClassName="gap-y-5 pb-5"
         >
           <Container className="relative pt-2 pb-2 bg-slate-50">
             <View className="flex-row items-center justify-between">
