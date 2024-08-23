@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import {
   NavigationProp,
   useFocusEffect,
@@ -7,8 +7,12 @@ import {
 import { Pressable, StyleSheet, View } from "react-native"
 import { COLORS, SIZES } from "../../constants/theme"
 import ChevronRightIcon from "../../icons/ChevronRightIcon"
-import { getTransactions } from "../../utils/localTransactions"
-import { SavedTransaction } from "../../types/custom"
+import {
+  checkTransactionsStatus,
+  getTransactions,
+  syncTransactionsIndexedData,
+} from "../../utils/localTransactions"
+import { SavedTransaction, WalletTransaction } from "../../types/custom"
 import { RootStackParamList } from "../Screens"
 import { TransactionIcon } from "./TransactionIcon"
 import { TransactionTypeText } from "./TransactionTypeText"
@@ -16,30 +20,59 @@ import { TransactionStatusText } from "./TransactionStatusText"
 import { TransactionAmount } from "./TransactionAmount"
 import { TransactionAmountContainer } from "./TransactionAmountContainer"
 import useWallet from "../../hooks/useWallet"
+import { logger } from "../../logger"
 
 const Transactions = () => {
-  const [transactions, setTransactions] = useState<SavedTransaction[]>([])
+  const [rawTransactions, setRawTransactions] = useState<SavedTransaction[]>([])
+  // TODO: Settings button to let the user clear history and sync from scratch.
+  // TODO: show a sync status.
+  const [isLoading, setIsLoading] = useState(false)
   const navigation = useNavigation<NavigationProp<RootStackParamList>>()
   const { walletAddress } = useWallet()
 
   useFocusEffect(
     useCallback(() => {
+      if (!walletAddress) {
+        return
+      }
       ;(async () => {
-        const transactions = await getTransactions()
-        const filteredTransactions = transactions.filter(
-          (t) =>
-            !t.tx.from ||
-            t.tx.from.toLowerCase() === walletAddress?.toLowerCase()
-        )
-
-        const sortedTransactions = filteredTransactions.sort(
-          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-        )
-
-        setTransactions(sortedTransactions)
+        setIsLoading(true)
+        try {
+          const transactions = await getTransactions()
+          setRawTransactions(transactions)
+          const syncedPendingTxs = await checkTransactionsStatus()
+          setRawTransactions(syncedPendingTxs)
+          const transactionsWithIndexedData = await syncTransactionsIndexedData(
+            walletAddress
+          )
+          setRawTransactions(transactionsWithIndexedData)
+        } catch (error) {
+          logger.error(error)
+        }
+        setIsLoading(false)
       })()
     }, [walletAddress])
   )
+
+  const transactions = useMemo(() => {
+    if (!walletAddress) {
+      return []
+    }
+    const wallet = walletAddress.toLowerCase()
+    const filteredTransactions = rawTransactions.filter(
+      (t) =>
+        (t.recipient && t.recipient.toLowerCase() === wallet) ||
+        (t.sender && t.sender.toLowerCase() === wallet) ||
+        ((t.tx as WalletTransaction).from &&
+          (t.tx as WalletTransaction).from.toLowerCase() === wallet) ||
+        ((t.tx as WalletTransaction).to &&
+          (t.tx as WalletTransaction).to.toLowerCase() === wallet)
+    )
+    const sortedTransactions = filteredTransactions.sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+    )
+    return sortedTransactions
+  }, [rawTransactions, walletAddress])
 
   if (!transactions.length) {
     return null

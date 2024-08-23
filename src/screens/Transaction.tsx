@@ -3,7 +3,7 @@ import { Linking, StyleSheet, Text, View } from "react-native"
 import { RouteProp, useRoute } from "@react-navigation/native"
 import { RootStackParamList } from "../components/Screens"
 import { SIZES } from "../constants/theme"
-import { SavedTransaction } from "../types/custom"
+import { SavedTransaction, WalletTransaction } from "../types/custom"
 import { getTransaction } from "../utils/localTransactions"
 import { TransactionIcon } from "../components/wallet/TransactionIcon"
 import { TransactionTypeText } from "../components/wallet/TransactionTypeText"
@@ -70,27 +70,48 @@ const Transaction = () => {
             {transaction.recipient && (
               <TransactionRow
                 title="Recipient"
-                value={`${
-                  transaction.recipient
-                    ? midTruncate(transaction.recipient)
-                    : "Deploy contract"
-                }`}
+                value={`${midTruncate(transaction.recipient)}`}
+              />
+            )}
+          </>
+        )}
+        {transaction.type === "receive" && (
+          <>
+            <TransactionRow
+              title="Amount"
+              value={<TransactionAmount transaction={transaction} />}
+            >
+              <TransactionAmountContainer transaction={transaction}>
+                {getTransactionSymbol(transaction)}
+              </TransactionAmountContainer>
+            </TransactionRow>
+            {transaction.sender && (
+              <TransactionRow
+                title="Sender"
+                value={`${midTruncate(transaction.sender)}`}
               />
             )}
           </>
         )}
         {transaction.type === "dapp" && (
           <>
-            <TransactionRow
-              title="Contract address"
-              value={`${
-                transaction.parsedData?.nearReceiverId ??
-                (transaction.tx.to
-                  ? midTruncate(transaction.tx.to)
-                  : "Deploy contract")
-              }`}
-            />
-            <TransactionRow title="Nonce" value={transaction.tx.nonce} />
+            {(transaction.tx as WalletTransaction).nonce && (
+              <>
+                <TransactionRow
+                  title="Contract address"
+                  value={`${
+                    transaction.parsedData?.nearReceiverId ??
+                    ((transaction.tx as WalletTransaction).to
+                      ? midTruncate((transaction.tx as WalletTransaction).to)
+                      : "Deploy contract")
+                  }`}
+                />
+                <TransactionRow
+                  title="Nonce"
+                  value={(transaction.tx as WalletTransaction).nonce}
+                />
+              </>
+            )}
             <TransactionRow
               title="Chain"
               value={

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native"
-import { SavedTransaction } from "../../types/custom"
+import { SavedTransaction, WalletTransaction } from "../../types/custom"
 import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
 import ArrowRightIcon from "../../icons/ArrowRightIcon"
 import { capitalizeFirstLetter } from "../../utils/helpers"
@@ -35,10 +35,14 @@ export const TransactionTypeText = ({
         </Text>
       ) : (
         <Text style={textStyle}>
-          {transaction.dappName}:{" "}
+          {transaction.dappName ?? "App"}:{" "}
           {transaction.parsedData?.nearFunctionName ??
             transaction.parsedData?.name ??
-            (transaction.tx.to ? "function call" : "deploy contract")}
+            ((transaction.tx as WalletTransaction).from
+              ? (transaction.tx as WalletTransaction).to
+                ? "function call"
+                : "deploy contract"
+              : "received tokens")}
         </Text>
       )}
     </View>
