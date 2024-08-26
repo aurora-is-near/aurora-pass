@@ -204,6 +204,7 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
                 })
               )
             } else if (!localTransaction.tokenTransfers) {
+              localTransaction.type = "send"
               localTransaction.sender = tx.from
               localTransaction.tokenTransfers = tokenTransfers
             }
@@ -227,6 +228,7 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
                 })
               )
             } else if (!localTransaction.tokenTransfers) {
+              localTransaction.type = "receive"
               localTransaction.sender = tx.from
               localTransaction.tokenTransfers = tokenTransfers
             }
@@ -251,6 +253,7 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
               })
             )
           } else if (!localTransaction.tokenTransfers) {
+            localTransaction.type = "send"
             localTransaction.sender = tx.from
             localTransaction.tokenTransfers = tokenTransfers
           }
@@ -305,6 +308,7 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
                 })
               )
             } else if (!localTransaction.tokenTransfers) {
+              localTransaction.type = "send"
               localTransaction.sender = event.from
               localTransaction.tokenTransfers = tokenTransfers
             }
@@ -355,6 +359,7 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
                   })
                 )
               } else if (!localTransaction.tokenTransfers) {
+                localTransaction.type = "swap"
                 localTransaction.fromToken = tokenTransfers[0].token
                 localTransaction.fromAmount = tokenTransfers[0].amount
                 localTransaction.toToken = tokenTransfers[1].token
@@ -405,6 +410,7 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
                   })
                 )
               } else if (!localTransaction.tokenTransfers) {
+                localTransaction.type = "swap"
                 localTransaction.fromToken = tokenTransfers[0].token
                 localTransaction.fromAmount = tokenTransfers[0].amount
                 localTransaction.toToken = tokenTransfers[1].token
@@ -452,6 +458,7 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
                   })
                 )
               } else if (!localTransaction.tokenTransfers) {
+                localTransaction.type = "swap"
                 localTransaction.fromToken = tokenTransfers[0].token
                 localTransaction.fromAmount = tokenTransfers[0].amount
                 localTransaction.toToken = tokenTransfers[1].token
@@ -528,6 +535,7 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
                   })
                 )
               } else if (!localTransaction.tokenTransfers) {
+                localTransaction.type = "dapp"
                 localTransaction.tokenTransfers = tokenTransfers
               }
               if (parsedData && localTransaction) {
@@ -584,9 +592,6 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
                 chainId: chain.chainId,
               })
             )
-          } else if (!localTransaction.tokenTransfers) {
-            localTransaction.sender = event.from
-            localTransaction.tokenTransfers = tokenTransfers
           }
         } else {
           // Other dapp interactions where multiple transfers were made.
@@ -625,8 +630,6 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
                 chainId: chain.chainId,
               })
             )
-          } else if (!localTransaction.tokenTransfers) {
-            localTransaction.tokenTransfers = tokenTransfers
           }
         }
       }
@@ -661,9 +664,6 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
                 chainId: chain.chainId,
               })
             )
-          } else if (!localTransaction.tokenTransfers) {
-            localTransaction.sender = internalTx.from
-            localTransaction.tokenTransfers = tokenTransfers
           }
         } else {
           // Other dapp interactions where multiple transfers were made.
@@ -702,8 +702,6 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
                 chainId: chain.chainId,
               })
             )
-          } else if (!localTransaction.tokenTransfers) {
-            localTransaction.tokenTransfers = tokenTransfers
           }
         }
       }
