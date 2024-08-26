@@ -71,7 +71,7 @@ export const checkTransactionsStatus = async () => {
   transactions = await Promise.all(
     transactions.map(async (transaction) => {
       const tx = transaction.tx as WalletTransaction
-      if (transaction.status !== "pending" || !tx.from || !tx.nonce) {
+      if (transaction.status !== "pending" || !tx.from) {
         return transaction
       }
       const provider = new providers.JsonRpcProvider(

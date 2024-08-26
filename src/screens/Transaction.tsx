@@ -95,7 +95,7 @@ const Transaction = () => {
         )}
         {transaction.type === "dapp" && (
           <>
-            {(transaction.tx as WalletTransaction).nonce && (
+            {(transaction.tx as WalletTransaction).from && (
               <>
                 <TransactionRow
                   title="Contract address"
