@@ -58,7 +58,7 @@ const Portfolio = () => {
           </View> */}
       </Container>
 
-      <View className="flex-grow shadow-card rounded-t-xl">
+      <View className="flex-grow bg-white shadow-card rounded-t-xl">
         <ScrollView
           className="relative z-0 flex-1 bg-white rounded-t-xl"
           alwaysBounceVertical={false}

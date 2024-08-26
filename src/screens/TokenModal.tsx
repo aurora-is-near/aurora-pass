@@ -2,6 +2,9 @@ import { Pressable, Text, View } from "react-native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { parseUnits } from "ethers/lib/utils"
 import * as Linking from "expo-linking"
+import { LineChart } from "react-native-gifted-charts"
+import Animated from "react-native-reanimated"
+import clsx from "clsx"
 import ModalScreen from "../components/ModalScreen"
 import useBalances from "../hooks/useBalances"
 import { RootStackParamList } from "../components/Screens"
@@ -16,6 +19,9 @@ import coingeckoTokensMap from "../utils/coingeckoTokensMap"
 import { navigate } from "../utils/RootNavigation"
 import ArrowUpRightIconSm from "../icons/ArrowUpRightIconSm"
 import ArrowDownIconSm from "../icons/ArrowDownIconSm"
+import useChartData from "../hooks/useChartData"
+import usePulseAnimation from "../hooks/usePulseAnimation"
+import ArrowDownRightIconSm from "../icons/ArrowDownRightIconSm"
 
 const TokenModal = (
   params: NativeStackScreenProps<RootStackParamList, "TokenModal">
@@ -30,6 +36,27 @@ const TokenModal = (
   const coingeckoUrl = coingeckoSymbol
     ? `https://coingecko.com/en/coins/${coingeckoSymbol}`
     : undefined
+
+  const { data, isLoading, isError } = useChartData(coingeckoSymbol ?? "")
+
+  const chartData = Array.isArray(data)
+    ? data.map((value) => ({
+        value,
+      }))
+    : []
+
+  const values = chartData.map((item) => item.value)
+  const high = values ? Math.max(...values) : 0
+  const low = values ? Math.min(...values) : 0
+  const chartMaxValue = high * 1.005
+  const chartMinValue = low * 0.995
+
+  const first = chartData.at(0)?.value || 0
+  const last = chartData.at(-1)?.value || 0
+  const change = ((last - first) / first) * 100
+  const positive = change >= 0
+
+  const animatedStyles = usePulseAnimation(isLoading)
 
   return (
     <ModalScreen className="pt-10">
@@ -57,16 +84,80 @@ const TokenModal = (
           </Text>
         </View>
 
-        <View className="mt-5">
+        <View className="mt-5 gap-y-3">
           {token?.price ? (
             <View className="p-4 bg-white border shadow-light rounded-xl border-slate-100">
-              <View className="">
-                <Text className="text-sm leading-none text-slate-500 font-sans-medium">
-                  {token?.symbol} price
-                </Text>
-                <Text className="mt-1 text-2xl leading-7 tracking-tighter font-sans-bold text-slate-900">
-                  ${+token.price.toFixed(3)}
-                </Text>
+              <View className="flex-row items-end justify-between">
+                <View>
+                  <Text className="text-sm leading-none text-slate-500 font-sans-medium">
+                    {token?.symbol} price
+                  </Text>
+                  <Text className="mt-1 text-2xl leading-7 tracking-tighter font-sans-bold text-slate-900">
+                    ${+token.price.toFixed(3)}
+                  </Text>
+                </View>
+                {!Number.isNaN(change) && (
+                  <View
+                    className={clsx(
+                      "flex-row items-center gap-x-0.5 px-1.5 py-[5] rounded-full",
+                      positive ? "bg-green-600" : "bg-red-600"
+                    )}
+                  >
+                    {positive ? (
+                      <ArrowUpRightIconSm
+                        height={14}
+                        width={14}
+                        color={COLORS.white}
+                      />
+                    ) : (
+                      <ArrowDownRightIconSm
+                        height={14}
+                        width={14}
+                        color={COLORS.white}
+                      />
+                    )}
+                    <Text className="mt-px text-xs leading-none text-white font-sans-bold">
+                      {positive ? "+" : ""}
+                      {+change.toFixed(2)}%
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              <View className="h-[113] mt-2.5 relative">
+                {isLoading ? (
+                  <Animated.View
+                    style={animatedStyles}
+                    className="w-full h-full bg-gray-200 rounded"
+                  />
+                ) : isError ? (
+                  <View className="items-center justify-center w-full h-full bg-gray-100 rounded">
+                    <Text className="font-sans text-sm leading-none text-slate-700">
+                      Error loading chart
+                    </Text>
+                  </View>
+                ) : chartData.length > 0 ? (
+                  <LineChart
+                    height={113}
+                    areaChart
+                    curved
+                    data={chartData}
+                    yAxisExtraHeight={0}
+                    maxValue={chartMaxValue - chartMinValue}
+                    yAxisOffset={chartMinValue}
+                    hideDataPoints
+                    adjustToWidth
+                    color1={COLORS.green[500]}
+                    startFillColor1="#4CD964"
+                    endFillColor1="#4CD964"
+                    startOpacity={0.32}
+                    endOpacity={0}
+                    initialSpacing={0}
+                    noOfSections={1}
+                    yAxisLabelWidth={0}
+                    hideAxesAndRules
+                  />
+                ) : null}
               </View>
             </View>
           ) : null}

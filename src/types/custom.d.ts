@@ -1,6 +1,7 @@
 import { BigNumber } from "ethers"
 import { TransactionDescription } from "../utils/parseTxData"
 import { TEIP155Chain } from "../utils/EIP155Data"
+import coingeckoTokensMap from "../utils/coingeckoTokensMap"
 
 export type UserStatus =
   | "loading"
@@ -111,3 +112,6 @@ export type RemainingTransactionsResponse = {
   freeTransactionsLastTouch: string
   prepaidTransactions: number
 }
+
+export type CoingeckoToken =
+  (typeof coingeckoTokensMap)[keyof typeof coingeckoTokensMap]

@@ -78,5 +78,5 @@ serve(async () => {
     return acc
   }, {})
 
-  return jsonResponse(200, {apps: allEcosystemProjects, categories})
+  return jsonResponse(200, { apps: allEcosystemProjects, categories })
 })

@@ -1,13 +1,7 @@
 import { Pressable, Text, View } from "react-native"
 import { useEffect, useState } from "react"
 import * as Clipboard from "expo-clipboard"
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated"
+import Animated from "react-native-reanimated"
 import { COLORS } from "../../constants/theme"
 import useBalances from "../../hooks/useBalances"
 import { navigate } from "../../utils/RootNavigation"
@@ -23,6 +17,7 @@ import CheckIconSm from "../../icons/CheckIconSm"
 import NumberEasing from "../NumberEasing"
 import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
 import ArrowUpRightIconSm from "../../icons/ArrowUpRightIconSm"
+import usePulseAnimation from "../../hooks/usePulseAnimation"
 
 export const COPY_ADDRESS_TEXT = "Copy address"
 
@@ -33,23 +28,7 @@ const Balance = () => {
   const analytics = useAnalytics()
   const [didCopy, setDidCopy] = useState(false)
 
-  const opacity = useSharedValue(0.7)
-
-  const animatedStyles = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-  }))
-
-  useEffect(() => {
-    if (portfolioValueLoading) {
-      opacity.value = withRepeat(
-        withTiming(0.3, { duration: 500, easing: Easing.inOut(Easing.ease) }),
-        -1,
-        true
-      )
-    } else {
-      opacity.value = withTiming(1, { duration: 500 })
-    }
-  }, [portfolioValueLoading, opacity])
+  const animatedStyles = usePulseAnimation(portfolioValueLoading)
 
   useEffect(() => {
     if (didCopy) {
