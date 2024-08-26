@@ -5,6 +5,7 @@ import * as Device from "expo-device"
 import Constants from "expo-constants"
 import { supabase } from "../supabase"
 import {
+  CoingeckoToken,
   IapProductDetails,
   RemainingTransactionsResponse,
 } from "../types/custom"
@@ -114,11 +115,24 @@ export const useAuroraPassApi = () => {
     return data
   }, [])
 
+  const getChartData = useCallback(async (token: CoingeckoToken) => {
+    const { data, error } = await supabase.functions.invoke("get-chart-data", {
+      body: { token },
+    })
+
+    if (error) {
+      throw new Error(error.message)
+    }
+
+    return data
+  }, [])
+
   return {
     purchaseTransactionPack,
     initialiseUser,
     getRemainingTransactions,
     submitSupportRequest,
     getApps,
+    getChartData,
   }
 }

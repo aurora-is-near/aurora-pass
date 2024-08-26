@@ -116,6 +116,6 @@ const coingeckoTokensMap = {
   xTRI: "tribar",
   YFI: "yearn-finance",
   ETH: "ethereum",
-}
+} as const
 
 export default coingeckoTokensMap
