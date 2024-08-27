@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Linking, StyleSheet, Text, View } from "react-native"
+import { Linking, Text, View } from "react-native"
 import {
   NavigationProp,
   RouteProp,
@@ -8,15 +8,13 @@ import {
 } from "@react-navigation/native"
 import { utils } from "ethers"
 import { RootStackParamList } from "../components/Screens"
-import { COLORS, SIZES } from "../constants/theme"
+import { COLORS } from "../constants/theme"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
 import { getTransaction } from "../utils/localTransactions"
 import TransactionIcon from "../components/wallet/TransactionIcon"
 import TransactionTypeText from "../components/wallet/TransactionTypeText"
 import TransactionStatusText from "../components/wallet/TransactionStatusText"
-import TransactionAmount from "../components/wallet/TransactionAmount"
-import { getTransactionSymbol, midTruncate } from "../utils/helpers"
-import TransactionRow from "../components/wallet/TransactionRow"
+import { midTruncate } from "../utils/helpers"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import ModalScreen from "../components/ModalScreen"
 import Container from "../components/Container"
@@ -67,8 +65,12 @@ const Transaction = () => {
     return null
   }
 
-  const gasPrice = (transaction.tx as WalletTransaction)?.gasPrice ?? null
   const isSendReceive = ["send", "receive"].includes(transaction.type)
+
+  const gasPrice = (transaction.tx as WalletTransaction)?.gasPrice ?? null
+  const gasPriceNumber = gasPrice
+    ? Number(utils.formatUnits(gasPrice, transaction.token?.decimals))
+    : null
 
   const transactionFromAmount = transaction.amount ?? transaction.fromAmount
   const transactionFromDecimals =
@@ -238,7 +240,7 @@ const Transaction = () => {
                 Network fee
               </Text>
               <Text className="font-sans text-sm leading-5 text-right text-slate-500">
-                {utils.formatUnits(gasPrice, transaction.token?.decimals)}
+                {gasPriceNumber === 0 ? "Free" : gasPriceNumber}
               </Text>
             </View>
           ) : null}
@@ -280,74 +282,6 @@ const Transaction = () => {
           </ButtonNew>
         )}
       </Container>
-    </ModalScreen>
-  )
-
-  return (
-    <ModalScreen>
-      <View style={styles.details}>
-        {transaction.type === "send" && (
-          <>
-            <TransactionRow
-              title="Amount"
-              value={<TransactionAmount transaction={transaction} />}
-            >
-              {getTransactionSymbol(transaction)}
-            </TransactionRow>
-            {transaction.recipient && (
-              <TransactionRow
-                title="Recipient"
-                value={`${midTruncate(transaction.recipient)}`}
-              />
-            )}
-          </>
-        )}
-        {transaction.type === "receive" && (
-          <>
-            <TransactionRow
-              title="Amount"
-              value={<TransactionAmount transaction={transaction} />}
-            >
-              {getTransactionSymbol(transaction)}
-            </TransactionRow>
-            {transaction.sender && (
-              <TransactionRow
-                title="Sender"
-                value={`${midTruncate(transaction.sender)}`}
-              />
-            )}
-          </>
-        )}
-        {transaction.type === "dapp" && (
-          <>
-            {(transaction.tx as WalletTransaction).from && (
-              <>
-                <TransactionRow
-                  title="Contract address"
-                  value={`${
-                    transaction.parsedData?.nearReceiverId ??
-                    ((transaction.tx as WalletTransaction).to
-                      ? midTruncate((transaction.tx as WalletTransaction).to)
-                      : "Deploy contract")
-                  }`}
-                />
-                <TransactionRow
-                  title="Nonce"
-                  value={(transaction.tx as WalletTransaction).nonce}
-                />
-              </>
-            )}
-            <TransactionRow
-              title="Chain"
-              value={
-                EIP155_CHAINS[
-                  `eip155:${transaction.tx.chainId}` as TEIP155Chain
-                ].name
-              }
-            />
-          </>
-        )}
-      </View>
     </ModalScreen>
   )
 }
