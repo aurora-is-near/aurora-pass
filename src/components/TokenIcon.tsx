@@ -23,7 +23,7 @@ const TokenIcon = ({
   }
 
   if (token.logoURI) {
-    return <SvgCssUri uri={token.logoURI} className="size-full" />
+    return <SvgCssUri uri={token.logoURI} height="100%" width="100%" />
   }
 
   // Try to find an icon from token lists
@@ -33,7 +33,7 @@ const TokenIcon = ({
   )?.logoURI
 
   if (foundTokenLogoURI) {
-    return <SvgCssUri uri={foundTokenLogoURI} className="size-full" />
+    return <SvgCssUri uri={foundTokenLogoURI} height="100%" width="100%" />
   }
 
   return placeholder ?? null
