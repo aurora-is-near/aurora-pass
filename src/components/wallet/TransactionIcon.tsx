@@ -1,68 +1,87 @@
-import { Image, StyleSheet, View } from "react-native"
-import { SavedTransaction } from "../../types/custom"
-import ArrowUpIcon from "../../icons/ArrowUpIcon"
+import { Image, Text, View } from "react-native"
+import clsx from "clsx"
+import { SavedTransaction, TokenInfo } from "../../types/custom"
+import TokenIcon from "../TokenIcon"
+
 import ArrowDownIcon from "../../icons/ArrowDownIcon"
-import { COLORS, SIZES } from "../../constants/theme"
+import ArrowUpIcon from "../../icons/ArrowUpIcon"
+import { COLORS } from "../../constants/theme"
 
 type TransactionIconProps = {
   transaction: SavedTransaction
-  isLarge?: boolean
+  sizeClassName?: string
 }
 
-export const TransactionIcon = ({
+const TransactionIcon = ({
   transaction,
-  isLarge,
+  sizeClassName = "size-10",
 }: TransactionIconProps) => {
-  const logoStyles = isLarge ? styles.logoLarge : styles.logoSmall
-
-  const iconStyles = isLarge ? styles.arrowLarge : styles.arrowSmall
-
-  return (
-    <View style={[styles.transactionIconContainer, logoStyles]}>
-      {transaction.type === "send" ? (
-        <ArrowUpIcon color={COLORS.black} style={iconStyles} />
-      ) : transaction.type === "receive" ? (
-        <ArrowDownIcon color={COLORS.black} style={iconStyles} />
-      ) : (
-        <Image
-          source={
-            transaction.dappIcon
-              ? { uri: transaction.dappIcon }
-              : require("../../images/AuroraLogo.png")
+  if (transaction.type === "send" || transaction.type === "receive") {
+    return (
+      <View
+        className={clsx(
+          "items-center justify-center bg-gray-200 rounded-full overflow-hidden flex-shrink-0",
+          sizeClassName
+        )}
+      >
+        <TokenIcon
+          token={transaction.token as TokenInfo}
+          placeholder={
+            transaction.type === "send" ? (
+              <ArrowUpIcon color={COLORS.slate[700]} height={16} width={16} />
+            ) : (
+              <ArrowDownIcon color={COLORS.slate[700]} height={16} width={16} />
+            )
           }
-          style={[styles.transactionIcon, logoStyles]}
         />
-      )}
-    </View>
-  )
+      </View>
+    )
+  }
+
+  if (transaction.type === "swap") {
+    return (
+      <View className={clsx("relative flex-shrink-0", sizeClassName)}>
+        <View className="absolute top-0 left-0 items-center justify-center overflow-hidden bg-gray-200 border-2 border-white rounded-full size-2/3">
+          <TokenIcon
+            token={transaction.fromToken as TokenInfo}
+            placeholder={
+              <Text className="mt-px text-sm leading-none font-sans-bold text-slate-500">
+                {transaction.fromToken?.name.charAt(0)}
+              </Text>
+            }
+          />
+        </View>
+        <View className="absolute bottom-0 right-0 items-center justify-center overflow-hidden bg-gray-200 border-2 border-white rounded-full size-2/3">
+          <TokenIcon
+            token={transaction.toToken as TokenInfo}
+            placeholder={
+              <Text className="mt-px text-sm leading-none font-sans-bold text-slate-500">
+                {transaction.toToken?.name.charAt(0)}
+              </Text>
+            }
+          />
+        </View>
+      </View>
+    )
+  }
+
+  if (transaction.type === "dapp") {
+    return (
+      <Image
+        source={
+          transaction.dappIcon
+            ? { uri: transaction.dappIcon }
+            : require("../../images/AuroraLogo.png")
+        }
+        className={clsx("bg-black rounded-xl flex-shrink-0", sizeClassName)}
+        style={{
+          resizeMode: "contain",
+        }}
+      />
+    )
+  }
+
+  return <View className={clsx("bg-gray-200 rounded-full", sizeClassName)} />
 }
 
-const styles = StyleSheet.create({
-  arrowLarge: {
-    height: 32,
-    width: 26,
-  },
-  arrowSmall: {
-    height: 16,
-    width: 13,
-  },
-  logoLarge: {
-    borderRadius: SIZES.xl,
-    height: 100,
-    width: 100,
-  },
-  logoSmall: {
-    borderRadius: SIZES.sm,
-    height: 36,
-    width: 36,
-  },
-  transactionIcon: {
-    backgroundColor: COLORS.black,
-    resizeMode: "contain",
-  },
-  transactionIconContainer: {
-    alignItems: "center",
-    backgroundColor: COLORS.white,
-    justifyContent: "center",
-  },
-})
+export default TransactionIcon

@@ -7,18 +7,12 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated"
 
-const sizes = {
-  sm: 10,
-  md: 20,
-  lg: 30,
-}
-
 const Spinner = ({
   color,
-  size = "md",
+  sizeClassName = "size-5",
 }: {
   color: string
-  size?: keyof typeof sizes
+  sizeClassName?: string
 }) => {
   const style = useAnimatedStyle(() => {
     return {
@@ -40,12 +34,12 @@ const Spinner = ({
   })
 
   return (
-    <Animated.View style={style}>
+    <Animated.View style={style} className={sizeClassName}>
       <Svg
         viewBox="0 0 22 22"
         style={{
-          height: sizes[size],
-          width: sizes[size],
+          height: "100%",
+          width: "100%",
         }}
       >
         <Path

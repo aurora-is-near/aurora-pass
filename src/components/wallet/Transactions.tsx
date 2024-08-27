@@ -1,62 +1,68 @@
-import { useCallback, useMemo, useState } from "react"
-import {
-  NavigationProp,
-  useFocusEffect,
-  useNavigation,
-} from "@react-navigation/native"
-import { Pressable, StyleSheet, View } from "react-native"
-import { COLORS, SIZES } from "../../constants/theme"
-import ChevronRightIcon from "../../icons/ChevronRightIcon"
+import { useMemo } from "react"
+import { FlatList, RefreshControl, Text, View } from "react-native"
+import { useQuery, useQueryClient } from "react-query"
+import { format } from "date-fns"
 import {
   checkTransactionsStatus,
   getTransactions,
   syncTransactionsIndexedData,
 } from "../../utils/localTransactions"
 import { SavedTransaction, WalletTransaction } from "../../types/custom"
-import { RootStackParamList } from "../Screens"
-import { TransactionIcon } from "./TransactionIcon"
-import { TransactionTypeText } from "./TransactionTypeText"
-import { TransactionStatusText } from "./TransactionStatusText"
-import { TransactionAmount } from "./TransactionAmount"
-import { TransactionAmountContainer } from "./TransactionAmountContainer"
+
 import useWallet from "../../hooks/useWallet"
 import { logger } from "../../logger"
+import TransactionsGroup from "./TransactionsGroup"
+import TransactionListLoader from "./TransactionListLoader"
+import ExclamationCircleIcon from "../../icons/ExclamationCircleIcon"
+import ButtonNew from "../ButtonNew"
+import { COLORS } from "../../constants/theme"
+
+const FIVE_MINUTES = 1000 * 60 * 5
 
 const Transactions = () => {
-  const [rawTransactions, setRawTransactions] = useState<SavedTransaction[]>([])
   // TODO: Settings button to let the user clear history and sync from scratch.
   // TODO: show a sync status.
-  const [isLoading, setIsLoading] = useState(false)
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>()
-  const { walletAddress } = useWallet()
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!walletAddress) {
-        return
+  const { walletAddress } = useWallet()
+  const queryClient = useQueryClient()
+
+  const {
+    data: rawTransactions = [],
+    isLoading,
+    isError,
+    refetch,
+    isRefetching,
+  } = useQuery(
+    "transactions",
+    async () => {
+      let transactions: SavedTransaction[] = []
+
+      try {
+        transactions = await getTransactions()
+        queryClient.setQueryData("transactions", transactions)
+
+        transactions = await checkTransactionsStatus()
+        queryClient.setQueryData("transactions", transactions)
+
+        transactions = await syncTransactionsIndexedData(
+          walletAddress as string
+        )
+
+        return transactions
+      } catch (error) {
+        logger.error(error)
+        throw new Error("Could not load transactions.")
       }
-      ;(async () => {
-        setIsLoading(true)
-        try {
-          const transactions = await getTransactions()
-          setRawTransactions(transactions)
-          const syncedPendingTxs = await checkTransactionsStatus()
-          setRawTransactions(syncedPendingTxs)
-          const transactionsWithIndexedData = await syncTransactionsIndexedData(
-            walletAddress
-          )
-          setRawTransactions(transactionsWithIndexedData)
-        } catch (error) {
-          logger.error(error)
-        }
-        setIsLoading(false)
-      })()
-    }, [walletAddress])
+    },
+    {
+      enabled: !!walletAddress,
+      staleTime: FIVE_MINUTES,
+    }
   )
 
   const transactions = useMemo(() => {
     if (!walletAddress) {
-      return []
+      return {}
     }
     const wallet = walletAddress.toLowerCase()
     const filteredTransactions = rawTransactions.filter(
@@ -71,95 +77,75 @@ const Transactions = () => {
     const sortedTransactions = filteredTransactions.sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
     )
-    return sortedTransactions
+
+    // Group transactions by day
+    const groupedTransactions = sortedTransactions.reduce<
+      Record<string, SavedTransaction[]>
+    >((acc, transaction) => {
+      const date = format(new Date(transaction.date), "dd MMMM yyyy")
+      if (!acc[date]) {
+        acc[date] = []
+      }
+      acc[date].push(transaction)
+      return acc
+    }, {})
+
+    return groupedTransactions
   }, [rawTransactions, walletAddress])
 
-  if (!transactions.length) {
-    return null
+  const daysArray = useMemo(() => Object.keys(transactions), [transactions])
+
+  if (isLoading) {
+    return <TransactionListLoader />
+  }
+
+  if (isError && !daysArray.length) {
+    return (
+      <View className="flex flex-col items-center justify-center flex-grow gap-y-3">
+        <View className="rounded-full bg-rose-500 h-9 w-9">
+          <ExclamationCircleIcon height={36} width={36} color="#FECDD3" />
+        </View>
+        <Text className="text-base leading-none text-center font-sans-medium text-slate-900">
+          Error loading transactions
+        </Text>
+        <Text className="font-sans text-sm leading-none text-center text-slate-500">
+          Please try again.
+        </Text>
+        <View className="max-w-32">
+          <ButtonNew
+            onPress={refetch}
+            loading={isRefetching}
+            type="outline"
+            size="xs"
+          >
+            Try again
+          </ButtonNew>
+        </View>
+      </View>
+    )
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.transactionsContainer}>
-        {transactions.map((transaction, index) => {
-          const isLast = index === transactions.length - 1
-
-          return (
-            <Pressable
-              key={index}
-              onPress={() => {
-                navigation.navigate("Transaction", { hash: transaction.hash })
-              }}
-              style={{
-                ...styles.transactionRow,
-                borderBottomWidth: isLast ? 0 : 1,
-              }}
-            >
-              <View
-                style={{
-                  flex: 1,
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
-              >
-                <TransactionIcon transaction={transaction} />
-                <View
-                  style={{
-                    marginLeft: SIZES.sm,
-                  }}
-                >
-                  <TransactionTypeText transaction={transaction} />
-                  <TransactionStatusText
-                    transaction={transaction}
-                    dateFormat="MMM dd"
-                  />
-                </View>
-              </View>
-              {transaction.type !== "dapp" && (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                  }}
-                >
-                  <TransactionAmountContainer transaction={transaction}>
-                    <TransactionAmount hasSymbol transaction={transaction} />
-                  </TransactionAmountContainer>
-                  <ChevronRightIcon
-                    color={COLORS.gray[900]}
-                    style={{
-                      marginLeft: SIZES.sm,
-                      height: 12,
-                      width: 12,
-                    }}
-                  />
-                </View>
-              )}
-            </Pressable>
-          )
-        })}
-      </View>
-    </View>
+    <FlatList
+      data={daysArray}
+      keyExtractor={(date) => date}
+      contentContainerClassName="px-4 mx-auto w-full max-w-md"
+      refreshControl={
+        <RefreshControl
+          style={{
+            backgroundColor: COLORS.white,
+          }}
+          refreshing={isRefetching}
+          onRefresh={refetch}
+          tintColor={COLORS.slate[300]}
+          colors={[COLORS.slate[300]]}
+        />
+      }
+      renderItem={({ item: date }) => (
+        <TransactionsGroup date={date} transactions={transactions[date]} />
+      )}
+    />
   )
 }
 
 export default Transactions
-
-const styles = StyleSheet.create({
-  container: {
-    marginTop: SIZES["2xl"],
-    paddingBottom: SIZES.lg,
-    paddingHorizontal: SIZES.lg,
-  },
-  transactionRow: {
-    alignItems: "center",
-    borderColor: COLORS.gray[300],
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: SIZES.md,
-  },
-  transactionsContainer: {
-    marginTop: SIZES.sm,
-    paddingBottom: SIZES.md,
-  },
-})

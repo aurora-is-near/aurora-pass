@@ -1,8 +1,7 @@
-// @ts-nocheck
 import Svg, { Circle, G, Path } from "react-native-svg"
 
-const EthIcon = ({ ...props }: any) => (
-  <Svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" {...props}>
+const EthIcon = ({ className }: { className: string }) => (
+  <Svg viewBox="0 0 32 32" className={className}>
     <G fill="none" fillRule="evenodd">
       <Circle cx="16" cy="16" r="16" fill="#5c76ee" />
       <G fill="#FFF" fillRule="nonzero">

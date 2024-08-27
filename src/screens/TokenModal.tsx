@@ -59,7 +59,7 @@ const TokenModal = (
   const animatedStyles = usePulseAnimation(isLoading)
 
   return (
-    <ModalScreen className="pt-10">
+    <ModalScreen className="!pt-10">
       <Container className="flex-1 gap-y-3">
         <View className="items-center">
           <View className="h-[72] w-[72] flex-shrink-0 overflow-hidden bg-slate-100 items-center justify-center rounded-full">

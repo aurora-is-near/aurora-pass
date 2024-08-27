@@ -1,0 +1,15 @@
+import Svg, { Path } from "react-native-svg"
+import { IconProps } from "../types/custom"
+
+const ArrowRepeatIcon = ({ color, ...rest }: IconProps) => (
+  <Svg fill="none" viewBox="0 0 25 24" {...rest}>
+    <Path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M15.22 2.47a.75.75 0 0 1 1.06 0l6 6a.75.75 0 0 1 0 1.06l-6 6a.75.75 0 1 1-1.06-1.06l4.72-4.72H9.75a5.25 5.25 0 1 0 0 10.5h3a.75.75 0 0 1 0 1.5h-3a6.75 6.75 0 0 1 0-13.5h10.19l-4.72-4.72a.75.75 0 0 1 0-1.06Z"
+      fill={color}
+    />
+  </Svg>
+)
+
+export default ArrowRepeatIcon
