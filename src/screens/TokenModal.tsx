@@ -97,29 +97,36 @@ const TokenModal = (
                   </Text>
                 </View>
                 {!Number.isNaN(change) && (
-                  <View
-                    className={clsx(
-                      "flex-row items-center gap-x-0.5 px-1.5 py-[5] rounded-full",
-                      positive ? "bg-green-600" : "bg-red-600"
-                    )}
-                  >
-                    {positive ? (
-                      <ArrowUpRightIconSm
-                        height={14}
-                        width={14}
-                        color={COLORS.white}
-                      />
-                    ) : (
-                      <ArrowDownRightIconSm
-                        height={14}
-                        width={14}
-                        color={COLORS.white}
-                      />
-                    )}
-                    <Text className="mt-px text-xs leading-none text-white font-sans-bold">
-                      {positive ? "+" : ""}
-                      {+change.toFixed(2)}%
+                  <View className="items-end">
+                    <Text className="font-sans text-sm leading-none text-slate-500">
+                      24h change
                     </Text>
+                    <View className="justify-center mt-1 h-7">
+                      <View
+                        className={clsx(
+                          "flex-row items-center gap-x-0.5 px-1.5 py-[5] rounded-full",
+                          positive ? "bg-green-600" : "bg-red-600"
+                        )}
+                      >
+                        {positive ? (
+                          <ArrowUpRightIconSm
+                            height={14}
+                            width={14}
+                            color={COLORS.white}
+                          />
+                        ) : (
+                          <ArrowDownRightIconSm
+                            height={14}
+                            width={14}
+                            color={COLORS.white}
+                          />
+                        )}
+                        <Text className="mt-px text-xs leading-none text-white font-sans-bold">
+                          {positive ? "+" : ""}
+                          {+change.toFixed(2)}%
+                        </Text>
+                      </View>
+                    </View>
                   </View>
                 )}
               </View>
