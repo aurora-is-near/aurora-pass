@@ -511,6 +511,11 @@ export const updateTransactionsEvmData = async ({
       const localTransaction = transactions.find(
         (localTx) => localTx.hash === event.hash
       )
+      if (localTransaction) {
+        // Already processed and created a local transaction for this token transfer
+        // eslint-disable-next-line no-continue
+        continue
+      }
       const receiveEvents = receiveErc20Events.filter(
         (e) => e.hash === event.hash
       )
@@ -533,17 +538,15 @@ export const updateTransactionsEvmData = async ({
             to: event.to,
           },
         ]
-        if (!localTransaction) {
-          transactions.push(
-            formatIndexedEvent({
-              type: event.from === wallet ? "send" : "receive",
-              hash: event.hash,
-              timeStamp: +event.timeStamp,
-              tokenTransfers,
-              chainId: chain.chainId,
-            })
-          )
-        }
+        transactions.push(
+          formatIndexedEvent({
+            type: event.from === wallet ? "send" : "receive",
+            hash: event.hash,
+            timeStamp: +event.timeStamp,
+            tokenTransfers,
+            chainId: chain.chainId,
+          })
+        )
       } else {
         // Other dapp interactions where multiple transfers were made.
         const tokenTransfers: TokenTransfer[] = [
@@ -571,17 +574,15 @@ export const updateTransactionsEvmData = async ({
           (a, b) =>
             new Date(b.timeStamp).getTime() - new Date(a.timeStamp).getTime()
         )
-        if (!localTransaction) {
-          transactions.push(
-            formatIndexedEvent({
-              type: "dapp",
-              hash: event.hash,
-              timeStamp: +event.timeStamp,
-              tokenTransfers,
-              chainId: chain.chainId,
-            })
-          )
-        }
+        transactions.push(
+          formatIndexedEvent({
+            type: "dapp",
+            hash: event.hash,
+            timeStamp: +event.timeStamp,
+            tokenTransfers,
+            chainId: chain.chainId,
+          })
+        )
       }
     }
     // eslint-disable-next-line no-restricted-syntax
@@ -589,6 +590,11 @@ export const updateTransactionsEvmData = async ({
       const localTransaction = transactions.find(
         (localTx) => localTx.hash === internalTx.transactionHash
       )
+      if (localTransaction) {
+        // Already processed and created a local transaction for this token transfer
+        // eslint-disable-next-line no-continue
+        continue
+      }
       const receiveEvents = receiveErc20Events.filter(
         (e) => e.hash === internalTx.transactionHash
       )
@@ -605,17 +611,15 @@ export const updateTransactionsEvmData = async ({
             to: internalTx.to,
           },
         ]
-        if (!localTransaction) {
-          transactions.push(
-            formatIndexedEvent({
-              type: internalTx.from === wallet ? "send" : "receive",
-              hash: internalTx.transactionHash,
-              timeStamp: +internalTx.timeStamp,
-              tokenTransfers,
-              chainId: chain.chainId,
-            })
-          )
-        }
+        transactions.push(
+          formatIndexedEvent({
+            type: internalTx.from === wallet ? "send" : "receive",
+            hash: internalTx.transactionHash,
+            timeStamp: +internalTx.timeStamp,
+            tokenTransfers,
+            chainId: chain.chainId,
+          })
+        )
       } else {
         // Other dapp interactions where multiple transfers were made.
         const tokenTransfers: TokenTransfer[] = [
@@ -643,17 +647,15 @@ export const updateTransactionsEvmData = async ({
           (a, b) =>
             new Date(b.timeStamp).getTime() - new Date(a.timeStamp).getTime()
         )
-        if (!localTransaction) {
-          transactions.push(
-            formatIndexedEvent({
-              type: "dapp",
-              hash: internalTx.transactionHash,
-              timeStamp: +internalTx.timeStamp,
-              tokenTransfers,
-              chainId: chain.chainId,
-            })
-          )
-        }
+        transactions.push(
+          formatIndexedEvent({
+            type: "dapp",
+            hash: internalTx.transactionHash,
+            timeStamp: +internalTx.timeStamp,
+            tokenTransfers,
+            chainId: chain.chainId,
+          })
+        )
       }
     }
   } catch (error) {
