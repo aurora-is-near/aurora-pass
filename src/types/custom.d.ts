@@ -47,7 +47,7 @@ export type WalletTransaction = {
   hash?: string
 }
 
-export type ReceivedTransferTransaction = {
+export type InvolvedWalletTransaction = {
   chainId: number
   hash: string
 }
@@ -72,7 +72,7 @@ export type SavedTransaction = {
   type: SavedTransactionType
   status: SavedTransactionStatus
   date: string
-  tx: WalletTransaction | ReceivedTransferTransaction
+  tx: WalletTransaction | InvolvedWalletTransaction
   parsedData?: TransactionDescription
   // Swap
   fromToken?: TokenInfo
