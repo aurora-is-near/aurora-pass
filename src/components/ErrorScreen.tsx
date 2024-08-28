@@ -17,19 +17,19 @@ const ErrorScreen = ({
   onContinueText: string
   explorerLink?: string
 }) => (
-  <View className="flex-col items-center justify-center flex-grow gap-y-3">
+  <View className="flex-col items-center justify-center flex-grow">
     <View className="rounded-full bg-rose-500 h-9 w-9">
       <ExclamationCircleIcon height={36} width={36} color="#FECDD3" />
     </View>
-    <Text className="text-base leading-none text-center font-sans-medium text-slate-900">
+    <Text className="mt-3 text-base text-center font-sans-medium text-slate-900">
       {heading}
     </Text>
     {subHeading && (
-      <Text className="font-sans text-sm leading-none text-center text-slate-500">
+      <Text className="mt-1 font-sans text-sm text-center text-slate-500">
         {subHeading}
       </Text>
     )}
-    <View className="items-center gap-3">
+    <View className="items-center gap-3 mt-3">
       {explorerLink && (
         <ButtonNew
           type="outline"
