@@ -47,7 +47,6 @@ type FormData = {
 const SendDetails = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params
   const balance = BigNumber.from(token.balance)
-
   const network = EIP155_CHAINS[token.chain]?.name
 
   const toInputRef = useRef<TextInput>(null)

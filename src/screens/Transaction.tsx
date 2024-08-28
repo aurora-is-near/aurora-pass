@@ -9,7 +9,7 @@ import {
 import { utils } from "ethers"
 import { RootStackParamList } from "../components/Screens"
 import { COLORS } from "../constants/theme"
-import { SavedTransaction, Token, WalletTransaction } from "../types/custom"
+import { SavedTransaction, WalletTransaction } from "../types/custom"
 import { getTransaction } from "../utils/localTransactions"
 import TransactionIcon from "../components/wallet/TransactionIcon"
 import TransactionTypeText from "../components/wallet/TransactionTypeText"
@@ -29,6 +29,7 @@ import ButtonNew from "../components/ButtonNew"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 import ArrowRepeatIcon from "../icons/ArrowRepeatIcon"
 import { ParamList } from "../utils/RootNavigation"
+import useBalances from "../hooks/useBalances"
 
 type TransactionRouteProp = RouteProp<RootStackParamList, "Transaction">
 
@@ -36,6 +37,18 @@ const Transaction = () => {
   const route = useRoute<TransactionRouteProp>()
   const [transaction, setTransaction] = useState<SavedTransaction>()
   const { navigate } = useNavigation<NavigationProp<ParamList>>()
+  const { balances } = useBalances()
+
+  const balancesToken = useMemo(
+    () =>
+      balances.find(
+        (token) =>
+          token.address.toLowerCase() ===
+          transaction?.token?.address?.toLowerCase()
+      ),
+    [balances, transaction?.token?.address]
+  )
+  const hasBalance = balancesToken?.balance?.gt(0)
 
   const loadTransaction = useCallback(async () => {
     setTransaction(await getTransaction(route.params.hash))
@@ -262,19 +275,17 @@ const Transaction = () => {
             />
           </ButtonNew>
         )}
-        {transaction.type === "send" && transaction.token && (
+        {transaction.type === "send" && balancesToken && hasBalance && (
           <ButtonNew
             className="flex-1"
             onPress={() => {
-              if (transaction.token) {
-                navigate("SendModal", {
-                  screen: "SendDetails",
-                  params: {
-                    token: transaction.token as Token,
-                    toAddress: transaction.recipient,
-                  },
-                })
-              }
+              navigate("SendModal", {
+                screen: "SendDetails",
+                params: {
+                  token: balancesToken,
+                  toAddress: transaction.recipient,
+                },
+              })
             }}
           >
             <ArrowRepeatIcon color={COLORS.slate[900]} height={24} width={24} />
