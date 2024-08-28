@@ -1,15 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native"
+import { Alert, ScrollView, Text, View } from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, constants, utils } from "ethers"
-import { SafeAreaView } from "react-native-safe-area-context"
 import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import { RootStackParamList } from "../components/Screens"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
@@ -22,13 +14,9 @@ import {
   rejectEIP155Request,
   RequestResult,
 } from "../utils/EIP155RequestHelperUtil"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import SwipeConfirm from "../components/SwipeConfirm"
 import useWalletConnect from "../hooks/useWalletConnect"
 import TransactionInfo from "../components/TransactionInfo"
-import Button from "../components/Button"
 import Icon from "../components/Icon"
-import ChevronDownIcon from "../icons/ChevronDownIcon"
 import { getBorealisProvider } from "../utils/provider"
 import {
   SavedTransactionStatus,
@@ -45,7 +33,7 @@ import useBalances from "../hooks/useBalances"
 import SetApproveAmount from "../components/SetApproveAmount"
 import getGasPrice from "../utils/getGasPrice"
 import getBigNumberAmount from "../utils/getBigNumberAmount"
-import Failure from "../components/Failure"
+import ErrorScreen from "../components/ErrorScreen"
 import Success from "../components/Success"
 import { useUserProfile } from "../hooks/useUserProfile"
 import { logger } from "../logger"
@@ -53,7 +41,6 @@ import { toError } from "../utils/errors"
 import { useAnalytics } from "../hooks/useAnalytics"
 import BridgeWarning from "../components/BridgeWarning"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
-import { FullScreenSpinner } from "../components/FullScreenSpinner"
 import { getDappIcon } from "../utils/icons"
 import { UnauthenticatedDeviceError, UnsecuredDeviceError } from "../errors"
 import {
@@ -61,18 +48,21 @@ import {
   showUnsecuredDeviceAlert,
 } from "../utils/alerts"
 import FailingTxWarning from "../components/FailingTxWarning"
+import ModalScreen from "../components/ModalScreen"
+import Container from "../components/Container"
+import ButtonNew from "../components/ButtonNew"
+import TransactionModalLoader from "./TransactionModalLoader"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
-const REJECT_TEXT = "Reject transaction"
-const APPROVE_TEXT = "Slide to send"
+const REJECT_TEXT = "Reject"
+const CONFIRM_TEXT = "Confirm"
 
 const SendTransaction = ({ route, navigation }: Props) => {
   const { userProfile } = useUserProfile()
   const { walletAddress, getSignerWallet } = useWallet()
   const { tokenLists, refetch } = useBalances()
   const { refreshRemainingTransactions } = useRemainingTransactions()
-  const [showDetails, setShowDetails] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(false)
@@ -88,7 +78,6 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const analytics = useAnalytics()
 
   const resetRequest = useCallback(() => {
-    setShowDetails(false)
     setCompleted(false)
     setSending(false)
     setError(false)
@@ -253,7 +242,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
   // Handle approve action (logic varies based on request method)
   const onApprove = useCallback(async () => {
-    analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
+    analytics.logEvent("button_click", { click_text: CONFIRM_TEXT })
 
     if (!walletAddress || !requestSession || !requestEvent || !transaction) {
       return
@@ -407,10 +396,6 @@ const SendTransaction = ({ route, navigation }: Props) => {
     }
   }, [analytics, requestEvent, client, topic])
 
-  // useEffect(() => {
-  //   onReject()
-  // }, [])
-
   const approvedToken = tokenLists?.[chainId as TEIP155Chain]?.find(
     (t: TokenInfo) => t.address.toLowerCase() === transaction?.to?.toLowerCase()
   )
@@ -444,14 +429,16 @@ const SendTransaction = ({ route, navigation }: Props) => {
   // Ensure request and wallet are defined
   if (!requestEvent || !requestSession) {
     return (
-      <View style={styles.container}>
-        <Text>Missing request data</Text>
-      </View>
+      <ErrorScreen
+        heading="Missing request data"
+        onContinue={() => navigate("HomeTabs")}
+        onContinueText="Go back to wallet"
+      />
     )
   }
 
   if (!transaction && !error) {
-    return <FullScreenSpinner />
+    return <TransactionModalLoader />
   }
 
   if (error) {
@@ -462,7 +449,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
       : undefined
 
     return (
-      <Failure
+      <ErrorScreen
         heading={errorMessage}
         subHeading={errorDetails}
         onContinue={() => navigate("HomeTabs")}
@@ -474,13 +461,11 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
   if (topupFreeTx) {
     return (
-      <Failure
+      <ErrorScreen
         heading="You are out of free transactions."
         subHeading="Top up your transactions to continue."
-        onContinue={() => logger.log("TODO: top up screen")}
-        onContinueText="Top up transactions"
-        onContinueAlt={() => navigate("HomeTabs")}
-        onContinueAltText="Go back to wallet"
+        onContinue={() => navigate("HomeTabs")}
+        onContinueText="Go back to wallet"
       />
     )
   }
@@ -515,163 +500,107 @@ const SendTransaction = ({ route, navigation }: Props) => {
     EIP155_CHAINS[chainId as TEIP155Chain].nativeCurrency.symbol
 
   return (
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: COLORS.gray[100],
-      }}
-    >
+    <ModalScreen className="!pt-10">
       <ScrollView
-        contentContainerStyle={{
-          flexGrow: 1,
-          padding: SIZES.xl,
-        }}
         alwaysBounceVertical={false}
-        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="justify-between flex-grow"
       >
-        <View
-          style={{
-            paddingTop: SIZES.xl,
-            alignItems: "center",
-          }}
-        >
+        <Container className="items-center pb-4">
           <Icon
-            className="flex-shrink-0 h-[72] w-[72] rounded-2xl"
-            bgClassName="bg-slate-200"
+            className="w-[72] h-[72] rounded-2xl border border-slate-200"
             url={getDappIcon(requestSession.peer.metadata)}
+            iconSize={50}
           />
-          <Text style={styles.heading}>Review transaction</Text>
-          {requestSession.peer.metadata.name === "Rainbow Bridge" && (
-            <BridgeWarning />
-          )}
-          <View style={styles.detailsContainer}>
-            {!transaction.value.isZero() && (
-              <TransactionInfo title={`Value (${nativeCurrencySymbol})`}>
-                {amount}
-              </TransactionInfo>
-            )}
-            <TransactionInfo title="Recipient">
-              {parsedData?.nearReceiverId ??
-                (transaction.to
-                  ? midTruncate(transaction.to)
-                  : "Deploy contract")}
-            </TransactionInfo>
-            {parsedData?.sighash === ERC20_APPROVE_SIGHASH ? (
-              <SetApproveAmount
-                spender={parsedData.args[0]}
-                amount={parsedData.args[1]}
-                tokenAddress={transaction.to}
-                tokenInfo={approvedToken}
-                onSubmit={onEditErc20Approve}
-              />
-            ) : parsedData ? (
-              <TransactionInfo title="Function">
-                {parsedData.nearFunctionName ?? parsedData.name}
-              </TransactionInfo>
-            ) : null}
+          <Text className="flex mt-3 text-2xl leading-7 tracking-tighter text-center font-sans-bold">
+            <Text className="text-slate-900">Sign transaction</Text>
+            {"\n"}
+            <Text className="text-slate-500">
+              {requestSession.peer.metadata.name}
+            </Text>
+          </Text>
+          <Text className="mt-1 font-sans text-sm text-center text-slate-500">
+            {requestSession.peer.metadata.url}
+          </Text>
 
-            {!showDetails ? (
-              <Pressable
-                style={{
-                  padding: SIZES.lg,
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
-                onPress={() => setShowDetails(true)}
-              >
-                <Text style={styles.viewDetailsButtonText}>View details</Text>
-                <ChevronDownIcon
-                  color={COLORS.black}
-                  style={styles.viewDetailsButtonIcon}
-                />
-              </Pressable>
-            ) : (
-              <>
-                <TransactionInfo title="Gas price">{gasPrice}</TransactionInfo>
-                <TransactionInfo title="Gas limit">{gasLimit}</TransactionInfo>
-                <TransactionInfo title={`Gas fee (${nativeCurrencySymbol})`}>
-                  {totalFee}
-                </TransactionInfo>
-                <TransactionInfo title="Nonce">
-                  {transaction.nonce.toString()}
-                </TransactionInfo>
-                {parsedData && (
-                  <TransactionInfo title="Parsed Data">
-                    {(parsedData.nearData &&
-                      JSON.stringify(parsedData.nearData)) ??
-                      `${parsedData.signature}\n${JSON.stringify(
-                        parsedData.args.map((arg) => arg.toString())
-                      )}`}
-                  </TransactionInfo>
-                )}
-                <TransactionInfo title="Data">
-                  {transaction.data}
-                </TransactionInfo>
-                <TransactionInfo title="Chain">
-                  {EIP155_CHAINS[chainId as TEIP155Chain]?.name}
-                </TransactionInfo>
-                <TransactionInfo title="Method" hideBorder>
-                  {request.method}
-                </TransactionInfo>
-              </>
+          <View className="gap-y-2.5 mt-6 w-full">
+            {requestSession.peer.metadata.name === "Rainbow Bridge" && (
+              <BridgeWarning />
             )}
+
+            <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
+              {!transaction.value.isZero() && (
+                <TransactionInfo title={`Value (${nativeCurrencySymbol})`}>
+                  {amount}
+                </TransactionInfo>
+              )}
+
+              <TransactionInfo title="Recipient">
+                {parsedData?.nearReceiverId ??
+                  ((transaction.to
+                    ? midTruncate(transaction.to)
+                    : "Deploy contract") as string)}
+              </TransactionInfo>
+
+              {parsedData?.sighash === ERC20_APPROVE_SIGHASH ? (
+                <SetApproveAmount
+                  spender={parsedData.args[0]}
+                  amount={parsedData.args[1]}
+                  tokenAddress={transaction.to}
+                  tokenInfo={approvedToken}
+                  onSubmit={onEditErc20Approve}
+                />
+              ) : parsedData ? (
+                <TransactionInfo title="Function">
+                  {parsedData.nearFunctionName ?? parsedData.name}
+                </TransactionInfo>
+              ) : null}
+            </View>
+
+            <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
+              <TransactionInfo title="Gas price">{gasPrice}</TransactionInfo>
+              <TransactionInfo title="Gas limit">{gasLimit}</TransactionInfo>
+              <TransactionInfo title={`Gas fee (${nativeCurrencySymbol})`}>
+                {totalFee}
+              </TransactionInfo>
+              <TransactionInfo title="Nonce">
+                {transaction.nonce.toString()}
+              </TransactionInfo>
+              <TransactionInfo title="Chain">
+                {EIP155_CHAINS[chainId as TEIP155Chain]?.name}
+              </TransactionInfo>
+              <TransactionInfo title="Method">{request.method}</TransactionInfo>
+            </View>
+
+            <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
+              <TransactionInfo title="Data" direction="column">
+                {transaction.data}
+              </TransactionInfo>
+
+              {parsedData && (
+                <TransactionInfo title="Parsed Data">
+                  {(parsedData.nearData &&
+                    JSON.stringify(parsedData.nearData)) ??
+                    `${parsedData.signature}\n${JSON.stringify(
+                      parsedData.args.map((arg) => arg.toString())
+                    )}`}
+                </TransactionInfo>
+              )}
+            </View>
           </View>
-        </View>
-        <View style={{ flex: 1 }} />
-        {failingTxWarning && <FailingTxWarning message={failingTxWarning} />}
-        <View style={styles.sliderContainer}>
-          <SwipeConfirm prompt={APPROVE_TEXT} onComplete={onApprove} />
-          <Button
-            style={{ marginTop: SIZES.md }}
-            onPress={onReject}
-            disabled={sending}
-            type="transparent"
-          >
-            {REJECT_TEXT}
-          </Button>
-        </View>
+        </Container>
       </ScrollView>
-    </SafeAreaView>
+
+      <Container className="gap-3 p-4 bg-white border-t border-slate-200">
+        {failingTxWarning && <FailingTxWarning message={failingTxWarning} />}
+        <ButtonNew onPress={onApprove} disabled={sending}>
+          {CONFIRM_TEXT}
+        </ButtonNew>
+        <ButtonNew type="outline" onPress={onReject} disabled={sending}>
+          {REJECT_TEXT}
+        </ButtonNew>
+      </Container>
+    </ModalScreen>
   )
 }
 
 export default SendTransaction
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
-  },
-  detailsContainer: {
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.md,
-    marginTop: SIZES["2xl"],
-    width: "100%",
-  },
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.normal,
-    marginTop: SIZES.xl,
-    maxWidth: 250,
-    textAlign: "center",
-  },
-  icon: {
-    borderRadius: SIZES["2xl"],
-    height: 96,
-    width: 96,
-  },
-  sliderContainer: {
-    alignItems: "center",
-    marginTop: SIZES["2xl"],
-  },
-  viewDetailsButtonIcon: {
-    height: 11,
-    marginLeft: 5,
-    marginTop: 1,
-    width: 11,
-  },
-  viewDetailsButtonText: {
-    ...FONTS.md,
-    fontWeight: FONTWEIGHTS.normal,
-  },
-})

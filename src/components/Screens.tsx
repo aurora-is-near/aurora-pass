@@ -391,7 +391,14 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
           headerShown: false,
         }}
       />
-      <RootStack.Screen name="SendTransaction" component={SendTransaction} />
+      <RootStack.Screen
+        name="SendTransaction"
+        component={SendTransaction}
+        options={{
+          presentation: "modal",
+          headerShown: false,
+        }}
+      />
     </RootStack.Group>
 
     <RootStack.Screen

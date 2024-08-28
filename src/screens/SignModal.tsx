@@ -21,7 +21,7 @@ import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 import ErrorIcon from "../icons/ErrorIcon"
 import useWallet from "../hooks/useWallet"
 import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
-import Failure from "../components/Failure"
+import ErrorScreen from "../components/ErrorScreen"
 import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
 import { FullScreenSpinner } from "../components/FullScreenSpinner"
@@ -230,7 +230,7 @@ const SignModal = ({ route, navigation }: Props) => {
 
   if (error) {
     return (
-      <Failure
+      <ErrorScreen
         heading={errorMessage}
         onContinue={() => navigate("HomeTabs")}
         onContinueText="Go back to wallet"

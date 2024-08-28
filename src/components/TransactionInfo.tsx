@@ -1,32 +1,30 @@
+import clsx from "clsx"
 import { Text, View } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
 
 const TransactionInfo = ({
   title,
-  hideBorder,
   children,
+  direction = "row",
 }: {
   title: string
-  hideBorder?: boolean
   children: string
+  direction?: "row" | "column"
 }) => (
   <View
-    style={{
-      padding: SIZES.lg,
-      borderBottomColor: COLORS.gray[100],
-      borderBottomWidth: hideBorder ? 0 : 1,
-    }}
+    className={clsx(
+      "w-full gap-2.5",
+      direction === "row" && "flex-row items-center justify-between"
+    )}
   >
-    <Text
-      style={{
-        ...FONTS.md,
-        fontWeight: FONTWEIGHTS.normal,
-        color: COLORS.gray[900],
-      }}
-    >
+    <Text className="text-sm leading-none font-sans-medium text-slate-500">
       {title}
     </Text>
-    <Text style={{ ...FONTS["2xl"], fontWeight: FONTWEIGHTS.normal }}>
+    <Text
+      className={clsx(
+        "text-sm leading-none font-sans-medium text-slate-900",
+        direction === "row" && "text-right"
+      )}
+    >
       {children}
     </Text>
   </View>

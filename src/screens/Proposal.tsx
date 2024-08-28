@@ -172,7 +172,7 @@ const Proposal = ({ route, navigation }: Props) => {
         alwaysBounceVertical={false}
         contentContainerClassName="justify-between flex-grow"
       >
-        <Container className="items-center pb-8">
+        <Container className="items-center pb-4">
           <Icon
             className="w-[72] h-[72] rounded-2xl border border-slate-200"
             url={getDappIcon(proposer.metadata)}

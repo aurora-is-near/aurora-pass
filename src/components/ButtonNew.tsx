@@ -56,7 +56,7 @@ const ButtonNew = ({
     >
       <View
         className={clsx(
-          "w-full flex-row items-center justify-center gap-x-2.5",
+          "flex-1 flex-row items-center justify-center gap-x-2.5",
           {
             "opacity-0": loading,
           }
