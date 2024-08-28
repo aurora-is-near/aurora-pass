@@ -21,12 +21,12 @@ const Checkbox = ({ text, checked, setChecked }: CheckboxProps) => {
   return (
     <View className="flex-row">
       <ExpoCheckbox
-        className="rounded mt-0.5 border h-5 w-5"
+        className="w-5 h-5 border rounded"
         value={checked}
         onValueChange={toggleCheckbox}
       />
       <Pressable className="ml-2.5" onPress={toggleCheckbox}>
-        <Text className="text-sm leading-tight font-sans-medium">{text}</Text>
+        <Text className="text-sm leading-5 font-sans-medium">{text}</Text>
       </Pressable>
     </View>
   )

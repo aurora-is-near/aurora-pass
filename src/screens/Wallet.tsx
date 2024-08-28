@@ -121,10 +121,7 @@ const Wallet = () => {
         </View>
         <Apps />
         <Transactions />
-      </ScrollView>
-      <FooterSafeAreaView>
-        <FooterActions />
-      </FooterSafeAreaView> */}
+      </ScrollView> */}
     </>
   )
 }

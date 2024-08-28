@@ -85,10 +85,10 @@ const ChangeEmail = () => {
         className="justify-between flex-grow"
       >
         <Container className="flex-1">
-          <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+          <Text className="text-xl leading-6 tracking-tighter font-sans-bold text-slate-900">
             Change email
           </Text>
-          <Text className="mt-2 font-sans text-sm leading-5 text-center text-slate-500">
+          <Text className="mt-2 font-sans text-sm leading-5 text-slate-500">
             We’ll send a confirmation link to both{"\n"} your old and new email
             addresses.
           </Text>

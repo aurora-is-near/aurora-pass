@@ -20,7 +20,6 @@ import Phrase from "../screens/mnemonic/Phrase"
 import Test from "../screens/mnemonic/Test"
 import Complete from "../screens/mnemonic/Complete"
 import SendTransaction from "../screens/SendTransaction"
-import NotificationsSettings from "../screens/settings/NotificationsSettings"
 import EmailSent from "../screens/EmailSent"
 import ImportWallet from "../screens/ImportWallet"
 import Settings from "../screens/settings/Settings"
@@ -55,7 +54,6 @@ import TokenModal from "../screens/TokenModal"
 import ScreenHeader from "./ScreenHeader"
 import WalletSettings from "../screens/settings/WalletSettings"
 import Account from "../screens/settings/Account"
-import Security from "../screens/settings/Security"
 import ConnectedApps from "../screens/settings/ConnectedApps"
 import Welcome from "../screens/Welcome"
 import SendReview from "../screens/send/SendReview"
@@ -92,7 +90,6 @@ export type RootStackParamList = {
   AuthCallback: undefined
   DeeplinkConnection: { appId: string }
   UnsecuredDevice: undefined
-  EmailPreferences: undefined
 }
 
 export type HomeTabsParamList = {
@@ -107,9 +104,9 @@ export type SettingsStackParamList = {
   SettingsHome: undefined
   WalletSettings: undefined
   Account: undefined
-  Security: undefined
-  NotificationsSettings: undefined
+  EmailPreferences: undefined
   Support: undefined
+  DevSettings: undefined
   ConnectedApps: undefined
   ChangeEmail: undefined
 }
@@ -270,15 +267,19 @@ const SettingsStackView = () => (
       }}
     />
     <SettingsStack.Screen name="Account" component={Account} />
-    <SettingsStack.Screen name="Security" component={Security} />
-    <SettingsStack.Screen
-      name="NotificationsSettings"
-      component={NotificationsSettings}
-    />
     <SettingsStack.Screen name="Support" component={Support} />
+    <SettingsStack.Screen name="DevSettings" component={DevSettings} />
     <SettingsStack.Screen
       name="ConnectedApps"
       component={ConnectedApps}
+      options={{
+        headerShown: false,
+        presentation: "modal",
+      }}
+    />
+    <SettingsStack.Screen
+      name="EmailPreferences"
+      component={EmailPreferences}
       options={{
         headerShown: false,
         presentation: "modal",
@@ -442,12 +443,6 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
       options={{
         headerShown: false,
       }}
-    />
-    <RootStack.Screen name="DevSettings" component={DevSettings} />
-    <RootStack.Screen
-      name="EmailPreferences"
-      component={EmailPreferences}
-      options={{ title: "Email Preferences" }}
     />
     <RootStack.Screen
       name="WalletCreated"

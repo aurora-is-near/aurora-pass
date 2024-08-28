@@ -1,11 +1,10 @@
-import { Platform, ScrollView, StyleSheet, View } from "react-native"
+import { Platform, ScrollView, View } from "react-native"
 import { useCallback } from "react"
-import { COLORS, SIZES } from "../constants/theme"
-import { BaseContainer } from "../components/BaseContainer"
 import SettingsButton from "../components/SettingsButton"
 import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { toError } from "../utils/errors"
+import Container from "../components/Container"
 
 const DevSettings = () => {
   const {
@@ -99,52 +98,33 @@ const DevSettings = () => {
 
   return (
     <ScrollView
-      contentContainerStyle={styles.container}
+      className="bg-slate-50"
+      contentContainerClassName="flex-grow pt-4"
       alwaysBounceVertical={false}
     >
-      <BaseContainer style={styles.innerContainer} size="large">
-        <View style={styles.buttonContainer}>
-          <SettingsButton onPress={onInitialiseUserPress}>
-            Initialise user
-          </SettingsButton>
+      <Container>
+        <View className="bg-white shadow-light rounded-xl">
+          <View className="overflow-hidden rounded-xl">
+            <SettingsButton onPress={onInitialiseUserPress} showBorder>
+              Initialise user
+            </SettingsButton>
+            <SettingsButton
+              onPress={onGetRemainingTransactionsPress}
+              showBorder
+            >
+              Get remaining transactions
+            </SettingsButton>
+            <SettingsButton onPress={onPurchaseTransactionPackPress} showBorder>
+              Purchase transaction pack
+            </SettingsButton>
+            <SettingsButton onPress={onSubmitSupportTicketPress}>
+              Submit support ticket
+            </SettingsButton>
+          </View>
         </View>
-        <View style={styles.buttonContainer}>
-          <SettingsButton onPress={onGetRemainingTransactionsPress}>
-            Get Remaining Transactions
-          </SettingsButton>
-        </View>
-        <View style={styles.buttonContainer}>
-          <SettingsButton onPress={onPurchaseTransactionPackPress}>
-            Purchase transaction pack
-          </SettingsButton>
-        </View>
-        <View style={styles.buttonContainer}>
-          <SettingsButton onPress={onSubmitSupportTicketPress}>
-            Submit support ticket
-          </SettingsButton>
-        </View>
-      </BaseContainer>
+      </Container>
     </ScrollView>
   )
 }
-
-const styles = StyleSheet.create({
-  buttonContainer: {
-    borderRadius: SIZES.lg,
-    marginBottom: SIZES.xl,
-    overflow: "hidden",
-    width: "100%",
-  },
-  container: {
-    backgroundColor: COLORS.gray[100],
-    flexGrow: 1,
-    paddingBottom: 60,
-    paddingTop: SIZES["4xl"],
-  },
-  innerContainer: {
-    alignItems: "center",
-    flexGrow: 1,
-  },
-})
 
 export default DevSettings

@@ -1,38 +1,25 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { Pressable, ScrollView, Text, View } from "react-native"
 import Constants from "expo-constants"
 import * as Linking from "expo-linking"
 import { useCallback } from "react"
-import AsyncStorage from "@react-native-async-storage/async-storage"
-import Toast from "react-native-toast-message"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { COLORS } from "../../constants/theme"
 import { navigate } from "../../utils/RootNavigation"
-import {
-  ALERT_MODAL_ANIMATION_DURATION,
-  BACKUP_DONE,
-} from "../../utils/constants"
 import { useSession } from "../../providers/SessionProvider"
 import { useAlertModal } from "../../providers/AlertModalProvider"
-import { useUserProfile } from "../../hooks/useUserProfile"
-import { BaseContainer } from "../../components/BaseContainer"
 import SettingsButton from "../../components/SettingsButton"
 import { featureFlags } from "../../feature-flags"
-import useWalletConnect from "../../hooks/useWalletConnect"
-import useWallet from "../../hooks/useWallet"
 import { useInAppUpdates } from "../../hooks/useInAppUpdates"
-import { LocalAuthContext } from "../../providers/LocalAuthProvider"
-import { useRequiredContext } from "../../hooks/useRequiredContext"
 import Container from "../../components/Container"
 import WalletIcon from "../../icons/WalletIcon"
 import UserIcon from "../../icons/UserIcon"
-import LockIcon from "../../icons/LockIcon"
-import BellIcon from "../../icons/BellIcon"
 import ChatIcon from "../../icons/ChatIcon"
 import { SettingsStackParamList } from "../../components/Screens"
 import AuroraTriangleGradient from "../../icons/AuroraTriangleGradient"
 import AuroraPlusGradient from "../../icons/AuroraPlusGradient"
 import ButtonNew from "../../components/ButtonNew"
 import SignOutIcon from "../../icons/SignOutIcon"
+import RefreshIcon from "../../icons/RefreshIcon"
 
 type RouteItem = {
   icon: React.ElementType
@@ -52,16 +39,6 @@ const routes: RouteItem[] = [
     screen: "Account",
   },
   {
-    icon: LockIcon,
-    name: "Security",
-    screen: "Security",
-  },
-  {
-    icon: BellIcon,
-    name: "Notifications",
-    screen: "NotificationsSettings",
-  },
-  {
     icon: ChatIcon,
     name: "Get support",
     screen: "Support",
@@ -72,8 +49,6 @@ const Settings = () => {
   const { user, endSession } = useSession()
   const { showAlertModal } = useAlertModal()
   const { checkForUpdates, startUpdate } = useInAppUpdates()
-  const { isLocalAuthDisabled, toggleLocalAuth } =
-    useRequiredContext(LocalAuthContext)
 
   const openDevSettings = useCallback(() => {
     if (featureFlags.getAsBoolean("dev_settings_enabled")) {
@@ -96,46 +71,6 @@ const Settings = () => {
 
     await startUpdate()
   }, [checkForUpdates, showAlertModal, startUpdate])
-
-  const toggleLocalAuthentication = useCallback(() => {
-    if (isLocalAuthDisabled) {
-      toggleLocalAuth()
-      Toast.show({
-        type: "success",
-        text1: "Local authentication enabled",
-      })
-
-      return
-    }
-
-    showAlertModal({
-      title: "Disable local authentication",
-      message:
-        "Are you sure you want to disable local authentication when approving transactions?",
-      buttons: [
-        {
-          text: "Yes",
-          onPress: () => {
-            setTimeout(() => {
-              toggleLocalAuth()
-              Toast.show({
-                type: "success",
-                text1: "Local authentication disabled",
-              })
-            }, ALERT_MODAL_ANIMATION_DURATION)
-          },
-        },
-        {
-          text: "No",
-          style: "cancel",
-        },
-      ],
-    })
-  }, [isLocalAuthDisabled, showAlertModal, toggleLocalAuth])
-
-  const onEmailPreferencesPress = useCallback(() => {
-    navigate("EmailPreferences")
-  }, [])
 
   if (!user) {
     return null
@@ -162,6 +97,12 @@ const Settings = () => {
                     {name}
                   </SettingsButton>
                 ))}
+                <SettingsButton
+                  icon={RefreshIcon}
+                  onPress={onCheckForUpdatesPress}
+                >
+                  Check for updates
+                </SettingsButton>
               </View>
             </View>
             <View className="bg-white shadow-light rounded-xl">
@@ -226,103 +167,6 @@ const Settings = () => {
       </SafeAreaView>
     </ScrollView>
   )
-
-  return (
-    <ScrollView
-      contentContainerStyle={styles.container}
-      alwaysBounceVertical={false}
-    >
-      <BaseContainer style={styles.innerContainer} size="large">
-        {/* Show change email button unless social OAuth was used to sign in. */}
-        {user?.app_metadata?.provider === "email" && (
-          <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
-            <SettingsButton onPress={() => navigate("ChangeEmail")}>
-              Change email
-            </SettingsButton>
-          </View>
-        )}
-
-        <View style={[styles.buttonContainer, { marginTop: SIZES.md }]}>
-          <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
-            Back up wallet
-          </SettingsButton>
-
-          <SettingsButton onPress={onCheckForUpdatesPress} showBorder>
-            Check for updates
-          </SettingsButton>
-          <SettingsButton onPress={onEmailPreferencesPress} showBorder>
-            Email preferences
-          </SettingsButton>
-          {featureFlags.getAsBoolean("disable_local_auth_setting") && (
-            <SettingsButton onPress={toggleLocalAuthentication} showBorder>
-              {isLocalAuthDisabled ? "Enable" : "Disable"} local authentication
-            </SettingsButton>
-          )}
-          <SettingsButton type="destructive" onPress={deleteAccount}>
-            Delete account
-          </SettingsButton>
-        </View>
-      </BaseContainer>
-    </ScrollView>
-  )
 }
-
-const styles = StyleSheet.create({
-  button: {
-    alignItems: "center",
-    backgroundColor: COLORS.white,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    padding: SIZES.lg,
-  },
-  buttonContainer: {
-    borderRadius: SIZES.lg,
-    overflow: "hidden",
-    width: "100%",
-  },
-  container: {
-    backgroundColor: COLORS.gray[100],
-    flexGrow: 1,
-    paddingBottom: 60,
-    paddingTop: SIZES["4xl"],
-  },
-  emailText: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    marginTop: SIZES.xl,
-  },
-  iconContainer: {
-    alignItems: "center",
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.full,
-    height: 80,
-    justifyContent: "center",
-    padding: SIZES.sm,
-    width: 80,
-  },
-  innerContainer: {
-    alignItems: "center",
-    flexGrow: 1,
-  },
-  linkContainer: {
-    flexDirection: "row",
-    gap: SIZES.lg,
-    marginTop: SIZES.xs,
-  },
-  logoArea: {
-    alignItems: "center",
-  },
-  smallButtonContainer: {
-    borderColor: COLORS.gray[300],
-    borderRadius: SIZES["4xl"],
-    overflow: "hidden",
-  },
-  smallText: {
-    ...FONTS.sm,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.normal,
-    marginTop: SIZES.xs,
-  },
-})
 
 export default Settings

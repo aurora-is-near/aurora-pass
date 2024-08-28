@@ -1,7 +1,12 @@
 import { ScrollView, Text, View } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { BACKUP_DONE } from "../../utils/constants"
+import { useCallback } from "react"
+import Toast from "react-native-toast-message"
+import {
+  ALERT_MODAL_ANIMATION_DURATION,
+  BACKUP_DONE,
+} from "../../utils/constants"
 import { navigate } from "../../utils/RootNavigation"
 import { useUserProfile } from "../../hooks/useUserProfile"
 import useWalletConnect from "../../hooks/useWalletConnect"
@@ -13,13 +18,20 @@ import SettingsButton from "../../components/SettingsButton"
 import { useBottomSheet } from "../../providers/BottomSheetProvider"
 import DeleteWalletIcon from "../../icons/DeleteWalletIcon"
 import ButtonNew from "../../components/ButtonNew"
+import { featureFlags } from "../../feature-flags"
+import { useRequiredContext } from "../../hooks/useRequiredContext"
+import { LocalAuthContext } from "../../providers/LocalAuthProvider"
+import { useAlertModal } from "../../providers/AlertModalProvider"
 
 const Account = () => {
   const { userProfile, deleteUserProfile } = useUserProfile()
   const { disconnectAllDApps } = useWalletConnect()
   const { deleteWallet } = useWallet()
-  const { endSession } = useSession()
+  const { user, endSession } = useSession()
+  const { showAlertModal } = useAlertModal()
   const { showBottomSheet, hideBottomSheet } = useBottomSheet()
+  const { isLocalAuthDisabled, toggleLocalAuth } =
+    useRequiredContext(LocalAuthContext)
 
   const deleteAccount = async () => {
     const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
@@ -98,6 +110,42 @@ const Account = () => {
     })
   }
 
+  const toggleLocalAuthentication = useCallback(() => {
+    if (isLocalAuthDisabled) {
+      toggleLocalAuth()
+      Toast.show({
+        type: "success",
+        text1: "Local authentication enabled",
+      })
+
+      return
+    }
+
+    showAlertModal({
+      title: "Disable local authentication",
+      message:
+        "Are you sure you want to disable local authentication when approving transactions?",
+      buttons: [
+        {
+          text: "Yes",
+          onPress: () => {
+            setTimeout(() => {
+              toggleLocalAuth()
+              Toast.show({
+                type: "success",
+                text1: "Local authentication disabled",
+              })
+            }, ALERT_MODAL_ANIMATION_DURATION)
+          },
+        },
+        {
+          text: "No",
+          style: "cancel",
+        },
+      ],
+    })
+  }, [isLocalAuthDisabled, showAlertModal, toggleLocalAuth])
+
   return (
     <>
       <ScrollView
@@ -124,6 +172,26 @@ const Account = () => {
                 >
                   Change email
                 </SettingsButton>
+                {/* Show change email button unless social OAuth was used to sign in. */}
+                {user?.app_metadata?.provider === "email" && (
+                  <SettingsButton
+                    onPress={() =>
+                      navigate("Settings", { screen: "EmailPreferences" })
+                    }
+                    showBorder
+                  >
+                    Email preferences
+                  </SettingsButton>
+                )}
+                {featureFlags.getAsBoolean("disable_local_auth_setting") && (
+                  <SettingsButton
+                    onPress={toggleLocalAuthentication}
+                    showBorder
+                  >
+                    {isLocalAuthDisabled ? "Enable" : "Disable"} local
+                    authentication
+                  </SettingsButton>
+                )}
                 <SettingsButton onPress={deleteAccount} destructive>
                   Delete account
                 </SettingsButton>
