@@ -6,6 +6,7 @@ import TokenIcon from "../TokenIcon"
 import ArrowDownIcon from "../../icons/ArrowDownIcon"
 import ArrowUpIcon from "../../icons/ArrowUpIcon"
 import { COLORS } from "../../constants/theme"
+import AppsIcon from "../../icons/AppsIcon"
 
 type TransactionIconProps = {
   transaction: SavedTransaction
@@ -66,18 +67,23 @@ const TransactionIcon = ({
   }
 
   if (transaction.type === "dapp") {
-    return (
+    return transaction.dappIcon ? (
       <Image
-        source={
-          transaction.dappIcon
-            ? { uri: transaction.dappIcon }
-            : require("../../images/AuroraLogo.png")
-        }
+        source={{ uri: transaction.dappIcon }}
         className={clsx("bg-black rounded-xl flex-shrink-0", sizeClassName)}
         style={{
           resizeMode: "contain",
         }}
       />
+    ) : (
+      <View
+        className={clsx(
+          "items-center justify-center bg-gray-200 rounded-full overflow-hidden flex-shrink-0",
+          sizeClassName
+        )}
+      >
+        <AppsIcon color={COLORS.slate[500]} height={24} width={24} />
+      </View>
     )
   }
 
