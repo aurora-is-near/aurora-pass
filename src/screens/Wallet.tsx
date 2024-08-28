@@ -3,15 +3,16 @@ import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS } from "../constants/theme"
+import Container from "../components/Container"
 import Balance from "../components/wallet/Balance"
 import Tokens from "../components/wallet/Tokens"
 import Apps from "../components/wallet/Apps"
+import BackupPrompt from "../components/BackupPrompt"
 import TransactionsCount from "../components/wallet/TransactionsCount"
 import useBalances from "../hooks/useBalances"
 import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import { useWalletConnectDeepLink } from "../hooks/useWalletConnectDeepLink"
 import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
-import Container from "../components/Container"
 import useNotificationPermission from "../hooks/useNotificationPermission"
 
 const Wallet = () => {
@@ -64,6 +65,7 @@ const Wallet = () => {
             <View className="h-5 bg-slate-50 rounded-t-xl shadow-card" />
             <View className="pb-5 bg-slate-50 gap-y-3">
               <Container className="gap-y-3">
+                <BackupPrompt />
                 <TransactionsCount />
                 <Apps />
                 <Tokens />
@@ -73,17 +75,7 @@ const Wallet = () => {
         </ScrollView>
       </SafeAreaView>
 
-      {/* <ScrollView
-        alwaysBounceVertical={false}
-        style={styles.container}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      >
-        <View style={styles.mainContainer}>
-          <Balance />
-          <Actions isBackupDone={route.params?.backupDone} />
-          <Tokens />
+      {/* <View style={styles.mainContainer}>
           <TransactionsCount
             showInfoIcon
             isEmpty={hasNoFreeTransactions}
@@ -119,8 +111,6 @@ const Wallet = () => {
             />
           )}
         </View>
-        <Apps />
-        <Transactions />
       </ScrollView> */}
     </>
   )

@@ -1,5 +1,4 @@
-import React from "react"
-import { AccessibilityProps, StyleSheet, Text, View } from "react-native"
+import { AccessibilityProps, Text, View } from "react-native"
 
 type ScreenReaderOnlyTextProps = AccessibilityProps & {
   children: string
@@ -9,18 +8,7 @@ export const ScreenReaderOnlyText = ({
   children,
   ...restProps
 }: ScreenReaderOnlyTextProps) => (
-  <View style={styles.container}>
+  <View className="sr-only">
     <Text {...restProps}>{children}</Text>
   </View>
 )
-
-const styles = StyleSheet.create({
-  container: {
-    height: 1,
-    margin: -1,
-    overflow: "hidden",
-    padding: 0,
-    position: "absolute",
-    width: 1,
-  },
-})

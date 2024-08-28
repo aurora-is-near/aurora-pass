@@ -1,6 +1,6 @@
 import { FC, ReactNode, useCallback, useEffect, useState } from "react"
 import * as ExpoSplashScreen from "expo-splash-screen"
-import { StyleSheet, View } from "react-native"
+import { View } from "react-native"
 import { useFonts } from "expo-font"
 import { SplashScreenAnimatedView } from "./SplashScreenAnimatedView"
 import { logger } from "../../logger"
@@ -44,14 +44,8 @@ export const SplashScreen: FC<SplashScreenProps> = ({
   }, [show, fontsLoaded, fontError, hide])
 
   return (
-    <View style={styles.container}>
+    <View className="flex-grow">
       {showContent ? children : <SplashScreenAnimatedView />}
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-  },
-})
