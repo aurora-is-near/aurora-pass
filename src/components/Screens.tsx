@@ -2,11 +2,7 @@ import {
   createNativeStackNavigator,
   NativeStackScreenProps,
 } from "@react-navigation/native-stack"
-import {
-  PairingTypes,
-  SessionTypes,
-  SignClientTypes,
-} from "@walletconnect/types"
+import { SessionTypes, SignClientTypes } from "@walletconnect/types"
 import { NavigatorScreenParams } from "@react-navigation/native"
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
 import Wallet from "../screens/Wallet"
@@ -31,7 +27,6 @@ import { Token } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
 import Transaction from "../screens/Transaction"
 import ChangeEmail from "../screens/settings/ChangeEmail"
-import AppDetails from "../screens/AppDetails"
 import SendIntro from "../screens/send/SendIntro"
 import ReceiveIntro from "../screens/receive/ReceiveIntro"
 import IapProducts from "../screens/IapProducts"
@@ -83,7 +78,6 @@ export type RootStackParamList = {
     | { showIntro: boolean }
   SendModal: NavigatorScreenParams<SendStackParamList> | { showIntro: boolean }
   TokenModal: { token: string }
-  AppDetails: { pairing: PairingTypes.Struct }
   Welcome: undefined
   IapProducts: undefined
   TransactionsExplainer: undefined
@@ -425,7 +419,6 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
       <RootStack.Screen name="TokenModal" component={TokenModal} />
       <RootStack.Screen name="SendModal" component={SendStackView} />
       <RootStack.Screen name="Transaction" component={Transaction} />
-      <RootStack.Screen name="AppDetails" component={AppDetails} />
       <RootStack.Screen name="IapProducts" component={IapProducts} />
       <RootStack.Screen
         name="TransactionsExplainer"
