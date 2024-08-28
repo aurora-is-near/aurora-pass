@@ -167,21 +167,23 @@ const Proposal = ({ route, navigation }: Props) => {
   } = proposal
 
   return (
-    <ModalScreen className="pt-8">
+    <ModalScreen className="!pt-10">
       <ScrollView
         alwaysBounceVertical={false}
         contentContainerClassName="justify-between flex-grow"
       >
-        <Container className="items-center pt-4 pb-8">
+        <Container className="items-center pb-8">
           <Icon
             className="w-[72] h-[72] rounded-2xl border border-slate-200"
             url={getDappIcon(proposer.metadata)}
             iconSize={50}
           />
-          <Text className="mt-3 text-2xl leading-7 tracking-tighter text-slate-900 font-sans-bold">
-            {proposer.metadata.name}
+          <Text className="flex mt-3 text-2xl leading-7 tracking-tighter text-center font-sans-bold">
+            <Text className="text-slate-900">{proposer.metadata.name}</Text>
+            {"\n"}
+            <Text className="text-slate-500">requests to connect</Text>
           </Text>
-          <Text className="mt-1 font-sans text-sm text-slate-500">
+          <Text className="mt-1 font-sans text-sm text-center text-slate-500">
             {proposer.metadata.url}
           </Text>
           <View className="gap-y-2.5 mt-6 w-full">
