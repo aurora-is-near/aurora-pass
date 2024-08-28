@@ -45,21 +45,21 @@ const Welcome = () => {
     }
   }
   return (
-    <SafeAreaView className="bg-green-950 flex-1">
-      <Container className="items-center flex-1 pt-6 pb-2 justify-between">
+    <SafeAreaView className="flex-1 bg-slate-800">
+      <Container className="items-center justify-between flex-1 pt-6 pb-2">
         <AuroraTriangleGradient height={40} width={40} />
-        <View className="items-center mt-12 flex-1">
-          <View className="bg-black/20 w-64 h-64 rounded-full" />
+        <View className="items-center flex-1 mt-12">
+          <View className="w-64 h-64 rounded-full bg-black/20" />
 
-          <Text className="mt-12 font-sans-bold text-white text-2xl leading-7 tracking-tighter text-center">
+          <Text className="mt-12 text-2xl leading-7 tracking-tighter text-center text-white font-sans-bold">
             {texts[step].heading}
           </Text>
-          <Text className="mt-3 font-sans-medium text-white/80 text-center text-base">
+          <Text className="mt-3 text-base text-center font-sans-medium text-white/80">
             {texts[step].paragraph}
           </Text>
         </View>
         <View className="w-full">
-          <View className="flex-row gap-x-2 w-72 mx-auto">
+          <View className="flex-row mx-auto gap-x-2 w-72">
             {texts.map((_, index) => (
               <View
                 key={index}
@@ -70,7 +70,7 @@ const Welcome = () => {
               />
             ))}
           </View>
-          <ButtonNew className="mt-10 w-full" onPress={next}>
+          <ButtonNew className="w-full mt-10" onPress={next}>
             {step === lastStep ? "Get started" : "Next"}
           </ButtonNew>
         </View>

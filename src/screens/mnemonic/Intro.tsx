@@ -9,7 +9,7 @@ const Intro = () => (
     <Container className="items-center justify-between flex-grow">
       <View>
         <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
-          Backup your wallet
+          Your recovery phrase
         </Text>
         <Text className="mt-2 font-sans text-sm leading-5 text-center text-slate-500">
           The recovery phrase is a readable version of your private key which
