@@ -512,7 +512,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
             iconSize={50}
           />
           <Text className="flex mt-3 text-2xl leading-7 tracking-tighter text-center font-sans-bold">
-            <Text className="text-slate-900">Sign transaction</Text>
+            <Text className="text-slate-900">Review transaction</Text>
             {"\n"}
             <Text className="text-slate-500">
               {requestSession.peer.metadata.name}

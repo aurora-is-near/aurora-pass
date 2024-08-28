@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import { formatJsonRpcError } from "@json-rpc-tools/utils"
-import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { ScrollView, StyleSheet, Text, View } from "react-native"
+import { ScrollView, Text, View } from "react-native"
 import * as PreviousAppSwitcher from "../../modules/expo-previous-app-switcher"
 import { RootStackParamList } from "../components/Screens"
 import { navigate } from "../utils/RootNavigation"
@@ -15,22 +14,23 @@ import {
   rejectEIP155Request,
 } from "../utils/EIP155RequestHelperUtil"
 import useWalletConnect from "../hooks/useWalletConnect"
-import Button from "../components/Button"
 import Icon from "../components/Icon"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import ErrorIcon from "../icons/ErrorIcon"
 import useWallet from "../hooks/useWallet"
 import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
 import ErrorScreen from "../components/ErrorScreen"
 import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
-import { FullScreenSpinner } from "../components/FullScreenSpinner"
 import { getDappIcon } from "../utils/icons"
 import { UnauthenticatedDeviceError, UnsecuredDeviceError } from "../errors"
 import {
   showUnauthenticatedDeviceAlert,
   showUnsecuredDeviceAlert,
 } from "../utils/alerts"
+import ModalScreen from "../components/ModalScreen"
+import Container from "../components/Container"
+import TransactionInfo from "../components/TransactionInfo"
+import ButtonNew from "../components/ButtonNew"
+import TransactionModalLoader from "./TransactionModalLoader"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 
@@ -42,7 +42,7 @@ const SignModal = ({ route, navigation }: Props) => {
   const [swipeListenerReady, setSwipeListenerReady] = useState(false)
   const [error, setError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
-  const [message, setMessage] = useState<string>()
+  const [message, setMessage] = useState<string>("")
   const { walletAddress, getSignerWallet } = useWallet()
   const { client } = useWalletConnect()
   const analytics = useAnalytics()
@@ -50,7 +50,7 @@ const SignModal = ({ route, navigation }: Props) => {
 
   const resetRequest = useCallback(() => {
     setSigning(false)
-    setMessage(undefined)
+    setMessage("")
     setErrorMessage("")
     setError(false)
   }, [])
@@ -205,27 +205,16 @@ const SignModal = ({ route, navigation }: Props) => {
   // Ensure request and wallet are defined
   if (!requestEvent || !requestSession) {
     return (
-      <View style={styles.container}>
-        <View />
-        <View style={{ alignItems: "center" }}>
-          <View style={styles.errorIconContainer}>
-            <ErrorIcon
-              color={COLORS.gray[900]}
-              style={{
-                height: 52,
-                width: 52,
-              }}
-            />
-          </View>
-          <Text style={styles.heading}>Missing request data</Text>
-        </View>
-        <Button onPress={() => navigate("HomeTabs")}>Back to wallet</Button>
-      </View>
+      <ErrorScreen
+        heading="Missing request data"
+        onContinue={() => navigate("HomeTabs")}
+        onContinueText="Go back to wallet"
+      />
     )
   }
 
   if (!message && !error) {
-    return <FullScreenSpinner />
+    return <TransactionModalLoader />
   }
 
   if (error) {
@@ -239,112 +228,51 @@ const SignModal = ({ route, navigation }: Props) => {
   }
 
   return (
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: COLORS.gray[100],
-      }}
-    >
+    <ModalScreen className="!pt-10">
       <ScrollView
-        contentContainerStyle={{
-          flexGrow: 1,
-          padding: SIZES.xl,
-        }}
-        alwaysBounceVertical
+        alwaysBounceVertical={false}
+        contentContainerClassName="justify-between flex-grow"
       >
-        <View style={styles.container}>
-          <View style={{ width: "100%", alignItems: "center" }}>
-            <Icon
-              className="flex-shrink-0 h-[72] w-[72] rounded-2xl"
-              bgClassName="bg-slate-200"
-              url={getDappIcon(requestSession.peer.metadata)}
-            />
-            <Text style={styles.heading}>
+        <Container className="items-center pb-4">
+          <Icon
+            className="w-[72] h-[72] rounded-2xl border border-slate-200"
+            url={getDappIcon(requestSession.peer.metadata)}
+            iconSize={50}
+          />
+          <Text className="flex mt-3 text-2xl leading-7 tracking-tighter text-center font-sans-bold">
+            <Text className="text-slate-900">Sign message</Text>
+            {"\n"}
+            <Text className="text-slate-500">
               {requestSession.peer.metadata.name}
             </Text>
-            <Text style={styles.paragraph}>
-              {requestSession.peer.metadata.url}
-            </Text>
+          </Text>
+          <Text className="mt-1 font-sans text-sm text-center text-slate-500">
+            {requestSession.peer.metadata.url}
+          </Text>
 
-            <View style={styles.infoContainer}>
-              <Text style={{ ...FONTS.md, fontWeight: FONTWEIGHTS.medium }}>
-                Sign message
-              </Text>
-
-              <Text style={styles.keyText}>Message</Text>
-              <Text style={styles.valueText}>{message}</Text>
-              <Text style={styles.keyText}>Method</Text>
-              <Text style={styles.valueText}>{request.method}</Text>
+          <View className="gap-y-2.5 mt-6 w-full">
+            <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
+              <TransactionInfo title="Message" direction="column">
+                {message}
+              </TransactionInfo>
+              <TransactionInfo title="Method" direction="column">
+                {request.method}
+              </TransactionInfo>
             </View>
           </View>
-
-          <View style={{ width: "100%", marginTop: SIZES["2xl"] }}>
-            <Button onPress={onApprove}>{APPROVE_TEXT}</Button>
-            <Button
-              style={{ marginTop: SIZES.md }}
-              onPress={onReject}
-              disabled={signing}
-              type="transparent"
-            >
-              {REJECT_TEXT}
-            </Button>
-          </View>
-        </View>
+        </Container>
       </ScrollView>
-    </SafeAreaView>
+
+      <Container className="gap-3 p-4 bg-white border-t border-slate-200">
+        <ButtonNew onPress={onApprove} disabled={signing}>
+          {APPROVE_TEXT}
+        </ButtonNew>
+        <ButtonNew type="outline" onPress={onReject} disabled={signing}>
+          {REJECT_TEXT}
+        </ButtonNew>
+      </Container>
+    </ModalScreen>
   )
 }
 
 export default SignModal
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
-    justifyContent: "space-between",
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
-  },
-  errorIconContainer: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[300],
-    borderRadius: SIZES["2xl"],
-    height: 110,
-    justifyContent: "center",
-    width: 110,
-  },
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.normal,
-    marginTop: SIZES.xl,
-    textAlign: "center",
-  },
-  icon: {
-    borderRadius: SIZES["2xl"],
-    height: 96,
-    width: 96,
-  },
-  infoContainer: {
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.lg,
-    marginTop: SIZES["2xl"],
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES.lg,
-    width: "100%",
-  },
-  keyText: {
-    ...FONTS.sm,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.medium,
-    marginTop: 15,
-  },
-  paragraph: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.light,
-    marginTop: SIZES.md,
-    textAlign: "center",
-  },
-  valueText: { ...FONTS.md, marginTop: 3 },
-})
