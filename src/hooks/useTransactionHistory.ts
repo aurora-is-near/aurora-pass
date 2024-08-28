@@ -52,7 +52,7 @@ const useTransactionHistory = () => {
 
   const transactions = useMemo(() => {
     if (!walletAddress) {
-      return {}
+      return []
     }
     const wallet = walletAddress.toLowerCase()
     const filteredTransactions = rawTransactions.filter(
@@ -68,23 +68,28 @@ const useTransactionHistory = () => {
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
     )
 
-    // Group transactions by day
-    const groupedTransactions = sortedTransactions.reduce<
-      Record<string, SavedTransaction[]>
-    >((acc, transaction) => {
-      const date = format(new Date(transaction.date), "dd MMMM yyyy")
-      if (!acc[date]) {
-        acc[date] = []
-      }
-      acc[date].push(transaction)
-      return acc
-    }, {})
-
-    return groupedTransactions
+    return sortedTransactions
   }, [rawTransactions, walletAddress])
+
+  const groupedTransactions = useMemo(
+    () =>
+      transactions.reduce<Record<string, SavedTransaction[]>>(
+        (acc, transaction) => {
+          const date = format(new Date(transaction.date), "dd MMMM yyyy")
+          if (!acc[date]) {
+            acc[date] = []
+          }
+          acc[date].push(transaction)
+          return acc
+        },
+        {}
+      ),
+    [transactions]
+  )
 
   return {
     transactions,
+    groupedTransactions,
     isLoading,
     isError,
     refetch,

@@ -10,10 +10,13 @@ import useTransactionHistory from "../../hooks/useTransactionHistory"
 const Transactions = () => {
   // TODO: Settings button to let the user clear history and sync from scratch.
   // TODO: show a sync status.
-  const { transactions, isLoading, isError, refetch, isRefetching } =
+  const { groupedTransactions, isLoading, isError, refetch, isRefetching } =
     useTransactionHistory()
 
-  const daysArray = useMemo(() => Object.keys(transactions), [transactions])
+  const daysArray = useMemo(
+    () => Object.keys(groupedTransactions),
+    [groupedTransactions]
+  )
 
   if (isLoading) {
     return <TransactionListLoader />
@@ -62,7 +65,10 @@ const Transactions = () => {
         />
       }
       renderItem={({ item: date }) => (
-        <TransactionsGroup date={date} transactions={transactions[date]} />
+        <TransactionsGroup
+          date={date}
+          transactions={groupedTransactions[date]}
+        />
       )}
     />
   )
