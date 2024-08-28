@@ -522,8 +522,13 @@ export const updateTransactionsEvmData = async ({
       const internalReceiveEth = receiveEth.filter(
         (i) => i.transactionHash === event.hash
       )
-      if (txInvolvedEvents.length === 1 && internalReceiveEth.length === 0) {
-        // Simple send / receive ERC-20 or swap with custom recipient.
+      if (
+        txInvolvedEvents.length === 1 &&
+        internalReceiveEth.length === 0 &&
+        // NOTE: if tokens were sent from the wallet it is a contract interaction with transferFrom
+        event.from.toLowerCase() !== wallet
+      ) {
+        // Simple receive ERC-20 or swap with custom recipient.
         const tokenTransfers: TokenTransfer[] = [
           {
             token: {
@@ -540,7 +545,7 @@ export const updateTransactionsEvmData = async ({
         ]
         transactions.push(
           formatIndexedEvent({
-            type: event.from === wallet ? "send" : "receive",
+            type: "receive",
             hash: event.hash,
             timeStamp: +event.timeStamp,
             tokenTransfers,
@@ -549,7 +554,7 @@ export const updateTransactionsEvmData = async ({
         )
       } else {
         // TODO: Handle the "swap" type. For example a 1inch intent being fulfilled:
-        // use approve ERC-20 and signed a message with the intent, then an LP executed
+        // A user approved ERC-20 and signed a message with the intent, then an LP executed
         // the intent on behalf of the user. 1inch router doesn't currently support these
         // transactions on Aurora.
         // Other dapp interactions where multiple transfers were made.
@@ -617,7 +622,7 @@ export const updateTransactionsEvmData = async ({
         ]
         transactions.push(
           formatIndexedEvent({
-            type: internalTx.from === wallet ? "send" : "receive",
+            type: "receive",
             hash: internalTx.transactionHash,
             timeStamp: +internalTx.timeStamp,
             tokenTransfers,
@@ -626,7 +631,7 @@ export const updateTransactionsEvmData = async ({
         )
       } else {
         // TODO: Handle the "swap" type. For example a 1inch intent being fulfilled:
-        // use approve ERC-20 and signed a message with the intent, then an LP executed
+        // A user approved ERC-20 and signed a message with the intent, then an LP executed
         // the intent on behalf of the user. 1inch router doesn't currently support these
         // transactions on Aurora.
         // Other dapp interactions where multiple transfers were made.
@@ -821,7 +826,10 @@ const formatIndexedEvent = ({
     tokenTransfers,
     tx: { chainId, hash },
   }
-  if (type === "send" || type === "receive") {
+  if (type === "send") {
+    throw new Error("A tx type 'send' cannot be an InvolvedWalletTransaction.")
+  }
+  if (type === "receive") {
     return {
       ...savedTransactionDraft,
       token: tokenTransfers[0].token,
