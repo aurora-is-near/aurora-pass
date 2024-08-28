@@ -217,7 +217,14 @@ const TokenModal = (
       </Container>
       <Container className="flex-row items-center justify-center py-4 mx-auto border-t gap-x-4 border-slate-200">
         <Pressable
-          onPress={() => navigate("SendModal")}
+          onPress={() => {
+            navigate("SendModal", {
+              screen: "SendDetails",
+              params: {
+                token: token!,
+              },
+            })
+          }}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 min-w-[140px] border-slate-300"
         >
           <ArrowUpRightIconSm

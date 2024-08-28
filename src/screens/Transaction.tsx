@@ -9,7 +9,7 @@ import {
 import { utils } from "ethers"
 import { RootStackParamList } from "../components/Screens"
 import { COLORS } from "../constants/theme"
-import { SavedTransaction, WalletTransaction } from "../types/custom"
+import { SavedTransaction, Token, WalletTransaction } from "../types/custom"
 import { getTransaction } from "../utils/localTransactions"
 import TransactionIcon from "../components/wallet/TransactionIcon"
 import TransactionTypeText from "../components/wallet/TransactionTypeText"
@@ -262,20 +262,20 @@ const Transaction = () => {
             />
           </ButtonNew>
         )}
-        {transaction.type === "send" && (
+        {transaction.type === "send" && transaction.token && (
           <ButtonNew
             className="flex-1"
-            onPress={() => {}}
-            // TODO
-            // onPress={() => {
-            //   navigate("SendModal", {
-            //     screen: "SendDetails",
-            //     params: {
-            //       token: transaction.token,
-            //       toAddress: transaction.recipient,
-            //     },
-            //   })
-            // }}
+            onPress={() => {
+              if (transaction.token) {
+                navigate("SendModal", {
+                  screen: "SendDetails",
+                  params: {
+                    token: transaction.token as Token,
+                    toAddress: transaction.recipient,
+                  },
+                })
+              }
+            }}
           >
             <ArrowRepeatIcon color={COLORS.slate[900]} height={24} width={24} />
             Send again

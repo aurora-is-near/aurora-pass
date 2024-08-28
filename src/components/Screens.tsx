@@ -122,7 +122,6 @@ export type ReceiveStackParamList = {
 export type SendStackParamList = {
   SendIntro: undefined
   ChooseToken?: { toAddress?: string }
-  Amount: { token: Token; toAddress?: string }
   SendDetails: { token: Token; toAddress?: string }
   SendReview: { amount: string; token: Token; toAddress: string }
   ReadAddress: { token: Token }
