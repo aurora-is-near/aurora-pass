@@ -12,7 +12,7 @@ import {
 } from "react-native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { parseUnits } from "ethers/lib/utils"
-import { utils } from "ethers"
+import { BigNumber, utils } from "ethers"
 import * as Clipboard from "expo-clipboard"
 import { useFocusEffect } from "@react-navigation/native"
 import clsx from "clsx"
@@ -46,6 +46,8 @@ type FormData = {
 
 const SendDetails = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params
+  const balance = BigNumber.from(token.balance)
+
   const network = EIP155_CHAINS[token.chain]?.name
 
   const toInputRef = useRef<TextInput>(null)
@@ -145,7 +147,7 @@ const SendDetails = ({ route }: Props) => {
                   onPress={() =>
                     setValue(
                       "amount",
-                      utils.formatUnits(token.balance, token.decimals)
+                      utils.formatUnits(balance, token.decimals)
                     )
                   }
                   className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-100"
@@ -177,8 +179,7 @@ const SendDetails = ({ route }: Props) => {
                             token.decimals
                           )
                           return (
-                            bigNumAmount.lte(token.balance) ||
-                            "Insufficient balance"
+                            bigNumAmount.lte(balance) || "Insufficient balance"
                           )
                         },
                       },
@@ -247,10 +248,10 @@ const SendDetails = ({ route }: Props) => {
                     </Text>
                     <Text className="text-[13px] leading-none font-sans tracking-wide text-slate-500 mt-1">
                       <TokenAmount
-                        amount={token.balance}
+                        amount={balance}
                         decimals={token.decimals}
                         digits={
-                          token.balance.lt(parseUnits("0.0001", token.decimals))
+                          balance.lt(parseUnits("0.0001", token.decimals))
                             ? 6
                             : undefined
                         }

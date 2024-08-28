@@ -59,7 +59,7 @@ const TokenModal = (
   const animatedStyles = usePulseAnimation(isLoading)
 
   return (
-    <ModalScreen className="pt-10">
+    <ModalScreen className="!pt-10">
       <Container className="flex-1 gap-y-3">
         <View className="items-center">
           <View className="h-[72] w-[72] flex-shrink-0 overflow-hidden bg-slate-100 items-center justify-center rounded-full">
@@ -97,29 +97,36 @@ const TokenModal = (
                   </Text>
                 </View>
                 {!Number.isNaN(change) && (
-                  <View
-                    className={clsx(
-                      "flex-row items-center gap-x-0.5 px-1.5 py-[5] rounded-full",
-                      positive ? "bg-green-600" : "bg-red-600"
-                    )}
-                  >
-                    {positive ? (
-                      <ArrowUpRightIconSm
-                        height={14}
-                        width={14}
-                        color={COLORS.white}
-                      />
-                    ) : (
-                      <ArrowDownRightIconSm
-                        height={14}
-                        width={14}
-                        color={COLORS.white}
-                      />
-                    )}
-                    <Text className="mt-px text-xs leading-none text-white font-sans-bold">
-                      {positive ? "+" : ""}
-                      {+change.toFixed(2)}%
+                  <View className="items-end">
+                    <Text className="font-sans text-sm leading-none text-slate-500">
+                      24h change
                     </Text>
+                    <View className="justify-center mt-1 h-7">
+                      <View
+                        className={clsx(
+                          "flex-row items-center gap-x-0.5 px-1.5 py-[5] rounded-full",
+                          positive ? "bg-green-600" : "bg-red-600"
+                        )}
+                      >
+                        {positive ? (
+                          <ArrowUpRightIconSm
+                            height={14}
+                            width={14}
+                            color={COLORS.white}
+                          />
+                        ) : (
+                          <ArrowDownRightIconSm
+                            height={14}
+                            width={14}
+                            color={COLORS.white}
+                          />
+                        )}
+                        <Text className="mt-px text-xs leading-none text-white font-sans-bold">
+                          {positive ? "+" : ""}
+                          {+change.toFixed(2)}%
+                        </Text>
+                      </View>
+                    </View>
                   </View>
                 )}
               </View>
@@ -210,7 +217,14 @@ const TokenModal = (
       </Container>
       <Container className="flex-row items-center justify-center py-4 mx-auto border-t gap-x-4 border-slate-200">
         <Pressable
-          onPress={() => navigate("SendModal")}
+          onPress={() => {
+            navigate("SendModal", {
+              screen: "SendDetails",
+              params: {
+                token: token!,
+              },
+            })
+          }}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 min-w-[140px] border-slate-300"
         >
           <ArrowUpRightIconSm

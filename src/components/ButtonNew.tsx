@@ -14,7 +14,7 @@ export type ButtonType =
 type Props = {
   children: ReactNode | string
   type?: ButtonType
-  size?: "sm" | "md"
+  size?: "xs" | "sm" | "md"
   onPress: () => void
   loading?: boolean
   disabled?: boolean
@@ -37,6 +37,7 @@ const ButtonNew = ({
       className={clsx(
         "px-3 rounded-lg items-center justify-center",
         {
+          "h-8": size === "xs",
           "h-9": size === "sm",
           "h-12": size === "md",
           "bg-green-400": type === "primary",
@@ -67,7 +68,7 @@ const ButtonNew = ({
               <Text
                 className={clsx("font-sans-medium", {
                   "text-base leading-6": size === "md",
-                  "text-sm leading-5": size === "sm",
+                  "text-sm leading-5": ["xs", "sm"].includes(size),
                   "text-slate-900": [
                     "primary",
                     "secondary",
@@ -90,7 +91,10 @@ const ButtonNew = ({
       </View>
       {loading && (
         <View className="absolute">
-          <Spinner color="#0f172a" />
+          <Spinner
+            color="#0f172a"
+            sizeClassName={size === "xs" ? "size-4" : "size-5"}
+          />
         </View>
       )}
     </Pressable>

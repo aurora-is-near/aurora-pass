@@ -101,8 +101,8 @@ export const EIP155_TEST_CHAINS = {
     explorer: "https://explorer.testnet.aurora.dev",
     nativeCurrency: {
       decimals: 18,
-      name: "Goerli Ether",
-      symbol: "GoerliETH",
+      name: "Sepolia Ether",
+      symbol: "SepoliaETH",
       logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
   },
