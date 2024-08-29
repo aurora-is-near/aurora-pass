@@ -18,6 +18,7 @@ import NumberEasing from "../NumberEasing"
 import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
 import ArrowUpRightIconSm from "../../icons/ArrowUpRightIconSm"
 import usePulseAnimation from "../../hooks/usePulseAnimation"
+import useOpenSendModal from "../../hooks/useOpenSendModal"
 
 export const COPY_ADDRESS_TEXT = "Copy address"
 
@@ -27,6 +28,7 @@ const Balance = () => {
   const { portfolioValue, portfolioValueLoading } = useBalances()
   const analytics = useAnalytics()
   const [didCopy, setDidCopy] = useState(false)
+  const openSendModal = useOpenSendModal()
 
   const animatedStyles = usePulseAnimation(portfolioValueLoading)
 
@@ -104,7 +106,11 @@ const Balance = () => {
 
       <View className="flex-row justify-center items-center gap-x-4 w-[296px] mx-auto mt-10">
         <Pressable
-          onPress={() => navigate("SendModal")}
+          onPress={() =>
+            openSendModal({
+              screen: "ChooseToken",
+            })
+          }
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 flex-1 border-white/50"
         >
           <ArrowUpRightIconSm height={24} width={24} color={COLORS.white} />

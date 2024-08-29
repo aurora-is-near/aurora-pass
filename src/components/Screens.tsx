@@ -76,7 +76,7 @@ export type RootStackParamList = {
   ReceiveModal:
     | NavigatorScreenParams<ReceiveStackParamList>
     | { showIntro: boolean }
-  SendModal: NavigatorScreenParams<SendStackParamList> | { showIntro: boolean }
+  SendModal: NavigatorScreenParams<SendStackParamList>
   TokenModal: { token: string }
   Welcome: undefined
   IapProducts: undefined
@@ -111,7 +111,7 @@ export type ReceiveStackParamList = {
 }
 
 export type SendStackParamList = {
-  SendIntro: undefined
+  SendIntro: { onComplete: () => void }
   ChooseToken?: { toAddress?: string }
   SendDetails: { token: Token; toAddress?: string }
   SendReview: { amount: string; token: Token; toAddress: string }
@@ -213,32 +213,25 @@ const ReceiveStackView = ({
   )
 }
 
-const SendStackView = ({
-  route,
-}: NativeStackScreenProps<RootStackParamList, "SendModal">) => {
-  const params = route?.params ?? {}
-  const showIntro = "showIntro" in params ? !!params.showIntro : false
-
-  return (
-    <SendStack.Navigator
-      screenOptions={{
-        headerShown: false,
+const SendStackView = () => (
+  <SendStack.Navigator
+    screenOptions={{
+      headerShown: false,
+    }}
+  >
+    <SendStack.Screen name="SendIntro" component={SendIntro} />
+    <SendStack.Screen name="ChooseToken" component={ChooseToken} />
+    <SendStack.Screen name="SendDetails" component={SendDetails} />
+    <SendStack.Screen name="SendReview" component={SendReview} />
+    <SendStack.Screen
+      name="ReadAddress"
+      component={ReadAddress}
+      options={{
+        presentation: "modal",
       }}
-    >
-      {showIntro && <SendStack.Screen name="SendIntro" component={SendIntro} />}
-      <SendStack.Screen name="ChooseToken" component={ChooseToken} />
-      <SendStack.Screen name="SendDetails" component={SendDetails} />
-      <SendStack.Screen name="SendReview" component={SendReview} />
-      <SendStack.Screen
-        name="ReadAddress"
-        component={ReadAddress}
-        options={{
-          presentation: "modal",
-        }}
-      />
-    </SendStack.Navigator>
-  )
-}
+    />
+  </SendStack.Navigator>
+)
 
 const SettingsStackView = () => (
   <SettingsStack.Navigator
@@ -404,10 +397,6 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
         title: "Import wallet",
       }}
     />
-
-    {/* <RootStack.Group screenOptions={{ headerShown: false }}>
-       <RootStack.Screen name="Wallet" component={Wallet} />
-    </RootStack.Group> */}
 
     <RootStack.Group
       screenOptions={{ presentation: "modal", headerShown: false }}

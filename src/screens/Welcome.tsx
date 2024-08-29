@@ -9,7 +9,7 @@ import ButtonNew from "../components/ButtonNew"
 import { WELCOME_SHOWN } from "../utils/constants"
 import { navigate } from "../utils/RootNavigation"
 
-const texts = [
+const content = [
   {
     heading: "Welcome to Aurora Pass",
     paragraph:
@@ -31,7 +31,7 @@ const texts = [
   },
 ]
 
-const lastStep = texts.length - 1
+const lastStep = content.length - 1
 
 const Welcome = () => {
   const [step, setStep] = useState(0)
@@ -52,15 +52,15 @@ const Welcome = () => {
           <View className="w-64 h-64 rounded-full bg-black/20" />
 
           <Text className="mt-12 text-2xl leading-7 tracking-tighter text-center text-white font-sans-bold">
-            {texts[step].heading}
+            {content[step].heading}
           </Text>
           <Text className="mt-3 text-base text-center font-sans-medium text-white/80">
-            {texts[step].paragraph}
+            {content[step].paragraph}
           </Text>
         </View>
         <View className="w-full">
           <View className="flex-row mx-auto gap-x-2 w-72">
-            {texts.map((_, index) => (
+            {content.map((_, index) => (
               <View
                 key={index}
                 className={clsx(

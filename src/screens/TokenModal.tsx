@@ -27,10 +27,12 @@ import useTransactionHistory from "../hooks/useTransactionHistory"
 import TransactionItem from "../components/wallet/TransactionItem"
 import ChevronRightIconSm from "../icons/ChevronRightIconSm"
 import TransactionListLoader from "../components/wallet/TransactionListLoader"
+import useOpenSendModal from "../hooks/useOpenSendModal"
 
 const TokenModal = (
   params: NativeStackScreenProps<RootStackParamList, "TokenModal">
 ) => {
+  const openSendModal = useOpenSendModal()
   const { mergedBalances } = useBalances()
   const { transactions, isLoading: transactionsLoading } =
     useTransactionHistory()
@@ -294,14 +296,14 @@ const TokenModal = (
 
       <Container className="flex-row items-center justify-center py-4 mx-auto bg-white border-t gap-x-4 border-slate-200">
         <Pressable
-          onPress={() => {
-            navigate("SendModal", {
+          onPress={() =>
+            openSendModal({
               screen: "SendDetails",
               params: {
                 token: token!,
               },
             })
-          }}
+          }
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 min-w-[140px] border-slate-300"
         >
           <ArrowUpRightIconSm
