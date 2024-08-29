@@ -6,22 +6,23 @@ import {
 } from "@react-navigation/native"
 import { useCallback, useEffect, useState } from "react"
 import * as Linking from "expo-linking"
-import { StyleSheet, Text, View } from "react-native"
+import { Text, View } from "react-native"
 import { RootStackParamList } from "../components/Screens"
 import { logger } from "../logger"
-import { FullScreenSpinner } from "../components/FullScreenSpinner"
 import ModalScreen from "../components/ModalScreen"
 import Logo from "../components/Logo"
 import ArrowsLeftRight from "../icons/ArrowsLeftRight"
 import Icon from "../components/Icon"
-import Button from "../components/Button"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { COLORS } from "../constants/theme"
 import QRCodeIcon from "../icons/QRCodeIcon"
 import { useEffectWithNavigation } from "../hooks/useEffectWithNavigation"
 import { useOnboardingRouteName } from "../hooks/useOnboardingRouteName"
 import { navigate } from "../utils/RootNavigation"
 import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
 import { getDappIconFromWebpage } from "../utils/icons"
+import Container from "../components/Container"
+import ButtonNew from "../components/ButtonNew"
+import Spinner from "../components/Spinner"
 
 type DeeplinkConnectionRouteProp = RouteProp<
   RootStackParamList,
@@ -138,103 +139,52 @@ const DeeplinkConnection = () => {
   }, [appDetails])
 
   if (!isReady) {
-    return <FullScreenSpinner />
+    return (
+      <View className="items-center justify-center flex-grow">
+        <Spinner color={COLORS.slate[700]} />
+      </View>
+    )
   }
 
   return (
-    <ModalScreen
-      // TODO: Add a way to close modal
-      // alwaysShowCloseIcon={!navigation.canGoBack()}
-      onClosePress={onCloseModalPress}
-    >
-      <View style={styles.container}>
-        <View style={styles.iconsContainer}>
-          <Logo size={80} />
-          <ArrowsLeftRight style={styles.icon} color={COLORS.gray[600]} />
-          <Icon style={styles.appIcon} url={iconUrl} />
+    <ModalScreen onClosePress={onCloseModalPress} className="!pt-10">
+      <Container className="items-center justify-center flex-grow">
+        <View className="flex-row items-center justify-center gap-4">
+          <Logo />
+          <ArrowsLeftRight height={32} width={32} color={COLORS.slate[600]} />
+          <Icon
+            className="h-[72px] w-[72px] rounded-2xl border border-slate-300"
+            url={iconUrl}
+          />
         </View>
+        <Text className="flex mt-4 text-2xl leading-7 tracking-tighter text-center font-sans-bold">
+          You're almost set!
+        </Text>
+        <Text className="mt-2 font-sans text-sm leading-5 text-center text-slate-700">
+          You can now complete your connection to {appDetails.name}.
+        </Text>
+        <Text className="mt-2 font-sans text-sm leading-5 text-center text-slate-700">
+          Simply go back to {appDetails.url}, select Aurora Pass in the list of
+          suggested wallets and confirm the connection request on Aurora Pass.
+        </Text>
+      </Container>
 
-        <View style={styles.contentContainer}>
-          <Text style={styles.headingText}>You're almost set!</Text>
-          <Text style={styles.descriptionText}>
-            You can now complete your connection to {appDetails.name}.
-          </Text>
-          <Text style={styles.descriptionText}>
-            Simply go back to {appDetails.url}, select Aurora Pass in the list
-            of suggested wallets and confirm the connection request on Aurora
-            Pass.
-          </Text>
-          <Button onPress={onOpenAppPress} style={{ marginTop: SIZES["2xl"] }}>
-            Open {appDetails.name}
-          </Button>
-          <View style={styles.divider} />
-          <Text style={styles.smallText}>
-            <Text style={{ fontWeight: FONTWEIGHTS.medium }}>On desktop?</Text>{" "}
-            Scan the Wallet Connect QR code with Aurora Pass.
-          </Text>
-          <Button
-            icon={<QRCodeIcon color="black" style={styles.buttonIcon} />}
-            type="secondary"
-            style={{ marginTop: SIZES.xl }}
-            onPress={onScanQrCodePress}
-          >
-            Scan QR code
-          </Button>
-        </View>
-      </View>
+      <Container className="gap-3 p-4 bg-white border-t border-slate-200">
+        <ButtonNew onPress={onOpenAppPress}>Open {appDetails.name}</ButtonNew>
+      </Container>
+
+      <Container className="gap-3 p-4 bg-white border-t border-slate-200">
+        <Text className="font-sans text-sm leading-5 text-center text-slate-700">
+          <Text className="font-sans-medium text-slate-900">On desktop?</Text>{" "}
+          Scan the Wallet Connect QR code with Aurora Pass.
+        </Text>
+        <ButtonNew type="secondary" onPress={onScanQrCodePress}>
+          <QRCodeIcon color={COLORS.slate[700]} height={16} width={16} />
+          Scan QR code
+        </ButtonNew>
+      </Container>
     </ModalScreen>
   )
 }
 
 export default DeeplinkConnection
-
-const styles = StyleSheet.create({
-  appIcon: { borderRadius: SIZES.xl, height: 80, width: 80 },
-  buttonIcon: {
-    height: 16,
-    marginRight: 4,
-    width: 16,
-  },
-  container: {
-    alignItems: "center",
-    flex: 1,
-    justifyContent: "center",
-    width: "100%",
-  },
-  contentContainer: {
-    alignItems: "center",
-    marginTop: SIZES["2xl"],
-    width: "100%",
-  },
-  descriptionText: {
-    ...FONTS.lg,
-    marginTop: SIZES.md,
-    maxWidth: 300,
-    textAlign: "center",
-  },
-  divider: {
-    backgroundColor: COLORS.gray[400],
-    height: 1,
-    marginVertical: SIZES["3xl"],
-    width: "100%",
-  },
-  headingText: {
-    ...FONTS.xl,
-    fontWeight: FONTWEIGHTS.medium,
-    textAlign: "center",
-  },
-  icon: {
-    height: 32,
-    width: 32,
-  },
-  iconsContainer: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: SIZES.lg,
-  },
-  smallText: {
-    ...FONTS.md,
-    maxWidth: 300,
-    textAlign: "center",
-  },
-})

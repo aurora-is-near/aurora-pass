@@ -44,7 +44,7 @@ const WalletCreated = () => {
       <Container className="justify-between flex-1 py-4">
         <View />
         <View className="items-center">
-          <Logo size={80} />
+          <Logo />
           <Text className="mt-4 text-xl leading-6 tracking-tight text-center font-sans-bold text-slate-900">
             Wallet created!
           </Text>

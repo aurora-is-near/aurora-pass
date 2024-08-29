@@ -58,9 +58,9 @@ const CreateWallet = () => {
       <Container className="items-center justify-between flex-1 py-4">
         <View />
         <View className="items-center">
-          <Logo size={80} />
+          <Logo />
           <Animated.Text
-            className="mt-4 text-slate-500 text-sm text-center opacity-0"
+            className="mt-4 text-sm text-center opacity-0 text-slate-500"
             style={fadeInTextStyle}
           >
             Setting up your new wallet.{"\n"}
