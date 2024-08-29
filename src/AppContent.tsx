@@ -82,7 +82,7 @@ const AppContent = () => {
     <>
       <StatusBar
         style={
-          !routeName ||
+          !!routeName ||
           (activeScreen && ["HomeTabs", "Wallet"].includes(activeScreen)) // Wallet screen requires a light status bar. On initialization, the name is `HomeTabs`, after navigation `Wallet`
             ? "light"
             : "dark"

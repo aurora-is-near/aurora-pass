@@ -2,7 +2,7 @@ import { FC, ReactNode, useCallback, useEffect, useState } from "react"
 import * as ExpoSplashScreen from "expo-splash-screen"
 import { View } from "react-native"
 import { useFonts } from "expo-font"
-import { SplashScreenAnimatedView } from "./SplashScreenAnimatedView"
+import SplashScreenAnimatedView from "./SplashScreenAnimatedView"
 import { logger } from "../../logger"
 import { toError } from "../../utils/errors"
 

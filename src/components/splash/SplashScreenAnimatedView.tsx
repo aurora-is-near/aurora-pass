@@ -1,10 +1,7 @@
-import { FC } from "react"
-import { StyleSheet, View } from "react-native"
 import Animated, { Keyframe } from "react-native-reanimated"
+import AuroraTriangleGradient from "../../icons/AuroraTriangleGradient"
 
-const AnimatedView = Animated.createAnimatedComponent(View)
-
-export const SplashScreenAnimatedView: FC = () => {
+const SplashScreenAnimatedView = () => {
   const keyframe = new Keyframe({
     0: {
       opacity: 1,
@@ -15,20 +12,13 @@ export const SplashScreenAnimatedView: FC = () => {
   })
 
   return (
-    <AnimatedView style={styles.container} exiting={keyframe.duration(200)} />
+    <Animated.View
+      className="absolute top-0 bottom-0 left-0 right-0 z-10 items-center justify-center bg-slate-800"
+      exiting={keyframe.duration(200)}
+    >
+      <AuroraTriangleGradient height={40} width={40} />
+    </Animated.View>
   )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    backgroundColor: "#212F3F",
-    bottom: 0,
-    justifyContent: "center",
-    left: 0,
-    position: "absolute",
-    right: 0,
-    top: 0,
-    zIndex: 1,
-  },
-})
+export default SplashScreenAnimatedView
