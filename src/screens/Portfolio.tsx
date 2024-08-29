@@ -8,10 +8,12 @@ import useBalances from "../hooks/useBalances"
 import { navigate } from "../utils/RootNavigation"
 import ArrowDownIconSm from "../icons/ArrowDownIconSm"
 import TokenRow from "../components/TokenRow"
+import useOpenReceiveModal from "../hooks/useOpenReceiveModal"
 
 const Portfolio = () => {
   const [refreshing, setRefreshing] = useState(false)
   const { balancesLoading, mergedBalances, refetch } = useBalances()
+  const openReceiveModal = useOpenReceiveModal()
 
   const noTokens = !balancesLoading && mergedBalances.length === 0
 
@@ -115,7 +117,9 @@ const Portfolio = () => {
                     address.
                   </Text>
                   <Pressable
-                    onPress={() => navigate("ReceiveModal")}
+                    onPress={() =>
+                      openReceiveModal({ screen: "ReceiveAssets" })
+                    }
                     className="items-center justify-center w-1/2 mt-6 rounded-xl bg-slate-50 p-11"
                   >
                     <View className="items-center justify-center w-10 h-10 rounded-full bg-slate-500">

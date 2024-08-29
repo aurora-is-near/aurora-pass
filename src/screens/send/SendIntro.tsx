@@ -9,6 +9,7 @@ import { SendStackParamList } from "../../components/Screens"
 import { SEND_ASSETS_INTRO_SHOWN } from "../../utils/constants"
 import Container from "../../components/Container"
 import ButtonNew from "../../components/ButtonNew"
+import { navigate } from "../../utils/RootNavigation"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendIntro">
 
@@ -38,7 +39,11 @@ const content = [
 const lastStep = content.length - 1
 
 const SendIntro = ({ route }: Props) => {
-  const onComplete = route.params?.onComplete
+  const onComplete =
+    route.params?.onComplete ??
+    navigate("SendModal", {
+      screen: "ChooseToken",
+    })
   const [step, setStep] = useState<0 | 1>(0)
 
   const next = async () => {

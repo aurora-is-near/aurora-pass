@@ -1,7 +1,4 @@
-import {
-  createNativeStackNavigator,
-  NativeStackScreenProps,
-} from "@react-navigation/native-stack"
+import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { SessionTypes, SignClientTypes } from "@walletconnect/types"
 import { NavigatorScreenParams } from "@react-navigation/native"
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
@@ -73,9 +70,7 @@ export type RootStackParamList = {
   ImportWallet: undefined
   Settings: NavigatorScreenParams<SettingsStackParamList>
   DevSettings: undefined
-  ReceiveModal:
-    | NavigatorScreenParams<ReceiveStackParamList>
-    | { showIntro: boolean }
+  ReceiveModal: NavigatorScreenParams<ReceiveStackParamList>
   SendModal: NavigatorScreenParams<SendStackParamList>
   TokenModal: { token: string }
   Welcome: undefined
@@ -106,7 +101,7 @@ export type SettingsStackParamList = {
 }
 
 export type ReceiveStackParamList = {
-  ReceiveIntro: undefined
+  ReceiveIntro: { onComplete: () => void }
   ReceiveAssets: undefined
 }
 
@@ -193,25 +188,16 @@ const ConnectionStackView = () => (
   </ConnectionStack.Navigator>
 )
 
-const ReceiveStackView = ({
-  route,
-}: NativeStackScreenProps<RootStackParamList, "ReceiveModal">) => {
-  const params = route?.params ?? {}
-  const showIntro = "showIntro" in params ? !!params.showIntro : false
-
-  return (
-    <ReceiveStack.Navigator
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
-      {showIntro && (
-        <ReceiveStack.Screen name="ReceiveIntro" component={ReceiveIntro} />
-      )}
-      <ReceiveStack.Screen name="ReceiveAssets" component={ReceiveAssets} />
-    </ReceiveStack.Navigator>
-  )
-}
+const ReceiveStackView = () => (
+  <ReceiveStack.Navigator
+    screenOptions={{
+      headerShown: false,
+    }}
+  >
+    <ReceiveStack.Screen name="ReceiveIntro" component={ReceiveIntro} />
+    <ReceiveStack.Screen name="ReceiveAssets" component={ReceiveAssets} />
+  </ReceiveStack.Navigator>
+)
 
 const SendStackView = () => (
   <SendStack.Navigator

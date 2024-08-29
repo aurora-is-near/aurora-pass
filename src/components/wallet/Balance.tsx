@@ -19,6 +19,7 @@ import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
 import ArrowUpRightIconSm from "../../icons/ArrowUpRightIconSm"
 import usePulseAnimation from "../../hooks/usePulseAnimation"
 import useOpenSendModal from "../../hooks/useOpenSendModal"
+import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
 
 export const COPY_ADDRESS_TEXT = "Copy address"
 
@@ -29,6 +30,7 @@ const Balance = () => {
   const analytics = useAnalytics()
   const [didCopy, setDidCopy] = useState(false)
   const openSendModal = useOpenSendModal()
+  const openReceiveModal = useOpenReceiveModal()
 
   const animatedStyles = usePulseAnimation(portfolioValueLoading)
 
@@ -82,7 +84,9 @@ const Balance = () => {
               )}
             </Pressable>
             <Pressable
-              onPress={() => navigate("ReceiveModal")}
+              onPress={() =>
+                navigate("Connection", { screen: "WalletConnect" })
+              }
               className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
               accessibilityLabel="Open WalletConnect"
             >
@@ -119,7 +123,7 @@ const Balance = () => {
           </Text>
         </Pressable>
         <Pressable
-          onPress={() => navigate("ReceiveModal")}
+          onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 flex-1 border-white/50"
         >
           <ArrowDownIconSm height={24} width={24} color={COLORS.white} />

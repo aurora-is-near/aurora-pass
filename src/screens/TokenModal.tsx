@@ -28,6 +28,7 @@ import TransactionItem from "../components/wallet/TransactionItem"
 import ChevronRightIconSm from "../icons/ChevronRightIconSm"
 import TransactionListLoader from "../components/wallet/TransactionListLoader"
 import useOpenSendModal from "../hooks/useOpenSendModal"
+import useOpenReceiveModal from "../hooks/useOpenReceiveModal"
 
 const TokenModal = (
   params: NativeStackScreenProps<RootStackParamList, "TokenModal">
@@ -36,6 +37,7 @@ const TokenModal = (
   const { mergedBalances } = useBalances()
   const { transactions, isLoading: transactionsLoading } =
     useTransactionHistory()
+  const openReceiveModal = useOpenReceiveModal()
 
   const tokenSymbol = params?.route?.params?.token
   const token = mergedBalances.find((token) => token.symbol === tokenSymbol)
@@ -316,7 +318,7 @@ const TokenModal = (
           </Text>
         </Pressable>
         <Pressable
-          onPress={() => navigate("ReceiveModal")}
+          onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 min-w-[140px] border-slate-300"
         >
           <ArrowDownIconSm height={24} width={24} color={COLORS.slate[900]} />

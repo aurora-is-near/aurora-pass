@@ -8,9 +8,11 @@ import { navigate } from "../../utils/RootNavigation"
 import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
 import formatBalance from "../../utils/formatBalance"
 import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
+import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
 
 const Tokens = () => {
   const { balancesLoading, mergedBalances, portfolioValue } = useBalances()
+  const openReceiveModal = useOpenReceiveModal()
 
   // const visibleTokens = useMemo(
   //   () =>
@@ -66,7 +68,7 @@ const Tokens = () => {
           </View>
         ) : mergedBalances.length === 0 ? (
           <Pressable
-            onPress={() => navigate("ReceiveModal")}
+            onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
             className="items-center justify-center py-8 rounded-xl bg-slate-50"
           >
             <View className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-500">

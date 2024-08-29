@@ -11,7 +11,6 @@ import {
   NOTIFICATIONS_LAST_ASKED,
   RECEIVE_ASSETS_INTRO_SHOWN,
   SEND_ASSETS_INTRO_SHOWN,
-  WELCOME_SHOWN,
 } from "../utils/constants"
 
 const DevSettings = () => {
@@ -109,7 +108,6 @@ const DevSettings = () => {
     await AsyncStorage.removeItem(RECEIVE_ASSETS_INTRO_SHOWN)
     await AsyncStorage.removeItem(BACKUP_DISMISSED)
     await AsyncStorage.removeItem(NOTIFICATIONS_LAST_ASKED)
-    await AsyncStorage.removeItem(WELCOME_SHOWN)
     return { message: "Onboarding state reset successfully" }
   }
 

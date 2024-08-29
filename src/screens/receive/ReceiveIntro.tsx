@@ -1,14 +1,38 @@
-import { Image, Platform, StyleSheet, Text } from "react-native"
+import { Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useState } from "react"
-import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
-import Button from "../../components/Button"
+import clsx from "clsx"
+import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { navigate } from "../../utils/RootNavigation"
 import { RECEIVE_ASSETS_INTRO_SHOWN } from "../../utils/constants"
+import Container from "../../components/Container"
+import ButtonNew from "../../components/ButtonNew"
+import { ReceiveStackParamList } from "../../components/Screens"
 
-const ReceiveIntro = () => {
+type Props = NativeStackScreenProps<ReceiveStackParamList, "ReceiveIntro">
+
+const content = [
+  {
+    heading: "Receive assets",
+    paragraph:
+      "To receive digital assets either share your public address or your QR code.",
+  },
+  {
+    heading: "Wallet restrictions",
+    paragraph:
+      "Remember that your wallet can only interact with the Aurora networks. If you need to receive assets, ensure that the other party selects the Aurora network when proceeding.",
+  },
+]
+
+const lastStep = content.length - 1
+
+const ReceiveIntro = ({ route }: Props) => {
+  const onComplete =
+    route.params?.onComplete ??
+    navigate("ReceiveModal", {
+      screen: "ReceiveAssets",
+    })
   const [step, setStep] = useState<0 | 1>(0)
 
   const next = async () => {
@@ -16,80 +40,43 @@ const ReceiveIntro = () => {
       setStep(1)
     } else {
       await AsyncStorage.setItem(RECEIVE_ASSETS_INTRO_SHOWN, "true")
-
-      return navigate("ReceiveModal")
+      return onComplete()
     }
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      {step === 0 && (
-        <Animated.View style={{ alignItems: "center" }} exiting={FadeOutLeft}>
-          <Image
-            source={require("../../images/ReceiveIntro1.png")}
-            style={{
-              height: 200,
-              width: 200,
-              resizeMode: "contain",
-            }}
-          />
-          <Text style={styles.heading}>Receive assets</Text>
-          <Text style={styles.paragraph}>
-            To receive digital assets either share your public address or your
-            QR code.
+    <SafeAreaView className="flex-1 bg-slate-800">
+      <Container className="items-center justify-between flex-1 pt-6 pb-2">
+        <View />
+        <View className="items-center flex-1 mt-12">
+          <View className="w-64 h-64 rounded-full bg-black/20" />
+
+          <Text className="mt-12 text-2xl leading-7 tracking-tighter text-center text-white font-sans-bold">
+            {content[step].heading}
           </Text>
-        </Animated.View>
-      )}
-      {step === 1 && (
-        <Animated.View style={{ alignItems: "center" }} entering={FadeInRight}>
-          <Image
-            source={require("../../images/ReceiveIntro2.png")}
-            style={{
-              height: 200,
-              width: 200,
-              resizeMode: "contain",
-            }}
-          />
-          <Text style={styles.heading}>Wallet restrictions</Text>
-          <Text style={styles.paragraph}>
-            Remember that your wallet can only interact with the Aurora
-            networks.
+          <Text className="mt-3 text-base leading-6 text-center font-sans-medium text-white/80">
+            {content[step].paragraph}
           </Text>
-          <Text style={styles.paragraph}>
-            If you need to receive assets, ensure that the other party selects
-            the Aurora network when proceeding.
-          </Text>
-        </Animated.View>
-      )}
-      <Button onPress={next}>{step === 1 ? "Continue" : "Next"}</Button>
+        </View>
+        <View className="w-full">
+          <View className="flex-row mx-auto gap-x-2 w-72">
+            {content.map((_, index) => (
+              <View
+                key={index}
+                className={clsx(
+                  "flex-1 h-1 rounded-full",
+                  index === step ? "bg-white" : "bg-white/50"
+                )}
+              />
+            ))}
+          </View>
+          <ButtonNew className="w-full mt-10" onPress={next}>
+            {step === lastStep ? "Continue" : "Next"}
+          </ButtonNew>
+        </View>
+      </Container>
     </SafeAreaView>
   )
 }
 
 export default ReceiveIntro
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
-    justifyContent: "space-between",
-    paddingBottom: SIZES["2xl"],
-    paddingHorizontal: SIZES.xl,
-    paddingTop: Platform.select({
-      android: SIZES["4xl"],
-    }),
-  },
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.medium,
-    marginTop: SIZES["2xl"],
-    textAlign: "center",
-  },
-  paragraph: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    marginTop: SIZES.md,
-    textAlign: "center",
-  },
-})

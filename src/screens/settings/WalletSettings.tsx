@@ -83,7 +83,9 @@ const WalletSettings = () => {
                   )}
                 </Pressable>
                 <Pressable
-                  onPress={() => navigate("ReceiveModal")}
+                  onPress={() =>
+                    navigate("Connection", { screen: "WalletConnect" })
+                  }
                   className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
                   accessibilityLabel="Open WalletConnect"
                 >
