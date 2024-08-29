@@ -50,7 +50,7 @@ const ModalScreen = ({
       edges={edges}
       className={clsx(
         "relative flex-1",
-        dark ? "bg-slate-950" : "bg-white",
+        dark ? "bg-slate-800" : "bg-white",
         !fullHeight && "pt-8",
         className
       )}
@@ -60,7 +60,7 @@ const ModalScreen = ({
           <View
             className={clsx(
               "rounded-full h-[5] w-9",
-              dark ? "bg-slate-50" : "bg-slate-950"
+              dark ? "bg-slate-50" : "bg-slate-800"
             )}
           />
         </View>
@@ -70,9 +70,9 @@ const ModalScreen = ({
           aria-label="Close"
           className={clsx(
             "absolute right-4 z-10 items-center self-end justify-center w-10 h-10 rounded-full",
-            dark ? "bg-slate-800" : "bg-slate-100"
+            dark ? "bg-slate-700" : "bg-slate-100"
           )}
-          style={{ top: top + 12 }}
+          style={{ top: top + 4 }}
         >
           <XIcon
             color={dark ? COLORS.slate[300] : COLORS.slate[600]}

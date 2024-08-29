@@ -1,5 +1,4 @@
 import { Text, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
 import { useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import clsx from "clsx"
@@ -9,6 +8,7 @@ import { RECEIVE_ASSETS_INTRO_SHOWN } from "../../utils/constants"
 import Container from "../../components/Container"
 import Button from "../../components/Button"
 import { ReceiveStackParamList } from "../../components/Screens"
+import ModalScreen from "../../components/ModalScreen"
 
 type Props = NativeStackScreenProps<ReceiveStackParamList, "ReceiveIntro">
 
@@ -45,7 +45,7 @@ const ReceiveIntro = ({ route }: Props) => {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-800">
+    <ModalScreen className="flex-grow" dark>
       <Container className="items-center justify-between flex-1 pt-6 pb-2">
         <View />
         <View className="items-center flex-1 mt-12">
@@ -75,7 +75,7 @@ const ReceiveIntro = ({ route }: Props) => {
           </Button>
         </View>
       </Container>
-    </SafeAreaView>
+    </ModalScreen>
   )
 }
 

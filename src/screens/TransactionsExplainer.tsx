@@ -1,16 +1,16 @@
 import { Text, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
 import { navigate } from "../utils/RootNavigation"
 import { useIap } from "../providers/IapProvider"
 import { NUMBER_OF_FREE_TRANSACTIONS } from "../utils/constants"
 import Container from "../components/Container"
 import Button from "../components/Button"
+import ModalScreen from "../components/ModalScreen"
 
 const TransactionsExplainer = () => {
   const { iapProducts } = useIap()
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-800">
+    <ModalScreen className="flex-grow" dark>
       <Container className="items-center justify-between flex-1 pt-6 pb-2">
         <View />
         <View className="items-center flex-1 mt-12">
@@ -37,7 +37,7 @@ const TransactionsExplainer = () => {
           </Button>
         </View>
       </Container>
-    </SafeAreaView>
+    </ModalScreen>
   )
 }
 

@@ -1,5 +1,4 @@
 import { Text, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
 import { useState } from "react"
 import * as Linking from "expo-linking"
 import AsyncStorage from "@react-native-async-storage/async-storage"
@@ -10,6 +9,7 @@ import { SEND_ASSETS_INTRO_SHOWN } from "../../utils/constants"
 import Container from "../../components/Container"
 import Button from "../../components/Button"
 import { navigate } from "../../utils/RootNavigation"
+import ModalScreen from "../../components/ModalScreen"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendIntro">
 
@@ -56,7 +56,7 @@ const SendIntro = ({ route }: Props) => {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-800">
+    <ModalScreen className="flex-grow" dark>
       <Container className="items-center justify-between flex-1 pt-6 pb-2">
         <View />
         <View className="items-center flex-1 mt-12">
@@ -86,7 +86,7 @@ const SendIntro = ({ route }: Props) => {
           </Button>
         </View>
       </Container>
-    </SafeAreaView>
+    </ModalScreen>
   )
 }
 
