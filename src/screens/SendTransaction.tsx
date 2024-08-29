@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
-import { Alert, ScrollView, Text, View } from "react-native"
+import {
+  Alert,
+  Keyboard,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, constants, utils } from "ethers"
 import { formatJsonRpcError } from "@json-rpc-tools/utils"
@@ -501,104 +508,116 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
   return (
     <ModalScreen className="!pt-10">
-      <ScrollView
-        alwaysBounceVertical={false}
-        contentContainerClassName="justify-between flex-grow"
+      <Pressable
+        onPress={Keyboard.dismiss}
+        accessible={false}
+        className="flex-grow"
       >
-        <Container className="items-center pb-4">
-          <Icon
-            className="w-[72] h-[72] rounded-2xl border border-slate-200"
-            url={getDappIcon(requestSession.peer.metadata)}
-            iconSize={50}
-          />
-          <Text className="flex mt-3 text-2xl leading-7 tracking-tighter text-center font-sans-bold">
-            <Text className="text-slate-900">Review transaction</Text>
-            {"\n"}
-            <Text className="text-slate-500">
-              {requestSession.peer.metadata.name}
+        <ScrollView
+          alwaysBounceVertical={false}
+          contentContainerClassName="justify-between flex-grow"
+        >
+          <Container className="items-center pb-4">
+            <Icon
+              className="w-[72] h-[72] rounded-2xl border border-slate-200"
+              url={getDappIcon(requestSession.peer.metadata)}
+              iconSize={50}
+            />
+            <Text className="flex mt-3 text-2xl leading-7 tracking-tighter text-center font-sans-bold">
+              <Text className="text-slate-900">Review transaction</Text>
+              {"\n"}
+              <Text className="text-slate-500">
+                {requestSession.peer.metadata.name}
+              </Text>
             </Text>
-          </Text>
-          <Text className="mt-1 font-sans text-sm text-center text-slate-500">
-            {requestSession.peer.metadata.url}
-          </Text>
+            <Text className="mt-1 font-sans text-sm text-center text-slate-500">
+              {requestSession.peer.metadata.url}
+            </Text>
 
-          <View className="gap-y-2.5 mt-6 w-full">
-            {requestSession.peer.metadata.name === "Rainbow Bridge" && (
-              <BridgeWarning />
-            )}
-
-            <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
-              {!transaction.value.isZero() && (
-                <TransactionInfo title={`Value (${nativeCurrencySymbol})`}>
-                  {amount}
-                </TransactionInfo>
+            <View className="gap-y-2.5 mt-6 w-full">
+              {requestSession.peer.metadata.name === "Rainbow Bridge" && (
+                <BridgeWarning />
               )}
 
-              <TransactionInfo title="Recipient">
-                {parsedData?.nearReceiverId ??
-                  ((transaction.to
-                    ? midTruncate(transaction.to)
-                    : "Deploy contract") as string)}
-              </TransactionInfo>
-
-              {parsedData?.sighash === ERC20_APPROVE_SIGHASH ? (
-                <SetApproveAmount
-                  spender={parsedData.args[0]}
-                  amount={parsedData.args[1]}
-                  tokenAddress={transaction.to}
-                  tokenInfo={approvedToken}
-                  onSubmit={onEditErc20Approve}
-                />
-              ) : parsedData ? (
-                <TransactionInfo title="Function">
-                  {parsedData.nearFunctionName ?? parsedData.name}
-                </TransactionInfo>
+              {parsedData ? (
+                <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
+                  {parsedData?.sighash === ERC20_APPROVE_SIGHASH ? (
+                    <SetApproveAmount
+                      spender={parsedData.args[0]}
+                      amount={parsedData.args[1]}
+                      tokenAddress={transaction.to}
+                      tokenInfo={approvedToken}
+                      onSubmit={onEditErc20Approve}
+                    />
+                  ) : (
+                    <TransactionInfo title="Function">
+                      {parsedData.nearFunctionName ?? parsedData.name}
+                    </TransactionInfo>
+                  )}
+                </View>
               ) : null}
-            </View>
 
-            <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
-              <TransactionInfo title="Gas price">{gasPrice}</TransactionInfo>
-              <TransactionInfo title="Gas limit">{gasLimit}</TransactionInfo>
-              <TransactionInfo title={`Gas fee (${nativeCurrencySymbol})`}>
-                {totalFee}
-              </TransactionInfo>
-              <TransactionInfo title="Nonce">
-                {transaction.nonce.toString()}
-              </TransactionInfo>
-              <TransactionInfo title="Chain">
-                {EIP155_CHAINS[chainId as TEIP155Chain]?.name}
-              </TransactionInfo>
-              <TransactionInfo title="Method">{request.method}</TransactionInfo>
-            </View>
+              <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
+                {!transaction.value.isZero() && (
+                  <TransactionInfo title={`Value (${nativeCurrencySymbol})`}>
+                    {amount}
+                  </TransactionInfo>
+                )}
 
-            <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
-              <TransactionInfo title="Data" direction="column">
-                {transaction.data}
-              </TransactionInfo>
-
-              {parsedData && (
-                <TransactionInfo title="Parsed Data">
-                  {(parsedData.nearData &&
-                    JSON.stringify(parsedData.nearData)) ??
-                    `${parsedData.signature}\n${JSON.stringify(
-                      parsedData.args.map((arg) => arg.toString())
-                    )}`}
+                <TransactionInfo title="Recipient">
+                  {parsedData?.nearReceiverId ??
+                    ((transaction.to
+                      ? midTruncate(transaction.to)
+                      : "Deploy contract") as string)}
                 </TransactionInfo>
-              )}
-            </View>
-          </View>
-        </Container>
-      </ScrollView>
+              </View>
 
-      <Container className="gap-3 p-4 bg-white border-t border-slate-200">
-        {failingTxWarning && <FailingTxWarning message={failingTxWarning} />}
-        <ButtonNew onPress={onApprove} disabled={sending}>
-          {CONFIRM_TEXT}
-        </ButtonNew>
-        <ButtonNew type="outline" onPress={onReject} disabled={sending}>
-          {REJECT_TEXT}
-        </ButtonNew>
-      </Container>
+              <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
+                <TransactionInfo title="Gas price">{gasPrice}</TransactionInfo>
+                <TransactionInfo title="Gas limit">{gasLimit}</TransactionInfo>
+                <TransactionInfo title={`Gas fee (${nativeCurrencySymbol})`}>
+                  {totalFee}
+                </TransactionInfo>
+                <TransactionInfo title="Nonce">
+                  {transaction.nonce.toString()}
+                </TransactionInfo>
+                <TransactionInfo title="Chain">
+                  {EIP155_CHAINS[chainId as TEIP155Chain]?.name}
+                </TransactionInfo>
+                <TransactionInfo title="Method">
+                  {request.method}
+                </TransactionInfo>
+              </View>
+
+              <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
+                <TransactionInfo title="Data" direction="column">
+                  {transaction.data}
+                </TransactionInfo>
+
+                {parsedData && (
+                  <TransactionInfo title="Parsed Data">
+                    {(parsedData.nearData &&
+                      JSON.stringify(parsedData.nearData)) ??
+                      `${parsedData.signature}\n${JSON.stringify(
+                        parsedData.args.map((arg) => arg.toString())
+                      )}`}
+                  </TransactionInfo>
+                )}
+              </View>
+            </View>
+          </Container>
+        </ScrollView>
+
+        <Container className="gap-3 p-4 bg-white border-t border-slate-200">
+          {failingTxWarning && <FailingTxWarning message={failingTxWarning} />}
+          <ButtonNew onPress={onApprove} disabled={sending}>
+            {CONFIRM_TEXT}
+          </ButtonNew>
+          <ButtonNew type="outline" onPress={onReject} disabled={sending}>
+            {REJECT_TEXT}
+          </ButtonNew>
+        </Container>
+      </Pressable>
     </ModalScreen>
   )
 }
