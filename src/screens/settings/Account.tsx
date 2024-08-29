@@ -17,7 +17,7 @@ import AvatarIcon from "../../icons/AvatarIcon"
 import SettingsButton from "../../components/SettingsButton"
 import { useBottomSheet } from "../../providers/BottomSheetProvider"
 import DeleteWalletIcon from "../../icons/DeleteWalletIcon"
-import ButtonNew from "../../components/ButtonNew"
+import Button from "../../components/Button"
 import { featureFlags } from "../../feature-flags"
 import { useRequiredContext } from "../../hooks/useRequiredContext"
 import { LocalAuthContext } from "../../providers/LocalAuthProvider"
@@ -56,7 +56,7 @@ const Account = () => {
         </>
       ),
       buttons: [
-        <ButtonNew
+        <Button
           type="secondary"
           onPress={() => {
             hideBottomSheet()
@@ -64,10 +64,10 @@ const Account = () => {
           }}
         >
           Backup wallet
-        </ButtonNew>,
-        <ButtonNew type="destructive" onPress={showDeleteBottomSheet}>
+        </Button>,
+        <Button type="destructive" onPress={showDeleteBottomSheet}>
           Continue
-        </ButtonNew>,
+        </Button>,
       ],
     })
   }
@@ -88,10 +88,10 @@ const Account = () => {
         </>
       ),
       buttons: [
-        <ButtonNew type="secondary" onPress={hideBottomSheet}>
+        <Button type="secondary" onPress={hideBottomSheet}>
           Cancel
-        </ButtonNew>,
-        <ButtonNew
+        </Button>,
+        <Button
           type="destructive"
           onPress={() => {
             deleteUserProfile(undefined, {
@@ -105,7 +105,7 @@ const Account = () => {
           }}
         >
           Delete
-        </ButtonNew>,
+        </Button>,
       ],
     })
   }

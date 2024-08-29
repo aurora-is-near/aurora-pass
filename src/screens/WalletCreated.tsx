@@ -9,7 +9,7 @@ import Logo from "../components/Logo"
 import CheckIcon from "../icons/CheckIcon"
 import CopyIcon from "../icons/CopyIcon"
 import Container from "../components/Container"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 
 const WalletCreated = () => {
   const { walletAddress: address } = useWallet()
@@ -76,14 +76,14 @@ const WalletCreated = () => {
         </View>
 
         <View className="w-full">
-          <ButtonNew onPress={() => navigate("HomeTabs")}>Continue</ButtonNew>
-          <ButtonNew
+          <Button onPress={() => navigate("HomeTabs")}>Continue</Button>
+          <Button
             type="secondary"
             className="mt-3"
             onPress={() => navigate("Mnemonic")}
           >
             Back up Recovery Phrase
-          </ButtonNew>
+          </Button>
         </View>
       </Container>
     </SafeAreaView>

@@ -39,7 +39,7 @@ import {
 import { SavedTransactionStatus } from "../../types/custom"
 import KeyboardAvoidingBottomView from "../KeyboardAvoidingBottomView"
 import Container from "../../components/Container"
-import ButtonNew from "../../components/ButtonNew"
+import Button from "../../components/Button"
 import AvatarIcon2 from "../../icons/AvatarIcon2"
 import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
 import { midTruncate } from "../../utils/helpers"
@@ -399,21 +399,21 @@ const SendReview = ({ route }: Props) => {
 
           <KeyboardAvoidingBottomView>
             <Container className="flex-row gap-3 p-4 border-t border-slate-200">
-              <ButtonNew
+              <Button
                 onPress={() => navigationRef.goBack()}
                 className="flex-1"
                 type="outline"
                 disabled={isSending}
               >
                 Cancel
-              </ButtonNew>
-              <ButtonNew
+              </Button>
+              <Button
                 loading={isSending}
                 onPress={sendTokens}
                 className="flex-1"
               >
                 Confirm
-              </ButtonNew>
+              </Button>
             </Container>
           </KeyboardAvoidingBottomView>
         </KeyboardAvoidingView>

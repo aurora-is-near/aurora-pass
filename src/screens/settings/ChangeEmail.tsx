@@ -11,7 +11,7 @@ import { useAnalytics } from "../../hooks/useAnalytics"
 import ModalScreen from "../../components/ModalScreen"
 import Container from "../../components/Container"
 import TextInputNew from "../../components/TextInputNew"
-import ButtonNew from "../../components/ButtonNew"
+import Button from "../../components/Button"
 import KeyboardAvoidingBottomView from "../KeyboardAvoidingBottomView"
 
 const UPDATE_TEXT = "Update"
@@ -139,9 +139,9 @@ const ChangeEmail = () => {
 
         <KeyboardAvoidingBottomView>
           <Container className="gap-3 p-4 border-t border-slate-200">
-            <ButtonNew loading={isSubmitting} onPress={handleUpdatePress}>
+            <Button loading={isSubmitting} onPress={handleUpdatePress}>
               {UPDATE_TEXT}
-            </ButtonNew>
+            </Button>
           </Container>
         </KeyboardAvoidingBottomView>
       </Pressable>

@@ -7,7 +7,7 @@ import Icon from "../../components/Icon"
 import { getDappIcon } from "../../utils/icons"
 import { COLORS } from "../../constants/theme"
 import XIconSm from "../../icons/XIconSm"
-import ButtonNew from "../../components/ButtonNew"
+import Button from "../../components/Button"
 
 const ConnectedApps = () => {
   const [loading, setLoading] = useState(false)
@@ -74,9 +74,9 @@ const ConnectedApps = () => {
 
         {hasConnectedApps && (
           <Container className="gap-3 p-4 border-t border-slate-200">
-            <ButtonNew loading={loading} onPress={handleDisconnectAll}>
+            <Button loading={loading} onPress={handleDisconnectAll}>
               Disconnect all
-            </ButtonNew>
+            </Button>
           </Container>
         )}
       </View>

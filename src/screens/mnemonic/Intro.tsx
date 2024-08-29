@@ -2,7 +2,7 @@ import { Text, View } from "react-native"
 import { navigate } from "../../utils/RootNavigation"
 import ModalScreen from "../../components/ModalScreen"
 import Container from "../../components/Container"
-import ButtonNew from "../../components/ButtonNew"
+import Button from "../../components/Button"
 
 const Intro = () => (
   <ModalScreen>
@@ -21,7 +21,7 @@ const Intro = () => (
       <View className="h-20" />
     </Container>
     <Container className="gap-3 p-4 border-t border-slate-200">
-      <ButtonNew onPress={() => navigate("MnemonicPhrase")}>Continue</ButtonNew>
+      <Button onPress={() => navigate("MnemonicPhrase")}>Continue</Button>
     </Container>
   </ModalScreen>
 )

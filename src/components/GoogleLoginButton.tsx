@@ -11,7 +11,7 @@ import { AUTH_CALLBACK_URL } from "../utils/constants"
 import { logger } from "../logger"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { getQueryParams } from "../utils/query"
-import ButtonNew from "./ButtonNew"
+import Button from "./Button"
 
 const openWebBrowserAsync = async (
   startUrl: string,
@@ -123,10 +123,10 @@ const GoogleLoginButton = () => {
   }, [showAlertModal])
 
   return (
-    <ButtonNew type="secondary" onPress={signInWithGoogle} className="w-full">
+    <Button type="secondary" onPress={signInWithGoogle} className="w-full">
       <GoogleIcon height={18} width={18} className="w-4 h-4" />
       Sign in with Google
-    </ButtonNew>
+    </Button>
   )
 }
 

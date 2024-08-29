@@ -16,7 +16,7 @@ import ModalScreen from "../../components/ModalScreen"
 import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
 import Container from "../../components/Container"
 import InfoIconSmall from "../../icons/InfoIconSmall"
-import ButtonNew from "../../components/ButtonNew"
+import Button from "../../components/Button"
 import CopyIconSolid from "../../icons/CopyIconSolid"
 import CheckIconSm from "../../icons/CheckIconSm"
 
@@ -144,7 +144,7 @@ const Phrase = () => {
                 ))}
               </View>
             </View>
-            <ButtonNew
+            <Button
               className="mt-4"
               type="outline"
               size="sm"
@@ -168,7 +168,7 @@ const Phrase = () => {
                 />
               )}
               Copy to clipboard
-            </ButtonNew>
+            </Button>
           </Container>
 
           <Container className="gap-3 p-4 border-t border-slate-200">
@@ -177,12 +177,12 @@ const Phrase = () => {
               checked={checked}
               setChecked={setChecked}
             />
-            <ButtonNew
+            <Button
               disabled={!checked || !mnemonic.length}
               onPress={() => navigate("MnemonicTest")}
             >
               Continue
-            </ButtonNew>
+            </Button>
           </Container>
         </ScrollView>
       </ModalScreen>

@@ -9,7 +9,7 @@ import CheckIcon from "../../icons/CheckIcon"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import { useShare } from "../../hooks/useShare"
 import ModalScreen from "../../components/ModalScreen"
-import ButtonNew from "../../components/ButtonNew"
+import Button from "../../components/Button"
 import CopyIconSolid from "../../icons/CopyIconSolid"
 import Container from "../../components/Container"
 import { AURORA_PROTOCOL } from "../../utils/constants"
@@ -72,18 +72,18 @@ const ReceiveAssets = () => {
         </Container>
 
         <Container className="gap-3 p-4 border-t border-slate-200">
-          <ButtonNew onPress={copyAddress}>
+          <Button onPress={copyAddress}>
             {didCopy ? (
               <CheckIcon color={COLORS.slate[900]} width={18} height={18} />
             ) : (
               <CopyIconSolid color={COLORS.slate[900]} width={24} height={24} />
             )}
             {didCopy ? "Copied!" : COPY_ADDRESS_TEXT}
-          </ButtonNew>
-          <ButtonNew type="outline" onPress={shareAddress}>
+          </Button>
+          <Button type="outline" onPress={shareAddress}>
             <ShareIcon color={COLORS.slate[900]} width={24} height={24} />
             Share
-          </ButtonNew>
+          </Button>
         </Container>
       </View>
     </ModalScreen>

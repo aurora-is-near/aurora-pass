@@ -19,7 +19,7 @@ import { logger } from "../logger"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import Container from "../components/Container"
 import TextInputNew from "../components/TextInputNew"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 import AppleLoginButton from "../components/AppleLoginButton"
 import GoogleLoginButton from "../components/GoogleLoginButton"
 
@@ -122,13 +122,13 @@ const Login = () => {
                 />
               )}
             />
-            <ButtonNew
+            <Button
               className="w-full mt-4"
               loading={isSubmitting}
               onPress={sendMagicLink}
             >
               Send magic link
-            </ButtonNew>
+            </Button>
 
             <View className="relative items-center justify-center w-full my-5">
               <View className="absolute w-full h-px bg-slate-300" />

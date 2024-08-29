@@ -17,7 +17,7 @@ import ChatIcon from "../../icons/ChatIcon"
 import { SettingsStackParamList } from "../../components/Screens"
 import AuroraTriangleGradient from "../../icons/AuroraTriangleGradient"
 import AuroraPlusGradient from "../../icons/AuroraPlusGradient"
-import ButtonNew from "../../components/ButtonNew"
+import Button from "../../components/Button"
 import SignOutIcon from "../../icons/SignOutIcon"
 import RefreshIcon from "../../icons/RefreshIcon"
 
@@ -126,12 +126,12 @@ const Settings = () => {
                 </SettingsButton>
               </View>
             </View>
-            <ButtonNew onPress={endSession} type="outline">
+            <Button onPress={endSession} type="outline">
               <SignOutIcon height={24} width={24} color={COLORS.slate[900]} />
               <Text className="text-sm font-sans-medium text-slate-900">
                 Sign out
               </Text>
-            </ButtonNew>
+            </Button>
           </View>
           <View className="mt-16 mb-2">
             <Pressable className="items-center" onLongPress={openDevSettings}>

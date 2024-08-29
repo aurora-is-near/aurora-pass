@@ -9,7 +9,7 @@ import { logger } from "../../logger"
 import { useAuroraPassApi } from "../../hooks/useAuroraPassApi"
 import { useAlertModal } from "../../providers/AlertModalProvider"
 import Container from "../../components/Container"
-import ButtonNew from "../../components/ButtonNew"
+import Button from "../../components/Button"
 import TextInputNew from "../../components/TextInputNew"
 import KeyboardAvoidingBottomView from "../KeyboardAvoidingBottomView"
 import { navigationRef } from "../../utils/RootNavigation"
@@ -130,9 +130,9 @@ export const Support = () => {
               marginBottom: bottom,
             }}
           >
-            <ButtonNew onPress={submit} loading={isSubmitting}>
+            <Button onPress={submit} loading={isSubmitting}>
               Send
-            </ButtonNew>
+            </Button>
           </Container>
         </KeyboardAvoidingBottomView>
       </Pressable>

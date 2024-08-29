@@ -6,7 +6,7 @@ import Checkbox from "../components/Checkbox"
 import { useUserProfile } from "../hooks/useUserProfile"
 import Container from "../components/Container"
 import ModalScreen from "../components/ModalScreen"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 
 export const EmailPreferences = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -60,13 +60,13 @@ export const EmailPreferences = () => {
           </View>
         </Container>
         <Container className="gap-3 p-4 border-t border-slate-200">
-          <ButtonNew
+          <Button
             loading={isSubmitting}
             onPress={onSubmit}
             disabled={!hasChanged}
           >
             Save
-          </ButtonNew>
+          </Button>
         </Container>
       </View>
     </ModalScreen>

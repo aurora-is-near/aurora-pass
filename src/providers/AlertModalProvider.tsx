@@ -6,7 +6,7 @@ import { COLORS } from "../constants/theme"
 import ErrorIcon from "../icons/ErrorIcon"
 import CheckIcon from "../icons/CheckIcon"
 import { ALERT_MODAL_ANIMATION_DURATION } from "../utils/constants"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 
 type AlertModalType = "error" | "success"
 
@@ -155,7 +155,7 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
             </View>
             <View className="w-full gap-2.5 mt-4">
               {alertModalButtons?.map((button) => (
-                <ButtonNew
+                <Button
                   key={button.text}
                   type={button.style === "cancel" ? "outline" : button.style}
                   onPress={() => {
@@ -165,7 +165,7 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
                   className="w-full"
                 >
                   {button.text ?? ""}
-                </ButtonNew>
+                </Button>
               ))}
             </View>
           </View>

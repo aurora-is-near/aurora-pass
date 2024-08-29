@@ -29,7 +29,7 @@ import {
 import ModalScreen from "../components/ModalScreen"
 import Container from "../components/Container"
 import TransactionInfo from "../components/TransactionInfo"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 import TransactionModalLoader from "./TransactionModalLoader"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
@@ -264,12 +264,12 @@ const SignModal = ({ route, navigation }: Props) => {
       </ScrollView>
 
       <Container className="gap-3 p-4 bg-white border-t border-slate-200">
-        <ButtonNew onPress={onApprove} disabled={signing}>
+        <Button onPress={onApprove} disabled={signing}>
           {APPROVE_TEXT}
-        </ButtonNew>
-        <ButtonNew type="outline" onPress={onReject} disabled={signing}>
+        </Button>
+        <Button type="outline" onPress={onReject} disabled={signing}>
           {REJECT_TEXT}
-        </ButtonNew>
+        </Button>
       </Container>
     </ModalScreen>
   )

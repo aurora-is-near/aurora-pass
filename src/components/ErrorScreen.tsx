@@ -1,7 +1,7 @@
 import { Linking, Text, View } from "react-native"
 import { COLORS } from "../constants/theme"
 import ExclamationCircleIcon from "../icons/ExclamationCircleIcon"
-import ButtonNew from "./ButtonNew"
+import Button from "./Button"
 import ArrowUpRightIconSm from "../icons/ArrowUpRightIconSm"
 
 const ErrorScreen = ({
@@ -31,7 +31,7 @@ const ErrorScreen = ({
     )}
     <View className="items-center gap-3 mt-3">
       {explorerLink && (
-        <ButtonNew
+        <Button
           type="outline"
           size="xs"
           onPress={() => Linking.openURL(explorerLink)}
@@ -42,11 +42,11 @@ const ErrorScreen = ({
             height={16}
             width={16}
           />
-        </ButtonNew>
+        </Button>
       )}
-      <ButtonNew type="outline" size="xs" onPress={onContinue}>
+      <Button type="outline" size="xs" onPress={onContinue}>
         {onContinueText}
-      </ButtonNew>
+      </Button>
     </View>
   </View>
 )

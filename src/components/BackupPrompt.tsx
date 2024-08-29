@@ -6,7 +6,7 @@ import { BACKUP_DISMISSED, BACKUP_DONE } from "../utils/constants"
 import { COLORS } from "../constants/theme"
 import XIcon from "../icons/XIcon"
 import { navigate } from "../utils/RootNavigation"
-import ButtonNew from "./ButtonNew"
+import Button from "./Button"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
@@ -70,9 +70,9 @@ const BackupPrompt = () => {
         future.
       </Text>
       <View className="items-start mt-2">
-        <ButtonNew type="dark" size="xs" onPress={() => navigate("Mnemonic")}>
+        <Button type="dark" size="xs" onPress={() => navigate("Mnemonic")}>
           Backup now
-        </ButtonNew>
+        </Button>
       </View>
     </View>
   )

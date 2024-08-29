@@ -4,7 +4,7 @@ import CheckIcon from "../icons/CheckIcon"
 import ShareIcon from "../icons/ShareIcon"
 import { COLORS } from "../constants/theme"
 import { useShare } from "../hooks/useShare"
-import ButtonNew from "./ButtonNew"
+import Button from "./Button"
 import Container from "./Container"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 
@@ -51,23 +51,23 @@ const Success = ({
         <View className="w-full gap-y-3">
           {explorerLink && (
             <>
-              <ButtonNew
+              <Button
                 type="outline-white"
                 onPress={() => Linking.openURL(explorerLink)}
               >
                 View on explorer
                 <ExternalLinkIcon color={COLORS.white} height={24} width={24} />
-              </ButtonNew>
-              <ButtonNew type="outline-white" onPress={shareAddress}>
+              </Button>
+              <Button type="outline-white" onPress={shareAddress}>
                 Share explorer link
                 <ShareIcon
                   style={{ width: 20, height: 20 }}
                   color={COLORS.white}
                 />
-              </ButtonNew>
+              </Button>
             </>
           )}
-          <ButtonNew onPress={onContinue}>Done</ButtonNew>
+          <Button onPress={onContinue}>Done</Button>
         </View>
       </Container>
     </SafeAreaView>

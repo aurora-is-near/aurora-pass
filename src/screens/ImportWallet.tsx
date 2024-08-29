@@ -4,7 +4,7 @@ import Toast from "react-native-toast-message"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import useWallet from "../hooks/useWallet"
 import { navigate } from "../utils/RootNavigation"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 import Container from "../components/Container"
 import KeyboardAvoidingBottomView from "./KeyboardAvoidingBottomView"
 import TextInputNew from "../components/TextInputNew"
@@ -82,9 +82,9 @@ const ImportWallet = () => {
             marginBottom: bottom,
           }}
         >
-          <ButtonNew onPress={submit} loading={isSubmitting}>
+          <Button onPress={submit} loading={isSubmitting}>
             Import
-          </ButtonNew>
+          </Button>
         </Container>
       </KeyboardAvoidingBottomView>
     </Pressable>

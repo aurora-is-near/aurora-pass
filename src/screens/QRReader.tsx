@@ -7,7 +7,7 @@ import { COLORS } from "../constants/theme"
 import ModalScreen from "../components/ModalScreen"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { toError } from "../utils/errors"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 
 type QRReaderProps = {
   onQrCodeRead: (value: string) => Promise<void>
@@ -93,14 +93,14 @@ const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
           bottom,
         }}
       >
-        <ButtonNew
+        <Button
           className="max-w-28"
           type="secondary"
           onPress={onPastePress}
           testID="paste-button"
         >
           Paste
-        </ButtonNew>
+        </Button>
       </View>
     </ModalScreen>
   )

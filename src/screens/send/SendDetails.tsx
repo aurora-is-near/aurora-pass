@@ -29,7 +29,7 @@ import { logger } from "../../logger"
 import ModalScreen from "../../components/ModalScreen"
 import KeyboardAvoidingBottomView from "../KeyboardAvoidingBottomView"
 import Container from "../../components/Container"
-import ButtonNew from "../../components/ButtonNew"
+import Button from "../../components/Button"
 import formatTokenPrice from "../../utils/formatTokenPrice"
 import ChevronRightIcon from "../../icons/ChevronRightIcon"
 import ScanIconSm from "../../icons/ScanIconSm"
@@ -344,12 +344,12 @@ const SendDetails = ({ route }: Props) => {
 
           <KeyboardAvoidingBottomView>
             <Container className="gap-3 p-4 border-t border-slate-200">
-              <ButtonNew
+              <Button
                 onPress={handleNextPress}
                 type={hasValues ? "primary" : "secondary"}
               >
                 {hasValues ? "Next" : "Enter amount and address"}
-              </ButtonNew>
+              </Button>
             </Container>
           </KeyboardAvoidingBottomView>
         </KeyboardAvoidingView>

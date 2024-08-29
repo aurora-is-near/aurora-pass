@@ -21,7 +21,7 @@ import { navigate } from "../utils/RootNavigation"
 import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
 import { getDappIconFromWebpage } from "../utils/icons"
 import Container from "../components/Container"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 import Spinner from "../components/Spinner"
 
 type DeeplinkConnectionRouteProp = RouteProp<
@@ -170,7 +170,7 @@ const DeeplinkConnection = () => {
       </Container>
 
       <Container className="gap-3 p-4 bg-white border-t border-slate-200">
-        <ButtonNew onPress={onOpenAppPress}>Open {appDetails.name}</ButtonNew>
+        <Button onPress={onOpenAppPress}>Open {appDetails.name}</Button>
       </Container>
 
       <Container className="gap-3 p-4 bg-white border-t border-slate-200">
@@ -178,10 +178,10 @@ const DeeplinkConnection = () => {
           <Text className="font-sans-medium text-slate-900">On desktop?</Text>{" "}
           Scan the Wallet Connect QR code with Aurora Pass.
         </Text>
-        <ButtonNew type="secondary" onPress={onScanQrCodePress}>
+        <Button type="secondary" onPress={onScanQrCodePress}>
           <QRCodeIcon color={COLORS.slate[700]} height={16} width={16} />
           Scan QR code
-        </ButtonNew>
+        </Button>
       </Container>
     </ModalScreen>
   )

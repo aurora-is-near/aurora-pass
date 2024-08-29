@@ -9,7 +9,7 @@ import { JwtTokenSet } from "../types/jwt"
 import { env } from "../env"
 import { logger } from "../logger"
 import { useAlertModal } from "../providers/AlertModalProvider"
-import ButtonNew from "./ButtonNew"
+import Button from "./Button"
 
 class AppleSignInError extends Error {
   description: string
@@ -132,10 +132,10 @@ const AppleLoginButton = () => {
   }
 
   return (
-    <ButtonNew type="dark" onPress={signIn} className="w-full">
+    <Button type="dark" onPress={signIn} className="w-full">
       <AppleIcon height={20} width={20} color="#FFF" />
       Sign in with Apple
-    </ButtonNew>
+    </Button>
   )
 }
 

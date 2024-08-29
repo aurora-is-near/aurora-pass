@@ -8,7 +8,7 @@ import clsx from "clsx"
 import { SendStackParamList } from "../../components/Screens"
 import { SEND_ASSETS_INTRO_SHOWN } from "../../utils/constants"
 import Container from "../../components/Container"
-import ButtonNew from "../../components/ButtonNew"
+import Button from "../../components/Button"
 import { navigate } from "../../utils/RootNavigation"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendIntro">
@@ -81,9 +81,9 @@ const SendIntro = ({ route }: Props) => {
               />
             ))}
           </View>
-          <ButtonNew className="w-full mt-10" onPress={next}>
+          <Button className="w-full mt-10" onPress={next}>
             {step === lastStep ? "Continue" : "Next"}
-          </ButtonNew>
+          </Button>
         </View>
       </Container>
     </SafeAreaView>

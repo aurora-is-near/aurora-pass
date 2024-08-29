@@ -9,7 +9,7 @@ import { COLORS } from "../constants/theme"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 import { removeProtocol } from "../utils/helpers"
 import { useAnalytics } from "./useAnalytics"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 import useWalletConnect from "./useWalletConnect"
 
 const OPEN_APP_TEXT = "Open app"
@@ -86,7 +86,7 @@ const useOpenPairingDetails = () => {
         </View>
       ),
       buttons: [
-        <ButtonNew
+        <Button
           type="secondary"
           onPress={async () => {
             await deletePairing(pairing.topic)
@@ -94,8 +94,8 @@ const useOpenPairingDetails = () => {
           }}
         >
           Disconnect
-        </ButtonNew>,
-        <ButtonNew onPress={() => openApp(pairing)}>Open app</ButtonNew>,
+        </Button>,
+        <Button onPress={() => openApp(pairing)}>Open app</Button>,
       ],
     })
   }

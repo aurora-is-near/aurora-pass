@@ -16,7 +16,7 @@ import { COLORS } from "../constants/theme"
 import { RootStackParamList } from "../components/Screens"
 import { useSession } from "../providers/SessionProvider"
 import Envelope from "../icons/Envelope"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 
 type Props = NativeStackScreenProps<RootStackParamList, "EmailSent">
 
@@ -111,7 +111,7 @@ const EmailSent = ({ route }: Props) => {
       {!!availableEmailProviders.length && (
         <View className="border-t border-slate-300 p-4 gap-2.5 flex-row flex-wrap">
           {availableEmailProviders.map((emailProvider, index) => (
-            <ButtonNew
+            <Button
               key={emailProvider.name}
               onPress={() => Linking.openURL(emailProvider.scheme)}
               type="secondary"
@@ -131,7 +131,7 @@ const EmailSent = ({ route }: Props) => {
               <Text className="text-slate-900 font-sans-medium text-md">
                 Open {emailProvider.name}
               </Text>
-            </ButtonNew>
+            </Button>
           ))}
         </View>
       )}

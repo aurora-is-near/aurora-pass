@@ -23,7 +23,7 @@ import { useAlertModal } from "../providers/AlertModalProvider"
 import { usePairingProvider } from "../hooks/usePairingProvider"
 import ModalScreen from "../components/ModalScreen"
 import Container from "../components/Container"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 import CheckCircleIconSm from "../icons/CheckCircleIconSm"
 import XCircleIconSm from "../icons/XCircleIconSm"
 import ExclamationCircleIconSm from "../icons/ExclamationCircleIconSm"
@@ -238,12 +238,12 @@ const Proposal = ({ route, navigation }: Props) => {
             </Text>
           </View>
         )}
-        <ButtonNew onPress={onApprove} disabled={invalidNetwork}>
+        <Button onPress={onApprove} disabled={invalidNetwork}>
           {APPROVE_TEXT}
-        </ButtonNew>
-        <ButtonNew type="outline" onPress={onReject}>
+        </Button>
+        <Button type="outline" onPress={onReject}>
           {REJECT_TEXT}
-        </ButtonNew>
+        </Button>
       </Container>
     </ModalScreen>
   )

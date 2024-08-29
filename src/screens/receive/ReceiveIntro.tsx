@@ -7,7 +7,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { navigate } from "../../utils/RootNavigation"
 import { RECEIVE_ASSETS_INTRO_SHOWN } from "../../utils/constants"
 import Container from "../../components/Container"
-import ButtonNew from "../../components/ButtonNew"
+import Button from "../../components/Button"
 import { ReceiveStackParamList } from "../../components/Screens"
 
 type Props = NativeStackScreenProps<ReceiveStackParamList, "ReceiveIntro">
@@ -70,9 +70,9 @@ const ReceiveIntro = ({ route }: Props) => {
               />
             ))}
           </View>
-          <ButtonNew className="w-full mt-10" onPress={next}>
+          <Button className="w-full mt-10" onPress={next}>
             {step === lastStep ? "Continue" : "Next"}
-          </ButtonNew>
+          </Button>
         </View>
       </Container>
     </SafeAreaView>

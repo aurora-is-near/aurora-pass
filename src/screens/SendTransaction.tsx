@@ -57,7 +57,7 @@ import {
 import FailingTxWarning from "../components/FailingTxWarning"
 import ModalScreen from "../components/ModalScreen"
 import Container from "../components/Container"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 import TransactionModalLoader from "./TransactionModalLoader"
 
 type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
@@ -610,12 +610,12 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
         <Container className="gap-3 p-4 bg-white border-t border-slate-200">
           {failingTxWarning && <FailingTxWarning message={failingTxWarning} />}
-          <ButtonNew onPress={onApprove} disabled={sending}>
+          <Button onPress={onApprove} disabled={sending}>
             {CONFIRM_TEXT}
-          </ButtonNew>
-          <ButtonNew type="outline" onPress={onReject} disabled={sending}>
+          </Button>
+          <Button type="outline" onPress={onReject} disabled={sending}>
             {REJECT_TEXT}
-          </ButtonNew>
+          </Button>
         </Container>
       </Pressable>
     </ModalScreen>

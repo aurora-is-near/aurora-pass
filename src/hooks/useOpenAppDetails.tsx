@@ -7,7 +7,7 @@ import { COLORS } from "../constants/theme"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 import { removeProtocol } from "../utils/helpers"
 import { useAnalytics } from "./useAnalytics"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 
 const OPEN_APP_TEXT = "Open app"
 
@@ -72,9 +72,7 @@ const useOpenAppDetails = () => {
         </View>
       ),
       buttons: [
-        <ButtonNew onPress={() => openApp(app.website)}>
-          {OPEN_APP_TEXT}
-        </ButtonNew>,
+        <Button onPress={() => openApp(app.website)}>{OPEN_APP_TEXT}</Button>,
       ],
     })
   }

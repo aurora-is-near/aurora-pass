@@ -9,7 +9,7 @@ import FeaturedApps from "../components/FeaturedApps"
 // import AppCategories from "../components/AppCategories"
 import AppsList from "../components/AppsList"
 import SearchInput from "../components/SearchInput"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 import WarningTriangle from "../icons/WarningTriangle"
 import { COLORS } from "../constants/theme"
 
@@ -87,14 +87,14 @@ const Explore = () => {
                   Try searching something else
                 </Text>
                 <View className="mt-3">
-                  <ButtonNew
+                  <Button
                     type="outline"
                     size="sm"
                     className="max-w-32"
                     onPress={() => setSearchValue("")}
                   >
                     Clear search
-                  </ButtonNew>
+                  </Button>
                 </View>
               </Container>
             )

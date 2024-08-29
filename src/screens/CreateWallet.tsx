@@ -10,7 +10,7 @@ import { useAnalytics } from "../hooks/useAnalytics"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { useFadeInStyle } from "../hooks/useFadeInStyle"
 import Container from "../components/Container"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 
 const IMPORT_WALLET_TEXT = "Recover existing wallet"
 const CREATE_WALLET_TEXT = "Create wallet"
@@ -68,21 +68,21 @@ const CreateWallet = () => {
           </Animated.Text>
         </View>
         <View className="w-full">
-          <ButtonNew
+          <Button
             onPress={handleCreateWallet}
             loading={loading}
             disabled={loading}
           >
             {CREATE_WALLET_TEXT}
-          </ButtonNew>
-          <ButtonNew
+          </Button>
+          <Button
             type="secondary"
             disabled={loading}
             onPress={handleImportWallet}
             className="mt-3"
           >
             {IMPORT_WALLET_TEXT}
-          </ButtonNew>
+          </Button>
         </View>
       </Container>
     </SafeAreaView>

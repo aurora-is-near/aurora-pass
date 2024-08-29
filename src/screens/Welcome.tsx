@@ -5,7 +5,7 @@ import clsx from "clsx"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import Container from "../components/Container"
 import AuroraTriangleGradient from "../icons/AuroraTriangleGradient"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 import { WELCOME_SHOWN } from "../utils/constants"
 import { navigate } from "../utils/RootNavigation"
 
@@ -70,9 +70,9 @@ const Welcome = () => {
               />
             ))}
           </View>
-          <ButtonNew className="w-full mt-10" onPress={next}>
+          <Button className="w-full mt-10" onPress={next}>
             {step === lastStep ? "Get started" : "Next"}
-          </ButtonNew>
+          </Button>
         </View>
       </Container>
     </SafeAreaView>

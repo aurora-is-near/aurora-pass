@@ -3,7 +3,7 @@ import { BigNumber, constants, utils } from "ethers"
 import { Controller, useForm } from "react-hook-form"
 import { midTruncate } from "../utils/helpers"
 import { TokenInfo } from "../types/custom"
-import ButtonNew from "./ButtonNew"
+import Button from "./Button"
 import TextInputNew from "./TextInputNew"
 import TransactionInfo from "./TransactionInfo"
 
@@ -80,9 +80,9 @@ const SetApproveAmount = ({
         )}
       />
 
-      <ButtonNew loading={isSubmitting} onPress={submit} size="sm" type="dark">
+      <Button loading={isSubmitting} onPress={submit} size="sm" type="dark">
         Set new spending cap
-      </ButtonNew>
+      </Button>
     </View>
   )
 }

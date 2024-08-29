@@ -4,7 +4,7 @@ import { navigate } from "../utils/RootNavigation"
 import { useIap } from "../providers/IapProvider"
 import { NUMBER_OF_FREE_TRANSACTIONS } from "../utils/constants"
 import Container from "../components/Container"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 
 const TransactionsExplainer = () => {
   const { iapProducts } = useIap()
@@ -28,13 +28,13 @@ const TransactionsExplainer = () => {
         </View>
         <View className="w-full mt-10 gap-y-2.5">
           {!!iapProducts.length && (
-            <ButtonNew onPress={() => navigate("IapProducts")}>
+            <Button onPress={() => navigate("IapProducts")}>
               Buy extra transactions
-            </ButtonNew>
+            </Button>
           )}
-          <ButtonNew type="secondary" onPress={() => navigate("HomeTabs")}>
+          <Button type="secondary" onPress={() => navigate("HomeTabs")}>
             Close
-          </ButtonNew>
+          </Button>
         </View>
       </Container>
     </SafeAreaView>

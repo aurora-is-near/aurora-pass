@@ -3,7 +3,7 @@ import { FlatList, RefreshControl, Text, View } from "react-native"
 import TransactionsGroup from "./TransactionsGroup"
 import TransactionListLoader from "./TransactionListLoader"
 import ExclamationCircleIcon from "../../icons/ExclamationCircleIcon"
-import ButtonNew from "../ButtonNew"
+import Button from "../Button"
 import { COLORS } from "../../constants/theme"
 import useTransactionHistory from "../../hooks/useTransactionHistory"
 
@@ -35,14 +35,14 @@ const Transactions = () => {
           Please try again.
         </Text>
         <View className="max-w-32">
-          <ButtonNew
+          <Button
             onPress={refetch}
             loading={isRefetching}
             type="outline"
             size="xs"
           >
             Try again
-          </ButtonNew>
+          </Button>
         </View>
       </View>
     )

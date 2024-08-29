@@ -25,7 +25,7 @@ import AvatarIcon3 from "../icons/AvatarIcon3"
 import ArrowDownIconSm from "../icons/ArrowDownIconSm"
 import TransactionStatusIcon from "../components/wallet/TransactionStatusIcon"
 import TokenIcon from "../components/TokenIcon"
-import ButtonNew from "../components/ButtonNew"
+import Button from "../components/Button"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 import ArrowRepeatIcon from "../icons/ArrowRepeatIcon"
 import { ParamList } from "../utils/RootNavigation"
@@ -262,7 +262,7 @@ const Transaction = () => {
 
       <Container className="flex-row gap-3 p-4 border-t border-slate-200">
         {explorerLink && (
-          <ButtonNew
+          <Button
             onPress={() => Linking.openURL(explorerLink)}
             className="flex-1"
             type="outline"
@@ -273,10 +273,10 @@ const Transaction = () => {
               width={24}
               color={COLORS.slate[900]}
             />
-          </ButtonNew>
+          </Button>
         )}
         {transaction.type === "send" && balancesToken && hasBalance && (
-          <ButtonNew
+          <Button
             className="flex-1"
             onPress={() => {
               navigate("SendModal", {
@@ -290,7 +290,7 @@ const Transaction = () => {
           >
             <ArrowRepeatIcon color={COLORS.slate[900]} height={24} width={24} />
             Send again
-          </ButtonNew>
+          </Button>
         )}
       </Container>
     </ModalScreen>
