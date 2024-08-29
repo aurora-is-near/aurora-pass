@@ -1,10 +1,18 @@
 import { Platform, ScrollView, View } from "react-native"
 import { useCallback } from "react"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import SettingsButton from "../components/SettingsButton"
 import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { toError } from "../utils/errors"
 import Container from "../components/Container"
+import {
+  BACKUP_DISMISSED,
+  NOTIFICATIONS_LAST_ASKED,
+  RECEIVE_ASSETS_INTRO_SHOWN,
+  SEND_ASSETS_INTRO_SHOWN,
+  WELCOME_SHOWN,
+} from "../utils/constants"
 
 const DevSettings = () => {
   const {
@@ -96,6 +104,19 @@ const DevSettings = () => {
     )
   }, [handleRequest, submitSupportRequest])
 
+  const resetOnboardingState = async () => {
+    await AsyncStorage.removeItem(SEND_ASSETS_INTRO_SHOWN)
+    await AsyncStorage.removeItem(RECEIVE_ASSETS_INTRO_SHOWN)
+    await AsyncStorage.removeItem(BACKUP_DISMISSED)
+    await AsyncStorage.removeItem(NOTIFICATIONS_LAST_ASKED)
+    await AsyncStorage.removeItem(WELCOME_SHOWN)
+    return { message: "Onboarding state reset successfully" }
+  }
+
+  const onResetOnboardingState = useCallback(async () => {
+    handleRequest(resetOnboardingState())
+  }, [handleRequest])
+
   return (
     <ScrollView
       className="bg-slate-50"
@@ -117,8 +138,11 @@ const DevSettings = () => {
             <SettingsButton onPress={onPurchaseTransactionPackPress} showBorder>
               Purchase transaction pack
             </SettingsButton>
-            <SettingsButton onPress={onSubmitSupportTicketPress}>
+            <SettingsButton onPress={onSubmitSupportTicketPress} showBorder>
               Submit support ticket
+            </SettingsButton>
+            <SettingsButton onPress={onResetOnboardingState}>
+              Reset onboarding state
             </SettingsButton>
           </View>
         </View>
