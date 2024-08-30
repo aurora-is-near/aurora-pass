@@ -101,13 +101,13 @@ const App = () => {
                     <IapProvider>
                       <UseWalletProvider>
                         <UseBalancesProvider>
-                          <UseWalletConnectProvider>
-                            <GestureHandlerRootView style={{ flex: 1 }}>
-                              <BottomSheetProvider>
+                          <GestureHandlerRootView style={{ flex: 1 }}>
+                            <BottomSheetProvider>
+                              <UseWalletConnectProvider>
                                 <AppContent />
-                              </BottomSheetProvider>
-                            </GestureHandlerRootView>
-                          </UseWalletConnectProvider>
+                              </UseWalletConnectProvider>
+                            </BottomSheetProvider>
+                          </GestureHandlerRootView>
                         </UseBalancesProvider>
                       </UseWalletProvider>
                     </IapProvider>
