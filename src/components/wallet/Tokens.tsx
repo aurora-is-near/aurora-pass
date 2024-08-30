@@ -14,17 +14,6 @@ const Tokens = () => {
   const { balancesLoading, mergedBalances, portfolioValue } = useBalances()
   const openReceiveModal = useOpenReceiveModal()
 
-  // const visibleTokens = useMemo(
-  //   () =>
-  //     mergedBalances.length > 3 ? mergedBalances.slice(0, 3) : mergedBalances,
-  //   [mergedBalances]
-  // )
-
-  // const hiddenTokens = useMemo(
-  //   () => (mergedBalances.length > 3 ? mergedBalances.slice(3) : []),
-  //   [mergedBalances]
-  // )
-
   const firstTwoTokens = useMemo(
     () => mergedBalances.slice(0, 2),
     [mergedBalances]
@@ -69,7 +58,7 @@ const Tokens = () => {
         ) : mergedBalances.length === 0 ? (
           <Pressable
             onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
-            className="items-center justify-center py-8 rounded-xl bg-slate-50"
+            className="items-center justify-center py-8 rounded-xl bg-slate-100"
           >
             <View className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-500">
               <ArrowDownIconSm height={20} width={20} color={COLORS.white} />
@@ -107,83 +96,6 @@ const Tokens = () => {
           </Pressable>
         )}
       </View>
-      {/* {visibleTokens.map((token, index) => {
-        const isLast = index === visibleTokens.length - 1
-
-        return <TokenRow key={index} token={token} last={isLast} />
-      })}
-
-      {!showAllTokens && hiddenTokens.length > 0 ? (
-        <Pressable
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            paddingTop: SIZES.sm,
-          }}
-          onPress={() => setShowAllTokens(true)}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-            }}
-          >
-            {hiddenTokens.slice(0, 3).map((token, index) => (
-              <View
-                key={token.symbol}
-                style={{
-                  backgroundColor: COLORS.gray[100],
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: SIZES.full,
-                  overflow: "hidden",
-                  height: 24,
-                  width: 24,
-                  borderColor: COLORS.white,
-                  borderWidth: 1,
-                  marginLeft: index === 0 ? 0 : -12,
-                }}
-              >
-                <TokenIcon token={token} />
-              </View>
-            ))}
-          </View>
-          <Text
-            style={{
-              ...FONTS.md,
-              marginLeft: 6,
-            }}
-          >
-            {hiddenTokens.length} more...
-          </Text>
-        </Pressable>
-      ) : showAllTokens ? (
-        <Pressable
-          style={{
-            paddingTop: 10,
-            paddingBottom: 5,
-            marginTop: 5,
-            flexDirection: "row",
-            alignItems: "center",
-          }}
-          onPress={() => setShowAllTokens(false)}
-        >
-          <ChevronUpIcon
-            color={COLORS.gray[900]}
-            style={{
-              height: 14,
-              width: 14,
-            }}
-          />
-          <Text
-            style={{
-              ...FONTS.md,
-              marginLeft: SIZES.sm,
-            }}
-          >
-            Show less
-          </Text>
-        </Pressable>
-      ) : null} */}
     </View>
   )
 }

@@ -1,11 +1,5 @@
-import { useCallback, useEffect, useState } from "react"
-import {
-  Keyboard,
-  ScrollView,
-  Text,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { Keyboard, Pressable, ScrollView, Text, View } from "react-native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import clsx from "clsx"
 import useWallet from "../../hooks/useWallet"
@@ -18,6 +12,10 @@ import { useAnalytics } from "../../hooks/useAnalytics"
 import ModalScreen from "../../components/ModalScreen"
 import Container from "../../components/Container"
 import TokenRow from "../../components/TokenRow"
+import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
+import { COLORS } from "../../constants/theme"
+import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
+import Button from "../../components/Button"
 
 type Props = NativeStackScreenProps<SendStackParamList, "ChooseToken">
 
@@ -27,14 +25,19 @@ const ChooseToken = ({ route }: Props) => {
   const { balances, balancesLoading, multiChainTokens } = useBalances()
   const [searchValue, setSearchValue] = useState("")
   const analytics = useAnalytics()
+  const openReceiveModal = useOpenReceiveModal()
 
-  const filteredBalances = balances.filter((token) => {
-    const name = token.name.toLowerCase()
-    const symbol = token.symbol.toLowerCase()
-    const search = searchValue.toLowerCase()
+  const filteredBalances = useMemo(
+    () =>
+      balances.filter((token) => {
+        const name = token.name.toLowerCase()
+        const symbol = token.symbol.toLowerCase()
+        const search = searchValue.toLowerCase()
 
-    return name.includes(search) || symbol.includes(search)
-  })
+        return name.includes(search) || symbol.includes(search)
+      }),
+    [balances, searchValue]
+  )
 
   const noTokens = !balancesLoading && filteredBalances.length === 0
 
@@ -67,8 +70,12 @@ const ChooseToken = ({ route }: Props) => {
   }
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-      <ModalScreen>
+    <ModalScreen>
+      <Pressable
+        className="flex-grow"
+        onPress={Keyboard.dismiss}
+        accessible={false}
+      >
         <Container className="mb-5">
           <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
             Choose token
@@ -111,12 +118,39 @@ const ChooseToken = ({ route }: Props) => {
               )
             })}
           </Container>
-        ) : noTokens ? (
-          // TODO: Add proper empty state design
-          <Container className="items-center pt-36">
-            <Text className="text-base leading-none text-center text-slate-900 font-sans-medium">
+        ) : searchValue && noTokens ? (
+          <Container className="items-center flex-grow pt-24">
+            <Text className="text-base leading-5 text-center text-slate-900 font-sans-medium">
               No tokens found
             </Text>
+            <Button
+              className="mt-3"
+              type="outline"
+              size="xs"
+              onPress={() => setSearchValue("")}
+            >
+              Clear search
+            </Button>
+          </Container>
+        ) : noTokens ? (
+          <Container className="items-center flex-grow pt-24">
+            <Text className="text-base leading-5 text-center text-slate-900 font-sans-medium">
+              Add tokens to get started
+            </Text>
+            <Text className="mt-2 font-sans text-sm leading-5 text-center text-slate-500">
+              You can add funds by transferring{"\n"} to your wallet address.
+            </Text>
+            <Pressable
+              onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
+              className="items-center justify-center px-16 py-8 mt-6 rounded-xl bg-slate-100"
+            >
+              <View className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-500">
+                <ArrowDownIconSm height={20} width={20} color={COLORS.white} />
+              </View>
+              <Text className="mt-2 text-sm leading-none text-center text-slate-500 font-sans-medium">
+                Receive
+              </Text>
+            </Pressable>
           </Container>
         ) : (
           <ScrollView alwaysBounceVertical={false}>
@@ -134,8 +168,8 @@ const ChooseToken = ({ route }: Props) => {
             </Container>
           </ScrollView>
         )}
-      </ModalScreen>
-    </TouchableWithoutFeedback>
+      </Pressable>
+    </ModalScreen>
   )
 }
 

@@ -74,44 +74,6 @@ const Wallet = () => {
           </View>
         </ScrollView>
       </SafeAreaView>
-
-      {/* <View style={styles.mainContainer}>
-          <TransactionsCount
-            showInfoIcon
-            isEmpty={hasNoFreeTransactions}
-            title="Free transactions"
-            showGetMore={!isLoadingTransactions && !prepaidTransactions}
-            remainingTransactions={freeTransactions ?? 0}
-            isLoading={isLoadingTransactions}
-            totalTransactions={NUMBER_OF_FREE_TRANSACTIONS}
-            ProgressIcon={
-              hasNoFreeTransactions && (
-                <ExclamationIcon
-                  color={COLORS.yellow[500]}
-                  style={styles.progressIcon}
-                />
-              )
-            }
-            progressBackgroundColor={
-              hasNoFreeTransactions ? COLORS.yellow[500] : undefined
-            }
-          />
-          {!!prepaidTransactions && (
-            <TransactionsCount
-              showGetMore
-              title="Value pack"
-              isLoading={isLoadingTransactions}
-              remainingTransactions={prepaidTransactions}
-              ProgressIcon={
-                <StarIcon
-                  color={COLORS.auroraDark}
-                  style={styles.progressIcon}
-                />
-              }
-            />
-          )}
-        </View>
-      </ScrollView> */}
     </>
   )
 }
