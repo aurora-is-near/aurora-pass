@@ -52,8 +52,9 @@ const SendReview = ({ route }: Props) => {
   const { amount, token, toAddress } = route.params
   const { userProfile } = useUserProfile()
   const { walletAddress, getSignerWallet } = useWallet()
-  const { refetch } = useBalances()
-  const { freeTransactions } = useRemainingTransactions()
+  const { refetch: refetchBalances } = useBalances()
+  const { freeTransactions, refetch: refetchRemainingTransactions } =
+    useRemainingTransactions()
 
   const [txHash, setTxHash] = useState<string | null>(null)
   const [error, setError] = useState<ErrorType>(null)
@@ -226,14 +227,16 @@ const SendReview = ({ route }: Props) => {
       recipient: toAddress,
     })
     setTxHash(hash)
-    await refetch()
+    await refetchBalances()
+    await refetchRemainingTransactions()
   }, [
     provider,
     walletAddress,
     token,
     amountBigNumber,
     toAddress,
-    refetch,
+    refetchBalances,
+    refetchRemainingTransactions,
     getSignerWallet,
     userProfile?.borealis_api_token,
   ])
