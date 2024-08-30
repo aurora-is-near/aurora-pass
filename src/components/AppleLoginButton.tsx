@@ -133,7 +133,7 @@ const AppleLoginButton = () => {
 
   return (
     <Button type="dark" onPress={signIn} className="w-full">
-      <AppleIcon height={20} width={20} color="#FFF" />
+      <AppleIcon height={18} width={18} color="#FFF" />
       Sign in with Apple
     </Button>
   )

@@ -124,7 +124,7 @@ const GoogleLoginButton = () => {
 
   return (
     <Button type="secondary" onPress={signInWithGoogle} className="w-full">
-      <GoogleIcon height={18} width={18} className="w-4 h-4" />
+      <GoogleIcon height={18} width={18} />
       Sign in with Google
     </Button>
   )

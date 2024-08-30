@@ -15,7 +15,7 @@ import Checkbox from "../../components/Checkbox"
 import ModalScreen from "../../components/ModalScreen"
 import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
 import Container from "../../components/Container"
-import InfoIconSmall from "../../icons/InfoIconSmall"
+import InfoIconSm from "../../icons/InfoIconSm"
 import Button from "../../components/Button"
 import CopyIconSolid from "../../icons/CopyIconSolid"
 import CheckIconSm from "../../icons/CheckIconSm"
@@ -123,7 +123,7 @@ const Phrase = () => {
               in a safe place.
             </Text>
             <View className="flex-row px-4 py-2 mt-4 bg-orange-100 rounded-xl">
-              <InfoIconSmall height={20} width={20} color="#FB923C" />
+              <InfoIconSm height={20} width={20} color="#FB923C" />
               <Text className="ml-2 text-sm leading-tight text-orange-900 font-sans-medium">
                 Never share your recovery phrase with anyone. Store it securely!
               </Text>
