@@ -2,12 +2,15 @@ import { Pressable, Text, View } from "react-native"
 import { AnimatedCircularProgress } from "react-native-circular-progress"
 import { LinearGradient } from "expo-linear-gradient"
 import { cssInterop } from "nativewind"
+import { useCallback } from "react"
+import { format } from "date-fns"
 import { COLORS } from "../../constants/theme"
 import { useIap } from "../../providers/IapProvider"
-import { navigate } from "../../utils/RootNavigation"
 import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
 import { useRemainingTransactions } from "../../hooks/useRemainingTransactions"
 import { NUMBER_OF_FREE_TRANSACTIONS } from "../../utils/constants"
+import { useBottomSheet } from "../../providers/BottomSheetProvider"
+import Button from "../Button"
 
 cssInterop(LinearGradient, {
   className: {
@@ -41,25 +44,101 @@ function timeUntil(dateString: string | Date) {
 }
 
 const TransactionsCount = () => {
-  const { iapProducts } = useIap()
-  const {
-    freeTransactions,
-    prepaidTransactions,
-    nextResetDate,
-    isLoading: isLoadingTransactions,
-  } = useRemainingTransactions()
+  const { showBottomSheet, hideBottomSheet } = useBottomSheet()
+  const { iapProducts, purchase, isProcessingPurchase } = useIap()
+  const { freeTransactions, nextResetDate } = useRemainingTransactions()
 
-  const hasNoFreeTransactions = !freeTransactions && !isLoadingTransactions
+  const productsAvailable = !!iapProducts.length
+
   const percentage =
     ((freeTransactions ?? 0) /
       (NUMBER_OF_FREE_TRANSACTIONS ?? freeTransactions)) *
     100
 
+  const product = iapProducts?.[0]
+
+  const openBuyMore = useCallback(() => {
+    showBottomSheet({
+      content: (
+        <>
+          <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+            Get more transactions
+          </Text>
+          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
+            Get a value pack as a backup to ensure a smooth and uninterrupted
+            experience. The value pack transactions do not expire.
+          </Text>
+          {product && (
+            <View className="flex-row items-center justify-between w-full p-4 mt-5 rounded-xl bg-slate-100">
+              <Text className="text-base leading-none font-sans-medium text-slate-900">
+                {product.name}
+              </Text>
+              <Text className="text-base leading-none font-sans-medium text-slate-900">
+                {product.localizedPrice}
+              </Text>
+            </View>
+          )}
+        </>
+      ),
+      buttons: [
+        ...(product
+          ? [
+              <Button
+                onPress={() => purchase(product.sku)}
+                loading={isProcessingPurchase}
+              >
+                Buy value pack
+              </Button>,
+            ]
+          : []),
+      ],
+    })
+  }, [showBottomSheet, isProcessingPurchase, product, purchase])
+
+  const openExplainer = useCallback(() => {
+    showBottomSheet({
+      content: (
+        <>
+          <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+            Transactions
+          </Text>
+          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
+            Each blockchain operation cost one transaction credit. Aurora Pass
+            provides {NUMBER_OF_FREE_TRANSACTIONS} free transactions per month
+            {productsAvailable
+              ? ", with the option to purchase additional transaction packs that do not expire."
+              : "."}
+          </Text>
+          {nextResetDate && (
+            <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
+              Your {NUMBER_OF_FREE_TRANSACTIONS} free transactions will renew on{" "}
+              {format(nextResetDate, "dd/MM/yyyy")}
+            </Text>
+          )}
+        </>
+      ),
+      buttons: [
+        <Button type="secondary" onPress={hideBottomSheet}>
+          Close
+        </Button>,
+        ...(productsAvailable
+          ? [<Button onPress={openBuyMore}>Buy extra transactions</Button>]
+          : []),
+      ],
+    })
+  }, [
+    showBottomSheet,
+    hideBottomSheet,
+    productsAvailable,
+    openBuyMore,
+    nextResetDate,
+  ])
+
   return (
     <View className="px-4 pt-1.5 bg-white rounded-xl shadow-light">
       <View className="flex-row items-center justify-between">
         <Pressable
-          onPress={() => navigate("TransactionsExplainer")}
+          onPress={openExplainer}
           className="flex-row gap-x-0.5 py-2.5 pr-2.5"
         >
           <Text className="text-sm leading-none text-slate-500 font-sans-medium">
@@ -119,101 +198,6 @@ const TransactionsCount = () => {
       </View>
     </View>
   )
-
-  // return (
-  //   <View
-  //     style={{
-  //       padding: SIZES.lg,
-  //       borderTopColor: COLORS.gray[300],
-  //       borderTopWidth: 1,
-  //       flexDirection: "row",
-  //       alignItems: "center",
-  //     }}
-  //   >
-  //     <View
-  //       style={{
-  //         flexDirection: "row",
-  //         alignItems: "center",
-  //         flex: 1,
-  //       }}
-  //     >
-  //       <AnimatedCircularProgress
-  //         size={30}
-  //         width={3}
-  //         rotation={0}
-  //         fill={isLoading ? 0 : percentage}
-  //         tintColor={COLORS.auroraDark}
-  //         backgroundColor={progressBackgroundColor ?? COLORS.gray[300]}
-  //       >
-  //         {() => <>{ProgressIcon}</>}
-  //       </AnimatedCircularProgress>
-  //       <Pressable
-  //         style={{
-  //           paddingHorizontal: SIZES.sm,
-  //         }}
-  //         onPress={() => navigate("TransactionsExplainer")}
-  //       >
-  //         <View
-  //           style={{
-  //             flexDirection: "row",
-  //             alignItems: "center",
-  //           }}
-  //         >
-  //           <Text style={[FONTS.md, { fontWeight: FONTWEIGHTS.normal }]}>
-  //             {title}
-  //           </Text>
-  //           {showInfoIcon && (
-  //             <InfoIconSmall
-  //               color={COLORS.gray[400]}
-  //               style={{
-  //                 marginLeft: 6,
-  //                 height: 18,
-  //                 width: 18,
-  //               }}
-  //             />
-  //           )}
-  //         </View>
-  //         <Text
-  //           style={{
-  //             ...FONTS.sm,
-  //             color: COLORS.gray[900],
-  //             lineHeight: FONTS.sm.fontSize,
-  //           }}
-  //         >
-  //           {remainingTransactions}
-  //           {totalTransactions ? `/${totalTransactions} ` : " "}
-  //           remaining
-  //         </Text>
-  //       </Pressable>
-  //     </View>
-  //     {!!iapProducts.length && showGetMore && (
-  //       <Pressable
-  //         onPress={() => {
-  //           navigate("IapProducts")
-  //         }}
-  //         style={{
-  //           backgroundColor: isEmpty ? COLORS.auroraDark : COLORS.gray[300],
-  //           borderRadius: SIZES.sm,
-  //           paddingHorizontal: 15,
-  //           paddingVertical: 7,
-  //           flexDirection: "row",
-  //           alignItems: "center",
-  //           justifyContent: "center",
-  //         }}
-  //       >
-  //         <Text
-  //           style={{
-  //             ...FONTS.sm,
-  //             fontWeight: FONTWEIGHTS.normal,
-  //             color: isEmpty ? COLORS.white : COLORS.black,
-  //           }}
-  //         >
-  //           Get more
-  //         </Text>
-  //       </Pressable>
-  //     )}
-  //   </View>
-  // )
 }
 
 export default TransactionsCount

@@ -149,6 +149,10 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
 
   const purchase = useCallback(
     async (sku: string) => {
+      if (isProcessingPurchase) {
+        return
+      }
+
       if (!userProfile?.id) {
         throw new Error("Cannot make a purchase with no user")
       }
@@ -175,7 +179,13 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
 
       setIsProcessingPurchase(false)
     },
-    [getPurchaseData, handlePurchaseError, showAlertModal, userProfile?.id]
+    [
+      getPurchaseData,
+      handlePurchaseError,
+      showAlertModal,
+      userProfile?.id,
+      isProcessingPurchase,
+    ]
   )
 
   const { mutate: updatePrepaidTransactions } = useMutation(

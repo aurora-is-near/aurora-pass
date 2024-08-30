@@ -26,8 +26,6 @@ import Transaction from "../screens/Transaction"
 import ChangeEmail from "../screens/settings/ChangeEmail"
 import SendIntro from "../screens/send/SendIntro"
 import ReceiveIntro from "../screens/receive/ReceiveIntro"
-import IapProducts from "../screens/IapProducts"
-import TransactionsExplainer from "../screens/TransactionsExplainer"
 import DevSettings from "../screens/DevSettings"
 import { AuthCallback } from "../screens/AuthCallback"
 import DeeplinkConnection from "../screens/DeeplinkConnection"
@@ -394,11 +392,6 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
       <RootStack.Screen name="TokenModal" component={TokenModal} />
       <RootStack.Screen name="SendModal" component={SendStackView} />
       <RootStack.Screen name="Transaction" component={Transaction} />
-      <RootStack.Screen name="IapProducts" component={IapProducts} />
-      <RootStack.Screen
-        name="TransactionsExplainer"
-        component={TransactionsExplainer}
-      />
       <RootStack.Screen
         name="DeeplinkConnection"
         component={DeeplinkConnection}
