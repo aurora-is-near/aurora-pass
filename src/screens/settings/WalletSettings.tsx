@@ -16,12 +16,14 @@ import QRCodeIcon from "../../icons/QRCodeIcon"
 import formatBalance from "../../utils/formatBalance"
 import SettingsButton from "../../components/SettingsButton"
 import useWalletConnect from "../../hooks/useWalletConnect"
+import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
 
 const WalletSettings = () => {
   const { pairings } = useWalletConnect()
   const pairingsAmount = pairings.length
   const analytics = useAnalytics()
   const [didCopy, setDidCopy] = useState(false)
+  const openReceiveModal = useOpenReceiveModal()
 
   const { walletAddress: address } = useWallet()
   const { portfolioValue, portfolioValueLoading } = useBalances()
@@ -83,9 +85,7 @@ const WalletSettings = () => {
                   )}
                 </Pressable>
                 <Pressable
-                  onPress={() =>
-                    navigate("Connection", { screen: "WalletConnect" })
-                  }
+                  onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
                   className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
                   accessibilityLabel="Open WalletConnect"
                 >

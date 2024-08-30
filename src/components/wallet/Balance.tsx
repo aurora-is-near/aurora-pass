@@ -84,9 +84,7 @@ const Balance = () => {
               )}
             </Pressable>
             <Pressable
-              onPress={() =>
-                navigate("Connection", { screen: "WalletConnect" })
-              }
+              onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
               className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
               accessibilityLabel="Open WalletConnect"
             >
