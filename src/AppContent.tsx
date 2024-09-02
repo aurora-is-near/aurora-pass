@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { StatusBar } from "expo-status-bar"
 import { NavigationState, useNavigationState } from "@react-navigation/native"
 import Screens, { RootStackParamList } from "./components/Screens"
@@ -78,17 +78,19 @@ const AppContent = () => {
     void updateRoute()
   }, [updateRoute])
 
+  const statusBarStyle = useMemo(() => {
+    if (
+      !routeName ||
+      (activeScreen && ["HomeTabs", "Wallet"].includes(activeScreen))
+    ) {
+      return "light"
+    }
+    return "dark"
+  }, [routeName, activeScreen])
+
   return (
     <>
-      <StatusBar
-        style={
-          !!routeName ||
-          (activeScreen && ["HomeTabs", "Wallet"].includes(activeScreen)) // Wallet screen requires a light status bar. On initialization, the name is `HomeTabs`, after navigation `Wallet`
-            ? "light"
-            : "dark"
-        }
-        translucent
-      />
+      <StatusBar style={statusBarStyle} translucent />
       <SplashScreen hide={!!routeName}>
         <Screens initialRouteName={routeName} />
         <Toast />
