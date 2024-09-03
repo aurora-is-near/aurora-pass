@@ -16,7 +16,7 @@ import { logger } from "../logger"
 import { navigate } from "../utils/RootNavigation"
 
 export interface ISessionContext {
-  session: Session | null
+  session: Session | null | undefined
   user?: User | null | undefined
   authErrorMessage?: string
   setAuthErrorMessage: Dispatch<SetStateAction<string | undefined>>
@@ -44,7 +44,7 @@ export const SessionContext = React.createContext<ISessionContext | undefined>(
 export const SessionProvider: React.FC<SessionProviderProps> = ({
   children,
 }) => {
-  const [session, setSession] = useState<Session | null>(null)
+  const [session, setSession] = useState<Session | null | undefined>(null)
   const [authErrorMessage, setAuthErrorMessage] = useState<string>()
   const queryClient = useQueryClient()
 
@@ -66,7 +66,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     await supabase.auth.signOut()
     queryClient.clear() // Clear the React Query cache
     await deleteNonces() // Reset local nonces.
-    setSession(null)
+    setSession(undefined)
   }, [queryClient])
 
   const handleAuthCallback = useCallback(
@@ -116,10 +116,14 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
   )
 
   useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session ?? undefined)
+    })
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
-      setSession(newSession)
+      setSession(newSession ?? undefined)
 
       // Set the user ID for analytics and logging.
       await Promise.all([
