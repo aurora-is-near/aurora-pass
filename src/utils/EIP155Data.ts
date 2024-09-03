@@ -108,11 +108,11 @@ export const EIP155_TEST_CHAINS = {
   },
   "eip155:398": {
     chainId: 398,
-    name: "NEAR wallet playground",
+    name: "NEAR Protocol Testnet",
     logo: "/chain-logos/eip155-1.png", // TODO
     rgb: "99, 125, 234",
-    rpc: "https://near-wallet-relayer.testnet.aurora.dev",
-    explorer: "https://testnet.nearblocks.io",
+    rpc: "https://eth-rpc.testnet.near.org",
+    explorer: "https://eth-explorer-testnet.near.org",
     nativeCurrency: {
       decimals: 18,
       name: "NEAR",
@@ -125,8 +125,8 @@ export const EIP155_TEST_CHAINS = {
     name: "NEAR Protocol",
     logo: "/chain-logos/eip155-1.png", // TODO
     rgb: "99, 125, 234",
-    rpc: "TODO",
-    explorer: "https://nearblocks.io",
+    rpc: "https://eth-rpc.mainnet.near.org",
+    explorer: "https://eth-explorer.near.org",
     nativeCurrency: {
       decimals: 18,
       name: "NEAR",
