@@ -4,7 +4,7 @@ import ReceiveAssets from "./ReceiveAssets"
 import { createWrapper } from "../../../test-utils/create-wrapper"
 
 jest.mock("expo-clipboard")
-jest.mock("react-native-qrcode-svg", () => {
+jest.mock("react-native-qrcode-styled", () => {
   const { View } = jest.requireActual("react-native")
 
   const QRCode = (props: any) => <View {...props} testID="qr-code" />

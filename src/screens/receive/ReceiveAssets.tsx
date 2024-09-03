@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Text, View } from "react-native"
-import QRCode from "react-native-qrcode-svg"
+import QRCodeStyled from "react-native-qrcode-styled"
 import * as Clipboard from "expo-clipboard"
 import { COLORS } from "../../constants/theme"
 import useWallet from "../../hooks/useWallet"
@@ -61,7 +61,19 @@ const ReceiveAssets = () => {
           </View>
 
           <View className="items-center">
-            <QRCode value={`${AURORA_PROTOCOL}${address}`} size={220} />
+            <QRCodeStyled
+              data={`${AURORA_PROTOCOL}${address}`}
+              pieceSize={6.5}
+              pieceBorderRadius={3}
+              isPiecesGlued
+              color={COLORS.slate[900]}
+              outerEyesOptions={{
+                borderRadius: 10,
+              }}
+              innerEyesOptions={{
+                borderRadius: 3,
+              }}
+            />
             <Text className="mt-6 text-base leading-5 text-center text-slate-500 font-sans-medium">
               {half1}
               {"\n"}
