@@ -290,7 +290,10 @@ const SendDetails = ({ route }: Props) => {
                             token.decimals
                           )
                           const availableBalance =
-                            gasPrice && gasLimit
+                            gasPrice &&
+                            gasLimit &&
+                            token.address ===
+                              "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE"
                               ? token.balance.sub(gasLimit.mul(gasPrice))
                               : token.balance
                           return (

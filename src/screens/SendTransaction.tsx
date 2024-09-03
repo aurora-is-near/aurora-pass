@@ -27,6 +27,7 @@ import Icon from "../components/Icon"
 import { getBorealisProvider } from "../utils/provider"
 import {
   SavedTransactionStatus,
+  Token,
   TokenInfo,
   WalletTransaction,
 } from "../types/custom"
@@ -68,7 +69,7 @@ const CONFIRM_TEXT = "Confirm"
 const SendTransaction = ({ route, navigation }: Props) => {
   const { userProfile } = useUserProfile()
   const { walletAddress, getSignerWallet } = useWallet()
-  const { tokenLists, refetch } = useBalances()
+  const { tokenLists, balances, refetch } = useBalances()
   const { refreshRemainingTransactions } = useRemainingTransactions()
   const [completed, setCompleted] = useState(false)
   const [sending, setSending] = useState(false)
@@ -406,6 +407,11 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const approvedToken = tokenLists?.[chainId as TEIP155Chain]?.find(
     (t: TokenInfo) => t.address.toLowerCase() === transaction?.to?.toLowerCase()
   )
+  const nativeToken = balances?.find(
+    (t: Token) =>
+      t.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE" &&
+      t.chain === (chainId as TEIP155Chain)
+  )
 
   // Edit transaction data with user input.
   const onEditErc20Approve = useCallback(
@@ -505,6 +511,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const totalFee = utils.formatUnits(gasFee, 18)
   const nativeCurrencySymbol =
     EIP155_CHAINS[chainId as TEIP155Chain].nativeCurrency.symbol
+  const cannotPayTxFee = nativeToken?.balance?.lt(gasFee.add(transaction.value))
 
   return (
     <ModalScreen className="!pt-10">
@@ -610,7 +617,12 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
         <Container className="gap-3 p-4 bg-white border-t border-slate-200">
           {failingTxWarning && <FailingTxWarning message={failingTxWarning} />}
-          <Button onPress={onApprove} disabled={sending}>
+          {cannotPayTxFee && (
+            <FailingTxWarning
+              message={`You do not have enough NEAR in your account to pay for transaction fees, deposit ${nativeCurrencySymbol} from another account`}
+            />
+          )}
+          <Button onPress={onApprove} disabled={sending || cannotPayTxFee}>
             {CONFIRM_TEXT}
           </Button>
           <Button type="outline" onPress={onReject} disabled={sending}>
