@@ -225,6 +225,7 @@ const SendReview = ({ route }: Props) => {
       tx,
       amount: amountBigNumber.toString(),
       recipient: toAddress,
+      sender: walletAddress,
     })
     setTxHash(hash)
     await refetchBalances()
