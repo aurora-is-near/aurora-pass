@@ -20,7 +20,7 @@ import CreateWallet from "../screens/CreateWallet"
 import ReceiveAssets from "../screens/receive/ReceiveAssets"
 import SendDetails from "../screens/send/SendDetails"
 import ChooseToken from "../screens/send/ChooseToken"
-import { Token } from "../types/custom"
+import { Token, WalletTransaction } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
 import Transaction from "../screens/Transaction"
 import ChangeEmail from "../screens/settings/ChangeEmail"
@@ -107,7 +107,12 @@ export type SendStackParamList = {
   SendIntro: { onComplete: () => void }
   ChooseToken?: { toAddress?: string }
   SendDetails: { token: Token; toAddress?: string }
-  SendReview: { amount: string; token: Token; toAddress: string }
+  SendReview: {
+    amount: string
+    token: Token
+    toAddress: string
+    tx: WalletTransaction
+  }
   ReadAddress: { token: Token }
 }
 
