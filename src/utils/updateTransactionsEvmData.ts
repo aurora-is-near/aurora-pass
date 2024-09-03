@@ -82,54 +82,28 @@ export const updateTransactionsEvmData = async ({
       )
       if (to === wallet) {
         // Receive ETH
-        if (to === from) {
-          // Wallet sent ETH to itself, tx data is ignored.
-          const tokenTransfers: TokenTransfer[] = [
-            {
-              token: nativeCurrency,
-              amount: "0",
-              from: tx.from,
-              to: tx.to,
-            },
-          ]
-          if (!localTransaction) {
-            transactions.push(
-              formatIndexedTransaction({
-                type: "send",
-                tx,
-                tokenTransfers,
-                chainId: chain.chainId,
-              })
-            )
-          } else if (!localTransaction.tokenTransfers) {
-            localTransaction.type = "send"
-            localTransaction.sender = tx.from
-            localTransaction.tokenTransfers = tokenTransfers
-          }
-        } else {
-          // Simple receive ETH, tx data is ignored
-          const tokenTransfers: TokenTransfer[] = [
-            {
-              token: nativeCurrency,
-              amount: tx.value,
-              from: tx.from,
-              to: tx.to,
-            },
-          ]
-          if (!localTransaction) {
-            transactions.push(
-              formatIndexedTransaction({
-                type: "receive",
-                tx,
-                tokenTransfers,
-                chainId: chain.chainId,
-              })
-            )
-          } else if (!localTransaction.tokenTransfers) {
-            localTransaction.type = "receive"
-            localTransaction.sender = tx.from
-            localTransaction.tokenTransfers = tokenTransfers
-          }
+        const tokenTransfers: TokenTransfer[] = [
+          {
+            token: nativeCurrency,
+            amount: tx.value,
+            from: tx.from,
+            to: tx.to,
+          },
+        ]
+        const txType = from === wallet ? "send" : "receive"
+        if (!localTransaction) {
+          transactions.push(
+            formatIndexedTransaction({
+              type: txType,
+              tx,
+              tokenTransfers,
+              chainId: chain.chainId,
+            })
+          )
+        } else if (!localTransaction.tokenTransfers) {
+          localTransaction.type = txType
+          localTransaction.sender = tx.from
+          localTransaction.tokenTransfers = tokenTransfers
         }
       } else if (from === wallet && tx.input === "0x") {
         // Simple send ETH
