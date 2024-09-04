@@ -70,7 +70,6 @@ const SendDetails = ({ route }: Props) => {
       ),
     [chain, userProfile?.borealis_api_token]
   )
-  const network = EIP155_CHAINS[token.chain]?.name
 
   const toInputRef = useRef<TextInput>(null)
   const focusInput = () => toInputRef.current?.focus()
@@ -102,12 +101,7 @@ const SendDetails = ({ route }: Props) => {
   }, [walletAddress, token.chain, provider])
 
   const tx = useMemo(() => {
-    if (
-      !walletAddress ||
-      (!queriedNonce && queriedNonce !== 0) ||
-      !amount ||
-      !toAddress
-    ) {
+    if (!walletAddress || !amount || !toAddress) {
       return
     }
     if (token.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE") {
@@ -116,7 +110,6 @@ const SendDetails = ({ route }: Props) => {
         to: toAddress,
         data: "",
         value: getBigNumberAmount(amount, token.decimals),
-        nonce: queriedNonce,
         type: 0,
         chainId: EIP155_CHAINS[token.chain].chainId,
       }
@@ -135,12 +128,11 @@ const SendDetails = ({ route }: Props) => {
         to: token.address,
         data,
         value: BigNumber.from(0),
-        nonce: queriedNonce,
         type: 0,
         chainId: EIP155_CHAINS[token.chain].chainId,
       }
     }
-  }, [amount, toAddress, queriedNonce, token, walletAddress])
+  }, [amount, toAddress, token, walletAddress])
 
   useEffect(() => {
     ;(async () => {
@@ -153,12 +145,17 @@ const SendDetails = ({ route }: Props) => {
   }, [tx, gasLimit, provider])
 
   const handleNextPress = handleSubmit(async ({ amount, toAddress }) => {
-    if (!tx || !gasLimit || !gasPrice) {
+    if (!tx || !gasLimit || !gasPrice || !queriedNonce) {
       return
     }
     navigate("SendModal", {
       screen: "SendReview",
-      params: { amount, token, toAddress, tx: { ...tx, gasLimit, gasPrice } },
+      params: {
+        amount,
+        token,
+        toAddress,
+        tx: { ...tx, gasLimit, gasPrice, nonce: queriedNonce },
+      },
     })
   })
 
@@ -223,10 +220,10 @@ const SendDetails = ({ route }: Props) => {
               <View className="w-8" />
             </View>
 
-            {network && (
+            {chain?.name && (
               <View className="items-center mx-auto justify-center py-1.5 px-2 rounded bg-slate-200 mt-2">
                 <Text className="font-sans text-xs leading-none text-slate-900">
-                  {network}
+                  {chain?.name}
                 </Text>
               </View>
             )}
