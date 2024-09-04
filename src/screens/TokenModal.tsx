@@ -126,7 +126,12 @@ const TokenModal = (
 
           <View className="mt-5 gap-y-3">
             {token?.price ? (
-              <View className="p-4 bg-white border shadow-light rounded-xl border-slate-100">
+              <View
+                className="p-4 bg-white border shadow-light rounded-xl border-slate-100"
+                style={{
+                  elevation: 10,
+                }}
+              >
                 <View className="flex-row items-end justify-between">
                   <View>
                     <Text className="text-sm leading-none text-slate-500 font-sans-medium">
@@ -210,11 +215,21 @@ const TokenModal = (
             ) : null}
 
             {transactionsLoading ? (
-              <View className="bg-white border shadow-light rounded-xl border-slate-100">
+              <View
+                className="bg-white border shadow-light rounded-xl border-slate-100"
+                style={{
+                  elevation: 10,
+                }}
+              >
                 <TransactionListLoader />
               </View>
             ) : tokenTransactions.length ? (
-              <View className="p-4 bg-white border shadow-light rounded-xl border-slate-100">
+              <View
+                className="p-4 bg-white border shadow-light rounded-xl border-slate-100"
+                style={{
+                  elevation: 10,
+                }}
+              >
                 <View className="flex-row items-center justify-between">
                   <Text className="text-sm leading-none font-sans-medium text-slate-500">
                     Transactions

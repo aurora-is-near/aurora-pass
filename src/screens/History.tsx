@@ -13,8 +13,16 @@ const History = () => (
       </View>
     </Container>
 
-    <View className="flex-grow bg-white shadow-card rounded-t-xl">
-      <Transactions />
+    <View
+      className="flex-grow bg-white shadow-card rounded-t-xl"
+      style={{
+        shadowOpacity: 0.1,
+        elevation: 20,
+      }}
+    >
+      <View className="flex-grow overflow-hidden bg-white rounded-t-xl">
+        <Transactions />
+      </View>
     </View>
   </SafeAreaView>
 )

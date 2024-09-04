@@ -135,7 +135,12 @@ const TransactionsCount = () => {
   ])
 
   return (
-    <View className="px-4 pt-1.5 bg-white rounded-xl shadow-light">
+    <View
+      className="px-4 pt-1.5 bg-white rounded-xl shadow-light"
+      style={{
+        elevation: 10,
+      }}
+    >
       <View className="flex-row items-center justify-between">
         <Pressable
           onPress={openExplainer}

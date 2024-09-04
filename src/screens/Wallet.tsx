@@ -62,7 +62,7 @@ const Wallet = () => {
             <Balance />
           </View>
           <View className="relative z-10 -mt-4">
-            <View className="h-5 bg-slate-50 rounded-t-xl shadow-card" />
+            <View className="h-5 bg-slate-50 rounded-t-xl" />
             <View className="pb-5 bg-slate-50 gap-y-3">
               <Container className="gap-y-3">
                 <BackupPrompt />

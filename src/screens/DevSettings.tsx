@@ -122,7 +122,12 @@ const DevSettings = () => {
       alwaysBounceVertical={false}
     >
       <Container>
-        <View className="bg-white shadow-light rounded-xl">
+        <View
+          className="bg-white shadow-light rounded-xl"
+          style={{
+            elevation: 10,
+          }}
+        >
           <View className="overflow-hidden rounded-xl">
             <SettingsButton onPress={onInitialiseUserPress} showBorder>
               Initialise user

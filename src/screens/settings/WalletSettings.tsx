@@ -108,7 +108,12 @@ const WalletSettings = () => {
             </View>
           </View>
 
-          <View className="bg-white shadow-light rounded-xl">
+          <View
+            className="bg-white shadow-light rounded-xl"
+            style={{
+              elevation: 10,
+            }}
+          >
             <View className="overflow-hidden rounded-xl">
               <SettingsButton onPress={() => navigate("Mnemonic")} showBorder>
                 Recovery phrase
