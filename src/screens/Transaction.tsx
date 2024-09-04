@@ -6,7 +6,7 @@ import {
   useNavigation,
   useRoute,
 } from "@react-navigation/native"
-import { utils } from "ethers"
+import { BigNumber, utils } from "ethers"
 import { RootStackParamList } from "../components/Screens"
 import { COLORS } from "../constants/theme"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
@@ -66,13 +66,19 @@ const Transaction = () => {
     return `eip155:${transaction?.tx?.chainId}` as TEIP155Chain
   }, [transaction?.tx?.chainId])
 
+  const chain = useMemo(() => {
+    if (!chainId) {
+      return
+    }
+    return EIP155_CHAINS[chainId]
+  }, [chainId])
+
   const explorerLink = useMemo(() => {
-    if (!chainId || !transaction?.hash) {
+    if (!chain || !transaction?.hash) {
       return null
     }
-
-    return `${EIP155_CHAINS[chainId].explorer}/tx/${transaction.hash}`
-  }, [transaction, chainId])
+    return `${chain.explorer}/tx/${transaction.hash}`
+  }, [transaction, chain])
 
   if (!transaction) {
     return null
@@ -80,10 +86,11 @@ const Transaction = () => {
 
   const isSendReceive = ["send", "receive"].includes(transaction.type)
 
-  const gasPrice = (transaction.tx as WalletTransaction)?.gasPrice ?? null
-  const gasPriceNumber = gasPrice
-    ? Number(utils.formatUnits(gasPrice, transaction.token?.decimals))
-    : null
+  const tx = transaction.tx as WalletTransaction
+  const gasFee =
+    tx.gasLimit && tx.gasPrice
+      ? BigNumber.from(tx.gasPrice).mul(tx?.gasLimit)
+      : undefined
 
   const transactionFromAmount = transaction.amount ?? transaction.fromAmount
   const transactionFromDecimals =
@@ -247,13 +254,17 @@ const Transaction = () => {
             </View>
           ) : null}
 
-          {gasPrice ? (
+          {gasFee ? (
             <View className="flex-row items-center justify-between gap-4">
               <Text className="font-sans text-sm leading-5 text-slate-900">
-                Network fee
+                Transaction fee
               </Text>
               <Text className="font-sans text-sm leading-5 text-right text-slate-500">
-                {gasPriceNumber === 0 ? "Free" : gasPriceNumber}
+                {gasFee.isZero()
+                  ? "Free"
+                  : `${utils.formatUnits(gasFee, 18)} ${
+                      chain?.nativeCurrency.symbol ?? ""
+                    }`}
               </Text>
             </View>
           ) : null}
