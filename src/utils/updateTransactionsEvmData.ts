@@ -80,7 +80,7 @@ export const updateTransactionsEvmData = async ({
       const localTransaction = transactions.find(
         (localTx) => localTx.hash === tx.hash
       )
-      if (to === wallet) {
+      if (to === wallet && tx.value !== "0") {
         // Receive ETH
         const tokenTransfers: TokenTransfer[] = [
           {
@@ -100,7 +100,7 @@ export const updateTransactionsEvmData = async ({
               chainId: chain.chainId,
             })
           )
-        } else if (!localTransaction.tokenTransfers) {
+        } else {
           localTransaction.type = txType
           localTransaction.sender = tx.from
           localTransaction.tokenTransfers = tokenTransfers
@@ -124,7 +124,7 @@ export const updateTransactionsEvmData = async ({
               chainId: chain.chainId,
             })
           )
-        } else if (!localTransaction.tokenTransfers) {
+        } else {
           localTransaction.type = "send"
           localTransaction.sender = tx.from
           localTransaction.tokenTransfers = tokenTransfers
@@ -179,7 +179,7 @@ export const updateTransactionsEvmData = async ({
                 chainId: chain.chainId,
               })
             )
-          } else if (!localTransaction.tokenTransfers) {
+          } else {
             localTransaction.type = "send"
             localTransaction.sender = event.from
             localTransaction.tokenTransfers = tokenTransfers
@@ -195,7 +195,9 @@ export const updateTransactionsEvmData = async ({
             (e) => e.to.toLowerCase() === wallet
           )
           const internalReceiveEth = fromToInternal.filter(
-            (internalTx) => internalTx.transactionHash === tx.hash
+            (internalTx) =>
+              internalTx.transactionHash === tx.hash &&
+              internalTx.from !== wallet
           )
           if (tx.value !== "0" && receiveEvents.length === 1) {
             // Swap ETH for ERC-20
@@ -230,7 +232,7 @@ export const updateTransactionsEvmData = async ({
                   chainId: chain.chainId,
                 })
               )
-            } else if (!localTransaction.tokenTransfers) {
+            } else {
               localTransaction.type = "swap"
               localTransaction.fromToken = tokenTransfers[0].token
               localTransaction.fromAmount = tokenTransfers[0].amount
@@ -281,7 +283,7 @@ export const updateTransactionsEvmData = async ({
                   chainId: chain.chainId,
                 })
               )
-            } else if (!localTransaction.tokenTransfers) {
+            } else {
               localTransaction.type = "swap"
               localTransaction.fromToken = tokenTransfers[0].token
               localTransaction.fromAmount = tokenTransfers[0].amount
@@ -329,7 +331,7 @@ export const updateTransactionsEvmData = async ({
                   chainId: chain.chainId,
                 })
               )
-            } else if (!localTransaction.tokenTransfers) {
+            } else {
               localTransaction.type = "swap"
               localTransaction.fromToken = tokenTransfers[0].token
               localTransaction.fromAmount = tokenTransfers[0].amount
@@ -406,7 +408,7 @@ export const updateTransactionsEvmData = async ({
                   chainId: chain.chainId,
                 })
               )
-            } else if (!localTransaction.tokenTransfers) {
+            } else {
               localTransaction.type = "dapp"
               localTransaction.tokenTransfers = tokenTransfers
             }
