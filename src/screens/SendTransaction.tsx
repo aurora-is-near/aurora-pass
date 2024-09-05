@@ -580,6 +580,9 @@ const SendTransaction = ({ route, navigation }: Props) => {
               </View>
 
               <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
+                <TransactionInfo title={`Value (${nativeCurrencySymbol})`}>
+                  {utils.formatUnits(transaction.value, 18)}
+                </TransactionInfo>
                 <TransactionInfo title="Gas price">{gasPrice}</TransactionInfo>
                 <TransactionInfo title="Gas limit">{gasLimit}</TransactionInfo>
                 <TransactionInfo title={`Gas fee (${nativeCurrencySymbol})`}>
@@ -590,9 +593,6 @@ const SendTransaction = ({ route, navigation }: Props) => {
                 </TransactionInfo>
                 <TransactionInfo title="Chain">
                   {EIP155_CHAINS[chainId as TEIP155Chain]?.name}
-                </TransactionInfo>
-                <TransactionInfo title="Method">
-                  {request.method}
                 </TransactionInfo>
               </View>
 
