@@ -14,6 +14,10 @@ const TransactionAmount = ({
   const amount =
     transaction.type === "swap" ? transaction.toAmount : transaction.amount
   const sign = transaction.type === "send" ? "-" : ""
+  const decimals =
+    transaction.type === "swap"
+      ? transaction.toToken?.decimals
+      : transaction.token?.decimals
 
   if (!amount) {
     return null
@@ -22,7 +26,7 @@ const TransactionAmount = ({
   return (
     <Text className={className}>
       {sign}
-      <TokenAmount amount={amount} decimals={transaction.token?.decimals} />
+      <TokenAmount amount={amount} decimals={decimals} />
       {symbol && ` ${symbol}`}
     </Text>
   )

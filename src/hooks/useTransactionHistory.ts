@@ -29,10 +29,14 @@ const useTransactionHistory = () => {
 
       try {
         transactions = await getTransactions()
-        queryClient.setQueryData("transactions", transactions)
+        if (transactions.length > 0) {
+          queryClient.setQueryData("transactions", transactions)
+        }
 
         transactions = await checkTransactionsStatus()
-        queryClient.setQueryData("transactions", transactions)
+        if (transactions.length > 0) {
+          queryClient.setQueryData("transactions", transactions)
+        }
 
         transactions = await syncTransactionsIndexedData(
           walletAddress as string

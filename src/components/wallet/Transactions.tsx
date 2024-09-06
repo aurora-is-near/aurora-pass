@@ -9,7 +9,6 @@ import useTransactionHistory from "../../hooks/useTransactionHistory"
 
 const Transactions = () => {
   // TODO: Settings button to let the user clear history and sync from scratch.
-  // TODO: show a sync status.
   const { groupedTransactions, isLoading, isError, refetch, isRefetching } =
     useTransactionHistory()
 
@@ -52,7 +51,7 @@ const Transactions = () => {
     <FlatList
       data={daysArray}
       keyExtractor={(date) => date}
-      contentContainerClassName="px-4 mx-auto w-full max-w-md"
+      contentContainerClassName="px-4 mx-auto w-full max-w-md pb-20"
       refreshControl={
         <RefreshControl
           style={{

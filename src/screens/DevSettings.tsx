@@ -12,6 +12,7 @@ import {
   RECEIVE_ASSETS_INTRO_SHOWN,
   SEND_ASSETS_INTRO_SHOWN,
 } from "../utils/constants"
+import { deleteTransactions } from "../utils/localTransactions"
 
 const DevSettings = () => {
   const {
@@ -115,6 +116,15 @@ const DevSettings = () => {
     handleRequest(resetOnboardingState())
   }, [handleRequest])
 
+  const handleDeleteTransactions = async () => {
+    await deleteTransactions()
+    return { message: "Transaction history deleted" }
+  }
+
+  const onDeleteTransactions = useCallback(async () => {
+    handleRequest(handleDeleteTransactions())
+  }, [handleRequest])
+
   return (
     <ScrollView
       className="bg-slate-50"
@@ -144,8 +154,11 @@ const DevSettings = () => {
             <SettingsButton onPress={onSubmitSupportTicketPress} showBorder>
               Submit support ticket
             </SettingsButton>
-            <SettingsButton onPress={onResetOnboardingState}>
+            <SettingsButton onPress={onResetOnboardingState} showBorder>
               Reset onboarding state
+            </SettingsButton>
+            <SettingsButton onPress={onDeleteTransactions}>
+              Clear transaction history
             </SettingsButton>
           </View>
         </View>
