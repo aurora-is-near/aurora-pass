@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react"
+import { useCallback, useRef, useState } from "react"
 import {
   Alert,
   Keyboard,
@@ -36,6 +36,7 @@ import ScanIconSm from "../../icons/ScanIconSm"
 import AvatarIcon2 from "../../icons/AvatarIcon2"
 import PasteIcon from "../../icons/PasteIcon"
 import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
+import { midTruncate } from "../../utils/helpers"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendDetails">
 
@@ -47,6 +48,7 @@ type FormData = {
 const SendDetails = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params
   const network = EIP155_CHAINS[token.chain]?.name
+  const [isAddressFocused, setIsAddressFocused] = useState(false)
 
   const toInputRef = useRef<TextInput>(null)
   const focusInput = () => toInputRef.current?.focus()
@@ -62,6 +64,7 @@ const SendDetails = ({ route }: Props) => {
   const amount = watch("amount")
   const toAddress = watch("toAddress")
   const hasValues = amount && toAddress
+  const truncatedToAddress = midTruncate(toAddress, 16)
 
   const handleNextPress = handleSubmit(async ({ amount, toAddress }) =>
     navigate("SendModal", {
@@ -185,6 +188,7 @@ const SendDetails = ({ route }: Props) => {
                     }}
                     render={({ field: { onChange, onBlur, value } }) => (
                       <TextInput
+                        autoFocus
                         keyboardType="numeric"
                         textAlign="center"
                         placeholder="0"
@@ -283,29 +287,42 @@ const SendDetails = ({ route }: Props) => {
                     width={40}
                     grayscale={!toAddress || !!errors.toAddress}
                   />
-                  <Controller
-                    control={control}
-                    name="toAddress"
-                    rules={{
-                      required: true,
-                      validate: {
-                        valid: (value) =>
-                          utils.isAddress(value) || "Enter a valid address",
-                      },
-                    }}
-                    render={({ field: { onChange, onBlur, value } }) => (
-                      <TextInput
-                        ref={toInputRef}
-                        multiline
-                        autoCapitalize="none"
-                        placeholder="Receiver address"
-                        onBlur={onBlur}
-                        onChangeText={onChange}
-                        value={value}
-                        className="flex-1 text-sm leading-4 font-sans-medium placeholder:text-slate-500 text-slate-900"
-                      />
-                    )}
-                  />
+                  <View className="relative justify-center flex-1">
+                    <Controller
+                      control={control}
+                      name="toAddress"
+                      rules={{
+                        required: true,
+                        validate: {
+                          valid: (value) =>
+                            utils.isAddress(value) || "Enter a valid address",
+                        },
+                      }}
+                      render={({ field: { onChange, onBlur, value } }) => (
+                        <TextInput
+                          ref={toInputRef}
+                          multiline
+                          autoCapitalize="none"
+                          placeholder="Receiver address"
+                          onBlur={() => {
+                            onBlur()
+                            setIsAddressFocused(false)
+                          }}
+                          onFocus={() => setIsAddressFocused(true)}
+                          onChangeText={onChange}
+                          value={value}
+                          className="relative z-0 text-sm leading-4 font-sans-medium placeholder:text-slate-500 text-slate-900"
+                        />
+                      )}
+                    />
+                    {!isAddressFocused && truncatedToAddress ? (
+                      <View className="absolute z-10 justify-center w-full h-full bg-slate-100">
+                        <Text className="text-sm leading-4 font-sans-medium text-slate-900">
+                          {truncatedToAddress}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
                 </Pressable>
                 <View className="flex-row items-center">
                   <Pressable
