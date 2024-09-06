@@ -2,6 +2,7 @@ import { Pressable, Text, View } from "react-native"
 import { useEffect, useState } from "react"
 import * as Clipboard from "expo-clipboard"
 import Animated from "react-native-reanimated"
+import clsx from "clsx"
 import { COLORS } from "../../constants/theme"
 import useBalances from "../../hooks/useBalances"
 import { navigate } from "../../utils/RootNavigation"
@@ -74,11 +75,14 @@ const Balance = () => {
           <View className="gap-x-2.5 flex-row">
             <Pressable
               onPress={copyAddress}
-              className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
+              className={clsx(
+                "items-center justify-center w-8 h-8 rounded-lg",
+                didCopy ? "bg-green-900" : "bg-slate-50/15"
+              )}
               accessibilityLabel={COPY_ADDRESS_TEXT}
             >
               {didCopy ? (
-                <CheckIconSm height={16} width={16} color={COLORS.slate[50]} />
+                <CheckIconSm height={18} width={18} color={COLORS.slate[50]} />
               ) : (
                 <CopyIcon height={16} width={16} color={COLORS.slate[50]} />
               )}
