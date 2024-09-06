@@ -18,9 +18,7 @@ const TransactionTypeText = ({
       </>
     ) : transaction.type === "send" || transaction.type === "receive" ? (
       <Text className={className}>
-        {`${capitalizeFirstLetter(transaction.type)} ${
-          transaction.token?.symbol
-        }`}
+        {capitalizeFirstLetter(transaction.type)}
       </Text>
     ) : (
       <Text className={className}>
