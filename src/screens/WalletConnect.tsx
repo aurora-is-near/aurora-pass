@@ -18,7 +18,7 @@ const WalletConnect = () => {
       Toast.show({
         type: "error",
         text1: "Invalid pairing URI",
-        text2: `"${uri}"`,
+        text2: `${uri}`,
       })
 
       return

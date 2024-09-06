@@ -21,12 +21,12 @@ const Tokens = () => {
 
   return (
     <View
-      className="px-4 pt-1.5 pb-4 bg-white rounded-xl shadow-light"
+      className="px-4 pb-4 bg-white rounded-xl shadow-light"
       style={{
         elevation: 10,
       }}
     >
-      <View className="flex-row items-center justify-between">
+      <View className="flex-row items-center justify-between pt-1.5 pb-1">
         <Pressable
           onPress={() => navigate("HomeTabs", { screen: "Portfolio" })}
           className="flex-row gap-x-0.5 py-2.5 pr-2.5"

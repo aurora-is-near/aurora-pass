@@ -14,6 +14,8 @@ import { useRemainingTransactions } from "../hooks/useRemainingTransactions"
 import { useWalletConnectDeepLink } from "../hooks/useWalletConnectDeepLink"
 import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
 import useNotificationPermission from "../hooks/useNotificationPermission"
+import useTransactionHistory from "../hooks/useTransactionHistory"
+import LatestTransactions from "./LatestTransactions"
 
 const Wallet = () => {
   useNotificationPermission()
@@ -21,6 +23,7 @@ const Wallet = () => {
   const { refetch: refetchBalances } = useBalances()
   const { deepLinkAppId } = useDeepLinkConnection()
   const { refreshRemainingTransactions } = useRemainingTransactions()
+  const { transactions } = useTransactionHistory()
 
   useWalletConnectDeepLink()
 
@@ -69,6 +72,9 @@ const Wallet = () => {
                 <TransactionsCount />
                 <Apps />
                 <Tokens />
+                {transactions.length > 0 ? (
+                  <LatestTransactions transactions={transactions} />
+                ) : null}
               </Container>
             </View>
           </View>

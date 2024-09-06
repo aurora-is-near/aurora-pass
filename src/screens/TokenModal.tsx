@@ -16,20 +16,18 @@ import formatTokenValue from "../utils/formatTokenValue"
 import { midTruncate } from "../utils/helpers"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 import { COLORS } from "../constants/theme"
-import { navigate } from "../utils/RootNavigation"
 import ArrowUpRightIconSm from "../icons/ArrowUpRightIconSm"
 import ArrowDownIconSm from "../icons/ArrowDownIconSm"
 import useChartData from "../hooks/useChartData"
 import usePulseAnimation from "../hooks/usePulseAnimation"
 import ArrowDownRightIconSm from "../icons/ArrowDownRightIconSm"
 import useTransactionHistory from "../hooks/useTransactionHistory"
-import TransactionItem from "../components/wallet/TransactionItem"
-import ChevronRightIconSm from "../icons/ChevronRightIconSm"
 import TransactionListLoader from "../components/wallet/TransactionListLoader"
 import useOpenSendModal from "../hooks/useOpenSendModal"
 import useOpenReceiveModal from "../hooks/useOpenReceiveModal"
 import getCoingeckoSymbol from "../utils/getCoingeckoSymbol"
 import formatMoney from "../utils/formatMoney"
+import LatestTransactions from "./LatestTransactions"
 
 const TokenModal = (
   params: NativeStackScreenProps<RootStackParamList, "TokenModal">
@@ -215,43 +213,7 @@ const TokenModal = (
                 <TransactionListLoader />
               </View>
             ) : tokenTransactions.length ? (
-              <View
-                className="p-4 bg-white border shadow-light rounded-xl border-slate-100"
-                style={{
-                  elevation: 10,
-                }}
-              >
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-sm leading-none font-sans-medium text-slate-500">
-                    Transactions
-                  </Text>
-                  {tokenTransactions.length > 3 ? (
-                    <Pressable
-                      onPress={() =>
-                        navigate("HomeTabs", { screen: "History" })
-                      }
-                      className="gap-x-0.5 flex-row items-center"
-                    >
-                      <Text className="text-sm leading-none font-sans-medium text-slate-500">
-                        See more
-                      </Text>
-                      <ChevronRightIconSm
-                        color={COLORS.slate[500]}
-                        height={14}
-                        width={14}
-                      />
-                    </Pressable>
-                  ) : null}
-                </View>
-                <View className="mt-3 gap-y-3">
-                  {tokenTransactions.slice(0, 3).map((transaction) => (
-                    <TransactionItem
-                      key={transaction.hash}
-                      transaction={transaction}
-                    />
-                  ))}
-                </View>
-              </View>
+              <LatestTransactions transactions={tokenTransactions} />
             ) : null}
 
             <View className="gap-y-1">

@@ -126,9 +126,11 @@ const TransactionsCount = () => {
             />
           )}
         </Pressable>
-        <Text className="text-xs leading-none font-sans-medium text-slate-400">
-          {nextResetDate && timeUntil(nextResetDate)}
-        </Text>
+        {nextResetDate && (
+          <Text className="text-xs leading-none font-sans-medium text-slate-400">
+            {timeUntil(nextResetDate)}
+          </Text>
+        )}
       </View>
       <View className="relative h-[100] items-center overflow-hidden">
         <AnimatedCircularProgress
