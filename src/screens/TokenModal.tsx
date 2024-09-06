@@ -197,6 +197,10 @@ const TokenModal = (
                       noOfSections={1}
                       yAxisLabelWidth={0}
                       hideAxesAndRules
+                      showScrollIndicator
+                      scrollToEnd
+                      disableScroll
+                      scrollAnimation={false}
                     />
                   ) : null}
                 </View>

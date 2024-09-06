@@ -64,6 +64,7 @@ const coingeckoTokensMap = {
   MODA: "moda-dao",
   MYRIA: "myriad-social",
   NDOL: "",
+  NEAR: "near",
   NEARIA: "",
   NearX: "stader-nearx",
   NECC: "",

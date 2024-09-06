@@ -64,9 +64,9 @@ const Wallet = () => {
           <View className="relative z-0 bg-[#171B49] pb-4">
             <Balance />
           </View>
-          <View className="relative z-10 -mt-4">
-            <View className="h-5 bg-slate-50 rounded-t-xl" />
-            <View className="pb-5 bg-slate-50 gap-y-3">
+          <View className="relative z-10 -mt-4 bg-slate-50 rounded-t-xl">
+            <View className="h-5" />
+            <View className="pb-5 gap-y-3">
               <Container className="gap-y-3">
                 <BackupPrompt />
                 <TransactionsCount />
