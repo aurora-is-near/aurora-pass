@@ -10,6 +10,8 @@ import ArrowDownIconSm from "../icons/ArrowDownIconSm"
 import TokenRow from "../components/TokenRow"
 import useOpenReceiveModal from "../hooks/useOpenReceiveModal"
 import formatMoney from "../utils/formatMoney"
+import Button from "../components/Button"
+import ArrowDownRightIconSm from "../icons/ArrowDownRightIconSm"
 
 const Portfolio = () => {
   const [refreshing, setRefreshing] = useState(false)
@@ -47,30 +49,6 @@ const Portfolio = () => {
             </Text>
           )}
         </View>
-
-        {/* <View className="mt-3 flex-row gap-2.5">
-            <Pressable className="flex-row items-center justify-between flex-1 py-2 pl-4 pr-2 rounded-full bg-slate-900">
-              <Text className="text-sm leading-none text-slate-50 font-sans-medium">
-                Tokens
-              </Text>
-              <View className="rounded-full bg-slate-600 py-1 px-1.5">
-                <Text className="text-xs leading-none text-slate-50 font-sans-medium">
-                  $1234
-                </Text>
-              </View>
-            </Pressable>
-
-            <Pressable className="flex-row items-center justify-between flex-1 py-2 pl-4 pr-2 rounded-full bg-slate-200">
-              <Text className="text-sm leading-none text-slate-900 font-sans-medium">
-                NFTs
-              </Text>
-              <View className="rounded-full bg-slate-300 py-1 px-1.5">
-                <Text className="text-xs leading-none text-slate-900 font-sans-medium">
-                  6
-                </Text>
-              </View>
-            </Pressable>
-          </View> */}
       </Container>
 
       <View
@@ -164,9 +142,23 @@ const Portfolio = () => {
                           navigate("TokenModal", { token: token.symbol })
                         }
                         isFirst={index === 0}
-                        isLast={index === mergedBalances.length - 1}
                       />
                     ))}
+                    <Button
+                      className="mt-2.5"
+                      type="outline"
+                      size="md"
+                      onPress={() =>
+                        openReceiveModal({ screen: "ReceiveAssets" })
+                      }
+                    >
+                      <ArrowDownRightIconSm
+                        height={24}
+                        width={24}
+                        color={COLORS.slate[900]}
+                      />
+                      Receive tokens
+                    </Button>
                   </>
                 )}
               </Container>

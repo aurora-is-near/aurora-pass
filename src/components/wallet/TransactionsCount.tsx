@@ -44,7 +44,7 @@ function timeUntil(dateString: string | Date) {
 }
 
 const TransactionsCount = () => {
-  const { showBottomSheet, hideBottomSheet } = useBottomSheet()
+  const { showBottomSheet } = useBottomSheet()
   const { iapProducts, purchase, isProcessingPurchase } = useIap()
   const { freeTransactions, nextResetDate } = useRemainingTransactions()
 
@@ -64,9 +64,17 @@ const TransactionsCount = () => {
           <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
             Get more transactions
           </Text>
-          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
+          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-80">
+            {nextResetDate &&
+              `Your ${NUMBER_OF_FREE_TRANSACTIONS} free transactions will renew on ${format(
+                nextResetDate,
+                "dd/MM/yyyy"
+              )}. `}
             Get a value pack as a backup to ensure a smooth and uninterrupted
-            experience. The value pack transactions do not expire.
+            experience.
+          </Text>
+          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-80">
+            The value pack transactions do not expire.
           </Text>
           {product && (
             <View className="flex-row items-center justify-between w-full p-4 mt-5 rounded-xl bg-slate-100">
@@ -93,46 +101,7 @@ const TransactionsCount = () => {
           : []),
       ],
     })
-  }, [showBottomSheet, isProcessingPurchase, product, purchase])
-
-  const openExplainer = useCallback(() => {
-    showBottomSheet({
-      content: (
-        <>
-          <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
-            Transactions
-          </Text>
-          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
-            Each blockchain operation cost one transaction credit. Aurora Pass
-            provides {NUMBER_OF_FREE_TRANSACTIONS} free transactions per month
-            {productsAvailable
-              ? ", with the option to purchase additional transaction packs that do not expire."
-              : "."}
-          </Text>
-          {nextResetDate && (
-            <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
-              Your {NUMBER_OF_FREE_TRANSACTIONS} free transactions will renew on{" "}
-              {format(nextResetDate, "dd/MM/yyyy")}
-            </Text>
-          )}
-        </>
-      ),
-      buttons: [
-        <Button type="secondary" onPress={hideBottomSheet}>
-          Close
-        </Button>,
-        ...(productsAvailable
-          ? [<Button onPress={openBuyMore}>Buy extra transactions</Button>]
-          : []),
-      ],
-    })
-  }, [
-    showBottomSheet,
-    hideBottomSheet,
-    productsAvailable,
-    openBuyMore,
-    nextResetDate,
-  ])
+  }, [showBottomSheet, isProcessingPurchase, product, purchase, nextResetDate])
 
   return (
     <View
@@ -143,17 +112,19 @@ const TransactionsCount = () => {
     >
       <View className="flex-row items-center justify-between">
         <Pressable
-          onPress={openExplainer}
+          onPress={productsAvailable ? openBuyMore : undefined}
           className="flex-row gap-x-0.5 py-2.5 pr-2.5"
         >
           <Text className="text-sm leading-none text-slate-500 font-sans-medium">
             Free transactions
           </Text>
-          <ChevronRightIconSm
-            height={14}
-            width={14}
-            color={COLORS.slate[500]}
-          />
+          {productsAvailable && (
+            <ChevronRightIconSm
+              height={14}
+              width={14}
+              color={COLORS.slate[500]}
+            />
+          )}
         </Pressable>
         <Text className="text-xs leading-none font-sans-medium text-slate-400">
           {nextResetDate && timeUntil(nextResetDate)}

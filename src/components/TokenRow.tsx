@@ -45,13 +45,13 @@ const TokenRow = ({
           <TokenIcon token={token} />
         </View>
         <View>
-          <View className="flex-row gap-x-2.5">
+          <View className="flex-row gap-x-2">
             <Text className="text-sm leading-4 font-sans-medium text-slate-900">
               {token.symbol}
             </Text>
             {showNetwork && (
               <View className="items-center justify-center h-4 px-1.5 rounded bg-slate-200">
-                <Text className="text-[11px] mt-px leading-none text-slate-900 font-sans">
+                <Text className="text-[11px] mt-px leading-none text-slate-700 font-sans">
                   {EIP155_CHAINS[token.chain]?.name}
                 </Text>
               </View>
