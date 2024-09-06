@@ -52,7 +52,7 @@ const NumberEasing = ({ value, speed = 750 }: Props) => {
     }
   }, 16)
 
-  const formattedValue = formatMoney(renderValue)
+  const formattedValue = formatMoney(renderValue, 2)
 
   return <Text>{formattedValue}</Text>
 }

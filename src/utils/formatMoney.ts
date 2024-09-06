@@ -1,12 +1,12 @@
-const formatMoney = (amount: number) => {
+const formatMoney = (amount: number, forceDecimals?: number) => {
   if (amount === 0) {
     return "0.00"
   }
 
   const absAmount = Math.abs(amount)
-  let decimals = 2
+  let decimals = forceDecimals ?? 2
 
-  if (absAmount < 1) {
+  if (forceDecimals === undefined && absAmount < 1) {
     decimals = Math.max(2, -Math.floor(Math.log10(absAmount)) + 1)
   }
 
