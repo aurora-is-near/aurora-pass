@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Alert,
   Keyboard,
@@ -12,7 +12,7 @@ import {
 } from "react-native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { parseUnits } from "ethers/lib/utils"
-import { utils } from "ethers"
+import { BigNumber, providers, utils } from "ethers"
 import * as Clipboard from "expo-clipboard"
 import { useFocusEffect } from "@react-navigation/native"
 import clsx from "clsx"
@@ -36,6 +36,10 @@ import ScanIconSm from "../../icons/ScanIconSm"
 import AvatarIcon2 from "../../icons/AvatarIcon2"
 import PasteIcon from "../../icons/PasteIcon"
 import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
+import useWallet from "../../hooks/useWallet"
+import getBigNumberAmount from "../../utils/getBigNumberAmount"
+import { useUserProfile } from "../../hooks/useUserProfile"
+import getGasPrice from "../../utils/getGasPrice"
 import { midTruncate } from "../../utils/helpers"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendDetails">
@@ -47,8 +51,28 @@ type FormData = {
 
 const SendDetails = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params
-  const network = EIP155_CHAINS[token.chain]?.name
+  const { walletAddress } = useWallet()
+  const { userProfile } = useUserProfile()
   const [isAddressFocused, setIsAddressFocused] = useState(false)
+
+  // NOTE: gasLimit and gasPrice are needed to calculate the max amount when the nativeCurrency is being transferred.
+  const [gasPrice, setGasPrice] = useState<BigNumber | undefined>(undefined)
+  const [gasLimit, setGasLimit] = useState<BigNumber | undefined>(undefined)
+  const [queriedNonce, setQueriedNonce] = useState<number | undefined>(
+    undefined
+  )
+  const chain = EIP155_CHAINS[token.chain]
+  const provider = useMemo(
+    () =>
+      new providers.JsonRpcProvider(
+        `${chain.rpc}${
+          userProfile?.borealis_api_token
+            ? `/${userProfile.borealis_api_token}`
+            : ""
+        }`
+      ),
+    [chain, userProfile?.borealis_api_token]
+  )
 
   const toInputRef = useRef<TextInput>(null)
   const focusInput = () => toInputRef.current?.focus()
@@ -66,12 +90,78 @@ const SendDetails = ({ route }: Props) => {
   const hasValues = amount && toAddress
   const truncatedToAddress = midTruncate(toAddress, 16)
 
-  const handleNextPress = handleSubmit(async ({ amount, toAddress }) =>
+  useEffect(() => {
+    ;(async () => {
+      if (!walletAddress) {
+        return
+      }
+      const [queriedNonce, gasPrice] = await Promise.all([
+        provider.getTransactionCount(walletAddress),
+        getGasPrice(token.chain, provider),
+      ])
+      setGasPrice(gasPrice)
+      setQueriedNonce(queriedNonce)
+    })()
+  }, [walletAddress, token.chain, provider])
+
+  const tx = useMemo(() => {
+    if (!walletAddress || !amount || !toAddress) {
+      return
+    }
+    if (token.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE") {
+      return {
+        from: walletAddress,
+        to: toAddress,
+        data: "",
+        value: getBigNumberAmount(amount, token.decimals),
+        type: 0,
+        chainId: EIP155_CHAINS[token.chain].chainId,
+      }
+    } else {
+      const erc20Interface = new utils.Interface([
+        "function transfer(address recipient, uint amount)",
+      ])
+
+      const data = erc20Interface.encodeFunctionData("transfer", [
+        toAddress,
+        getBigNumberAmount(amount, token.decimals),
+      ])
+
+      return {
+        from: walletAddress,
+        to: token.address,
+        data,
+        value: BigNumber.from(0),
+        type: 0,
+        chainId: EIP155_CHAINS[token.chain].chainId,
+      }
+    }
+  }, [amount, toAddress, token, walletAddress])
+
+  useEffect(() => {
+    ;(async () => {
+      if (!tx || gasLimit) {
+        return
+      }
+      const gas = await provider.estimateGas(tx)
+      setGasLimit(gas)
+    })()
+  }, [tx, gasLimit, provider])
+
+  const handleNextPress = handleSubmit(async ({ amount, toAddress }) => {
+    if (!tx || !gasLimit || !gasPrice || !queriedNonce) {
+      return
+    }
     navigate("SendModal", {
       screen: "SendReview",
-      params: { amount, token, toAddress },
+      params: {
+        amount,
+        token,
+        toAddress,
+        tx: { ...tx, gasLimit, gasPrice, nonce: queriedNonce },
+      },
     })
-  )
+  })
 
   useFocusEffect(
     useCallback(() => {
@@ -134,10 +224,10 @@ const SendDetails = ({ route }: Props) => {
               <View className="w-8" />
             </View>
 
-            {network && (
+            {chain?.name && (
               <View className="items-center mx-auto justify-center py-1.5 px-2 rounded bg-slate-200 mt-2">
                 <Text className="font-sans text-xs leading-none text-slate-900">
-                  {network}
+                  {chain?.name}
                 </Text>
               </View>
             )}
@@ -145,12 +235,33 @@ const SendDetails = ({ route }: Props) => {
             <View className="items-center justify-center flex-1 px-4 mt-12">
               <View className="relative flex-row items-center justify-center w-full">
                 <Pressable
-                  onPress={() =>
-                    setValue(
-                      "amount",
-                      utils.formatUnits(token.balance, token.decimals)
-                    )
-                  }
+                  onPress={() => {
+                    if (
+                      token.address !==
+                        "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE" ||
+                      !gasPrice ||
+                      !gasLimit
+                    ) {
+                      // NOTE: when transfering the native currency optimistally assume the fee will be 0
+                      // and set the token balance. After toAddress is added and gasLimit and gasPrice are available
+                      // the max amount becomes amountMinusFee.
+                      setValue(
+                        "amount",
+                        utils.formatUnits(token.balance, token.decimals)
+                      )
+                    } else {
+                      const amountMinusFee = token.balance.sub(
+                        gasLimit.mul(gasPrice)
+                      )
+                      setValue(
+                        "amount",
+                        utils.formatUnits(
+                          amountMinusFee.isNegative() ? 0 : amountMinusFee,
+                          token.decimals
+                        )
+                      )
+                    }
+                  }}
                   className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-100"
                 >
                   <Text className="text-xs tracking-wide uppercase font-sans-bold text-slate-900">
@@ -179,8 +290,15 @@ const SendDetails = ({ route }: Props) => {
                             value,
                             token.decimals
                           )
+                          const availableBalance =
+                            gasPrice &&
+                            gasLimit &&
+                            token.address ===
+                              "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE"
+                              ? token.balance.sub(gasLimit.mul(gasPrice))
+                              : token.balance
                           return (
-                            bigNumAmount.lte(token.balance) ||
+                            bigNumAmount.lte(availableBalance) ||
                             "Insufficient balance"
                           )
                         },
@@ -366,6 +484,7 @@ const SendDetails = ({ route }: Props) => {
               <Button
                 onPress={handleNextPress}
                 type={hasValues ? "primary" : "secondary"}
+                disabled={!tx || !gasLimit}
               >
                 {hasValues ? "Next" : "Enter amount and address"}
               </Button>

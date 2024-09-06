@@ -87,6 +87,7 @@ export type SavedTransaction = {
   sender?: string
   // Token transfers to or from the wallet (tx.from or tx.to or sender or recipient):
   // ETH and ERC-20, all types of transfers: send, receive, swap, claim, batch transfers...
+  // If the tx failed the transfer(s) didn't happen.
   tokenTransfers?: TokenTransfer[]
 
   // WC

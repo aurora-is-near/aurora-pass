@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import {
   Alert,
   Keyboard,
@@ -11,7 +11,7 @@ import {
 } from "react-native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { parseUnits } from "ethers/lib/utils"
-import { BigNumber, providers, utils } from "ethers"
+import { providers, utils } from "ethers"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { SendStackParamList } from "../../components/Screens"
 import { COLORS } from "../../constants/theme"
@@ -22,7 +22,6 @@ import TokenAmount from "../../components/TokenAmount"
 import TokenIcon from "../../components/TokenIcon"
 import { EIP155_CHAINS } from "../../utils/EIP155Data"
 import { saveLatestNonce } from "../../utils/localNonces"
-import getGasPrice from "../../utils/getGasPrice"
 import { saveTransaction } from "../../utils/localTransactions"
 import Success from "../../components/Success"
 import getBigNumberAmount from "../../utils/getBigNumberAmount"
@@ -50,7 +49,7 @@ type Props = NativeStackScreenProps<SendStackParamList, "SendReview">
 type ErrorType = "unknown" | "topUpFreeTx" | null
 
 const SendReview = ({ route }: Props) => {
-  const { amount, token, toAddress } = route.params
+  const { amount, token, toAddress, tx } = route.params
   const { userProfile } = useUserProfile()
   const { walletAddress, getSignerWallet } = useWallet()
   const { refetch: refetchBalances } = useBalances()
@@ -59,37 +58,30 @@ const SendReview = ({ route }: Props) => {
 
   const [txHash, setTxHash] = useState<string | null>(null)
   const [error, setError] = useState<ErrorType>(null)
-  const [gasPrice, setGasPrice] = useState<BigNumber | undefined>(undefined)
   const [isSending, setIsSending] = useState(false)
 
   const totalUsdValue = Number(amount) * Number(token.price)
 
   const amountBigNumber = getBigNumberAmount(amount, token.decimals)
 
+  const chain = EIP155_CHAINS[token.chain]
+
   const provider = useMemo(
     () =>
       new providers.JsonRpcProvider(
-        `${EIP155_CHAINS[token.chain].rpc}${
+        `${chain.rpc}${
           userProfile?.borealis_api_token
             ? `/${userProfile.borealis_api_token}`
             : ""
         }`
       ),
-    [token.chain, userProfile?.borealis_api_token]
+    [chain, userProfile?.borealis_api_token]
   )
 
-  useEffect(() => {
-    ;(async () => {
-      const gasPrice = await getGasPrice(token.chain, provider)
-      setGasPrice(gasPrice)
-    })()
-  }, [token.chain, provider])
-
   const sendTokens = useCallback(async () => {
-    let tx
     let txResult
 
-    if (!walletAddress) {
+    if (!walletAddress || !tx) {
       return
     }
 
@@ -128,50 +120,6 @@ const SendReview = ({ route }: Props) => {
         Alert.alert("Email address not registered on A+.")
         throw new Error("Email address not registered on A+.")
       }
-
-      const [queriedNonce, gasPrice] = await Promise.all([
-        provider.getTransactionCount(walletAddress),
-        getGasPrice(token.chain, provider),
-      ])
-
-      // const nonce = localNonce > queriedNonce ? localNonce : queriedNonce
-      const nonce = queriedNonce
-
-      if (token.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE") {
-        tx = {
-          from: walletAddress,
-          to: toAddress,
-          data: "",
-          value: amountBigNumber,
-          gasLimit: BigNumber.from(21000),
-          gasPrice,
-          nonce,
-          type: 0,
-          chainId: EIP155_CHAINS[token.chain].chainId,
-        }
-      } else {
-        const erc20Interface = new utils.Interface([
-          "function transfer(address recipient, uint amount)",
-        ])
-
-        const data = erc20Interface.encodeFunctionData("transfer", [
-          toAddress,
-          amountBigNumber,
-        ])
-
-        tx = {
-          from: walletAddress,
-          to: token.address,
-          data,
-          value: BigNumber.from(0),
-          gasPrice,
-          gasLimit: BigNumber.from(500000),
-          nonce,
-          type: 0,
-          chainId: EIP155_CHAINS[token.chain].chainId,
-        }
-      }
-
       txResult = await sendAuroraTransaction({
         tx,
         provider,
@@ -192,7 +140,10 @@ const SendReview = ({ route }: Props) => {
         await saveLatestNonce(walletAddress, token.chain, 0)
       }
 
-      if (error.body?.includes("Gas price too low")) {
+      if (
+        error.body?.includes("Gas price too low") &&
+        chain.name === "Aurora Mainnet"
+      ) {
         // NOTE: sending tokens is not sponsored by a dApp, so this error should not happen
         // if we check that the user has enough free transactions remaining to make this send,
         // but the free remaining transactions qty might not be exact.
@@ -226,11 +177,14 @@ const SendReview = ({ route }: Props) => {
       tx,
       amount: amountBigNumber.toString(),
       recipient: toAddress,
+      sender: walletAddress,
     })
     setTxHash(hash)
     await refetchBalances()
     await refetchRemainingTransactions()
   }, [
+    tx,
+    chain,
     provider,
     walletAddress,
     token,
@@ -241,8 +195,6 @@ const SendReview = ({ route }: Props) => {
     getSignerWallet,
     userProfile?.borealis_api_token,
   ])
-
-  const network = EIP155_CHAINS[token.chain]?.name
 
   if (txHash) {
     const explorerLink = `${EIP155_CHAINS[token.chain].explorer}/tx/${txHash}`
@@ -358,20 +310,23 @@ const SendReview = ({ route }: Props) => {
                     Network
                   </Text>
                   <Text className="font-sans text-sm leading-5 text-right text-slate-500">
-                    {network}
+                    {chain.name}
                   </Text>
                 </View>
                 <View className="flex-row items-center justify-between">
                   <Text className="font-sans text-sm leading-5 text-slate-900">
-                    Network fee
+                    Transaction fee
                   </Text>
                   <Text className="font-sans text-sm leading-5 text-right text-slate-500">
-                    {gasPrice === undefined ? null : gasPrice.isZero() ? (
+                    {tx.gasPrice.isZero() ? (
                       <Text className="text-green-600 font-sans-medium">
                         Free
                       </Text>
                     ) : (
-                      gasPrice?.toNumber()
+                      <>
+                        ~{utils.formatEther(tx.gasPrice.mul(tx.gasLimit))}{" "}
+                        {chain.nativeCurrency.symbol}
+                      </>
                     )}
                   </Text>
                 </View>
@@ -388,7 +343,7 @@ const SendReview = ({ route }: Props) => {
                   </Text>
                 </View>
               ) : null}
-              {network === "Aurora Mainnet" && freeTransactions ? (
+              {chain.name === "Aurora Mainnet" && freeTransactions ? (
                 <View className="items-center justify-center px-4 py-3 bg-green-100 rounded-xl">
                   <Text className="text-xs leading-none text-center text-slate-900 font-sans-medium">
                     Enjoy fee-free transactions with Aurora
