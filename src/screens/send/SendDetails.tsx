@@ -30,7 +30,7 @@ import ModalScreen from "../../components/ModalScreen"
 import KeyboardAvoidingBottomView from "../KeyboardAvoidingBottomView"
 import Container from "../../components/Container"
 import Button from "../../components/Button"
-import formatTokenPrice from "../../utils/formatTokenPrice"
+import formatTokenValue from "../../utils/formatTokenValue"
 import ChevronRightIcon from "../../icons/ChevronRightIcon"
 import ScanIconSm from "../../icons/ScanIconSm"
 import AvatarIcon2 from "../../icons/AvatarIcon2"
@@ -252,7 +252,9 @@ const SendDetails = ({ route }: Props) => {
                         digits={
                           token.balance.lt(parseUnits("0.0001", token.decimals))
                             ? 6
-                            : undefined
+                            : token.balance.lt(parseUnits("1", token.decimals))
+                            ? 4
+                            : 2
                         }
                       />{" "}
                       {token.symbol}
@@ -261,7 +263,7 @@ const SendDetails = ({ route }: Props) => {
                 </View>
                 <View className="flex-row items-center gap-x-3">
                   <Text className="mt-0.5 text-base leading-none font-sans-medium text-slate-900">
-                    {formatTokenPrice(token)}
+                    {formatTokenValue(token)}
                   </Text>
                   <ChevronRightIcon
                     height={18}

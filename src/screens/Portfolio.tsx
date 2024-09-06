@@ -9,10 +9,17 @@ import { navigate } from "../utils/RootNavigation"
 import ArrowDownIconSm from "../icons/ArrowDownIconSm"
 import TokenRow from "../components/TokenRow"
 import useOpenReceiveModal from "../hooks/useOpenReceiveModal"
+import formatMoney from "../utils/formatMoney"
 
 const Portfolio = () => {
   const [refreshing, setRefreshing] = useState(false)
-  const { balancesLoading, mergedBalances, refetch } = useBalances()
+  const {
+    balancesLoading,
+    portfolioValue,
+    portfolioValueLoading,
+    mergedBalances,
+    refetch,
+  } = useBalances()
   const openReceiveModal = useOpenReceiveModal()
 
   const noTokens = !balancesLoading && mergedBalances.length === 0
@@ -33,6 +40,12 @@ const Portfolio = () => {
           <Text className="text-2xl leading-7 tracking-tighter text-slate-900 font-sans-bold">
             Portfolio
           </Text>
+
+          {!portfolioValueLoading && (
+            <Text className="text-2xl leading-7 tracking-tighter text-right font-sans-bold text-slate-500">
+              ${formatMoney(portfolioValue)}
+            </Text>
+          )}
         </View>
 
         {/* <View className="mt-3 flex-row gap-2.5">

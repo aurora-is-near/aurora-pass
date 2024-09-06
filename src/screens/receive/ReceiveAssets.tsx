@@ -13,8 +13,7 @@ import Button from "../../components/Button"
 import CopyIconSolid from "../../icons/CopyIconSolid"
 import Container from "../../components/Container"
 import { AURORA_PROTOCOL } from "../../utils/constants"
-
-const COPY_ADDRESS_TEXT = "Copy address"
+import { COPY_ADDRESS_TEXT } from "../../components/wallet/Balance"
 
 const ReceiveAssets = () => {
   const [didCopy, setDidCopy] = useState(false)

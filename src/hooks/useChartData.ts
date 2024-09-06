@@ -6,7 +6,10 @@ import { useAuroraPassApi } from "./useAuroraPassApi"
 const FIVE_MINUTES = 1000 * 60 * 5
 
 type UseChartData = {
-  data: number[] | undefined
+  chartData: { value: number }[]
+  high: number
+  low: number
+  change: number
   isLoading: boolean
   isError: boolean
 }
@@ -26,7 +29,21 @@ const useChartData = (token: CoingeckoToken): UseChartData => {
     }
   )
 
-  return { data, isLoading, isError }
+  const chartData = Array.isArray(data)
+    ? data.map((value: number) => ({
+        value,
+      }))
+    : []
+
+  const values = chartData.map((item) => item.value)
+  const high = values ? Math.max(...values) : 0
+  const low = values ? Math.min(...values) : 0
+
+  const first = chartData.at(0)?.value || 0
+  const last = chartData.at(-1)?.value || 0
+  const change = ((last - first) / first) * 100
+
+  return { chartData, high, low, change, isLoading, isError }
 }
 
 export default useChartData

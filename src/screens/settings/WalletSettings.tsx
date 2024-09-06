@@ -13,7 +13,7 @@ import CopyIcon from "../../icons/CopyIcon"
 import { COLORS } from "../../constants/theme"
 import { navigate } from "../../utils/RootNavigation"
 import QRCodeIcon from "../../icons/QRCodeIcon"
-import formatBalance from "../../utils/formatBalance"
+import formatMoney from "../../utils/formatMoney"
 import SettingsButton from "../../components/SettingsButton"
 import useWalletConnect from "../../hooks/useWalletConnect"
 import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
@@ -98,7 +98,7 @@ const WalletSettings = () => {
               {!portfolioValueLoading && (
                 <>
                   <Text className="text-2xl leading-7 tracking-tighter text-white font-sans-bold">
-                    ${formatBalance(portfolioValue)}
+                    ${formatMoney(portfolioValue)}
                   </Text>
                   <Text className="mt-1.5 text-xs leading-none text-slate-300 font-sans-medium">
                     Total balance &middot; USD

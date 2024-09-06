@@ -12,11 +12,10 @@ import { RootStackParamList } from "../components/Screens"
 import TokenIcon from "../components/TokenIcon"
 import Container from "../components/Container"
 import TokenAmount from "../components/TokenAmount"
-import formatTokenPrice from "../utils/formatTokenPrice"
+import formatTokenValue from "../utils/formatTokenValue"
 import { midTruncate } from "../utils/helpers"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 import { COLORS } from "../constants/theme"
-import coingeckoTokensMap from "../utils/coingeckoTokensMap"
 import { navigate } from "../utils/RootNavigation"
 import ArrowUpRightIconSm from "../icons/ArrowUpRightIconSm"
 import ArrowDownIconSm from "../icons/ArrowDownIconSm"
@@ -29,6 +28,8 @@ import ChevronRightIconSm from "../icons/ChevronRightIconSm"
 import TransactionListLoader from "../components/wallet/TransactionListLoader"
 import useOpenSendModal from "../hooks/useOpenSendModal"
 import useOpenReceiveModal from "../hooks/useOpenReceiveModal"
+import getCoingeckoSymbol from "../utils/getCoingeckoSymbol"
+import formatMoney from "../utils/formatMoney"
 
 const TokenModal = (
   params: NativeStackScreenProps<RootStackParamList, "TokenModal">
@@ -62,34 +63,22 @@ const TokenModal = (
     return result
   }, [transactions, token?.address])
 
-  const coingeckoSymbol = token?.symbol
-    ? coingeckoTokensMap[token.symbol as keyof typeof coingeckoTokensMap]
-    : undefined
+  const coingeckoSymbol = getCoingeckoSymbol(token?.symbol)
   const coingeckoUrl = coingeckoSymbol
     ? `https://coingecko.com/en/coins/${coingeckoSymbol}`
     : undefined
 
   const {
-    data,
+    chartData,
+    high,
+    low,
+    change,
     isLoading: chartLoading,
     isError: chartError,
   } = useChartData(coingeckoSymbol ?? "")
 
-  const chartData = Array.isArray(data)
-    ? data.map((value) => ({
-        value,
-      }))
-    : []
-
-  const values = chartData.map((item) => item.value)
-  const high = values ? Math.max(...values) : 0
-  const low = values ? Math.min(...values) : 0
   const chartMaxValue = high * 1.005
   const chartMinValue = low * 0.995
-
-  const first = chartData.at(0)?.value || 0
-  const last = chartData.at(-1)?.value || 0
-  const change = ((last - first) / first) * 100
   const positive = change >= 0
 
   const animatedStyles = usePulseAnimation(chartLoading)
@@ -113,14 +102,16 @@ const TokenModal = (
                   digits={
                     token.balance.lt(parseUnits("0.0001", token.decimals))
                       ? 6
-                      : undefined
+                      : token.balance.lt(parseUnits("1", token.decimals))
+                      ? 4
+                      : 2
                   }
                 />
               )}{" "}
               {token?.symbol}
             </Text>
             <Text className="mt-1 text-base leading-none text-slate-500 font-sans-medium">
-              {token ? formatTokenPrice(token) : ""}
+              {token ? formatTokenValue(token) : ""}
             </Text>
           </View>
 
@@ -138,7 +129,7 @@ const TokenModal = (
                       {token?.symbol} price
                     </Text>
                     <Text className="mt-1 text-2xl leading-7 tracking-tighter font-sans-bold text-slate-900">
-                      ${+token.price.toFixed(3)}
+                      ${formatMoney(token.price)}
                     </Text>
                   </View>
                   {!Number.isNaN(change) && (

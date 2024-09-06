@@ -6,7 +6,7 @@ import useBalances from "../../hooks/useBalances"
 import TokenIcon from "../TokenIcon"
 import { navigate } from "../../utils/RootNavigation"
 import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
-import formatBalance from "../../utils/formatBalance"
+import formatMoney from "../../utils/formatMoney"
 import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
 import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
 
@@ -96,7 +96,7 @@ const Tokens = () => {
               </Text>
             </View>
             <Text className="text-slate-900 ml-2.5 text-sm leading-none font-sans-medium">
-              ${formatBalance(portfolioValue)}
+              ${formatMoney(portfolioValue)}
             </Text>
           </Pressable>
         )}

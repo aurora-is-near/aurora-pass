@@ -1,17 +1,20 @@
 import { ethers } from "ethers"
 import { Token } from "../types/custom"
+import formatMoney from "./formatMoney"
 
-const formatTokenPrice = (token: Token) => {
+const formatTokenValue = (token: Token) => {
   if (!token.price) {
     return "$0.0"
   }
 
-  const formattedPrice = +(
+  const value = +(
     Number(token.price) *
     Number(ethers.utils.formatUnits(token.balance, token.decimals))
-  ).toFixed(2)
+  )
 
-  return `$${formattedPrice}`
+  const formattedValue = formatMoney(value)
+
+  return `$${formattedValue}`
 }
 
-export default formatTokenPrice
+export default formatTokenValue
