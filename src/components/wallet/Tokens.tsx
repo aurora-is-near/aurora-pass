@@ -6,7 +6,7 @@ import useBalances from "../../hooks/useBalances"
 import TokenIcon from "../TokenIcon"
 import { navigate } from "../../utils/RootNavigation"
 import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
-import formatBalance from "../../utils/formatBalance"
+import formatMoney from "../../utils/formatMoney"
 import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
 import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
 
@@ -20,8 +20,13 @@ const Tokens = () => {
   )
 
   return (
-    <View className="px-4 pt-1.5 pb-4 bg-white rounded-xl shadow-light">
-      <View className="flex-row items-center justify-between">
+    <View
+      className="px-4 pb-4 bg-white rounded-xl shadow-light"
+      style={{
+        elevation: 10,
+      }}
+    >
+      <View className="flex-row items-center justify-between pt-1.5 pb-1">
         <Pressable
           onPress={() => navigate("HomeTabs", { screen: "Portfolio" })}
           className="flex-row gap-x-0.5 py-2.5 pr-2.5"
@@ -91,7 +96,7 @@ const Tokens = () => {
               </Text>
             </View>
             <Text className="text-slate-900 ml-2.5 text-sm leading-none font-sans-medium">
-              ${formatBalance(portfolioValue)}
+              ${formatMoney(portfolioValue)}
             </Text>
           </Pressable>
         )}

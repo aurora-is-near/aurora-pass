@@ -43,6 +43,7 @@ import AvatarIcon2 from "../../icons/AvatarIcon2"
 import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
 import { midTruncate } from "../../utils/helpers"
 import { useRemainingTransactions } from "../../hooks/useRemainingTransactions"
+import formatMoney from "../../utils/formatMoney"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendReview">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -273,7 +274,11 @@ const SendReview = ({ route }: Props) => {
                               parseUnits("0.0001", token.decimals)
                             )
                               ? 6
-                              : undefined
+                              : token.balance.lt(
+                                  parseUnits("1", token.decimals)
+                                )
+                              ? 4
+                              : 2
                           }
                         />{" "}
                         {token.symbol}
@@ -283,9 +288,7 @@ const SendReview = ({ route }: Props) => {
                   {totalUsdValue ? (
                     <View className="flex-row items-center gap-x-3">
                       <Text className="mt-0.5 text-base leading-none font-sans-medium text-slate-9000">
-                        {`$${+totalUsdValue.toFixed(
-                          totalUsdValue < 1 ? 4 : 2
-                        )}`}
+                        ${formatMoney(totalUsdValue)}
                       </Text>
                     </View>
                   ) : null}

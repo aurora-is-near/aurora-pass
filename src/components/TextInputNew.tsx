@@ -26,6 +26,9 @@ const TextInputNew = ({ label, className, error, ...rest }: TextInputProps) => {
           "w-full bg-white border border-slate-300 rounded-lg shadow-light",
           className
         )}
+        style={{
+          elevation: 10,
+        }}
       >
         <Pressable onPress={focusInput} className="flex-grow p-3">
           {label && (

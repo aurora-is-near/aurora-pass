@@ -12,23 +12,22 @@ import { RootStackParamList } from "../components/Screens"
 import TokenIcon from "../components/TokenIcon"
 import Container from "../components/Container"
 import TokenAmount from "../components/TokenAmount"
-import formatTokenPrice from "../utils/formatTokenPrice"
+import formatTokenValue from "../utils/formatTokenValue"
 import { midTruncate } from "../utils/helpers"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 import { COLORS } from "../constants/theme"
-import coingeckoTokensMap from "../utils/coingeckoTokensMap"
-import { navigate } from "../utils/RootNavigation"
 import ArrowUpRightIconSm from "../icons/ArrowUpRightIconSm"
 import ArrowDownIconSm from "../icons/ArrowDownIconSm"
 import useChartData from "../hooks/useChartData"
 import usePulseAnimation from "../hooks/usePulseAnimation"
 import ArrowDownRightIconSm from "../icons/ArrowDownRightIconSm"
 import useTransactionHistory from "../hooks/useTransactionHistory"
-import TransactionItem from "../components/wallet/TransactionItem"
-import ChevronRightIconSm from "../icons/ChevronRightIconSm"
 import TransactionListLoader from "../components/wallet/TransactionListLoader"
 import useOpenSendModal from "../hooks/useOpenSendModal"
 import useOpenReceiveModal from "../hooks/useOpenReceiveModal"
+import getCoingeckoSymbol from "../utils/getCoingeckoSymbol"
+import formatMoney from "../utils/formatMoney"
+import LatestTransactions from "./LatestTransactions"
 
 const TokenModal = (
   params: NativeStackScreenProps<RootStackParamList, "TokenModal">
@@ -62,34 +61,22 @@ const TokenModal = (
     return result
   }, [transactions, token?.address])
 
-  const coingeckoSymbol = token?.symbol
-    ? coingeckoTokensMap[token.symbol as keyof typeof coingeckoTokensMap]
-    : undefined
+  const coingeckoSymbol = getCoingeckoSymbol(token?.symbol)
   const coingeckoUrl = coingeckoSymbol
     ? `https://coingecko.com/en/coins/${coingeckoSymbol}`
     : undefined
 
   const {
-    data,
+    chartData,
+    high,
+    low,
+    change,
     isLoading: chartLoading,
     isError: chartError,
   } = useChartData(coingeckoSymbol ?? "")
 
-  const chartData = Array.isArray(data)
-    ? data.map((value) => ({
-        value,
-      }))
-    : []
-
-  const values = chartData.map((item) => item.value)
-  const high = values ? Math.max(...values) : 0
-  const low = values ? Math.min(...values) : 0
   const chartMaxValue = high * 1.005
   const chartMinValue = low * 0.995
-
-  const first = chartData.at(0)?.value || 0
-  const last = chartData.at(-1)?.value || 0
-  const change = ((last - first) / first) * 100
   const positive = change >= 0
 
   const animatedStyles = usePulseAnimation(chartLoading)
@@ -113,27 +100,34 @@ const TokenModal = (
                   digits={
                     token.balance.lt(parseUnits("0.0001", token.decimals))
                       ? 6
-                      : undefined
+                      : token.balance.lt(parseUnits("1", token.decimals))
+                      ? 4
+                      : 2
                   }
                 />
               )}{" "}
               {token?.symbol}
             </Text>
             <Text className="mt-1 text-base leading-none text-slate-500 font-sans-medium">
-              {token ? formatTokenPrice(token) : ""}
+              {token ? formatTokenValue(token) : ""}
             </Text>
           </View>
 
           <View className="mt-5 gap-y-3">
             {token?.price ? (
-              <View className="p-4 bg-white border shadow-light rounded-xl border-slate-100">
+              <View
+                className="p-4 bg-white border shadow-light rounded-xl border-slate-100"
+                style={{
+                  elevation: 10,
+                }}
+              >
                 <View className="flex-row items-end justify-between">
                   <View>
                     <Text className="text-sm leading-none text-slate-500 font-sans-medium">
                       {token?.symbol} price
                     </Text>
                     <Text className="mt-1 text-2xl leading-7 tracking-tighter font-sans-bold text-slate-900">
-                      ${+token.price.toFixed(3)}
+                      ${formatMoney(token.price)}
                     </Text>
                   </View>
                   {!Number.isNaN(change) && (
@@ -210,42 +204,16 @@ const TokenModal = (
             ) : null}
 
             {transactionsLoading ? (
-              <View className="bg-white border shadow-light rounded-xl border-slate-100">
+              <View
+                className="bg-white border shadow-light rounded-xl border-slate-100"
+                style={{
+                  elevation: 10,
+                }}
+              >
                 <TransactionListLoader />
               </View>
             ) : tokenTransactions.length ? (
-              <View className="p-4 bg-white border shadow-light rounded-xl border-slate-100">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-sm leading-none font-sans-medium text-slate-500">
-                    Transactions
-                  </Text>
-                  {tokenTransactions.length > 3 ? (
-                    <Pressable
-                      onPress={() =>
-                        navigate("HomeTabs", { screen: "History" })
-                      }
-                      className="gap-x-0.5 flex-row items-center"
-                    >
-                      <Text className="text-sm leading-none font-sans-medium text-slate-500">
-                        See more
-                      </Text>
-                      <ChevronRightIconSm
-                        color={COLORS.slate[500]}
-                        height={14}
-                        width={14}
-                      />
-                    </Pressable>
-                  ) : null}
-                </View>
-                <View className="mt-3 gap-y-3">
-                  {tokenTransactions.slice(0, 3).map((transaction) => (
-                    <TransactionItem
-                      key={transaction.hash}
-                      transaction={transaction}
-                    />
-                  ))}
-                </View>
-              </View>
+              <LatestTransactions transactions={tokenTransactions} />
             ) : null}
 
             <View className="gap-y-1">

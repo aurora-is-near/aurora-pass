@@ -85,7 +85,12 @@ const Settings = () => {
       <SafeAreaView edges={["bottom", "left", "right"]} className="flex-1">
         <Container className="justify-between flex-1">
           <View className="gap-y-4">
-            <View className="bg-white shadow-light rounded-xl">
+            <View
+              className="bg-white shadow-light rounded-xl"
+              style={{
+                elevation: 10,
+              }}
+            >
               <View className="overflow-hidden rounded-xl">
                 {routes.map(({ name, screen, icon: Icon }) => (
                   <SettingsButton
@@ -105,7 +110,12 @@ const Settings = () => {
                 </SettingsButton>
               </View>
             </View>
-            <View className="bg-white shadow-light rounded-xl">
+            <View
+              className="bg-white shadow-light rounded-xl"
+              style={{
+                elevation: 10,
+              }}
+            >
               <View className="overflow-hidden rounded-xl">
                 <SettingsButton
                   icon={AuroraTriangleGradient}

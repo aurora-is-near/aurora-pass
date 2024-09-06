@@ -11,8 +11,13 @@ const AppsList = ({ apps, title }: { apps: any[]; title: string }) => {
   }
 
   return (
-    <View className="px-4 pt-1.5 pb-4 bg-white rounded-xl shadow-light">
-      <Text className="text-sm leading-none text-slate-500 font-sans-medium pt-2.5 pb-1.5">
+    <View
+      className="p-4 bg-white rounded-xl shadow-light"
+      style={{
+        elevation: 10,
+      }}
+    >
+      <Text className="pb-2 text-sm leading-none text-slate-500 font-sans-medium">
         {title}
       </Text>
 

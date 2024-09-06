@@ -14,7 +14,7 @@ export type ButtonType =
 type Props = {
   children: ReactNode | string
   type?: ButtonType
-  size?: "xs" | "sm" | "md"
+  size?: "xs" | "sm" | "md" | "lg"
   onPress: () => void
   loading?: boolean
   disabled?: boolean
@@ -25,7 +25,7 @@ type Props = {
 const Button = ({
   children,
   type = "primary",
-  size = "md",
+  size = "lg",
   onPress,
   loading,
   disabled,
@@ -39,7 +39,8 @@ const Button = ({
         {
           "h-8": size === "xs",
           "h-9": size === "sm",
-          "h-12": size === "md",
+          "h-11": size === "md",
+          "h-12": size === "lg",
           "bg-green-400": type === "primary",
           "bg-slate-200": type === "secondary",
           "bg-transparent border border-black/40": type === "outline",
@@ -67,7 +68,7 @@ const Button = ({
             return (
               <Text
                 className={clsx("font-sans-medium", {
-                  "text-base leading-6": size === "md",
+                  "text-base leading-6": ["md", "lg"].includes(size),
                   "text-sm leading-5": ["xs", "sm"].includes(size),
                   "text-slate-900": [
                     "primary",

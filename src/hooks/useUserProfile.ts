@@ -11,7 +11,7 @@ type PartialProfile = {
 }
 
 const getProfile = async (
-  userId?: string
+  userId: string | null | undefined
 ): Promise<UserProfile | undefined | null> => {
   if (userId === undefined) {
     return undefined
@@ -78,7 +78,15 @@ const deleteProfile = async (userId?: string): Promise<void> => {
 export const useUserProfile = () => {
   const { session } = useSession()
   const { id } = session?.user ?? {}
-  const cacheKey = ["user-profile", id]
+  const cacheKey = [
+    "user-profile",
+    id,
+    session === null
+      ? "loading"
+      : session === undefined
+      ? "no-session"
+      : "loaded",
+  ]
   const queryClient = useQueryClient()
   const { initialiseUser } = useAuroraPassApi()
 
@@ -86,7 +94,7 @@ export const useUserProfile = () => {
     data: userProfile,
     isLoading: isLoadingUserProfile,
     isError,
-  } = useQuery(cacheKey, () => getProfile(id), {
+  } = useQuery(cacheKey, () => getProfile(session === null ? null : id), {
     initialData: null,
   })
 

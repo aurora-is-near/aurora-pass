@@ -70,7 +70,7 @@
     "react-native-gifted-charts": "^1.4.29",
     "react-native-iap": "^12.13.1",
     "react-native-modal": "^13.0.1",
-    "react-native-qrcode-svg": "^6.3.0",
+    "react-native-qrcode-styled": "^0.3.2",
     "react-native-reanimated": "~3.6.2",
     "react-native-safe-area-context": "4.8.2",
     "react-native-screens": "~3.29.0",

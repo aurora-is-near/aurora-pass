@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Text } from "react-native"
-import formatBalance from "../utils/formatBalance"
+import formatMoney from "../utils/formatMoney"
 
 type Props = {
   value: number
@@ -52,7 +52,7 @@ const NumberEasing = ({ value, speed = 750 }: Props) => {
     }
   }, 16)
 
-  const formattedValue = formatBalance(renderValue)
+  const formattedValue = formatMoney(renderValue)
 
   return <Text>{formattedValue}</Text>
 }
