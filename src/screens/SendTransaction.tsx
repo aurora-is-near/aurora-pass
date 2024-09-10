@@ -518,13 +518,16 @@ const SendTransaction = ({ route, navigation }: Props) => {
       <Pressable
         onPress={Keyboard.dismiss}
         accessible={false}
-        className="flex-grow"
+        className="flex-1"
       >
         <ScrollView
           alwaysBounceVertical={false}
-          contentContainerClassName="justify-between flex-grow"
+          contentContainerClassName="flex-grow justify-between"
         >
-          <Container className="items-center pb-4">
+          <Container
+            className="items-center pb-4"
+            onStartShouldSetResponder={() => true}
+          >
             <Icon
               className="w-[72] h-[72] rounded-2xl border border-slate-200"
               url={getDappIcon(requestSession.peer.metadata)}
@@ -602,7 +605,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
                 </TransactionInfo>
 
                 {parsedData && (
-                  <TransactionInfo title="Parsed Data">
+                  <TransactionInfo title="Parsed Data" direction="column">
                     {(parsedData.nearData &&
                       JSON.stringify(parsedData.nearData)) ??
                       `${parsedData.signature}\n${JSON.stringify(

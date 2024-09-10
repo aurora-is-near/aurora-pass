@@ -13,6 +13,7 @@ import {
   SEND_ASSETS_INTRO_SHOWN,
 } from "../utils/constants"
 import { deleteTransactions } from "../utils/localTransactions"
+import useWallet from "../hooks/useWallet"
 
 const DevSettings = () => {
   const {
@@ -21,7 +22,7 @@ const DevSettings = () => {
     getRemainingTransactions,
     submitSupportRequest,
   } = useAuroraPassApi()
-
+  const { deleteWallet } = useWallet()
   const { showAlertModal } = useAlertModal()
 
   const showSuccessModal = useCallback(
@@ -104,6 +105,15 @@ const DevSettings = () => {
     )
   }, [handleRequest, submitSupportRequest])
 
+  const onDeleteWallet = useCallback(async () => {
+    const handleDeleteWallet = async () => {
+      await deleteWallet()
+      return { message: "Wallet deleted successfully." }
+    }
+
+    handleRequest(handleDeleteWallet())
+  }, [handleRequest, deleteWallet])
+
   const resetOnboardingState = async () => {
     await AsyncStorage.removeItem(SEND_ASSETS_INTRO_SHOWN)
     await AsyncStorage.removeItem(RECEIVE_ASSETS_INTRO_SHOWN)
@@ -156,6 +166,9 @@ const DevSettings = () => {
             </SettingsButton>
             <SettingsButton onPress={onResetOnboardingState} showBorder>
               Reset onboarding state
+            </SettingsButton>
+            <SettingsButton onPress={onDeleteWallet} showBorder>
+              Delete wallet
             </SettingsButton>
             <SettingsButton onPress={onDeleteTransactions}>
               Clear transaction history
