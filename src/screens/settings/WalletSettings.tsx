@@ -85,7 +85,7 @@ const WalletSettings = () => {
                   )}
                 </Pressable>
                 <Pressable
-                  onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
+                  onPress={() => openReceiveModal()}
                   className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
                   accessibilityLabel="Open WalletConnect"
                 >

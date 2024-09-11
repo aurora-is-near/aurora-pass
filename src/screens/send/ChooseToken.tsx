@@ -141,7 +141,7 @@ const ChooseToken = ({ route }: Props) => {
               You can add funds by transferring{"\n"} to your wallet address.
             </Text>
             <Pressable
-              onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
+              onPress={() => openReceiveModal()}
               className="items-center justify-center px-16 py-8 mt-6 rounded-xl bg-slate-100"
             >
               <View className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-500">

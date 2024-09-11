@@ -290,7 +290,7 @@ const TokenModal = (
           </Text>
         </Pressable>
         <Pressable
-          onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
+          onPress={() => openReceiveModal()}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 min-w-[140px] border-slate-300"
         >
           <ArrowDownIconSm height={24} width={24} color={COLORS.slate[900]} />

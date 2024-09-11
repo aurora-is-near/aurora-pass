@@ -62,7 +62,7 @@ const Tokens = () => {
           </View>
         ) : mergedBalances.length === 0 ? (
           <Pressable
-            onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
+            onPress={() => openReceiveModal()}
             className="items-center justify-center py-8 rounded-xl bg-slate-100"
           >
             <View className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-500">

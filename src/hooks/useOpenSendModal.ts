@@ -4,37 +4,35 @@ import { SEND_ASSETS_INTRO_SHOWN } from "../utils/constants"
 import { navigate } from "../utils/RootNavigation"
 import { SendStackParamList } from "../components/Screens"
 
-type Type = {
+type Options = {
   screen?: Exclude<keyof SendStackParamList, "SendIntro">
   params?: SendStackParamList[Exclude<keyof SendStackParamList, "SendIntro">]
 }
 
 const useOpenSendModal = () => {
-  const openSendModal = useCallback(
-    async ({ screen = "ChooseToken", params }: Type) => {
-      const introShown = await AsyncStorage.getItem(SEND_ASSETS_INTRO_SHOWN)
+  const openSendModal = useCallback(async (options?: Options) => {
+    const { screen = "ChooseToken", params } = options || {}
+    const introShown = await AsyncStorage.getItem(SEND_ASSETS_INTRO_SHOWN)
 
-      if (introShown !== "true") {
-        navigate("SendModal", {
-          screen: "SendIntro",
-          params: {
-            onComplete: () => {
-              navigate("SendModal", {
-                screen,
-                params: params as any,
-              })
-            },
+    if (introShown !== "true") {
+      navigate("SendModal", {
+        screen: "SendIntro",
+        params: {
+          onComplete: () => {
+            navigate("SendModal", {
+              screen,
+              params: params as any,
+            })
           },
-        })
-      } else {
-        navigate("SendModal", {
-          screen,
-          params: params as any,
-        })
-      }
-    },
-    []
-  )
+        },
+      })
+    } else {
+      navigate("SendModal", {
+        screen,
+        params: params as any,
+      })
+    }
+  }, [])
 
   return openSendModal
 }

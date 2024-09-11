@@ -88,7 +88,7 @@ const Balance = () => {
               )}
             </Pressable>
             <Pressable
-              onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
+              onPress={() => openReceiveModal()}
               className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
               accessibilityLabel="Open WalletConnect"
             >
@@ -112,11 +112,7 @@ const Balance = () => {
 
       <View className="flex-row justify-center items-center gap-x-4 w-[296px] mx-auto mt-10">
         <Pressable
-          onPress={() =>
-            openSendModal({
-              screen: "ChooseToken",
-            })
-          }
+          onPress={() => openSendModal()}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 flex-1 border-white/50"
         >
           <ArrowUpRightIconSm height={24} width={24} color={COLORS.white} />
@@ -125,7 +121,7 @@ const Balance = () => {
           </Text>
         </Pressable>
         <Pressable
-          onPress={() => openReceiveModal({ screen: "ReceiveAssets" })}
+          onPress={() => openReceiveModal()}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 flex-1 border-white/50"
         >
           <ArrowDownIconSm height={24} width={24} color={COLORS.white} />

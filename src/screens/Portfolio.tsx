@@ -115,9 +115,7 @@ const Portfolio = () => {
                       address.
                     </Text>
                     <Pressable
-                      onPress={() =>
-                        openReceiveModal({ screen: "ReceiveAssets" })
-                      }
+                      onPress={() => openReceiveModal()}
                       className="items-center justify-center w-1/2 mt-6 rounded-xl bg-slate-50 p-11"
                     >
                       <View className="items-center justify-center w-10 h-10 rounded-full bg-slate-500">
@@ -148,9 +146,7 @@ const Portfolio = () => {
                       className="mt-2.5"
                       type="outline"
                       size="md"
-                      onPress={() =>
-                        openReceiveModal({ screen: "ReceiveAssets" })
-                      }
+                      onPress={() => openReceiveModal()}
                     >
                       <ArrowDownRightIconSm
                         height={24}
