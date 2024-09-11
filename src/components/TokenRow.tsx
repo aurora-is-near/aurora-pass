@@ -28,7 +28,8 @@ const TokenRow = ({
   const { change } = useChartData(coingeckoSymbol ?? "")
   const positive = change >= 0
   const tokenPrices = useTokenPrices()
-  const last = coingeckoSymbol ? tokenPrices[coingeckoSymbol]?.usd : null
+  const last =
+    coingeckoSymbol && tokenPrices ? tokenPrices[coingeckoSymbol]?.usd : null
 
   const Tag = onPress ? Pressable : View
 
