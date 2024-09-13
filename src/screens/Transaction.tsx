@@ -30,6 +30,7 @@ import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 import ArrowRepeatIcon from "../icons/ArrowRepeatIcon"
 import { ParamList } from "../utils/RootNavigation"
 import useBalances from "../hooks/useBalances"
+import ChainIcon from "../components/ChainIcon"
 
 type TransactionRouteProp = RouteProp<RootStackParamList, "Transaction">
 
@@ -248,9 +249,14 @@ const Transaction = () => {
               <Text className="font-sans text-sm leading-5 text-slate-900">
                 Network
               </Text>
-              <Text className="font-sans text-sm leading-5 text-right text-slate-500">
-                {EIP155_CHAINS[chainId]?.name ?? "-"}
-              </Text>
+              <View className="flex-row gap-1.5 items-center">
+                <View className="flex-shrink-0 size-5">
+                  <ChainIcon chainId={chainId} />
+                </View>
+                <Text className="font-sans text-sm leading-5 text-right text-slate-500">
+                  {EIP155_CHAINS[chainId]?.name ?? "-"}
+                </Text>
+              </View>
             </View>
           ) : null}
 

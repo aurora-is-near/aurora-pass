@@ -7,6 +7,7 @@ import TransactionAmount from "./TransactionAmount"
 import TransactionStatusIcon from "./TransactionStatusIcon"
 import { RootStackParamList } from "../Screens"
 import { SavedTransaction } from "../../types/custom"
+import ChainIcon from "../ChainIcon"
 
 const TransactionItem = ({
   transaction,
@@ -25,7 +26,13 @@ const TransactionItem = ({
       className="flex-row justify-between gap-2.5 items-center"
     >
       <View className="flex-row items-center gap-2.5">
-        <TransactionIcon transaction={transaction} />
+        <View className="relative">
+          <TransactionIcon transaction={transaction} />
+
+          <View className="absolute -bottom-0.5 -left-0.5 flex-shrink-0 size-[18]">
+            <ChainIcon chainId={transaction.tx?.chainId} />
+          </View>
+        </View>
 
         <View className="items-start gap-1">
           <TransactionTypeText

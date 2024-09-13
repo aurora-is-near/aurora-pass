@@ -153,11 +153,11 @@ const ChooseToken = ({ route }: Props) => {
             </Pressable>
           </Container>
         ) : (
-          <ScrollView alwaysBounceVertical={false}>
-            <Container>
+          <ScrollView alwaysBounceVertical={false} className="flex-1">
+            <Container className="flex-1">
               {filteredBalances.map((token, index) => (
                 <TokenRow
-                  key={token.symbol}
+                  key={token.symbol + token.chain}
                   token={token}
                   onPress={() => onSelectTokenPress(token)}
                   isFirst={index === 0}

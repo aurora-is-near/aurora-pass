@@ -4,6 +4,14 @@
  */
 
 import { featureFlags } from "../feature-flags"
+import EthIcon from "../icons/EthIcon"
+import AuroraInnovation from "../icons/networks/AuroraInnovation"
+import AuroraMainnet from "../icons/networks/AuroraMainnet"
+import AuroraTestnet from "../icons/networks/AuroraTestnet"
+import Goerli from "../icons/networks/Goerli"
+import NearMainnet from "../icons/networks/NearMainnet"
+import NearTestnet from "../icons/networks/NearTestnet"
+import Powergold from "../icons/networks/Powergold"
 
 /**
  * Types
@@ -24,7 +32,7 @@ export const EIP155_MAINNET_CHAINS = {
   "eip155:1": {
     chainId: 1,
     name: "Ethereum",
-    logo: "/chain-logos/eip155-1.png", // TODO
+    icon: EthIcon,
     rpc: "https://cloudflare-eth.com/",
     explorer: "https://etherscan.io",
     nativeCurrency: {
@@ -37,7 +45,7 @@ export const EIP155_MAINNET_CHAINS = {
   "eip155:1313161554": {
     chainId: 1313161554,
     name: "Aurora Mainnet",
-    logo: "/chain-logos/eip155-1.png", // TODO
+    icon: AuroraMainnet,
     rpc: featureFlags.getAsBoolean("legacy_rpc")
       ? `https://new-mainnet.aurora.dev`
       : `https://mainnet.aurora.dev`,
@@ -52,7 +60,7 @@ export const EIP155_MAINNET_CHAINS = {
   "eip155:1313161556": {
     chainId: 1313161556,
     name: "Aurora Innovation Silo",
-    logo: "/chain-logos/eip155-1.png", // TODO
+    icon: AuroraInnovation,
     rpc: `https://innovation.aurora.dev`,
     explorer: "https://explorer.innovation.aurora.dev",
     nativeCurrency: {
@@ -65,7 +73,7 @@ export const EIP155_MAINNET_CHAINS = {
   "eip155:1313161560": {
     chainId: 1313161560,
     name: "PowerGold",
-    logo: "/chain-logos/eip155-1.png", // TODO
+    icon: Powergold,
     rpc: "https://powergold.aurora.dev",
     explorer: "https://explorer.powergold.aurora.dev",
     nativeCurrency: {
@@ -81,7 +89,7 @@ export const EIP155_TEST_CHAINS = {
   "eip155:5": {
     chainId: 5,
     name: "Ethereum Goerli",
-    logo: "/chain-logos/eip155-1.png", // TODO
+    icon: Goerli,
     rgb: "99, 125, 234",
     rpc: "https://goerli.infura.io/v3/9aa3d95b3bc440fa88ea12eaa4456161",
     explorer: "https://goerli.etherscan.io",
@@ -95,7 +103,7 @@ export const EIP155_TEST_CHAINS = {
   "eip155:1313161555": {
     chainId: 1313161555,
     name: "Aurora Testnet",
-    logo: "/chain-logos/eip155-1.png", // TODO
+    icon: AuroraTestnet,
     rgb: "99, 125, 234",
     rpc: `https://testnet.aurora.dev`,
     explorer: "https://explorer.testnet.aurora.dev",
@@ -109,7 +117,7 @@ export const EIP155_TEST_CHAINS = {
   "eip155:398": {
     chainId: 398,
     name: "NEAR Protocol Testnet",
-    logo: "/chain-logos/eip155-1.png", // TODO
+    icon: NearTestnet,
     rgb: "99, 125, 234",
     rpc: "https://eth-rpc.testnet.near.org",
     explorer: "https://eth-explorer-testnet.near.org",
@@ -123,7 +131,7 @@ export const EIP155_TEST_CHAINS = {
   "eip155:397": {
     chainId: 397,
     name: "NEAR Protocol",
-    logo: "/chain-logos/eip155-1.png", // TODO
+    icon: NearMainnet,
     rgb: "99, 125, 234",
     rpc: "https://eth-rpc.mainnet.near.org",
     explorer: "https://eth-explorer.near.org",

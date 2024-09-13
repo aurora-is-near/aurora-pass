@@ -134,7 +134,7 @@ const Portfolio = () => {
                   <>
                     {mergedBalances.map((token, index) => (
                       <TokenRow
-                        key={token.symbol}
+                        key={token.symbol + token.chain}
                         token={token}
                         onPress={() =>
                           navigate("TokenModal", { token: token.symbol })

@@ -10,6 +10,7 @@ import useChartData from "../hooks/useChartData"
 import getCoingeckoSymbol from "../utils/getCoingeckoSymbol"
 import useTokenPrices from "../hooks/useTokenPrices"
 import formatMoney from "../utils/formatMoney"
+import ChainIcon from "./ChainIcon"
 
 const TokenRow = ({
   token,
@@ -42,8 +43,13 @@ const TokenRow = ({
       })}
     >
       <View className="flex-row items-center gap-2.5">
-        <View className="items-center justify-center flex-shrink-0 w-10 h-10 overflow-hidden rounded-full bg-slate-200">
-          <TokenIcon token={token} />
+        <View className="relative">
+          <View className="items-center justify-center flex-shrink-0 w-10 h-10 overflow-hidden rounded-full bg-slate-200">
+            <TokenIcon token={token} />
+          </View>
+          <View className="absolute -bottom-0.5 -left-0.5 flex-shrink-0 size-[18]">
+            <ChainIcon chainId={token.chain} />
+          </View>
         </View>
         <View>
           <View className="flex-row gap-x-2">
