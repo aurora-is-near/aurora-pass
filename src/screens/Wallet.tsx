@@ -50,7 +50,6 @@ const Wallet = () => {
         <ScrollView
           className="flex-1 bg-slate-50"
           alwaysBounceVertical={false}
-          stickyHeaderIndices={[0]}
           refreshControl={
             <RefreshControl
               style={{ backgroundColor: "#0D103A" }}
@@ -61,10 +60,10 @@ const Wallet = () => {
             />
           }
         >
-          <View className="relative z-0 bg-[#171B49] pb-4">
+          <View className="bg-[#171B49] pb-11">
             <Balance />
           </View>
-          <View className="relative z-10 -mt-4 bg-slate-50 rounded-t-xl">
+          <View className="-mt-4 bg-slate-50 rounded-t-xl">
             <View className="h-5" />
             <View className="pb-5 gap-y-3">
               <Container className="gap-y-3">
