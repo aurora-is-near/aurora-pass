@@ -21,11 +21,11 @@ jobs:
         with:
           version: latest
       - name: Setup env
-        run: cp ./.env.template ./supabase/.env
+        run: |
+          cp ./.env.template ./supabase/.env
+          echo "AUTH_GOOGLE_CLIENT_ID=${{ vars.AUTH_GOOGLE_CLIENT_ID }}" >> ./supabase/.env
+          echo "AUTH_GOOGLE_CLIENT_SECRET=${{ secrets.AUTH_GOOGLE_CLIENT_SECRET }}" >> ./supabase/.env
+          echo "AUTH_APPLE_CLIENT_ID=${{ vars.AUTH_APPLE_CLIENT_ID }}" >> ./supabase/.env
+          echo "AUTH_APPLE_CLIENT_SECRET=${{ secrets.AUTH_APPLE_CLIENT_SECRET }}" >> ./supabase/.env
       - name: Deploy
         run: supabase functions deploy --project-ref ${{ env.SUPABASE_PROJECT_ID }}
-        env:
-          AUTH_GOOGLE_CLIENT_ID: ${{ vars.AUTH_GOOGLE_CLIENT_ID }}
-          AUTH_GOOGLE_CLIENT_SECRET: ${{ secrets.AUTH_GOOGLE_CLIENT_SECRET }}
-          AUTH_APPLE_CLIENT_ID: ${{ vars.AUTH_APPLE_CLIENT_ID }}
-          AUTH_APPLE_CLIENT_SECRET: ${{ secrets.AUTH_APPLE_CLIENT_SECRET }}
