@@ -9,13 +9,17 @@ on:
 env:
   SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
   SUPABASE_PROJECT_ID: fxaswgyrcqnnzibvrvme
+  AUTH_GOOGLE_CLIENT_ID: ${{ vars.AUTH_GOOGLE_CLIENT_ID }}
+  AUTH_GOOGLE_CLIENT_SECRET: ${{ secrets.AUTH_GOOGLE_CLIENT_SECRET }}
+  AUTH_APPLE_CLIENT_ID: ${{ vars.AUTH_APPLE_CLIENT_ID }}
+  AUTH_APPLE_CLIENT_SECRET: ${{ secrets.AUTH_APPLE_CLIENT_SECRET }}
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
@@ -24,8 +28,3 @@ jobs:
         run: cp ./.env.template ./supabase/.env
       - name: Deploy
         run: supabase functions deploy --project-ref ${{ env.SUPABASE_PROJECT_ID }}
-        env:
-          AUTH_GOOGLE_CLIENT_ID: ${{ vars.AUTH_GOOGLE_CLIENT_ID }}
-          AUTH_GOOGLE_CLIENT_SECRET: ${{ secrets.AUTH_GOOGLE_CLIENT_SECRET }}
-          AUTH_APPLE_CLIENT_ID: ${{ vars.AUTH_APPLE_CLIENT_ID }}
-          AUTH_APPLE_CLIENT_SECRET: ${{ secrets.AUTH_APPLE_CLIENT_SECRET }}
