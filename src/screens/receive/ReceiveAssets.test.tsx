@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { setStringAsync } from "expo-clipboard"
+import mockSafeAreaContext from "react-native-safe-area-context/jest/mock"
 import ReceiveAssets from "./ReceiveAssets"
 import { createWrapper } from "../../../test-utils/create-wrapper"
 
+jest.mock("react-native-safe-area-context", () => mockSafeAreaContext)
 jest.mock("expo-clipboard")
 jest.mock("react-native-qrcode-styled", () => {
   const { View } = jest.requireActual("react-native")
@@ -27,7 +29,7 @@ describe("ReceiveAssets", () => {
 
     const qrCode = screen.getByTestId("qr-code")
 
-    expect(qrCode.props.value).toBe(`aurora:${walletAddress}`)
+    expect(qrCode.props.data).toBe(`aurora:${walletAddress}`)
   })
 
   it("uses the expected value for the clipboard", async () => {
