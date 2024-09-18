@@ -81,7 +81,7 @@ const AppContent = () => {
   const statusBarStyle = useMemo(() => {
     if (
       !routeName ||
-      (activeScreen && ["HomeTabs", "Wallet"].includes(activeScreen))
+      (activeScreen && ["HomeTabs", "Wallet", "Welcome"].includes(activeScreen))
     ) {
       return "light"
     }
