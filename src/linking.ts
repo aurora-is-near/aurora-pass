@@ -38,7 +38,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
   },
   config: {
     screens: {
-      Wallet: "*",
+      HomeTabs: "*",
       AuthCallback: "auth-callback",
       DeeplinkConnection: "connect/:appId",
     },
