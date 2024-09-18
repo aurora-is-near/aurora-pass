@@ -10,7 +10,7 @@ import { toError } from "../../utils/errors"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import ModalScreen from "../../components/ModalScreen"
 import Container from "../../components/Container"
-import TextInputNew from "../../components/TextInputNew"
+import TextInput from "../../components/TextInput"
 import Button from "../../components/Button"
 import KeyboardAvoidingBottomView from "../KeyboardAvoidingBottomView"
 
@@ -100,7 +100,7 @@ const ChangeEmail = () => {
               required: true,
             }}
             render={({ field: { onChange, onBlur, value } }) => (
-              <TextInputNew
+              <TextInput
                 label="New email address"
                 autoComplete="email"
                 keyboardType="email-address"
@@ -121,7 +121,7 @@ const ChangeEmail = () => {
               required: true,
             }}
             render={({ field: { onChange, onBlur, value } }) => (
-              <TextInputNew
+              <TextInput
                 label="Confirm new email address"
                 autoComplete="email"
                 keyboardType="email-address"

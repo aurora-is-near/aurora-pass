@@ -7,7 +7,7 @@ import { getDappIcon } from "../utils/icons"
 import GlobeIcon from "../icons/GlobeIcon"
 import { COLORS } from "../constants/theme"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
-import { removeProtocol } from "../utils/helpers"
+import { getDisplayUrl } from "../utils/helpers"
 import { useAnalytics } from "./useAnalytics"
 import Button from "../components/Button"
 import useWalletConnect from "./useWalletConnect"
@@ -73,7 +73,7 @@ const useOpenPairingDetails = () => {
                 onPress={() => openApp(pairing)}
               >
                 <Text className="text-sm leading-none text-green-600 underline font-sans-medium">
-                  {removeProtocol(pairing.peerMetadata.url)}
+                  {getDisplayUrl(pairing.peerMetadata.url)}
                 </Text>
                 <ExternalLinkIcon
                   color={COLORS.green[600]}

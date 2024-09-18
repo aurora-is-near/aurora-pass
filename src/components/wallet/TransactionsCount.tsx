@@ -3,7 +3,7 @@ import { AnimatedCircularProgress } from "react-native-circular-progress"
 import { LinearGradient } from "expo-linear-gradient"
 import { cssInterop } from "nativewind"
 import { useCallback } from "react"
-import { format } from "date-fns"
+import { format, formatDistance, isPast } from "date-fns"
 import { COLORS } from "../../constants/theme"
 import { useIap } from "../../providers/IapProvider"
 import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
@@ -23,24 +23,13 @@ function timeUntil(dateString: string | Date) {
     return null
   }
 
-  const eventDate = new Date(dateString).getTime()
-  const currentDate = new Date().getTime()
-
-  const difference = eventDate - currentDate
-
-  const days = Math.floor(difference / (1000 * 60 * 60 * 24))
-  const hours = Math.floor((difference / (1000 * 60 * 60)) % 24)
-  const minutes = Math.floor((difference / (1000 * 60)) % 60)
-
-  if (days > 0) {
-    return `Renews in ${days} day${days > 1 ? "s" : ""}`
-  } else if (hours > 0) {
-    return `Renews in ${hours} hour${hours > 1 ? "s" : ""}`
-  } else if (minutes > 0) {
-    return `Renews in ${minutes} minute${minutes > 1 ? "s" : ""}`
-  } else {
-    return `Renewing soon`
+  if (isPast(new Date(dateString))) {
+    return "Renewing soon"
   }
+
+  const distance = formatDistance(new Date(), new Date(dateString))
+
+  return `Renews in ${distance}`
 }
 
 const TransactionsCount = () => {
@@ -51,9 +40,7 @@ const TransactionsCount = () => {
   const productsAvailable = !!iapProducts.length
 
   const percentage =
-    ((freeTransactions ?? 0) /
-      (NUMBER_OF_FREE_TRANSACTIONS ?? freeTransactions)) *
-    100
+    ((freeTransactions ?? 0) / NUMBER_OF_FREE_TRANSACTIONS) * 100
 
   const product = iapProducts?.[0]
 

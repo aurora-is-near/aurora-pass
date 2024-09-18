@@ -10,7 +10,7 @@ import { useAuroraPassApi } from "../../hooks/useAuroraPassApi"
 import { useAlertModal } from "../../providers/AlertModalProvider"
 import Container from "../../components/Container"
 import Button from "../../components/Button"
-import TextInputNew from "../../components/TextInputNew"
+import TextInput from "../../components/TextInput"
 import KeyboardAvoidingBottomView from "../KeyboardAvoidingBottomView"
 import { navigationRef } from "../../utils/RootNavigation"
 
@@ -88,7 +88,7 @@ export const Support = () => {
               required: true,
             }}
             render={({ field: { onChange, onBlur, value } }) => (
-              <TextInputNew
+              <TextInput
                 label="Subject"
                 keyboardType="default"
                 error={errors?.subject?.message}
@@ -107,7 +107,7 @@ export const Support = () => {
               required: true,
             }}
             render={({ field: { onChange, onBlur, value } }) => (
-              <TextInputNew
+              <TextInput
                 label="Your enquiry"
                 multiline
                 textAlignVertical="top"

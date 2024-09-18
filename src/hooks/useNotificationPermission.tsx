@@ -30,41 +30,43 @@ const useNotificationPermission = () => {
 
       const { granted, canAskAgain } = await allowsNotifications()
 
-      if (!granted && canAskAgain) {
-        const lastAsked = await AsyncStorage.getItem(NOTIFICATIONS_LAST_ASKED)
+      if (granted || !canAskAgain) {
+        return
+      }
 
-        if (Date.now() - Number(lastAsked) > ONE_DAY) {
-          // Set new last asked date and show prompt
-          await AsyncStorage.setItem(
-            NOTIFICATIONS_LAST_ASKED,
-            Date.now().toString()
-          )
+      const lastAsked = await AsyncStorage.getItem(NOTIFICATIONS_LAST_ASKED)
 
-          showBottomSheet({
-            content: (
-              <>
-                <NotificationsBellIcon
-                  height={80}
-                  width={80}
-                  color={COLORS.slate[300]}
-                />
-                <Text className="mt-3 text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
-                  Don’t miss these alerts
-                </Text>
-                <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
-                  Enable push notifications so you can get important updates
-                  about your wallet.
-                </Text>
-              </>
-            ),
-            buttons: [
-              <Button type="secondary" onPress={hideBottomSheet}>
-                Dismiss
-              </Button>,
-              <Button onPress={handleAllow}>Enable</Button>,
-            ],
-          })
-        }
+      if (Date.now() - Number(lastAsked) > ONE_DAY) {
+        // Set new last asked date and show prompt
+        await AsyncStorage.setItem(
+          NOTIFICATIONS_LAST_ASKED,
+          Date.now().toString()
+        )
+
+        showBottomSheet({
+          content: (
+            <>
+              <NotificationsBellIcon
+                height={80}
+                width={80}
+                color={COLORS.slate[300]}
+              />
+              <Text className="mt-3 text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+                Don’t miss these alerts
+              </Text>
+              <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
+                Enable push notifications so you can get important updates about
+                your wallet.
+              </Text>
+            </>
+          ),
+          buttons: [
+            <Button type="secondary" onPress={hideBottomSheet}>
+              Dismiss
+            </Button>,
+            <Button onPress={handleAllow}>Enable</Button>,
+          ],
+        })
       }
     })()
   }, [showBottomSheet, hideBottomSheet, handleAllow])

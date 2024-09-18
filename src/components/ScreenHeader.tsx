@@ -19,7 +19,7 @@ const ScreenHeader = ({
           <View className="flex-row items-center">
             {navigation.canGoBack() && (
               <Pressable
-                onPress={() => navigation.goBack()}
+                onPress={navigation.goBack}
                 aria-label="Go back"
                 className="p-2.5 -ml-2.5"
               >

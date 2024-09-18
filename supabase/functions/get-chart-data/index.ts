@@ -49,7 +49,7 @@ serve(async (req: Request) => {
 
   const { prices } = data || {}
 
-  if (!prices || !prices.length) {
+  if (!prices?.length) {
     throw new Error("No data found.")
   }
 
@@ -57,7 +57,7 @@ serve(async (req: Request) => {
   const formattedPrices = prices
     .map((price: [number, number]) => price[1])
     .filter(
-      (_: any, index: number) =>
+      (_: number, index: number) =>
         // Keep the first and the last to get the most accurate % change data for the duration, but in between just take every 5 minutes
         index === 0 || index % 5 === 0 || index === prices.length - 1
     )
@@ -73,7 +73,8 @@ serve(async (req: Request) => {
     )
 
   if (upsertError) {
-    throw new Error("Error saving new data.")
+    console.error(upsertError)
+    return jsonResponse(200, formattedPrices)
   }
 
   return jsonResponse(200, formattedPrices)

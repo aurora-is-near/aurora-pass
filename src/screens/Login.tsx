@@ -18,7 +18,7 @@ import { AUTH_CALLBACK_URL } from "../utils/constants"
 import { logger } from "../logger"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import Container from "../components/Container"
-import TextInputNew from "../components/TextInputNew"
+import TextInput from "../components/TextInput"
 import Button from "../components/Button"
 import AppleLoginButton from "../components/AppleLoginButton"
 import GoogleLoginButton from "../components/GoogleLoginButton"
@@ -108,7 +108,7 @@ const Login = () => {
                 required: true,
               }}
               render={({ field: { onChange, onBlur, value } }) => (
-                <TextInputNew
+                <TextInput
                   label="Email address"
                   autoComplete="email"
                   keyboardType="email-address"

@@ -4,7 +4,7 @@ import { Controller, useForm } from "react-hook-form"
 import { midTruncate } from "../utils/helpers"
 import { TokenInfo } from "../types/custom"
 import Button from "./Button"
-import TextInputNew from "./TextInputNew"
+import TextInput from "./TextInput"
 import TransactionInfo from "./TransactionInfo"
 
 type FormData = {
@@ -61,7 +61,7 @@ const SetApproveAmount = ({
           },
         }}
         render={({ field: { onChange, onBlur, value } }) => (
-          <TextInputNew
+          <TextInput
             label="New spending cap"
             keyboardType="numeric"
             error={errors?.amount?.message}

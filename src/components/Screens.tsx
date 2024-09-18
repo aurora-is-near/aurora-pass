@@ -228,7 +228,7 @@ const SendStackView = () => (
 const SettingsStackView = () => (
   <SettingsStack.Navigator
     screenOptions={{
-      header: (props) => <ScreenHeader {...props} />,
+      header: ScreenHeader,
     }}
   >
     <SettingsStack.Screen
@@ -281,13 +281,13 @@ const HomeTabs = () => (
   <Tab.Navigator
     initialRouteName="Wallet"
     tabBar={(props) => <TabBar {...props} />}
+    screenOptions={{ headerShown: false }}
   >
     <Tab.Screen
       name="Wallet"
       component={Wallet}
       options={{
         tabBarLabel: "Home",
-        headerShown: false,
         tabBarIcon: (props) => (
           <AuroraTriangle
             height={props.size}
@@ -301,7 +301,6 @@ const HomeTabs = () => (
       name="Portfolio"
       component={Portfolio}
       options={{
-        headerShown: false,
         tabBarIcon: (props) => (
           <WalletIcon
             height={props.size}
@@ -316,7 +315,6 @@ const HomeTabs = () => (
       name="History"
       component={History}
       options={{
-        headerShown: false,
         tabBarIcon: (props) => (
           <ClockIcon
             height={props.size}
@@ -330,7 +328,6 @@ const HomeTabs = () => (
       name="Explore"
       component={Explore}
       options={{
-        headerShown: false,
         tabBarIcon: (props) => (
           <SquaresIcon
             height={props.size}
@@ -385,7 +382,7 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
       name="ImportWallet"
       component={ImportWallet}
       options={{
-        header: (props) => <ScreenHeader {...props} />,
+        header: ScreenHeader,
         title: "Import wallet",
       }}
     />

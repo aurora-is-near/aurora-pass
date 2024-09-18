@@ -5,7 +5,7 @@ import Icon from "../components/Icon"
 import GlobeIcon from "../icons/GlobeIcon"
 import { COLORS } from "../constants/theme"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
-import { removeProtocol } from "../utils/helpers"
+import { getDisplayUrl } from "../utils/helpers"
 import { useAnalytics } from "./useAnalytics"
 import Button from "../components/Button"
 
@@ -59,7 +59,7 @@ const useOpenAppDetails = () => {
                 onPress={() => openApp(app.website)}
               >
                 <Text className="text-sm leading-none text-green-600 underline font-sans-medium">
-                  {removeProtocol(app.website)}
+                  {getDisplayUrl(app.website)}
                 </Text>
                 <ExternalLinkIcon
                   color={COLORS.green[600]}

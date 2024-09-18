@@ -4,7 +4,6 @@ import {
   TextInput as RnTextInput,
   TextInputProps as RnTextInputProps,
   Text,
-  TextInput,
   View,
 } from "react-native"
 import clsx from "clsx"
@@ -15,7 +14,7 @@ type TextInputProps = RnTextInputProps & {
   error?: string
 }
 
-const TextInputNew = ({ label, className, error, ...rest }: TextInputProps) => {
+const TextInput = ({ label, className, error, ...rest }: TextInputProps) => {
   const inputRef = useRef<RnTextInput>(null)
   const focusInput = () => inputRef.current?.focus()
 
@@ -36,7 +35,7 @@ const TextInputNew = ({ label, className, error, ...rest }: TextInputProps) => {
               {label}
             </Text>
           )}
-          <TextInput
+          <RnTextInput
             ref={inputRef}
             className="flex-grow font-sans text-base leading-5 text-slate-900"
             {...rest}
@@ -52,4 +51,4 @@ const TextInputNew = ({ label, className, error, ...rest }: TextInputProps) => {
   )
 }
 
-export default TextInputNew
+export default TextInput

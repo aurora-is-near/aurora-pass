@@ -1,10 +1,5 @@
 import { utils } from "ethers"
-import {
-  AURORA_CHAINS,
-  AuroraChain,
-  EIP155_CHAINS,
-  TEIP155Chain,
-} from "./EIP155Data"
+import { AURORA_CHAINS, AuroraChain, EIP155_CHAINS } from "./EIP155Data"
 import { SavedTransaction } from "../types/custom"
 import { AURORA_PROTOCOL, ETHEREUM_PROTOCOL } from "./constants"
 import { QrCodeParsingError } from "../errors"
@@ -51,7 +46,7 @@ export const capitalizeFirstLetter = (string: string) => {
 }
 
 // Remove https:// or http:// and a trailing slash from the URL
-export const removeProtocol = (url: string) =>
+export const getDisplayUrl = (url: string) =>
   url.replace(/(^\w+:|^)\/\//, "").replace(/\/$/, "")
 
 export const midTruncate = (
@@ -77,19 +72,19 @@ export const isAllowedChain = (chainId: string): boolean => {
   return AURORA_CHAINS.includes(chainId as any)
 }
 
+const isEip155Chain = (
+  chainId: string
+): chainId is keyof typeof EIP155_CHAINS => chainId in EIP155_CHAINS
+
 export const findChainDetails = (chainId: string | number) => {
-  if (!chainId) {
-    return undefined
-  }
+  const chainIdStr = chainId.toString()
+  const prefixedChainId = chainIdStr.startsWith("eip155:")
+    ? chainIdStr
+    : `eip155:${chainId}`
 
-  chainId = chainId.toString()
-
-  if (chainId.startsWith("eip155:")) {
-    return EIP155_CHAINS[chainId as TEIP155Chain]
-  }
-
-  const key = `eip155:${chainId}` as TEIP155Chain
-  return EIP155_CHAINS[key]
+  return isEip155Chain(prefixedChainId)
+    ? EIP155_CHAINS[prefixedChainId]
+    : undefined
 }
 
 export const getTransactionSymbol = (transaction: SavedTransaction) => {

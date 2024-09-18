@@ -7,7 +7,7 @@ import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
 import Container from "../components/Container"
 import KeyboardAvoidingBottomView from "./KeyboardAvoidingBottomView"
-import TextInputNew from "../components/TextInputNew"
+import TextInput from "../components/TextInput"
 
 type FormData = {
   mnemonic: string
@@ -59,7 +59,7 @@ const ImportWallet = () => {
             required: true,
           }}
           render={({ field: { onChange, onBlur, value } }) => (
-            <TextInputNew
+            <TextInput
               label="Wallet recovery phrase"
               autoCapitalize="none"
               multiline
