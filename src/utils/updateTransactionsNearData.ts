@@ -1,15 +1,7 @@
-import { BigNumber, utils } from "ethers"
-import {
-  SavedTransaction,
-  SavedTransactionStatus,
-  SavedTransactionType,
-  TokenInfo,
-  TokenTransfer,
-} from "../types/custom"
-import { EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
+import { SavedTransaction } from "../types/custom"
+import { TEIP155Chain } from "./EIP155Data"
 import { logger } from "../logger"
 import { toError } from "./errors"
-import parseTxData from "./parseTxData"
 
 export type NearExplorerData = {
   fromToTxs: any[] | null
@@ -18,8 +10,6 @@ export type NearExplorerData = {
 
 // Update the transactions object with explorer data.
 export const updateTransactionsNearData = async ({
-  wallet,
-  transactions,
   explorerData,
 }: {
   wallet: string
