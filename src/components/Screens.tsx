@@ -47,6 +47,7 @@ import Account from "../screens/settings/Account"
 import ConnectedApps from "../screens/settings/ConnectedApps"
 import Welcome from "../screens/Welcome"
 import SendReview from "../screens/send/SendReview"
+import ChooseChain from "../screens/send/ChooseChain"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -70,7 +71,7 @@ export type RootStackParamList = {
   DevSettings: undefined
   ReceiveModal: NavigatorScreenParams<ReceiveStackParamList>
   SendModal: NavigatorScreenParams<SendStackParamList>
-  TokenModal: { token: string }
+  TokenModal: { token: Token }
   Welcome: undefined
   IapProducts: undefined
   TransactionsExplainer: undefined
@@ -106,6 +107,7 @@ export type ReceiveStackParamList = {
 export type SendStackParamList = {
   SendIntro: { onComplete: () => void }
   ChooseToken?: { toAddress?: string }
+  ChooseChain?: { token: Token; toAddress?: string }
   SendDetails: { token: Token; toAddress?: string }
   SendReview: {
     amount: string
@@ -210,6 +212,7 @@ const SendStackView = () => (
   >
     <SendStack.Screen name="SendIntro" component={SendIntro} />
     <SendStack.Screen name="ChooseToken" component={ChooseToken} />
+    <SendStack.Screen name="ChooseChain" component={ChooseChain} />
     <SendStack.Screen name="SendDetails" component={SendDetails} />
     <SendStack.Screen name="SendReview" component={SendReview} />
     <SendStack.Screen

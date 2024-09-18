@@ -31,7 +31,7 @@ type UseBalancesContextType = {
   portfolioValueLoading: boolean
   tokenLists?: TokenListsType
   mergedBalances: Token[]
-  multiChainTokens: Record<string, boolean>
+  multiChainTokens: string[]
   refetch: (options?: {
     throwOnError: boolean
     cancelRefetch: boolean
@@ -217,12 +217,12 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
 
   const [multiChainTokens, mergedBalances] = useMemo(() => {
     if (!balances) {
-      return [{}, []]
+      return [[], []]
     }
-    const multiChainTokens: Record<string, boolean> = {}
+    const multiChainTokens: string[] = []
     const mergedBalances: Token[] = []
     balances.forEach((token) => {
-      if (multiChainTokens[token.symbol]) {
+      if (multiChainTokens.includes(token.symbol)) {
         return
       }
       const tokenBalances = balances.filter((t) => t.symbol === token.symbol)
@@ -234,7 +234,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
         balance: totalBalance,
       })
       if (tokenBalances.length > 1) {
-        multiChainTokens[token.symbol] = true
+        multiChainTokens.push(token.symbol)
       }
     })
     return [multiChainTokens, mergedBalances]

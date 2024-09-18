@@ -19,12 +19,12 @@ const Portfolio = () => {
     balancesLoading,
     portfolioValue,
     portfolioValueLoading,
-    mergedBalances,
+    balances,
     refetch,
   } = useBalances()
   const openReceiveModal = useOpenReceiveModal()
 
-  const noTokens = !balancesLoading && mergedBalances.length === 0
+  const noTokens = !balancesLoading && balances.length === 0
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true)
@@ -132,13 +132,11 @@ const Portfolio = () => {
                   </View>
                 ) : (
                   <>
-                    {mergedBalances.map((token, index) => (
+                    {balances.map((token, index) => (
                       <TokenRow
                         key={token.symbol + token.chain}
                         token={token}
-                        onPress={() =>
-                          navigate("TokenModal", { token: token.symbol })
-                        }
+                        onPress={() => navigate("TokenModal", { token })}
                         isFirst={index === 0}
                       />
                     ))}

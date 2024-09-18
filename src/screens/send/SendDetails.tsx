@@ -41,6 +41,9 @@ import getBigNumberAmount from "../../utils/getBigNumberAmount"
 import { useUserProfile } from "../../hooks/useUserProfile"
 import getGasPrice from "../../utils/getGasPrice"
 import { midTruncate } from "../../utils/helpers"
+import ChainIcon from "../../components/ChainIcon"
+import useBalances from "../../hooks/useBalances"
+import ChevronDownIconSm from "../../icons/ChevronDownIconSm"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendDetails">
 
@@ -53,7 +56,10 @@ const SendDetails = ({ route }: Props) => {
   const { token, toAddress: initialToAddress } = route.params
   const { walletAddress } = useWallet()
   const { userProfile } = useUserProfile()
+  const { multiChainTokens } = useBalances()
   const [isAddressFocused, setIsAddressFocused] = useState(false)
+
+  const isMultiChain = multiChainTokens.some((t) => t === token.symbol)
 
   // NOTE: gasLimit and gasPrice are needed to calculate the max amount when the nativeCurrency is being transferred.
   const [gasPrice, setGasPrice] = useState<BigNumber | undefined>(undefined)
@@ -217,20 +223,36 @@ const SendDetails = ({ route }: Props) => {
                 <View className="w-8" />
               )}
 
-              <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
-                Send
-              </Text>
+              {chain ? (
+                <Pressable
+                  onPress={() =>
+                    isMultiChain
+                      ? navigate("SendModal", {
+                          screen: "ChooseChain",
+                          params: { token, toAddress },
+                        })
+                      : undefined
+                  }
+                  className="flex-row items-center gap-x-1 justify-center p-1.5"
+                >
+                  <View className="flex-shrink-0 size-[22]">
+                    <ChainIcon chainId={chain.chainId} />
+                  </View>
+                  <Text className="text-sm text-center font-sans-medium text-slate-900">
+                    {chain.name}
+                  </Text>
+                  {isMultiChain && (
+                    <ChevronDownIconSm
+                      color={COLORS.slate[500]}
+                      height={14}
+                      width={14}
+                    />
+                  )}
+                </Pressable>
+              ) : null}
 
               <View className="w-8" />
             </View>
-
-            {chain?.name && (
-              <View className="items-center mx-auto justify-center py-1.5 px-2 rounded bg-slate-200 mt-2">
-                <Text className="font-sans text-xs leading-none text-slate-900">
-                  {chain?.name}
-                </Text>
-              </View>
-            )}
 
             <View className="items-center justify-center flex-1 px-4 mt-12">
               <View className="relative flex-row items-center justify-center w-full">

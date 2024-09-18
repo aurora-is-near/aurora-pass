@@ -7,7 +7,6 @@ import Animated from "react-native-reanimated"
 import clsx from "clsx"
 import { useMemo } from "react"
 import ModalScreen from "../components/ModalScreen"
-import useBalances from "../hooks/useBalances"
 import { RootStackParamList } from "../components/Screens"
 import TokenIcon from "../components/TokenIcon"
 import Container from "../components/Container"
@@ -28,18 +27,19 @@ import useOpenReceiveModal from "../hooks/useOpenReceiveModal"
 import getCoingeckoSymbol from "../utils/getCoingeckoSymbol"
 import formatMoney from "../utils/formatMoney"
 import LatestTransactions from "./LatestTransactions"
+import { EIP155_CHAINS } from "../utils/EIP155Data"
+import ChainIcon from "../components/ChainIcon"
 
 const TokenModal = (
   params: NativeStackScreenProps<RootStackParamList, "TokenModal">
 ) => {
   const openSendModal = useOpenSendModal()
-  const { mergedBalances } = useBalances()
   const { transactions, isLoading: transactionsLoading } =
     useTransactionHistory()
   const openReceiveModal = useOpenReceiveModal()
 
-  const tokenSymbol = params?.route?.params?.token
-  const token = mergedBalances.find((token) => token.symbol === tokenSymbol)
+  const token = params?.route?.params?.token
+  const chain = EIP155_CHAINS[token?.chain]
 
   const tokenTransactions = useMemo(() => {
     const result = []
@@ -243,6 +243,23 @@ const TokenModal = (
                   />
                 </Pressable>
               </View>
+
+              {chain ? (
+                <View className="flex-row items-center justify-between p-4 rounded-xl bg-slate-100 gap-x-4">
+                  <Text className="text-sm leading-none font-sans-medium text-slate-500">
+                    Chain
+                  </Text>
+                  <View className="flex-row items-center gap-x-1.5">
+                    <View className="flex-shrink-0 size-5">
+                      <ChainIcon chainId={chain.chainId} />
+                    </View>
+                    <Text className="text-sm text-slate-900 font-sans-medium">
+                      {chain.name}
+                    </Text>
+                  </View>
+                </View>
+              ) : null}
+
               {coingeckoUrl ? (
                 <View className="flex-row items-center justify-between p-4 rounded-xl bg-slate-100 gap-x-4">
                   <Text className="text-sm leading-none font-sans-medium text-slate-500">
@@ -274,7 +291,7 @@ const TokenModal = (
             openSendModal({
               screen: "SendDetails",
               params: {
-                token: token!,
+                token,
               },
             })
           }

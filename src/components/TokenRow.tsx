@@ -5,7 +5,6 @@ import { Token } from "../types/custom"
 import formatTokenValue from "../utils/formatTokenValue"
 import TokenAmount from "./TokenAmount"
 import TokenIcon from "./TokenIcon"
-import { EIP155_CHAINS } from "../utils/EIP155Data"
 import useChartData from "../hooks/useChartData"
 import getCoingeckoSymbol from "../utils/getCoingeckoSymbol"
 import useTokenPrices from "../hooks/useTokenPrices"
@@ -15,13 +14,11 @@ import ChainIcon from "./ChainIcon"
 const TokenRow = ({
   token,
   onPress,
-  showNetwork = false,
   isFirst = false,
   isLast = false,
 }: {
   token: Token
   onPress?: () => void
-  showNetwork?: boolean
   isFirst?: boolean
   isLast?: boolean
 }) => {
@@ -56,13 +53,6 @@ const TokenRow = ({
             <Text className="text-sm leading-4 font-sans-medium text-slate-900">
               {token.symbol}
             </Text>
-            {showNetwork && (
-              <View className="items-center justify-center h-4 px-1.5 rounded bg-slate-200">
-                <Text className="text-[11px] mt-px leading-none text-slate-700 font-sans">
-                  {EIP155_CHAINS[token.chain]?.name}
-                </Text>
-              </View>
-            )}
           </View>
           {last ? (
             <View className="gap-x-1.5 flex-row items-end mt-0.5">

@@ -1,5 +1,10 @@
 import { utils } from "ethers"
-import { AURORA_CHAINS, AuroraChain, EIP155_CHAINS } from "./EIP155Data"
+import {
+  AURORA_CHAINS,
+  AuroraChain,
+  EIP155_CHAINS,
+  TEIP155Chain,
+} from "./EIP155Data"
 import { SavedTransaction } from "../types/custom"
 import { AURORA_PROTOCOL, ETHEREUM_PROTOCOL } from "./constants"
 import { QrCodeParsingError } from "../errors"
@@ -80,10 +85,10 @@ export const findChainDetails = (chainId: string | number) => {
   chainId = chainId.toString()
 
   if (chainId.startsWith("eip155:")) {
-    return EIP155_CHAINS[chainId as keyof typeof EIP155_CHAINS]
+    return EIP155_CHAINS[chainId as TEIP155Chain]
   }
 
-  const key = `eip155:${chainId}` as keyof typeof EIP155_CHAINS
+  const key = `eip155:${chainId}` as TEIP155Chain
   return EIP155_CHAINS[key]
 }
 

@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useCallback } from "react"
+import { NavigatorScreenParams } from "@react-navigation/native"
 import { RECEIVE_ASSETS_INTRO_SHOWN } from "../utils/constants"
 import { navigate } from "../utils/RootNavigation"
 import { ReceiveStackParamList } from "../components/Screens"
@@ -24,16 +25,16 @@ const useOpenReceiveModal = () => {
           onComplete: () => {
             navigate("ReceiveModal", {
               screen,
-              params: params as any,
-            })
+              params,
+            } as NavigatorScreenParams<ReceiveStackParamList>)
           },
         },
       })
     } else {
       navigate("ReceiveModal", {
         screen,
-        params: params as any,
-      })
+        params,
+      } as NavigatorScreenParams<ReceiveStackParamList>)
     }
   }, [])
 

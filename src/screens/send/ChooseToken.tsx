@@ -22,7 +22,7 @@ type Props = NativeStackScreenProps<SendStackParamList, "ChooseToken">
 const ChooseToken = ({ route }: Props) => {
   const { toAddress } = route?.params || {}
   const { walletAddress: address } = useWallet()
-  const { balances, balancesLoading, multiChainTokens } = useBalances()
+  const { balances, balancesLoading } = useBalances()
   const [searchValue, setSearchValue] = useState("")
   const analytics = useAnalytics()
   const openReceiveModal = useOpenReceiveModal()
@@ -77,15 +77,15 @@ const ChooseToken = ({ route }: Props) => {
         accessible={false}
       >
         <Container className="mb-5">
-          <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
-            Choose token
+          <Text className="text-sm text-center font-sans-medium text-slate-900">
+            Select token
           </Text>
 
           <SearchInput
             onChange={setSearchValue}
             value={searchValue}
             placeholder="Search tokens"
-            className="mt-3"
+            className="mt-5"
           />
         </Container>
 
@@ -162,7 +162,6 @@ const ChooseToken = ({ route }: Props) => {
                   onPress={() => onSelectTokenPress(token)}
                   isFirst={index === 0}
                   isLast={index === balances.length - 1}
-                  showNetwork={multiChainTokens[token.symbol]}
                 />
               ))}
             </Container>

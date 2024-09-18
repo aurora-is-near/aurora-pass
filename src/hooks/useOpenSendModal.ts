@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useCallback } from "react"
+import { NavigatorScreenParams } from "@react-navigation/native"
 import { SEND_ASSETS_INTRO_SHOWN } from "../utils/constants"
 import { navigate } from "../utils/RootNavigation"
 import { SendStackParamList } from "../components/Screens"
@@ -21,16 +22,16 @@ const useOpenSendModal = () => {
           onComplete: () => {
             navigate("SendModal", {
               screen,
-              params: params as any,
-            })
+              params,
+            } as NavigatorScreenParams<SendStackParamList>)
           },
         },
       })
     } else {
       navigate("SendModal", {
         screen,
-        params: params as any,
-      })
+        params,
+      } as NavigatorScreenParams<SendStackParamList>)
     }
   }, [])
 

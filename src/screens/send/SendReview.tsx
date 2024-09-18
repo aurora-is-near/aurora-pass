@@ -240,7 +240,7 @@ const SendReview = ({ route }: Props) => {
                   <View className="w-8" />
                 )}
 
-                <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+                <Text className="text-sm text-center font-sans-medium text-slate-900">
                   Confirm transfer
                 </Text>
 
