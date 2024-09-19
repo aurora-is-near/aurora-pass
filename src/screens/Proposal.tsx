@@ -45,12 +45,21 @@ const Proposal = ({ route, navigation }: Props) => {
   const onApprove = useCallback(async () => {
     analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
 
+    const { id, pairingTopic } = proposal.params
+
     if (!proposal || !client || !walletAddress) {
       return
     }
 
+    if (!pairingTopic) {
+      throw new Error("Pairing topic is missing")
+    }
+
     const approvedNamespaces = buildApprovedNamespaces({
-      proposal: proposal.params,
+      proposal: {
+        ...proposal.params,
+        pairingTopic,
+      },
       supportedNamespaces: {
         eip155: {
           chains: AURORA_CHAINS,
@@ -60,11 +69,6 @@ const Proposal = ({ route, navigation }: Props) => {
         },
       },
     })
-
-    const {
-      id,
-      params: { pairingTopic },
-    } = proposal
 
     navigate("HomeTabs")
 
@@ -80,7 +84,7 @@ const Proposal = ({ route, navigation }: Props) => {
         message: toError(error).message,
       })
       logger.log(toError(error).message)
-      deletePairing(pairingTopic!)
+      deletePairing(pairingTopic)
 
       return
     }
