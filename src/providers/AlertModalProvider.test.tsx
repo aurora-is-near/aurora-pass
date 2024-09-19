@@ -12,15 +12,19 @@ describe("AlertModalProvider", () => {
       </AlertModalProvider>
     )
 
-    getContext().showAlertModal("Some error", "Some error message", [
-      {
-        text: "OK",
-      },
-      {
-        text: "Cancel",
-        style: "cancel",
-      },
-    ])
+    getContext().showAlertModal({
+      title: "Some error",
+      message: "Some error message",
+      buttons: [
+        {
+          text: "OK",
+        },
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+      ],
+    })
 
     expect(screen.getByText("Some error")).toBeOnTheScreen()
     expect(screen.getByText("Some error message")).toBeOnTheScreen()
@@ -39,17 +43,21 @@ describe("AlertModalProvider", () => {
       </AlertModalProvider>
     )
 
-    getContext().showAlertModal("Some error", "Some error message", [
-      {
-        text: "OK",
-        onPress: onOkPress,
-      },
-      {
-        text: "Cancel",
-        style: "cancel",
-        onPress: onCancelPress,
-      },
-    ])
+    getContext().showAlertModal({
+      title: "Some error",
+      message: "Some error message",
+      buttons: [
+        {
+          text: "OK",
+          onPress: onOkPress,
+        },
+        {
+          text: "Cancel",
+          style: "cancel",
+          onPress: onCancelPress,
+        },
+      ],
+    })
 
     fireEvent.press(screen.getByText("OK"))
     fireEvent.press(screen.getByText("Cancel"))
@@ -67,7 +75,10 @@ describe("AlertModalProvider", () => {
       </AlertModalProvider>
     )
 
-    getContext().showAlertModal("Some error", ["Message one", "Message two"])
+    getContext().showAlertModal({
+      title: "Some error",
+      message: ["Message one", "Message two"],
+    })
 
     expect(screen.getByText("Some error")).toBeOnTheScreen()
     expect(screen.getByText("Message one")).toBeOnTheScreen()

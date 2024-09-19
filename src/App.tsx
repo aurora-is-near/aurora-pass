@@ -2,6 +2,7 @@ import "react-native-url-polyfill/auto"
 import "@walletconnect/react-native-compat"
 import "react-native-get-random-values"
 import "@ethersproject/shims"
+import "../global.css"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import * as Notifications from "expo-notifications"
 import * as Device from "expo-device"
@@ -31,6 +32,7 @@ import { useAppVisibilityListener } from "./hooks/useAppVisibilityListener"
 import { PairingProviderProvider } from "./providers/PairingProvider"
 import { useInAppUpdates } from "./hooks/useInAppUpdates"
 import { LocalAuthProvider } from "./providers/LocalAuthProvider"
+import { BottomSheetProvider } from "./providers/BottomSheetProvider"
 
 const queryClient = new QueryClient()
 
@@ -99,11 +101,13 @@ const App = () => {
                     <IapProvider>
                       <UseWalletProvider>
                         <UseBalancesProvider>
-                          <UseWalletConnectProvider>
-                            <GestureHandlerRootView style={{ flex: 1 }}>
-                              <AppContent />
-                            </GestureHandlerRootView>
-                          </UseWalletConnectProvider>
+                          <GestureHandlerRootView style={{ flex: 1 }}>
+                            <BottomSheetProvider>
+                              <UseWalletConnectProvider>
+                                <AppContent />
+                              </UseWalletConnectProvider>
+                            </BottomSheetProvider>
+                          </GestureHandlerRootView>
                         </UseBalancesProvider>
                       </UseWalletProvider>
                     </IapProvider>

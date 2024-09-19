@@ -1,60 +1,64 @@
 import { useRef } from "react"
-import {
-  StyleSheet,
-  TextInput,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native"
+import { Pressable, TextInput, View } from "react-native"
+import clsx from "clsx"
 import SearchIcon from "../icons/SearchIcon"
-import { COLORS, FONTS, SIZES } from "../constants/theme"
+import { COLORS } from "../constants/theme"
+import XIconSm from "../icons/XIconSm"
 
 const SearchInput = ({
-  onChangeText,
+  onChange,
   value,
+  placeholder = "Search",
+  className,
 }: {
-  onChangeText: (value: string) => void
+  onChange: (value: string) => void
   value: string
+  placeholder?: string
+  className?: string
 }) => {
   const inputRef = useRef<TextInput>(null)
   const focusInput = () => inputRef.current?.focus()
 
   return (
-    <TouchableWithoutFeedback onPress={focusInput} accessible={false}>
-      <View style={styles.searchInput}>
+    <Pressable onPress={focusInput} accessible={false}>
+      <View
+        className={clsx(
+          "flex-row items-center justify-start px-2.5 rounded-full bg-slate-200 h-9 gap-x-2.5",
+          className
+        )}
+      >
         <SearchIcon
-          color={COLORS.black}
+          color={COLORS.slate[500]}
           style={{
-            height: 14,
-            width: 14,
+            height: 20,
+            width: 20,
           }}
         />
         <TextInput
-          onChangeText={onChangeText}
+          onChangeText={onChange}
           value={value}
-          placeholder="Search..."
-          placeholderTextColor={COLORS.gray[900]}
-          style={styles.searchText}
+          placeholder={placeholder}
+          placeholderTextColor={COLORS.slate[500]}
+          className="flex-1 font-sans text-sm leading-4 text-slate-900"
           ref={inputRef}
         />
+        {value && (
+          <Pressable
+            onPress={() => onChange("")}
+            className="items-center justify-center p-2 -m-2"
+          >
+            <XIconSm
+              color={COLORS.slate[900]}
+              style={{
+                height: 20,
+                width: 20,
+              }}
+            />
+          </Pressable>
+        )}
       </View>
-    </TouchableWithoutFeedback>
+    </Pressable>
   )
 }
 
 export default SearchInput
-
-const styles = StyleSheet.create({
-  searchInput: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[300],
-    borderRadius: SIZES.sm,
-    flexDirection: "row",
-    marginTop: SIZES.md,
-    paddingHorizontal: SIZES.sm,
-  },
-  searchText: {
-    ...FONTS.md,
-    lineHeight: FONTS.md.fontSize,
-    padding: SIZES.sm,
-  },
-})

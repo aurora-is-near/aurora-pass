@@ -5,6 +5,7 @@ import * as Device from "expo-device"
 import Constants from "expo-constants"
 import { supabase } from "../supabase"
 import {
+  CoingeckoToken,
   IapProductDetails,
   RemainingTransactionsResponse,
 } from "../types/custom"
@@ -28,13 +29,13 @@ export const useAuroraPassApi = () => {
       })
 
       if (error) {
-        showAlertModal(
-          "Uh oh",
-          "Sorry, something went wrong while completing your purchase, please try again.",
-          [
+        showAlertModal({
+          title: "Uh oh",
+          message:
+            "Sorry, something went wrong while completing your purchase, please try again.",
+          buttons: [
             {
               text: "Try again",
-              style: "default",
               onPress: () => {
                 void purchaseTransactionPack(productDetails, transactionReceipt)
               },
@@ -43,8 +44,8 @@ export const useAuroraPassApi = () => {
               text: "Cancel",
               style: "cancel",
             },
-          ]
-        )
+          ],
+        })
 
         return
       }
@@ -104,10 +105,34 @@ export const useAuroraPassApi = () => {
     []
   )
 
+  const getApps = useCallback(async () => {
+    const { data, error } = await supabase.functions.invoke("get-apps")
+
+    if (error) {
+      throw new Error(error.message)
+    }
+
+    return data
+  }, [])
+
+  const getChartData = useCallback(async (token: CoingeckoToken) => {
+    const { data, error } = await supabase.functions.invoke("get-chart-data", {
+      body: { token },
+    })
+
+    if (error) {
+      throw new Error(error.message)
+    }
+
+    return data
+  }, [])
+
   return {
     purchaseTransactionPack,
     initialiseUser,
     getRemainingTransactions,
     submitSupportRequest,
+    getApps,
+    getChartData,
   }
 }

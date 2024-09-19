@@ -1,12 +1,14 @@
-import React, { FunctionComponent, useState } from "react"
+import { FunctionComponent, ReactNode, useState } from "react"
 import ToastMessage, {
   BaseToast,
   ToastShowParams,
   ToastType,
 } from "react-native-toast-message"
-import { StyleSheet, Text, View } from "react-native"
+import { Text, View } from "react-native"
+import clsx from "clsx"
+import { cssInterop } from "nativewind"
 import { ScreenReaderOnlyText } from "./ScreenReaderOnlyText"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { COLORS } from "../constants/theme"
 import XIcon from "../icons/XIcon"
 import CheckIcon from "../icons/CheckIcon"
 
@@ -18,51 +20,56 @@ type ThemedToastProps = {
   type?: ToastType
 }
 
-const SuccessIcon = () => (
+cssInterop(BaseToast, {
+  className: {
+    target: "style",
+  },
+  contentContainerClassName: {
+    target: "contentContainerStyle",
+  },
+  text1ClassName: {
+    target: "text1Style",
+  },
+  text2ClassName: {
+    target: "text2Style",
+  },
+})
+
+const IconContainer = ({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) => (
   <View
-    style={[
-      styles.iconContainer,
-      {
-        backgroundColor: COLORS.green[300],
-      },
-    ]}
+    className={clsx(
+      "items-center justify-center w-8 h-8 rounded-full",
+      className
+    )}
   >
-    <CheckIcon color={COLORS.green[500]} style={styles.icon} />
+    {children}
   </View>
+)
+
+const SuccessIcon = () => (
+  <IconContainer className="bg-green-300">
+    <CheckIcon color={COLORS.green[800]} height={12} width={12} />
+  </IconContainer>
 )
 
 const ErrorIcon = () => (
-  <View
-    style={[
-      styles.iconContainer,
-      {
-        backgroundColor: COLORS.red[300],
-      },
-    ]}
-  >
-    <XIcon color={COLORS.red[500]} style={styles.icon} />
-  </View>
+  <IconContainer className="bg-red-300">
+    <XIcon color={COLORS.red[700]} height={12} width={12} />
+  </IconContainer>
 )
 
 const WarningIcon = () => (
-  <View
-    style={[
-      styles.iconContainer,
-      {
-        backgroundColor: COLORS.yellow[400],
-      },
-    ]}
-  >
-    <Text
-      style={{
-        ...FONTS.xl,
-        fontWeight: FONTWEIGHTS.medium,
-        color: COLORS.yellow[700],
-      }}
-    >
+  <IconContainer className="bg-yellow-300">
+    <Text className="text-lg leading-none font-sans-medium text-yellow-800 mt-1">
       !
     </Text>
-  </View>
+  </IconContainer>
 )
 
 const NoIcon = () => <></>
@@ -97,18 +104,19 @@ const ThemedToast: FunctionComponent<ThemedToastProps> = ({
         {...rest}
         text1={text1}
         text2={text2}
-        contentContainerStyle={styles.toastContent}
-        text1Style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.normal }}
-        text2Style={{ ...FONTS.md, color: COLORS.gray[700] }}
         text1NumberOfLines={2}
         text2NumberOfLines={2}
         renderLeadingIcon={getIcon(type)}
-        style={[
-          styles.toast,
+        // @ts-ignore
+        className={clsx(
+          "items-center rounded-xl bg-white p-3 border border-l border-l-slate-200 border-slate-200 h-full",
           // Opening a web browser on Android for some reason causes an empty
           // toast to appear. For now hide it if no text content.
-          { display: text1 ?? text2 ? "flex" : "none" },
-        ]}
+          text1 ?? text2 ? "flex" : "hidden"
+        )}
+        contentContainerClassName="px-3 items-center"
+        text1ClassName="text-base text-slate-900 leading-tight font-sans-medium"
+        text2ClassName="text-xs text-slate-500 leading-tight mt-0.5"
       />
       <ScreenReaderOnlyText accessibilityLiveRegion={accessibilityLiveRegion}>
         {text}
@@ -142,35 +150,9 @@ export const Toast: FunctionComponent = () => {
       position="bottom"
       onHide={() => setShowLiveRegion(false)}
       onShow={() => setShowLiveRegion(true)}
+      onPress={() => {
+        ToastMessage.hide()
+      }}
     />
   )
 }
-
-const styles = StyleSheet.create({
-  icon: {
-    height: SIZES.lg,
-    width: SIZES.lg,
-  },
-  iconContainer: {
-    alignItems: "center",
-    borderRadius: SIZES.full,
-    height: SIZES["3xl"],
-    justifyContent: "center",
-    width: SIZES["3xl"],
-  },
-  toast: {
-    alignItems: "center",
-    borderLeftWidth: 0,
-    borderRadius: SIZES.lg,
-    height: "auto",
-    marginHorizontal: SIZES.lg,
-    paddingLeft: SIZES.md,
-    paddingRight: SIZES.lg,
-    paddingVertical: SIZES.md,
-  },
-  toastContent: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: SIZES.md,
-  },
-})

@@ -1,80 +1,54 @@
+import { useRef } from "react"
 import {
   Pressable,
   TextInput as RnTextInput,
   TextInputProps as RnTextInputProps,
-  StyleSheet,
   Text,
   View,
 } from "react-native"
-import { Dispatch, SetStateAction, useRef } from "react"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import ErrorText from "./ErrorText"
+import clsx from "clsx"
 
 type TextInputProps = RnTextInputProps & {
   label?: string
-  setValue: Dispatch<SetStateAction<string>>
-  errorMessage?: string
+  className?: string
+  error?: string
 }
 
-const TextInput = ({
-  label,
-  value,
-  setValue,
-  errorMessage,
-  style,
-  ...restProps
-}: TextInputProps) => {
+const TextInput = ({ label, className, error, ...rest }: TextInputProps) => {
   const inputRef = useRef<RnTextInput>(null)
   const focusInput = () => inputRef.current?.focus()
 
   return (
-    <View style={[styles.container, style]}>
-      <Pressable onPress={focusInput} style={styles.inputContainer}>
-        {label && <Text style={styles.inputLabel}>{label}</Text>}
-        <RnTextInput
-          {...restProps}
-          onChangeText={setValue}
-          value={value}
-          style={styles.input}
-          ref={inputRef}
-        />
-      </Pressable>
-      <View style={styles.errorTextContainer}>
-        {/* Maintain whitespace with a non-breaking space if no error message. */}
-        <ErrorText>{errorMessage ?? "\u00A0"}</ErrorText>
+    <View className="w-full">
+      <View
+        className={clsx(
+          "w-full bg-white border border-slate-300 rounded-lg shadow-light",
+          className
+        )}
+        style={{
+          elevation: 10,
+        }}
+      >
+        <Pressable onPress={focusInput} className="flex-grow p-3">
+          {label && (
+            <Text className="mb-1 font-sans text-xs leading-none text-slate-500">
+              {label}
+            </Text>
+          )}
+          <RnTextInput
+            ref={inputRef}
+            className="flex-grow font-sans text-base leading-5 text-slate-900"
+            {...rest}
+          />
+        </Pressable>
       </View>
+      {error && (
+        <Text className="mt-2.5 text-sm leading-none text-red-500 font-sans-medium">
+          {error}
+        </Text>
+      )}
     </View>
   )
 }
 
 export default TextInput
-
-const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-  },
-  errorTextContainer: {
-    paddingHorizontal: SIZES.lg,
-  },
-  input: {
-    ...FONTS.lg,
-    color: COLORS.black,
-    fontWeight: FONTWEIGHTS.normal,
-  },
-  inputContainer: {
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.lg,
-    marginBottom: SIZES.sm,
-    marginTop: SIZES.md,
-    paddingBottom: SIZES.lg,
-    paddingHorizontal: SIZES.xl,
-    paddingTop: SIZES.md,
-    width: "100%",
-  },
-  inputLabel: {
-    ...FONTS.md,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.normal,
-    marginBottom: SIZES.xs,
-  },
-})

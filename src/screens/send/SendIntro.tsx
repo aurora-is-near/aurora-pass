@@ -1,15 +1,49 @@
-import { Image, Platform, StyleSheet, Text } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { Text, View } from "react-native"
 import { useState } from "react"
-import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated"
 import * as Linking from "expo-linking"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { NativeStackScreenProps } from "@react-navigation/native-stack"
+import clsx from "clsx"
+import { SendStackParamList } from "../../components/Screens"
+import { SEND_ASSETS_INTRO_SHOWN } from "../../utils/constants"
+import Container from "../../components/Container"
 import Button from "../../components/Button"
 import { navigate } from "../../utils/RootNavigation"
-import { SEND_ASSETS_INTRO_SHOWN } from "../../utils/constants"
+import ModalScreen from "../../components/ModalScreen"
 
-const SendIntro = () => {
+type Props = NativeStackScreenProps<SendStackParamList, "SendIntro">
+
+const content = [
+  {
+    heading: "Send assets",
+    paragraph:
+      "To send assets to a wallet, scan the destination wallet QR code with your app.",
+  },
+  {
+    heading: "Wallet restrictions",
+    paragraph: (
+      <Text>
+        If you need to send assets from another chain, you can use the{" "}
+        <Text
+          className="text-white underline"
+          onPress={() => Linking.openURL("https://rainbowbridge.app/")}
+        >
+          Rainbow Bridge
+        </Text>
+        .
+      </Text>
+    ),
+  },
+]
+
+const lastStep = content.length - 1
+
+const SendIntro = ({ route }: Props) => {
+  const onComplete =
+    route.params?.onComplete ??
+    navigate("SendModal", {
+      screen: "ChooseToken",
+    })
   const [step, setStep] = useState<0 | 1>(0)
 
   const next = async () => {
@@ -17,91 +51,43 @@ const SendIntro = () => {
       setStep(1)
     } else {
       await AsyncStorage.setItem(SEND_ASSETS_INTRO_SHOWN, "true")
-
-      return navigate("SendModal", {
-        screen: "ChooseToken",
-      })
+      return onComplete()
     }
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      {step === 0 && (
-        <Animated.View style={{ alignItems: "center" }} exiting={FadeOutLeft}>
-          <Image
-            source={require("../../images/SendIntro1.png")}
-            style={{
-              height: 200,
-              width: 200,
-              resizeMode: "contain",
-            }}
-          />
-          <Text style={styles.heading}>Send assets</Text>
-          <Text style={styles.paragraph}>
-            To send assets to a wallet, scan the destination wallet QR code with
-            your app.
+    <ModalScreen className="flex-grow" dark>
+      <Container className="items-center justify-between flex-1 pt-6 pb-2">
+        <View />
+        <View className="items-center flex-1 mt-12">
+          <View className="w-64 h-64 rounded-full bg-black/20" />
+
+          <Text className="mt-12 text-2xl leading-7 tracking-tighter text-center text-white font-sans-bold">
+            {content[step].heading}
           </Text>
-        </Animated.View>
-      )}
-      {step === 1 && (
-        <Animated.View style={{ alignItems: "center" }} entering={FadeInRight}>
-          <Image
-            source={require("../../images/SendIntro2.png")}
-            style={{
-              height: 200,
-              width: 200,
-              resizeMode: "contain",
-            }}
-          />
-          <Text style={styles.heading}>Wallet restrictions</Text>
-          <Text style={styles.paragraph}>
-            Remember that your wallet can only interact with the Aurora
-            networks.
+          <Text className="mt-3 text-base leading-6 text-center font-sans-medium text-white/80">
+            {content[step].paragraph}
           </Text>
-          <Text style={styles.paragraph}>
-            If you need to send assets from another chain, you can use the{" "}
-            <Text
-              style={styles.link}
-              onPress={() => Linking.openURL("https://rainbowbridge.app/")}
-            >
-              Rainbow Bridge
-            </Text>
-            .
-          </Text>
-        </Animated.View>
-      )}
-      <Button onPress={next}>{step === 1 ? "Continue" : "Next"}</Button>
-    </SafeAreaView>
+        </View>
+        <View className="w-full">
+          <View className="flex-row mx-auto gap-x-2 w-72">
+            {content.map((_, index) => (
+              <View
+                key={index}
+                className={clsx(
+                  "flex-1 h-1 rounded-full",
+                  index === step ? "bg-white" : "bg-white/50"
+                )}
+              />
+            ))}
+          </View>
+          <Button className="w-full mt-10" onPress={next}>
+            {step === lastStep ? "Continue" : "Next"}
+          </Button>
+        </View>
+      </Container>
+    </ModalScreen>
   )
 }
 
 export default SendIntro
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
-    justifyContent: "space-between",
-    paddingBottom: SIZES["2xl"],
-    paddingHorizontal: SIZES.xl,
-    paddingTop: Platform.select({
-      android: SIZES["4xl"],
-    }),
-  },
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.medium,
-    marginTop: SIZES["2xl"],
-    textAlign: "center",
-  },
-  link: {
-    color: COLORS.auroraDark,
-  },
-  paragraph: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    marginTop: SIZES.md,
-    textAlign: "center",
-  },
-})

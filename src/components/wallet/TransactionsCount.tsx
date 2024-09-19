@@ -1,130 +1,166 @@
-import { ReactNode } from "react"
 import { Pressable, Text, View } from "react-native"
 import { AnimatedCircularProgress } from "react-native-circular-progress"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { LinearGradient } from "expo-linear-gradient"
+import { cssInterop } from "nativewind"
+import { useCallback } from "react"
+import { format, formatDistance, isPast } from "date-fns"
+import { COLORS } from "../../constants/theme"
 import { useIap } from "../../providers/IapProvider"
-import { navigate } from "../../utils/RootNavigation"
-import InfoIconSmall from "../../icons/InfoIconSmall"
+import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
+import { useRemainingTransactions } from "../../hooks/useRemainingTransactions"
+import { NUMBER_OF_FREE_TRANSACTIONS } from "../../utils/constants"
+import { useBottomSheet } from "../../providers/BottomSheetProvider"
+import Button from "../Button"
 
-type TransactionsCountProps = {
-  remainingTransactions: number
-  totalTransactions?: number
-  showGetMore?: boolean
-  showInfoIcon?: boolean
-  title: string
-  isLoading: boolean
-  isEmpty?: boolean
-  ProgressIcon?: ReactNode
-  progressBackgroundColor?: string
+cssInterop(LinearGradient, {
+  className: {
+    target: "style",
+  },
+})
+
+function timeUntil(dateString: string | Date) {
+  if (Number.isNaN(new Date(dateString).getTime())) {
+    return null
+  }
+
+  if (isPast(new Date(dateString))) {
+    return "Renewing soon"
+  }
+
+  const distance = formatDistance(new Date(), new Date(dateString))
+
+  return `Renews in ${distance}`
 }
 
-const TransactionsCount = ({
-  remainingTransactions,
-  totalTransactions,
-  showGetMore,
-  showInfoIcon,
-  title,
-  isLoading,
-  isEmpty,
-  ProgressIcon,
-  progressBackgroundColor,
-}: TransactionsCountProps) => {
-  const { iapProducts } = useIap()
+const TransactionsCount = () => {
+  const { showBottomSheet } = useBottomSheet()
+  const { iapProducts, purchase, isProcessingPurchase } = useIap()
+  const { freeTransactions, nextResetDate } = useRemainingTransactions()
+
+  const productsAvailable = !!iapProducts.length
+
   const percentage =
-    (remainingTransactions / (totalTransactions ?? remainingTransactions)) * 100
+    ((freeTransactions ?? 0) / NUMBER_OF_FREE_TRANSACTIONS) * 100
+
+  const product = iapProducts?.[0]
+
+  const openBuyMore = useCallback(() => {
+    showBottomSheet({
+      content: (
+        <>
+          <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+            Get more transactions
+          </Text>
+          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-80">
+            {nextResetDate &&
+              `Your ${NUMBER_OF_FREE_TRANSACTIONS} free transactions will renew on ${format(
+                nextResetDate,
+                "dd/MM/yyyy"
+              )}. `}
+            Get a value pack as a backup to ensure a smooth and uninterrupted
+            experience.
+          </Text>
+          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-80">
+            The value pack transactions do not expire.
+          </Text>
+          {product && (
+            <View className="flex-row items-center justify-between w-full p-4 mt-5 rounded-xl bg-slate-100">
+              <Text className="text-base leading-none font-sans-medium text-slate-900">
+                {product.name}
+              </Text>
+              <Text className="text-base leading-none font-sans-medium text-slate-900">
+                {product.localizedPrice}
+              </Text>
+            </View>
+          )}
+        </>
+      ),
+      buttons: [
+        ...(product
+          ? [
+              <Button
+                onPress={() => purchase(product.sku)}
+                loading={isProcessingPurchase}
+              >
+                Buy value pack
+              </Button>,
+            ]
+          : []),
+      ],
+    })
+  }, [showBottomSheet, isProcessingPurchase, product, purchase, nextResetDate])
 
   return (
     <View
+      className="px-4 pt-1.5 bg-white rounded-xl shadow-light"
       style={{
-        padding: SIZES.lg,
-        borderTopColor: COLORS.gray[300],
-        borderTopWidth: 1,
-        flexDirection: "row",
-        alignItems: "center",
+        elevation: 10,
       }}
     >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          flex: 1,
-        }}
-      >
-        <AnimatedCircularProgress
-          size={30}
-          width={3}
-          rotation={0}
-          fill={isLoading ? 0 : percentage}
-          tintColor={COLORS.auroraDark}
-          backgroundColor={progressBackgroundColor ?? COLORS.gray[300]}
-        >
-          {() => <>{ProgressIcon}</>}
-        </AnimatedCircularProgress>
+      <View className="flex-row items-center justify-between">
         <Pressable
-          style={{
-            paddingHorizontal: SIZES.sm,
-          }}
-          onPress={() => navigate("TransactionsExplainer")}
+          onPress={productsAvailable ? openBuyMore : undefined}
+          className="flex-row gap-x-0.5 py-2.5 pr-2.5"
         >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-            }}
-          >
-            <Text style={[FONTS.md, { fontWeight: FONTWEIGHTS.normal }]}>
-              {title}
-            </Text>
-            {showInfoIcon && (
-              <InfoIconSmall
-                color={COLORS.gray[400]}
-                style={{
-                  marginLeft: 6,
-                  height: 18,
-                  width: 18,
-                }}
-              />
-            )}
-          </View>
-          <Text
-            style={{
-              ...FONTS.sm,
-              color: COLORS.gray[900],
-              lineHeight: FONTS.sm.fontSize,
-            }}
-          >
-            {remainingTransactions}
-            {totalTransactions ? `/${totalTransactions} ` : " "}
-            remaining
+          <Text className="text-sm leading-none text-slate-500 font-sans-medium">
+            Free transactions
           </Text>
+          {productsAvailable && (
+            <ChevronRightIconSm
+              height={14}
+              width={14}
+              color={COLORS.slate[500]}
+            />
+          )}
         </Pressable>
+        {nextResetDate && (
+          <Text className="text-xs leading-none font-sans-medium text-slate-400">
+            {timeUntil(nextResetDate)}
+          </Text>
+        )}
       </View>
-      {!!iapProducts.length && showGetMore && (
-        <Pressable
-          onPress={() => {
-            navigate("IapProducts")
-          }}
+      <View className="relative h-[100] items-center overflow-hidden">
+        <AnimatedCircularProgress
           style={{
-            backgroundColor: isEmpty ? COLORS.auroraDark : COLORS.gray[300],
-            borderRadius: SIZES.sm,
-            paddingHorizontal: 15,
-            paddingVertical: 7,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
+            position: "absolute",
           }}
-        >
-          <Text
-            style={{
-              ...FONTS.sm,
-              fontWeight: FONTWEIGHTS.normal,
-              color: isEmpty ? COLORS.white : COLORS.black,
-            }}
-          >
-            Get more
-          </Text>
-        </Pressable>
-      )}
+          size={258}
+          width={23}
+          backgroundWidth={23}
+          fill={percentage}
+          tintColor={COLORS.green[400]}
+          backgroundColor={COLORS.slate[200]}
+          arcSweepAngle={156}
+          rotation={282}
+          lineCap="round"
+        />
+        <LinearGradient
+          className="absolute bottom-0 w-full h-14"
+          colors={[COLORS.transparentWhite(0), COLORS.transparentWhite(800)]}
+          start={{
+            x: 0,
+            y: 0,
+          }}
+          end={{
+            x: 0,
+            y: 1,
+          }}
+        />
+        {freeTransactions !== null && (
+          <View className="absolute items-center bottom-4">
+            <Text className="text-2xl leading-7 tracking-tighter text-center font-sans-bold text-slate-900">
+              {freeTransactions}
+              <Text className="text-slate-300">/</Text>
+              <Text className="text-slate-400">
+                {NUMBER_OF_FREE_TRANSACTIONS}
+              </Text>
+            </Text>
+            <Text className="font-sans text-xs text-center text-slate-500">
+              available transactions
+            </Text>
+          </View>
+        )}
+      </View>
     </View>
   )
 }

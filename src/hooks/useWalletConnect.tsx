@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from "react"
 import { getSdkError } from "@walletconnect/utils"
@@ -28,6 +29,7 @@ import {
   deleteBorealisAuthToken,
 } from "../utils/borealisSessionAuthTokens"
 import { logger } from "../logger"
+import { useBottomSheet } from "../providers/BottomSheetProvider"
 
 type ClientState = Client | undefined
 
@@ -73,6 +75,7 @@ export const UseWalletConnectProvider = ({
 }: {
   children: ReactNode
 }) => {
+  const { hideBottomSheet } = useBottomSheet()
   const [client, setClient] = useState<ClientState>()
   // NOTE: use pairings instead of sessions to display user's apps this way if
   // the dApp disconnects, the user's app is not forgotten.
@@ -292,14 +295,31 @@ export const UseWalletConnectProvider = ({
       return
     }
 
+    hideBottomSheet()
     pendingNavigate()
     setPendingNavigate(null)
-  }, [pendingNavigate])
+  }, [pendingNavigate, hideBottomSheet])
+
+  // Filter to deduplicate the app list for the case
+  // someone pairs with the same app more than once.
+  const uniquePairings = useMemo(
+    () =>
+      pairings.filter(
+        (pairing, index, arr) =>
+          arr.findIndex(
+            ({ peerMetadata }) =>
+              pairing.peerMetadata?.url &&
+              peerMetadata?.url &&
+              pairing.peerMetadata.url === peerMetadata.url
+          ) === index
+      ),
+    [pairings]
+  )
 
   return (
     <UseWalletConnectContext.Provider
       value={{
-        pairings,
+        pairings: uniquePairings,
         client,
         deletePairing,
         deleteAllPairings,

@@ -1,6 +1,7 @@
 import { BigNumber } from "ethers"
 import { TransactionDescription } from "../utils/parseTxData"
 import { TEIP155Chain } from "../utils/EIP155Data"
+import coingeckoTokensMap from "../utils/coingeckoTokensMap"
 
 export type UserStatus =
   | "loading"
@@ -47,28 +48,48 @@ export type WalletTransaction = {
   hash?: string
 }
 
+export type InvolvedWalletTransaction = {
+  chainId: number
+  hash: string
+}
+
 export type SavedTransactionStatus =
   | "pending"
   | "succeded"
   | "failed"
   | "dropped"
 
+export type SavedTransactionType = "send" | "swap" | "receive" | "dapp"
+
+export type TokenTransfer = {
+  token: TokenInfo
+  amount: string
+  from: string
+  to: string
+}
+
 export type SavedTransaction = {
   hash: string
-  type: string
+  type: SavedTransactionType
   status: SavedTransactionStatus
   date: string
-  tx: WalletTransaction
+  tx: WalletTransaction | InvolvedWalletTransaction
   parsedData?: TransactionDescription
   // Swap
   fromToken?: TokenInfo
   fromAmount?: string
   toToken?: TokenInfo
   toAmount?: string
-  // Send
+  // Send / Receive
   token?: TokenInfo
   amount?: string
   recipient?: string
+  sender?: string
+  // Token transfers to or from the wallet (tx.from or tx.to or sender or recipient):
+  // ETH and ERC-20, all types of transfers: send, receive, swap, claim, batch transfers...
+  // If the tx failed the transfer(s) didn't happen.
+  tokenTransfers?: TokenTransfer[]
+
   // WC
   dappName?: string
   dappUrl?: string
@@ -111,3 +132,6 @@ export type RemainingTransactionsResponse = {
   freeTransactionsLastTouch: string
   prepaidTransactions: number
 }
+
+export type CoingeckoToken =
+  (typeof coingeckoTokensMap)[keyof typeof coingeckoTokensMap]

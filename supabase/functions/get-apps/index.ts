@@ -20,7 +20,7 @@ const fetchAPI = async (query: string) => {
 
   if (json.errors) {
     console.error(json.errors)
-    throw new Error("Failed to fetch API")
+    throw new Error(`DatoCMS API call failed: ${res.status}`)
   }
 
   return json.data
@@ -78,5 +78,5 @@ serve(async () => {
     return acc
   }, {})
 
-  return jsonResponse(200, {apps: allEcosystemProjects, categories})
+  return jsonResponse(200, { apps: allEcosystemProjects, categories })
 })

@@ -1,10 +1,12 @@
-import { LinearGradient } from "expo-linear-gradient"
-import { Linking, StyleSheet, Text, View } from "react-native"
+import { Linking, Text, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 import CheckIcon from "../icons/CheckIcon"
 import ShareIcon from "../icons/ShareIcon"
-import Button from "./Button"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { COLORS } from "../constants/theme"
 import { useShare } from "../hooks/useShare"
+import Button from "./Button"
+import Container from "./Container"
+import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 
 const Success = ({
   heading,
@@ -28,106 +30,48 @@ const Success = ({
   }
 
   return (
-    <View style={styles.container}>
-      <LinearGradient
-        style={styles.background}
-        colors={[COLORS.green[500], COLORS.green[700]]}
-        start={{
-          x: 0,
-          y: 0,
-        }}
-        end={{
-          x: 1,
-          y: 1,
-        }}
-      />
-      <View style={styles.innerContainer}>
+    <SafeAreaView className="flex-grow pb-4 bg-slate-800">
+      <Container className="items-center justify-between flex-grow">
         <View />
-        <View style={styles.contentContainer}>
-          <View style={styles.iconContainer}>
-            <CheckIcon color={COLORS.green[500]} style={styles.icon} />
+
+        <View className="items-center">
+          <View className="items-center justify-center w-20 h-20 pt-1 bg-green-800 rounded-full">
+            <CheckIcon color={COLORS.green[400]} height={32} width={32} />
           </View>
-          <Text style={styles.heading}>{heading}</Text>
-          {subHeading && <Text style={styles.subHeading}>{subHeading}</Text>}
+          <Text className="mt-4 text-xl leading-6 tracking-tighter text-center text-white font-sans-bold">
+            {heading}
+          </Text>
+          {subHeading && (
+            <Text className="mt-2 font-sans text-sm leading-5 text-center text-white/80">
+              {subHeading}
+            </Text>
+          )}
+        </View>
+
+        <View className="w-full gap-y-3">
           {explorerLink && (
-            <Button
-              onPress={shareAddress}
-              type="transparent-white"
-              style={{ marginTop: SIZES.xl }}
-              icon={
+            <>
+              <Button
+                type="outline-white"
+                onPress={() => Linking.openURL(explorerLink)}
+              >
+                View on explorer
+                <ExternalLinkIcon color={COLORS.white} height={24} width={24} />
+              </Button>
+              <Button type="outline-white" onPress={shareAddress}>
+                Share explorer link
                 <ShareIcon
-                  style={{ width: 18, height: 18 }}
+                  style={{ width: 20, height: 20 }}
                   color={COLORS.white}
                 />
-              }
-            >
-              Share explorer link
-            </Button>
+              </Button>
+            </>
           )}
-        </View>
-        <View style={{ width: "100%" }}>
           <Button onPress={onContinue}>Done</Button>
-          {explorerLink && (
-            <Button
-              style={{ marginTop: SIZES.md }}
-              type="transparent-white"
-              onPress={() => Linking.openURL(explorerLink)}
-            >
-              View on explorer
-            </Button>
-          )}
         </View>
-      </View>
-    </View>
+      </Container>
+    </SafeAreaView>
   )
 }
 
 export default Success
-
-const styles = StyleSheet.create({
-  background: {
-    height: "100%",
-    position: "absolute",
-    width: "100%",
-  },
-  container: {
-    flex: 1,
-    position: "relative",
-  },
-  contentContainer: {
-    alignItems: "center",
-    maxWidth: 250,
-  },
-  heading: {
-    ...FONTS["2xl"],
-    color: COLORS.white,
-    fontWeight: FONTWEIGHTS.medium,
-    marginTop: SIZES["2xl"],
-    textAlign: "center",
-  },
-  icon: {
-    height: 44,
-    width: 44,
-  },
-  iconContainer: {
-    alignItems: "center",
-    backgroundColor: COLORS.aurora,
-    borderRadius: 9999,
-    height: 140,
-    justifyContent: "center",
-    width: 140,
-  },
-  innerContainer: {
-    alignItems: "center",
-    flex: 1,
-    justifyContent: "space-between",
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
-  },
-  subHeading: {
-    ...FONTS.lg,
-    color: COLORS.transparentWhite(500),
-    marginTop: SIZES.md,
-    textAlign: "center",
-  },
-})

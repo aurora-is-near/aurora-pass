@@ -3,7 +3,18 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
 import { TRANSACTIONS } from "./constants"
 import { featureFlags } from "../feature-flags"
-import { EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
+import { AURORA_CHAINS, EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
+import {
+  EvmExplorerData,
+  EvmExplorerErc20Event,
+  EvmExplorerTx,
+  EvmInternalExplorerTx,
+  updateTransactionsEvmData,
+} from "./updateTransactionsEvmData"
+import {
+  NearExplorerData,
+  updateTransactionsNearData,
+} from "./updateTransactionsNearData"
 
 export const saveTransaction = async (transaction: SavedTransaction) => {
   const transactions = JSON.parse(
@@ -23,22 +34,21 @@ export const checkTransactionsStatus = async () => {
   let transactions: SavedTransaction[] = JSON.parse(
     (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
   )
-  let updated = false
   transactions = await Promise.all(
     transactions.map(async (transaction) => {
-      if (transaction.status !== "pending") {
+      const tx = transaction.tx as WalletTransaction
+      if (transaction.status !== "pending" || !tx.from) {
         return transaction
       }
       const provider = new providers.JsonRpcProvider(
         EIP155_CHAINS[`eip155:${transaction.tx.chainId}` as TEIP155Chain].rpc
       )
-      const nonce = await provider.getTransactionCount(transaction.tx.from)
-      if (nonce <= transaction.tx.nonce) {
+      const nonce = await provider.getTransactionCount(tx.from)
+      if (nonce <= tx.nonce) {
         return transaction
       }
-      updated = true
       const receipt = await provider.getTransactionReceipt(transaction.hash)
-      if (!receipt && nonce > transaction.tx.nonce + 1) {
+      if (!receipt && nonce > tx.nonce + 1) {
         // Aurora rpc infra doens't guaranty that a mined nonce will have its tx receipt available.
         // We keep the transaction as pending until we are sure the tx is dropped (tx is replaced and new tx executed on top).
         return { ...transaction, status: "dropped" }
@@ -51,17 +61,93 @@ export const checkTransactionsStatus = async () => {
       }
     })
   )
-  if (updated) {
-    await AsyncStorage.setItem(TRANSACTIONS, JSON.stringify(transactions))
+  await AsyncStorage.setItem(TRANSACTIONS, JSON.stringify(transactions))
+  return transactions
+}
+
+export const syncTransactionsIndexedData = async (walletAddress: string) => {
+  const wallet = walletAddress.toLowerCase()
+  const explorerChainData: (EvmExplorerData | NearExplorerData)[] =
+    await Promise.all(
+      AURORA_CHAINS.map(async (chainId) => {
+        const chain = EIP155_CHAINS[chainId]
+        try {
+          if (chainId === "eip155:398" || chainId === "eip155:397") {
+            throw new Error("TODO")
+          } else {
+            // All wallet transaction where from or to is the wallet.
+            const fromToResult = await fetch(
+              `${chain.explorer}/api?module=account&action=txlist&address=${wallet}&sort=desc`,
+              { method: "GET" }
+            )
+            const { result: fromToTxs }: { result: EvmExplorerTx[] } =
+              await fromToResult.json()
+
+            // All internal transactions where from or to is the wallet. Since the wallet is EOA, this should only return results where to is the wallet (received ETH)
+            const fromToInternalResult = await fetch(
+              `${chain.explorer}/api?module=account&action=txlistinternal&address=${wallet}&sort=desc`,
+              { method: "GET" }
+            )
+            const {
+              result: fromToInternal,
+            }: { result: EvmInternalExplorerTx[] } =
+              await fromToInternalResult.json()
+
+            // All ERC-20 transfers: some happened within fromToTxs transactions.
+            const erc20Results = await fetch(
+              `${chain.explorer}/api?module=account&action=tokentx&address=${wallet}&sort=desc`,
+              { method: "GET" }
+            )
+            const { result: erc20Events }: { result: EvmExplorerErc20Event[] } =
+              await erc20Results.json()
+
+            return {
+              chainId,
+              fromToTxs,
+              fromToInternal,
+              erc20Events,
+            }
+          }
+        } catch (error) {
+          return {
+            chainId,
+            fromToTxs: null,
+            fromToInternal: null,
+            erc20Events: null,
+          }
+        }
+      })
+    )
+  const transactions: SavedTransaction[] = JSON.parse(
+    (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
+  )
+  // eslint-disable-next-line no-restricted-syntax
+  for (const explorerData of explorerChainData) {
+    if (
+      explorerData.chainId === "eip155:398" ||
+      explorerData.chainId === "eip155:397"
+    ) {
+      await updateTransactionsNearData({
+        wallet,
+        transactions,
+        explorerData: explorerData as NearExplorerData,
+      })
+    } else {
+      await updateTransactionsEvmData({
+        wallet,
+        transactions,
+        explorerData: explorerData as EvmExplorerData,
+      })
+    }
   }
+  await AsyncStorage.setItem(TRANSACTIONS, JSON.stringify(transactions))
+  return transactions
 }
 
 export const getTransactions = async (): Promise<SavedTransaction[]> => {
   const transactions: SavedTransaction[] = JSON.parse(
     (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
   )
-  checkTransactionsStatus()
-
   if (!featureFlags.getAsBoolean("example_transactions")) {
     return transactions
   }

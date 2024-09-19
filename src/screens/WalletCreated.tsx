@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { Pressable, Text, View } from "react-native"
 import * as Clipboard from "expo-clipboard"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { navigate } from "../utils/RootNavigation"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { COLORS } from "../constants/theme"
 import useWallet from "../hooks/useWallet"
-import Button from "../components/Button"
 import Logo from "../components/Logo"
 import CheckIcon from "../icons/CheckIcon"
 import CopyIcon from "../icons/CopyIcon"
-import { BaseContainer } from "../components/BaseContainer"
+import Container from "../components/Container"
+import Button from "../components/Button"
 
 const WalletCreated = () => {
   const { walletAddress: address } = useWallet()
@@ -39,96 +40,54 @@ const WalletCreated = () => {
   const half2 = address.substring(address.length / 2)
 
   return (
-    <View style={styles.container}>
-      <View />
-      <BaseContainer size="small" style={{ alignItems: "center" }}>
-        <Logo />
-        <Text style={styles.heading}>Wallet created!</Text>
-        <Text style={styles.description}>
-          Your wallet address is your public identifier. It is used to receive
-          digital assets or to connect to decentralized applications.
-        </Text>
+    <SafeAreaView className="flex-1 bg-white">
+      <Container className="justify-between flex-1 py-4">
+        <View />
+        <View className="items-center">
+          <Logo />
+          <Text className="mt-4 text-xl leading-6 tracking-tight text-center font-sans-bold text-slate-900">
+            Wallet created!
+          </Text>
+          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
+            Your wallet address is your public identifier. It is used to receive
+            digital assets and to connect to decentralized applications.
+          </Text>
 
-        <Pressable onPress={copyAddress} style={styles.addressContainer}>
-          <View>
-            <Text style={styles.addressLine}>{half1}</Text>
-            <Text style={styles.addressLine}>{half2}</Text>
-          </View>
-          <View
-            style={{
-              alignItems: "center",
-              justifyContent: "center",
-              height: 22,
-              width: 22,
-            }}
+          <Pressable
+            onPress={copyAddress}
+            className="flex-row items-center justify-center px-6 py-4 mt-4 bg-slate-100 rounded-xl gap-x-4"
           >
-            {didCopy ? (
-              <CheckIcon
-                color={COLORS.gray[900]}
-                style={{ width: 18, height: 18 }}
-              />
-            ) : (
-              <CopyIcon
-                color={COLORS.gray[900]}
-                style={{ width: 22, height: 22 }}
-              />
-            )}
-          </View>
-        </Pressable>
-      </BaseContainer>
+            <View>
+              <Text className="text-base leading-5 text-center text-slate-900 font-sans-medium">
+                {half1}
+              </Text>
+              <Text className="text-base leading-5 text-center text-slate-900 font-sans-medium">
+                {half2}
+              </Text>
+            </View>
+            <View className="items-center justify-center w-5 h-5">
+              {didCopy ? (
+                <CheckIcon color={COLORS.green[600]} height={18} width={18} />
+              ) : (
+                <CopyIcon color={COLORS.slate[600]} height={22} width={22} />
+              )}
+            </View>
+          </Pressable>
+        </View>
 
-      <View style={{ width: "100%" }}>
-        <Button onPress={() => navigate("Wallet")}>Continue</Button>
-        <Button
-          type="transparent"
-          style={{ marginTop: SIZES.sm }}
-          onPress={() => navigate("Mnemonic")}
-        >
-          Back up Recovery Phrase
-        </Button>
-      </View>
-    </View>
+        <View className="w-full">
+          <Button onPress={() => navigate("HomeTabs")}>Continue</Button>
+          <Button
+            type="secondary"
+            className="mt-3"
+            onPress={() => navigate("Mnemonic")}
+          >
+            Back up Recovery Phrase
+          </Button>
+        </View>
+      </Container>
+    </SafeAreaView>
   )
 }
 
 export default WalletCreated
-
-const styles = StyleSheet.create({
-  addressContainer: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[200],
-    borderRadius: SIZES.md,
-    columnGap: SIZES.lg,
-    flexDirection: "row",
-    marginTop: SIZES.xl,
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES.md,
-  },
-  addressLine: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-  },
-  container: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
-    justifyContent: "space-between",
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["4xl"],
-  },
-  description: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.light,
-    textAlign: "center",
-  },
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.normal,
-    marginBottom: SIZES.md,
-    marginTop: SIZES.xl,
-    textAlign: "center",
-  },
-})

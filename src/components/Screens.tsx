@@ -1,15 +1,7 @@
-import { Button, Platform } from "react-native"
-import {
-  createNativeStackNavigator,
-  NativeStackScreenProps,
-} from "@react-navigation/native-stack"
-import {
-  PairingTypes,
-  SessionTypes,
-  SignClientTypes,
-} from "@walletconnect/types"
+import { createNativeStackNavigator } from "@react-navigation/native-stack"
+import { SessionTypes, SignClientTypes } from "@walletconnect/types"
 import { NavigatorScreenParams } from "@react-navigation/native"
-import { navigationRef } from "../utils/RootNavigation"
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
 import Wallet from "../screens/Wallet"
 import WalletConnect from "../screens/WalletConnect"
 import Proposal from "../screens/Proposal"
@@ -21,31 +13,41 @@ import Phrase from "../screens/mnemonic/Phrase"
 import Test from "../screens/mnemonic/Test"
 import Complete from "../screens/mnemonic/Complete"
 import SendTransaction from "../screens/SendTransaction"
-import Notifications from "../screens/Notifications"
-import { COLORS } from "../constants/theme"
 import EmailSent from "../screens/EmailSent"
 import ImportWallet from "../screens/ImportWallet"
-import Settings from "../screens/Settings"
+import Settings from "../screens/settings/Settings"
 import CreateWallet from "../screens/CreateWallet"
 import ReceiveAssets from "../screens/receive/ReceiveAssets"
-import SendToken from "../screens/send/SendToken"
+import SendDetails from "../screens/send/SendDetails"
 import ChooseToken from "../screens/send/ChooseToken"
-import { Token } from "../types/custom"
+import { Token, WalletTransaction } from "../types/custom"
 import ReadAddress from "../screens/send/ReadAddress"
 import Transaction from "../screens/Transaction"
-import ChangeEmail from "../screens/ChangeEmail"
-import Welcome from "../screens/Welcome"
-import AppDetails from "../screens/AppDetails"
+import ChangeEmail from "../screens/settings/ChangeEmail"
 import SendIntro from "../screens/send/SendIntro"
 import ReceiveIntro from "../screens/receive/ReceiveIntro"
-import IapProducts from "../screens/IapProducts"
-import TransactionsExplainer from "../screens/TransactionsExplainer"
 import DevSettings from "../screens/DevSettings"
 import { AuthCallback } from "../screens/AuthCallback"
 import DeeplinkConnection from "../screens/DeeplinkConnection"
 import UnsecuredDevice from "../screens/UnsecuredDevice"
-import Support from "../screens/Support"
+import Support from "../screens/settings/Support"
 import EmailPreferences from "../screens/EmailPreferences"
+import TabBar from "./TabBar"
+import Portfolio from "../screens/Portfolio"
+import History from "../screens/History"
+import Explore from "../screens/Explore"
+import AuroraTriangle from "../icons/AuroraTriangle"
+import WalletIcon from "../icons/WalletIcon"
+import ClockIcon from "../icons/ClockIcon"
+import SquaresIcon from "../icons/SquaresIcon"
+import TokenModal from "../screens/TokenModal"
+import ScreenHeader from "./ScreenHeader"
+import WalletSettings from "../screens/settings/WalletSettings"
+import Account from "../screens/settings/Account"
+import ConnectedApps from "../screens/settings/ConnectedApps"
+import Welcome from "../screens/Welcome"
+import SendReview from "../screens/send/SendReview"
+import ChooseChain from "../screens/send/ChooseChain"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -53,11 +55,10 @@ type SessionRequestParams = {
 }
 
 export type RootStackParamList = {
+  HomeTabs: NavigatorScreenParams<HomeTabsParamList>
   WalletCreated: undefined
-  Notifications: undefined
   Login: undefined
   EmailSent: { email: string }
-  Wallet?: { backupDone?: boolean }
   WalletConnect: undefined
   Mnemonic: NavigatorScreenParams<MnemonicStackParamList>
   Connection: NavigatorScreenParams<ConnectionStackParamList>
@@ -66,33 +67,54 @@ export type RootStackParamList = {
   Transaction: { hash: string }
   CreateWallet: undefined
   ImportWallet: undefined
-  Settings: undefined
+  Settings: NavigatorScreenParams<SettingsStackParamList>
   DevSettings: undefined
-  ReceiveModal:
-    | NavigatorScreenParams<ReceiveStackParamList>
-    | { showIntro: boolean }
-  SendModal: NavigatorScreenParams<SendStackParamList> | { showIntro: boolean }
-  ChangeEmail: undefined
-  AppDetails: { pairing: PairingTypes.Struct }
+  ReceiveModal: NavigatorScreenParams<ReceiveStackParamList>
+  SendModal: NavigatorScreenParams<SendStackParamList>
+  TokenModal: { token: Token }
   Welcome: undefined
   IapProducts: undefined
   TransactionsExplainer: undefined
   AuthCallback: undefined
   DeeplinkConnection: { appId: string }
   UnsecuredDevice: undefined
-  Support: undefined
+}
+
+export type HomeTabsParamList = {
+  Wallet?: { backupDone?: boolean }
+  Portfolio: undefined
+  WalletConnect: undefined
+  History: undefined
+  Explore: undefined
+}
+
+export type SettingsStackParamList = {
+  SettingsHome: undefined
+  WalletSettings: undefined
+  Account: undefined
   EmailPreferences: undefined
+  Support: undefined
+  DevSettings: undefined
+  ConnectedApps: undefined
+  ChangeEmail: undefined
 }
 
 export type ReceiveStackParamList = {
-  ReceiveIntro: undefined
+  ReceiveIntro: { onComplete: () => void }
   ReceiveAssets: undefined
 }
 
 export type SendStackParamList = {
-  SendIntro: undefined
+  SendIntro: { onComplete: () => void }
   ChooseToken?: { toAddress?: string }
-  SendToken: { token: Token; toAddress?: string }
+  ChooseChain?: { token: Token; toAddress?: string }
+  SendDetails: { token: Token; toAddress?: string }
+  SendReview: {
+    amount: string
+    token: Token
+    toAddress: string
+    tx: WalletTransaction
+  }
   ReadAddress: { token: Token }
 }
 
@@ -113,28 +135,17 @@ const MnemonicStack = createNativeStackNavigator<MnemonicStackParamList>()
 const ConnectionStack = createNativeStackNavigator<ConnectionStackParamList>()
 const ReceiveStack = createNativeStackNavigator<ReceiveStackParamList>()
 const SendStack = createNativeStackNavigator<SendStackParamList>()
+const SettingsStack = createNativeStackNavigator<SettingsStackParamList>()
+const Tab = createBottomTabNavigator<HomeTabsParamList>()
 
 const MnemonicStackView = () => (
   <MnemonicStack.Navigator
     screenOptions={{
-      headerTitle: "",
-      headerShadowVisible: false,
-      headerStyle: {
-        backgroundColor: COLORS.gray[100],
-      },
+      presentation: "modal",
+      headerShown: false,
     }}
   >
-    <MnemonicStack.Screen
-      name="MnemonicIntro"
-      component={Intro}
-      options={{
-        presentation: "modal",
-        headerLeft:
-          Platform.OS === "ios"
-            ? () => <Button onPress={navigationRef.goBack} title="Cancel" />
-            : undefined,
-      }}
-    />
+    <MnemonicStack.Screen name="MnemonicIntro" component={Intro} />
     <MnemonicStack.Screen
       name="MnemonicPhrase"
       component={Phrase}
@@ -154,10 +165,8 @@ const MnemonicStackView = () => (
       component={Complete}
       options={{
         presentation: "card",
-        headerShown: false,
       }}
     />
-    <RootStack.Screen name="UnsecuredDevice" component={UnsecuredDevice} />
   </MnemonicStack.Navigator>
 )
 
@@ -184,51 +193,152 @@ const ConnectionStackView = () => (
   </ConnectionStack.Navigator>
 )
 
-const ReceiveStackView = ({
-  route,
-}: NativeStackScreenProps<RootStackParamList, "ReceiveModal">) => {
-  const params = route?.params ?? {}
-  const showIntro = "showIntro" in params ? !!params.showIntro : false
+const ReceiveStackView = () => (
+  <ReceiveStack.Navigator
+    screenOptions={{
+      headerShown: false,
+    }}
+  >
+    <ReceiveStack.Screen name="ReceiveIntro" component={ReceiveIntro} />
+    <ReceiveStack.Screen name="ReceiveAssets" component={ReceiveAssets} />
+  </ReceiveStack.Navigator>
+)
 
-  return (
-    <ReceiveStack.Navigator
-      screenOptions={{
-        headerShown: false,
+const SendStackView = () => (
+  <SendStack.Navigator
+    screenOptions={{
+      headerShown: false,
+    }}
+  >
+    <SendStack.Screen name="SendIntro" component={SendIntro} />
+    <SendStack.Screen name="ChooseToken" component={ChooseToken} />
+    <SendStack.Screen name="ChooseChain" component={ChooseChain} />
+    <SendStack.Screen name="SendDetails" component={SendDetails} />
+    <SendStack.Screen name="SendReview" component={SendReview} />
+    <SendStack.Screen
+      name="ReadAddress"
+      component={ReadAddress}
+      options={{
+        presentation: "modal",
       }}
-    >
-      {showIntro && (
-        <ReceiveStack.Screen name="ReceiveIntro" component={ReceiveIntro} />
-      )}
-      <ReceiveStack.Screen name="ReceiveAssets" component={ReceiveAssets} />
-    </ReceiveStack.Navigator>
-  )
-}
+    />
+  </SendStack.Navigator>
+)
 
-const SendStackView = ({
-  route,
-}: NativeStackScreenProps<RootStackParamList, "SendModal">) => {
-  const params = route?.params ?? {}
-  const showIntro = "showIntro" in params ? !!params.showIntro : false
-
-  return (
-    <SendStack.Navigator
-      screenOptions={{
-        headerShown: false,
+const SettingsStackView = () => (
+  <SettingsStack.Navigator
+    screenOptions={{
+      header: ScreenHeader,
+    }}
+  >
+    <SettingsStack.Screen
+      name="SettingsHome"
+      component={Settings}
+      options={{
+        title: "Settings",
       }}
-    >
-      {showIntro && <SendStack.Screen name="SendIntro" component={SendIntro} />}
-      <SendStack.Screen name="ChooseToken" component={ChooseToken} />
-      <SendStack.Screen name="SendToken" component={SendToken} />
-      <SendStack.Screen
-        name="ReadAddress"
-        component={ReadAddress}
-        options={{
-          presentation: "modal",
-        }}
-      />
-    </SendStack.Navigator>
-  )
-}
+    />
+    <SettingsStack.Screen
+      name="WalletSettings"
+      component={WalletSettings}
+      options={{
+        title: "Wallet",
+      }}
+    />
+    <SettingsStack.Screen name="Account" component={Account} />
+    <SettingsStack.Screen name="Support" component={Support} />
+    <SettingsStack.Screen name="DevSettings" component={DevSettings} />
+    <SettingsStack.Screen
+      name="ConnectedApps"
+      component={ConnectedApps}
+      options={{
+        headerShown: false,
+        presentation: "modal",
+      }}
+    />
+    <SettingsStack.Screen
+      name="EmailPreferences"
+      component={EmailPreferences}
+      options={{
+        headerShown: false,
+        presentation: "modal",
+      }}
+    />
+    <SettingsStack.Screen
+      name="ChangeEmail"
+      component={ChangeEmail}
+      options={{
+        headerShown: false,
+        presentation: "modal",
+      }}
+    />
+  </SettingsStack.Navigator>
+)
+
+const Placeholder = () => null
+
+const HomeTabs = () => (
+  <Tab.Navigator
+    initialRouteName="Wallet"
+    tabBar={(props) => <TabBar {...props} />}
+    screenOptions={{ headerShown: false }}
+  >
+    <Tab.Screen
+      name="Wallet"
+      component={Wallet}
+      options={{
+        tabBarLabel: "Home",
+        tabBarIcon: (props) => (
+          <AuroraTriangle
+            height={props.size}
+            width={props.size}
+            color={props.color}
+          />
+        ),
+      }}
+    />
+    <Tab.Screen
+      name="Portfolio"
+      component={Portfolio}
+      options={{
+        tabBarIcon: (props) => (
+          <WalletIcon
+            height={props.size}
+            width={props.size}
+            color={props.color}
+          />
+        ),
+      }}
+    />
+    <Tab.Screen name="WalletConnect" component={Placeholder} />
+    <Tab.Screen
+      name="History"
+      component={History}
+      options={{
+        tabBarIcon: (props) => (
+          <ClockIcon
+            height={props.size}
+            width={props.size}
+            color={props.color}
+          />
+        ),
+      }}
+    />
+    <Tab.Screen
+      name="Explore"
+      component={Explore}
+      options={{
+        tabBarIcon: (props) => (
+          <SquaresIcon
+            height={props.size}
+            width={props.size}
+            color={props.color}
+          />
+        ),
+      }}
+    />
+  </Tab.Navigator>
+)
 
 type ScreenProps = {
   initialRouteName?: keyof RootStackParamList
@@ -236,6 +346,12 @@ type ScreenProps = {
 
 const Screens = ({ initialRouteName }: ScreenProps) => (
   <RootStack.Navigator initialRouteName={initialRouteName}>
+    <RootStack.Screen
+      name="HomeTabs"
+      component={HomeTabs}
+      options={{ headerShown: false }}
+    />
+
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen
         name="Welcome"
@@ -253,51 +369,46 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
         }}
       />
       <RootStack.Screen
-        name="ImportWallet"
-        component={ImportWallet}
-        options={{ headerShown: true, title: "Import wallet" }}
+        name="SendTransaction"
+        component={SendTransaction}
+        options={{
+          presentation: "modal",
+          headerShown: false,
+        }}
       />
     </RootStack.Group>
 
-    <RootStack.Group screenOptions={{ headerShown: false }}>
-      <RootStack.Screen name="Wallet" component={Wallet} />
-      <RootStack.Screen name="SendTransaction" component={SendTransaction} />
-    </RootStack.Group>
+    <RootStack.Screen
+      name="ImportWallet"
+      component={ImportWallet}
+      options={{
+        header: ScreenHeader,
+        title: "Import wallet",
+      }}
+    />
 
     <RootStack.Group
       screenOptions={{ presentation: "modal", headerShown: false }}
     >
       <RootStack.Screen name="Connection" component={ConnectionStackView} />
       <RootStack.Screen name="Mnemonic" component={MnemonicStackView} />
-      <RootStack.Screen name="Notifications" component={Notifications} />
       <RootStack.Screen name="SignModal" component={SignModal} />
       <RootStack.Screen name="ReceiveModal" component={ReceiveStackView} />
+      <RootStack.Screen name="TokenModal" component={TokenModal} />
       <RootStack.Screen name="SendModal" component={SendStackView} />
       <RootStack.Screen name="Transaction" component={Transaction} />
-      <RootStack.Screen name="AppDetails" component={AppDetails} />
-      <RootStack.Screen name="IapProducts" component={IapProducts} />
-      <RootStack.Screen
-        name="TransactionsExplainer"
-        component={TransactionsExplainer}
-      />
       <RootStack.Screen
         name="DeeplinkConnection"
         component={DeeplinkConnection}
       />
     </RootStack.Group>
 
-    <RootStack.Screen name="Settings" component={Settings} />
-    <RootStack.Screen name="DevSettings" component={DevSettings} />
-    <RootStack.Screen name="Support" component={Support} />
     <RootStack.Screen
-      name="EmailPreferences"
-      component={EmailPreferences}
-      options={{ title: "Email Preferences" }}
-    />
-    <RootStack.Screen
-      name="ChangeEmail"
-      component={ChangeEmail}
-      options={{ title: "Change email" }}
+      name="Settings"
+      component={SettingsStackView}
+      options={{
+        headerShown: false,
+      }}
     />
     <RootStack.Screen
       name="WalletCreated"

@@ -1,10 +1,15 @@
-import { useState } from "react"
-import { StyleSheet, Text, TextInput, View } from "react-native"
+import { View } from "react-native"
 import { BigNumber, constants, utils } from "ethers"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
-import Button from "./Button"
+import { Controller, useForm } from "react-hook-form"
 import { midTruncate } from "../utils/helpers"
 import { TokenInfo } from "../types/custom"
+import Button from "./Button"
+import TextInput from "./TextInput"
+import TransactionInfo from "./TransactionInfo"
+
+type FormData = {
+  amount: string
+}
 
 const SetApproveAmount = ({
   spender,
@@ -19,66 +24,67 @@ const SetApproveAmount = ({
   tokenInfo?: TokenInfo
   onSubmit: (amount: string) => void
 }) => {
-  const [approveAmount, setApproveAmount] = useState("")
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<FormData>()
+
+  const submit = handleSubmit(async ({ amount }) => {
+    onSubmit(amount)
+  })
 
   return (
-    <View
-      style={{
-        padding: SIZES.lg,
-        borderBottomColor: COLORS.gray[100],
-        borderBottomWidth: 1,
-      }}
-    >
-      <Text
-        style={{
-          ...FONTS.md,
-          fontWeight: FONTWEIGHTS.normal,
-          color: COLORS.gray[900],
-        }}
+    <View className="gap-y-2.5 items-start">
+      <TransactionInfo
+        title={`Current spending cap for ${midTruncate(spender)}`}
+        direction="column"
       >
-        {`Spending cap for ${midTruncate(spender)}: ${
+        {`${
           amount.gt(constants.MaxUint256.div(2))
             ? "unlimited"
             : utils.formatUnits(amount, tokenInfo?.decimals ?? 0)
         } ${tokenInfo?.symbol ?? `${midTruncate(tokenAddress)} tokens`}`}
-      </Text>
-      <TextInput
-        onChangeText={(value) => {
-          if (value === ".") {
-            setApproveAmount("0.")
-          } else if (value === ",") {
-            setApproveAmount("0,")
-          } else {
-            setApproveAmount(value.replace(/[^\d.,]/g, ""))
-          }
+      </TransactionInfo>
+
+      <Controller
+        control={control}
+        name="amount"
+        rules={{
+          required: true,
+          validate: {
+            positive: (value) => {
+              value = value.replace(",", ".")
+              const bigNumAmount = utils.parseUnits(value)
+              return bigNumAmount.gt(0) || "Enter a valid amount"
+            },
+          },
         }}
-        value={approveAmount}
-        placeholder="unlimited"
-        placeholderTextColor={COLORS.gray[300]}
-        style={styles.approveText}
-        keyboardType="numeric"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <TextInput
+            label="New spending cap"
+            keyboardType="numeric"
+            error={errors?.amount?.message}
+            onBlur={onBlur}
+            onChangeText={(value) => {
+              if (value === ".") {
+                onChange("0.")
+              } else if (value === ",") {
+                onChange("0,")
+              } else {
+                onChange(value.replace(/[^\d.,]/g, ""))
+              }
+            }}
+            value={value}
+          />
+        )}
       />
-      <Button
-        onPress={() => onSubmit(approveAmount)}
-        size="sm"
-        fontSize="md"
-        type="secondary"
-        disabled={false}
-      >
-        Set spendable amount
+
+      <Button loading={isSubmitting} onPress={submit} size="sm" type="dark">
+        Set new spending cap
       </Button>
     </View>
   )
 }
 
 export default SetApproveAmount
-const styles = StyleSheet.create({
-  approveText: {
-    flex: 1,
-    ...FONTS["2xl"],
-    color: COLORS.black,
-    fontWeight: FONTWEIGHTS.normal,
-    marginVertical: SIZES.md,
-    paddingRight: SIZES.md,
-  },
-})

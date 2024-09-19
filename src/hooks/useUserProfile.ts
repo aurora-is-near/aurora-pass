@@ -10,9 +10,15 @@ type PartialProfile = {
   marketing_opt_out?: boolean
 }
 
-const getProfile = async (userId?: string): Promise<UserProfile> => {
-  if (!userId) {
-    throw new Error("A user GUID must be provided to retrieve their profile")
+const getProfile = async (
+  userId: string | null | undefined
+): Promise<UserProfile | undefined | null> => {
+  if (userId === undefined) {
+    return undefined
+  }
+
+  if (userId === null) {
+    return null
   }
 
   const { data, error } = await supabase
@@ -26,7 +32,7 @@ const getProfile = async (userId?: string): Promise<UserProfile> => {
   }
 
   if (!data) {
-    throw new Error(`No user found with GUID ${userId}`)
+    return undefined
   }
 
   return data as UserProfile
@@ -72,15 +78,28 @@ const deleteProfile = async (userId?: string): Promise<void> => {
 export const useUserProfile = () => {
   const { session } = useSession()
   const { id } = session?.user ?? {}
-  const cacheKey = ["user-profile", id]
+  const cacheKey = [
+    "user-profile",
+    id,
+    session === null
+      ? "loading"
+      : session === undefined
+      ? "no-session"
+      : "loaded",
+  ]
   const queryClient = useQueryClient()
   const { initialiseUser } = useAuroraPassApi()
 
-  const query = useQuery(cacheKey, () => getProfile(id), {
-    enabled: !!id,
+  const {
+    data: userProfile,
+    isLoading: isLoadingUserProfile,
+    isError,
+  } = useQuery(cacheKey, () => getProfile(session === null ? null : id), {
+    initialData: null,
   })
 
-  const userProfile = query.data ?? null
+  const isLoading = (userProfile === null && !isError) || isLoadingUserProfile
+
   const isUserProfileComplete = !!userProfile?.borealis_api_token
 
   const { mutate: updateUserProfile, isLoading: isUpdatingProfile } =
@@ -109,6 +128,6 @@ export const useUserProfile = () => {
     isUserProfileComplete,
     updateUserProfile,
     deleteUserProfile,
-    isLoadingUserProfile: query.isLoading || isUpdatingProfile,
+    isLoadingUserProfile: isLoading || isUpdatingProfile,
   }
 }

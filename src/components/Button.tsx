@@ -1,82 +1,101 @@
-import { ReactNode } from "react"
-import { Pressable, StyleSheet, Text, View, ViewStyle } from "react-native"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { Children, ReactNode } from "react"
+import { Pressable, Text, View } from "react-native"
+import clsx from "clsx"
 import Spinner from "./Spinner"
 
+export type ButtonType =
+  | "primary"
+  | "secondary"
+  | "dark"
+  | "outline"
+  | "outline-white"
+  | "destructive"
+
 type Props = {
-  children: string | string[]
-  icon?: ReactNode
-  size?: "sm" | "md"
-  fontSize?: "sm" | "md" | "lg"
-  type?:
-    | "primary"
-    | "secondary"
-    | "black"
-    | "white"
-    | "transparent"
-    | "transparent-white"
+  children: ReactNode | string
+  type?: ButtonType
+  size?: "xs" | "sm" | "md" | "lg"
   onPress: () => void
   loading?: boolean
   disabled?: boolean
-  style?: ViewStyle
+  className?: string
+  [key: string]: any
 }
 
 const Button = ({
   children,
-  icon,
-  size = "md",
-  fontSize = "lg",
   type = "primary",
+  size = "lg",
   onPress,
-  style,
   loading,
   disabled,
+  className,
+  ...rest
 }: Props) => {
-  const textColor = ["primary", "black", "transparent-white"].includes(type)
-    ? COLORS.white
-    : COLORS.black
-
   return (
     <Pressable
-      style={[
-        styles.button,
-        disabled && { opacity: 0.5 },
-        size === "sm" && {
-          borderRadius: SIZES.sm,
-          paddingVertical: SIZES.sm,
-          paddingHorizontal: SIZES.md,
+      className={clsx(
+        "px-3 rounded-lg items-center justify-center",
+        {
+          "h-8": size === "xs",
+          "h-9": size === "sm",
+          "h-11": size === "md",
+          "h-12": size === "lg",
+          "bg-green-400": type === "primary",
+          "bg-slate-200": type === "secondary",
+          "bg-transparent border border-black/40": type === "outline",
+          "bg-transparent border border-white/40": type === "outline-white",
+          "bg-slate-900": type === "dark",
+          "bg-red-500": type === "destructive",
+          "opacity-50": disabled,
         },
-        size === "md" && {
-          borderRadius: SIZES.lg,
-          padding: SIZES.xl,
-          width: "100%",
-        },
-        type === "transparent" && { backgroundColor: "transparent" },
-        type === "transparent-white" && { backgroundColor: "transparent" },
-        type === "primary" && { backgroundColor: COLORS.auroraDark },
-        type === "secondary" && { backgroundColor: COLORS.gray[300] },
-        type === "black" && { backgroundColor: COLORS.black },
-        type === "white" && { backgroundColor: COLORS.white },
-        style,
-      ]}
-      disabled={disabled || loading}
+        className
+      )}
       onPress={onPress}
+      disabled={disabled || loading}
+      {...rest}
     >
-      <View style={[styles.innerContainer, loading && { opacity: 0 }]}>
-        {icon}
-        <Text
-          style={[
-            FONTS[fontSize as keyof typeof FONTS],
-            { fontWeight: FONTWEIGHTS.normal, color: textColor },
-            icon ? { marginLeft: SIZES.sm } : null,
-          ]}
-        >
-          {children}
-        </Text>
+      <View
+        className={clsx(
+          "flex-1 flex-row items-center justify-center gap-x-2.5",
+          {
+            "opacity-0": loading,
+          }
+        )}
+      >
+        {Children.map(children, (child) => {
+          if (typeof child === "string") {
+            return (
+              <Text
+                className={clsx("font-sans-medium", {
+                  "text-base leading-6": ["md", "lg"].includes(size),
+                  "text-sm leading-5": ["xs", "sm"].includes(size),
+                  "text-slate-900": [
+                    "primary",
+                    "secondary",
+                    "outline",
+                  ].includes(type),
+                  "text-white": [
+                    "dark",
+                    "destructive",
+                    "outline-white",
+                  ].includes(type),
+                })}
+              >
+                {child}
+              </Text>
+            )
+          } else {
+            return child
+          }
+        })}
       </View>
       {loading && (
-        <View style={styles.spinnerContainer}>
-          <Spinner color={textColor} />
+        <View className="absolute">
+          <Spinner
+            color="#0f172a"
+            sizeClassName={size === "xs" ? "size-4" : "size-5"}
+          />
         </View>
       )}
     </Pressable>
@@ -84,20 +103,3 @@ const Button = ({
 }
 
 export default Button
-
-const styles = StyleSheet.create({
-  button: {
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-    position: "relative",
-  },
-  innerContainer: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "center",
-  },
-  spinnerContainer: {
-    position: "absolute",
-  },
-})

@@ -18,7 +18,7 @@ const config: ExpoConfig = {
   splash: {
     image: "./assets/splash.png",
     resizeMode: "contain",
-    backgroundColor: "#0F1821",
+    backgroundColor: "#1e293b",
   },
   updates: {
     fallbackToCacheTimeout: 0,
@@ -87,6 +87,7 @@ const config: ExpoConfig = {
     "@react-native-firebase/crashlytics",
     "expo-apple-authentication",
     "react-native-iap",
+    "expo-font",
     "expo-secure-store",
     [
       "expo-notifications",

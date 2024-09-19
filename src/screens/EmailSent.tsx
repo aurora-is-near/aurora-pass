@@ -4,15 +4,19 @@ import {
   ImageSourcePropType,
   Linking,
   Pressable,
-  StyleSheet,
   Text,
   View,
 } from "react-native"
 import { useEffect, useState } from "react"
+import { SafeAreaView } from "react-native-safe-area-context"
+import { cssInterop } from "nativewind"
+import clsx from "clsx"
 import { navigate } from "../utils/RootNavigation"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { COLORS } from "../constants/theme"
 import { RootStackParamList } from "../components/Screens"
 import { useSession } from "../providers/SessionProvider"
+import Envelope from "../icons/Envelope"
+import Button from "../components/Button"
 
 type Props = NativeStackScreenProps<RootStackParamList, "EmailSent">
 
@@ -22,11 +26,17 @@ type EmailProvider = {
   iconSrc: ImageSourcePropType
 }
 
+cssInterop(SafeAreaView, {
+  className: {
+    target: "style",
+  },
+})
+
 const emailProviders: EmailProvider[] = [
   {
-    name: "Mail",
-    scheme: "message://",
-    iconSrc: require("../images/AppleMail.png"),
+    name: "Outlook",
+    scheme: "ms-outlook://",
+    iconSrc: require("../images/Outlook.png"),
   },
   {
     name: "Gmail",
@@ -34,9 +44,9 @@ const emailProviders: EmailProvider[] = [
     iconSrc: require("../images/Gmail.png"),
   },
   {
-    name: "Outlook",
-    scheme: "ms-outlook://",
-    iconSrc: require("../images/Outlook.png"),
+    name: "Mail",
+    scheme: "message://",
+    iconSrc: require("../images/AppleMail.png"),
   },
 ]
 
@@ -73,35 +83,42 @@ const EmailSent = ({ route }: Props) => {
   }, [authErrorMessage])
 
   return (
-    <View style={styles.container}>
-      <View style={styles.iconContainer}>
-        <Image
-          source={require("../images/MailGradient.png")}
-          style={{
-            height: 60,
-            width: 60,
-            resizeMode: "contain",
-          }}
-        />
-        <View style={styles.iconDecoration}>
-          <View style={styles.iconCircle} />
+    <SafeAreaView className="flex-1">
+      <View className="items-center justify-center flex-1">
+        <View className="relative">
+          <Envelope height={40} width={40} color={COLORS.green[500]} />
+          <View className="absolute top-0 w-2 h-2 rounded-full bg-rose-500 -right-2" />
         </View>
+        <Text className="mt-3 text-xl leading-6 tracking-tight text-center font-sans-bold text-slate-900">
+          Check your email
+        </Text>
+        <Text className="mt-2 text-sm leading-none text-center font-sans-medium text-slate-500">
+          We sent a link to {email.toLowerCase()}.
+        </Text>
+        <Text className="mt-2 text-sm leading-none text-center font-sans-medium text-slate-500">
+          Click the link in the email to login.
+        </Text>
+        <Text className="mt-6 font-sans text-xs leading-4 text-center text-slate-500">
+          Didn’t receive an email?
+        </Text>
+        <Pressable className="p-1.5" onPress={() => navigate("Login")}>
+          <Text className="text-sm leading-none text-green-600 font-sans-medium">
+            Try again
+          </Text>
+        </Pressable>
       </View>
 
-      <Text style={styles.heading}>Check your email.</Text>
-      <Text style={styles.paragraph}>
-        We sent a link to {email.toLowerCase()}.
-      </Text>
-      <Text style={styles.paragraph}>
-        Click the link in the email to login.
-      </Text>
       {!!availableEmailProviders.length && (
-        <View style={styles.buttonsContainer}>
-          {availableEmailProviders.map((emailProvider) => (
-            <Pressable
+        <View className="border-t border-slate-300 p-4 gap-2.5 flex-row flex-wrap">
+          {availableEmailProviders.map((emailProvider, index) => (
+            <Button
               key={emailProvider.name}
               onPress={() => Linking.openURL(emailProvider.scheme)}
-              style={styles.button}
+              type="secondary"
+              className={clsx({
+                "flex-1": index !== 2,
+                "w-full": index === 2,
+              })}
             >
               <Image
                 source={emailProvider.iconSrc}
@@ -109,103 +126,17 @@ const EmailSent = ({ route }: Props) => {
                   height: 30,
                   width: 30,
                   resizeMode: "contain",
-                  flexShrink: 0,
                 }}
               />
-              <Text style={styles.buttonText}>Open {emailProvider.name}</Text>
-            </Pressable>
+              <Text className="text-slate-900 font-sans-medium text-md">
+                Open {emailProvider.name}
+              </Text>
+            </Button>
           ))}
         </View>
       )}
-      <Pressable
-        onPress={() => navigate("Login")}
-        style={{
-          marginTop: SIZES.xl,
-          padding: SIZES.md,
-        }}
-      >
-        <Text
-          style={{
-            ...FONTS.sm,
-            textDecorationLine: "underline",
-          }}
-        >
-          Didn't receive an email? Try again.
-        </Text>
-      </Pressable>
-    </View>
+    </SafeAreaView>
   )
 }
-
-const styles = StyleSheet.create({
-  button: {
-    alignItems: "center",
-    backgroundColor: COLORS.white,
-    borderRadius: SIZES.lg,
-    flexDirection: "row",
-    paddingHorizontal: SIZES.lg,
-    paddingVertical: SIZES.sm,
-  },
-  buttonText: {
-    ...FONTS.md,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.normal,
-    lineHeight: FONTS.lg.fontSize,
-    paddingLeft: SIZES.md,
-    textAlign: "center",
-  },
-  buttonsContainer: {
-    flexDirection: "column",
-    marginTop: SIZES["2xl"],
-    rowGap: SIZES.md,
-  },
-  container: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[100],
-    flex: 1,
-    justifyContent: "center",
-    paddingBottom: SIZES["4xl"],
-    paddingHorizontal: SIZES.xl,
-    paddingTop: 100,
-  },
-  heading: {
-    ...FONTS.xl,
-    fontWeight: FONTWEIGHTS.medium,
-    marginTop: SIZES["2xl"],
-    textAlign: "center",
-  },
-  iconCircle: {
-    backgroundColor: COLORS.red[500],
-    borderRadius: 9999,
-    height: "100%",
-    width: "100%",
-  },
-  iconContainer: {
-    alignItems: "center",
-    backgroundColor: COLORS.green[600],
-    borderRadius: SIZES.xl,
-    height: 110,
-    justifyContent: "center",
-    position: "relative",
-    width: 110,
-  },
-  iconDecoration: {
-    backgroundColor: COLORS.gray[100],
-    borderRadius: 9999,
-    height: 28,
-    padding: SIZES.xs,
-    position: "absolute",
-    right: -6,
-    top: -6,
-    width: 28,
-  },
-  paragraph: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.light,
-    marginTop: SIZES.md,
-    maxWidth: 260,
-    textAlign: "center",
-  },
-})
 
 export default EmailSent

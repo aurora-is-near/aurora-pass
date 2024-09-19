@@ -5,11 +5,13 @@ import {
   waitFor,
 } from "@testing-library/react-native"
 import { getStringAsync } from "expo-clipboard"
+import mockSafeAreaContext from "react-native-safe-area-context/jest/mock"
 import ReadAddress from "./ReadAddress"
 import { mockNavigation } from "../../../test-utils/mock-navigation"
 import { mockToken } from "../../../test-utils/mock-token"
 import { createWrapper } from "../../../test-utils/create-wrapper"
 
+jest.mock("react-native-safe-area-context", () => mockSafeAreaContext)
 jest.mock("expo-clipboard")
 jest.mock("expo-barcode-scanner", () => {
   const { View } = jest.requireActual("react-native")
@@ -69,7 +71,7 @@ describe("ReadAddress", () => {
       })
 
       expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-        screen: "SendToken",
+        screen: "SendDetails",
         params: { token: mockToken, toAddress: TO_ADDRESS },
       })
 
@@ -115,20 +117,20 @@ describe("ReadAddress", () => {
           expect(showAlertModal).toHaveBeenCalled()
         })
 
-        expect(showAlertModal).toHaveBeenCalledWith(
-          "Invalid QR code",
-          errorMessage,
-          [{ onPress: expect.any(Function), text: "OK" }]
-        )
+        expect(showAlertModal).toHaveBeenCalledWith({
+          title: "Invalid QR code",
+          message: errorMessage,
+          buttons: [{ text: "OK", onPress: expect.any(Function) }],
+        })
 
-        showAlertModal.mock.calls[0][2][0].onPress()
+        showAlertModal.mock.calls[0][0].buttons[0].onPress()
 
         await waitFor(() => {
           expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
         })
 
         expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-          screen: "SendToken",
+          screen: "SendDetails",
           params: { token: mockToken },
         })
       }
@@ -167,7 +169,7 @@ describe("ReadAddress", () => {
       })
 
       expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-        screen: "SendToken",
+        screen: "SendDetails",
         params: { token: mockToken, toAddress },
       })
 
@@ -204,20 +206,20 @@ describe("ReadAddress", () => {
         expect(showAlertModal).toHaveBeenCalled()
       })
 
-      expect(showAlertModal).toHaveBeenCalledWith(
-        "Invalid address",
-        "That is not a valid Ethereum address.",
-        [{ onPress: expect.any(Function), text: "OK" }]
-      )
+      expect(showAlertModal).toHaveBeenCalledWith({
+        title: "Invalid address",
+        message: "That is not a valid Ethereum address.",
+        buttons: [{ text: "OK", onPress: expect.any(Function) }],
+      })
 
-      showAlertModal.mock.calls[0][2][0].onPress()
+      showAlertModal.mock.calls[0][0].buttons[0].onPress()
 
       await waitFor(() => {
         expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
       })
 
       expect(mockNavigation.navigate).toHaveBeenCalledWith("SendModal", {
-        screen: "SendToken",
+        screen: "SendDetails",
         params: { token: mockToken },
       })
     })

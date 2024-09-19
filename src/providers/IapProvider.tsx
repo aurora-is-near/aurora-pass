@@ -66,17 +66,21 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
   const getRetryableAlert = useCallback(
     ({ onCancelPress, onRetryPress }: IapAlertOptions) =>
       (title: string, message: string) => {
-        showAlertModal(title, message, [
-          {
-            text: "Cancel",
-            style: "cancel",
-            onPress: onCancelPress,
-          },
-          {
-            text: "Retry",
-            onPress: onRetryPress,
-          },
-        ])
+        showAlertModal({
+          title,
+          message,
+          buttons: [
+            {
+              text: "Cancel",
+              style: "cancel",
+              onPress: onCancelPress,
+            },
+            {
+              text: "Retry",
+              onPress: onRetryPress,
+            },
+          ],
+        })
       },
     [showAlertModal]
   )
@@ -115,10 +119,11 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
       }
 
       if (errorCode === ErrorCode.E_DEFERRED_PAYMENT) {
-        showAlertModal(
-          "Purchase deferred",
-          "This purchase requires external approval before it can be completed."
-        )
+        showAlertModal({
+          title: "Purchase deferred",
+          message:
+            "This purchase requires external approval before it can be completed.",
+        })
 
         return
       }
@@ -134,16 +139,20 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
 
       logger.error(errorMessage)
 
-      showAlertModal(
-        "Purchase unsuccessful",
-        "An error occurred while processing your in-app payment."
-      )
+      showAlertModal({
+        title: "Purchase unsuccessful",
+        message: "An error occurred while processing your in-app payment.",
+      })
     },
     [showAlertModal]
   )
 
   const purchase = useCallback(
     async (sku: string) => {
+      if (isProcessingPurchase) {
+        return
+      }
+
       if (!userProfile?.id) {
         throw new Error("Cannot make a purchase with no user")
       }
@@ -162,15 +171,21 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
         }
 
         logger.error(error)
-        showAlertModal(
-          "Purchase unsuccessful",
-          "An error was encountered while making your purchase."
-        )
+        showAlertModal({
+          title: "Purchase unsuccessful",
+          message: "An error was encountered while making your purchase.",
+        })
       }
 
       setIsProcessingPurchase(false)
     },
-    [getPurchaseData, handlePurchaseError, showAlertModal, userProfile?.id]
+    [
+      getPurchaseData,
+      handlePurchaseError,
+      showAlertModal,
+      userProfile?.id,
+      isProcessingPurchase,
+    ]
   )
 
   const { mutate: updatePrepaidTransactions } = useMutation(
@@ -197,10 +212,10 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
           `Error processing purchase, no product found with ID ${purchase.productId}`
         )
 
-        showAlertModal(
-          "Processing failed",
-          "An error occurred while processing your purchase."
-        )
+        showAlertModal({
+          title: "Processing failed",
+          message: "An error occurred while processing your purchase.",
+        })
 
         return
       }

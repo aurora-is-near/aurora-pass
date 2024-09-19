@@ -18,7 +18,7 @@ const WalletConnect = () => {
       Toast.show({
         type: "error",
         text1: "Invalid pairing URI",
-        text2: `"${uri}"`,
+        text2: `${uri}`,
       })
 
       return
@@ -35,7 +35,10 @@ const WalletConnect = () => {
     try {
       await pair(value)
     } catch (error: unknown) {
-      showAlertModal("Pairing failed", toError(error).message)
+      showAlertModal({
+        title: "Pairing failed",
+        message: toError(error).message,
+      })
     }
   }
 

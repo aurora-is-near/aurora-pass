@@ -1,13 +1,6 @@
 import { providers, utils } from "ethers"
-import {
-  createContext,
-  ReactNode,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from "react"
-import { useQuery } from "react-query"
+import { createContext, ReactNode, useContext, useMemo } from "react"
+import { useQuery, UseQueryResult } from "react-query"
 import { env } from "../env"
 import { Token, TokenInfo } from "../types/custom"
 import coingeckoTokensMap from "../utils/coingeckoTokensMap"
@@ -33,11 +26,16 @@ type TokenListsType = { [key in TEIP155Chain]?: TokenInfo[] }
 
 type UseBalancesContextType = {
   balances: Token[]
-  totalPortfolioValue: number
+  balancesLoading: boolean
+  portfolioValue: number
+  portfolioValueLoading: boolean
   tokenLists?: TokenListsType
   mergedBalances: Token[]
-  multiChainTokens: Record<string, boolean>
-  refetch: () => Promise<void>
+  multiChainTokens: string[]
+  refetch: (options?: {
+    throwOnError: boolean
+    cancelRefetch: boolean
+  }) => Promise<UseQueryResult>
 }
 
 const UseBalancesContext = createContext({} as UseBalancesContextType)
@@ -54,11 +52,8 @@ const useBalances = () => {
 
 export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   const { walletAddress: address } = useWallet()
-  const [balancesByChain, setBalancesByChain] = useState<
-    { [key in TEIP155Chain]?: Token[] } | null
-  >(null)
-
   const tokenPrices = useTokenPrices()
+
   const { data: auroraMainnetTokenList } = useQuery(
     "auroraMainnetTokenList",
     async (): Promise<TokenInfo[]> => {
@@ -115,12 +110,17 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [auroraMainnetTokenList, silosTokenList])
 
-  const fetchTokenBalances = useCallback(async () => {
-    if (!address || !tokenLists) {
-      return
-    }
+  const {
+    data: balancesByChain,
+    refetch,
+    isLoading,
+  } = useQuery(
+    ["tokenBalances", address, tokenLists],
+    async () => {
+      if (!address || !tokenLists) {
+        return
+      }
 
-    try {
       const tokenBalancesArray = await Promise.all(
         AURORA_CHAINS.map(async (chain) => {
           try {
@@ -145,7 +145,6 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
                 }`
               )
             )
-
             return []
           }
         })
@@ -156,13 +155,20 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
       AURORA_CHAINS.forEach((chainId, i) => {
         chainTokenBalances[chainId] = tokenBalancesArray[i]
       })
-      setBalancesByChain(chainTokenBalances)
-    } catch (error) {
-      logger.log(toError(error).message)
-    }
-  }, [address, tokenLists])
 
-  const totalPortfolioValue = useMemo(() => {
+      return chainTokenBalances
+    },
+    {
+      enabled: !!address && !!tokenLists,
+      refetchInterval: 60000,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      refetchOnWindowFocus: false,
+      onError: (error) => logger.log(toError(error).message),
+    }
+  )
+
+  const portfolioValue = useMemo(() => {
     if (!balancesByChain || !tokenPrices) {
       return 0
     }
@@ -211,12 +217,12 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
 
   const [multiChainTokens, mergedBalances] = useMemo(() => {
     if (!balances) {
-      return [{}, []]
+      return [[], []]
     }
-    const multiChainTokens: Record<string, boolean> = {}
+    const multiChainTokens: string[] = []
     const mergedBalances: Token[] = []
     balances.forEach((token) => {
-      if (multiChainTokens[token.symbol]) {
+      if (multiChainTokens.includes(token.symbol)) {
         return
       }
       const tokenBalances = balances.filter((t) => t.symbol === token.symbol)
@@ -228,7 +234,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
         balance: totalBalance,
       })
       if (tokenBalances.length > 1) {
-        multiChainTokens[token.symbol] = true
+        multiChainTokens.push(token.symbol)
       }
     })
     return [multiChainTokens, mergedBalances]
@@ -238,11 +244,13 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
     <UseBalancesContext.Provider
       value={{
         balances,
-        totalPortfolioValue,
+        balancesLoading: isLoading,
+        portfolioValue,
+        portfolioValueLoading: isLoading,
         tokenLists,
         multiChainTokens,
         mergedBalances,
-        refetch: fetchTokenBalances,
+        refetch,
       }}
     >
       {children}

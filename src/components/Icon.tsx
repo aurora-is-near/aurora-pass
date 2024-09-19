@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react"
-import { Image, View, ViewStyle } from "react-native"
+import { Image, View } from "react-native"
 import { SvgUri } from "react-native-svg"
-import { COLORS } from "../constants/theme"
+import clsx from "clsx"
 
 const Icon = ({
   url,
-  style,
+  className,
+  bgClassName = "bg-white",
   iconSize,
 }: {
   url?: string
-  style?: ViewStyle
+  className?: string
+  bgClassName?: string
   iconSize?: number
 }) => {
   const [isSvg, setIsSvg] = useState(false)
@@ -29,13 +31,11 @@ const Icon = ({
 
   return (
     <View
-      style={{
-        backgroundColor: COLORS.white,
-        justifyContent: "center",
-        alignItems: "center",
-        overflow: "hidden",
-        ...style,
-      }}
+      className={clsx(
+        "justify-center items-center overflow-hidden",
+        bgClassName,
+        className
+      )}
     >
       {url ? (
         isSvg ? (
@@ -43,9 +43,8 @@ const Icon = ({
         ) : (
           <Image
             source={{ uri: url }}
+            className="w-full h-full"
             style={{
-              height: "100%",
-              width: "100%",
               resizeMode: "contain",
             }}
           />

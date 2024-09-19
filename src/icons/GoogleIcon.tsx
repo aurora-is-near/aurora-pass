@@ -1,7 +1,6 @@
-// @ts-nocheck
 import Svg, { G, Path } from "react-native-svg"
 
-const GoogleIcon = (props: any) => (
+const GoogleIcon = (props: { height: number; width: number }) => (
   <Svg viewBox="0 0 16 16" {...props}>
     <G fill="none" fillRule="evenodd">
       <Path

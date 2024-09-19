@@ -3,6 +3,7 @@ import { BigNumberish, utils } from "ethers"
 import { EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
 
 export const ERC20_APPROVE_SIGHASH = "0x095ea7b3"
+export const ERC20_TRANSFER_SIGHASH = "0xa9059cbb"
 export const erc20ApproveInterface = new utils.Interface([
   "function approve(address spender, uint amount) public",
 ])
@@ -18,6 +19,8 @@ export type TransactionDescription = EthersTransactionDescription & {
   nearFunctionName?: string
   nearReceiverId?: string
 }
+
+const abiCache: { [key: string]: any } = {}
 
 /**
  * Queries a contract abi from aurora explorer and parse tx.data.
@@ -63,15 +66,25 @@ export const parseTxData = async (
     return parsedData
   }
 
-  const result = await fetch(
-    `${EIP155_CHAINS[chainId].explorer}/api?module=contract&action=getabi&address=${tx.to}`,
-    { method: "GET" }
-  )
+  const contract = tx.to.toLowerCase()
+  let abi = abiCache[contract]
+  if (abi === null) {
+    throw new Error(`Abi for ${contract} already queried and not available`)
+  } else if (abi === undefined) {
+    const result = await fetch(
+      `${EIP155_CHAINS[chainId].explorer}/api?module=contract&action=getabi&address=${contract}`,
+      { method: "GET" }
+    )
 
-  const { result: abi, message, status } = await result.json()
+    const { result: abiResult, message, status } = await result.json()
+    abi = abiResult
 
-  if (!abi || status !== "1") {
-    throw new Error(message)
+    if (!abi || status !== "1") {
+      abiCache[contract] = null
+      throw new Error(message)
+    } else {
+      abiCache[contract] = abi
+    }
   }
 
   const contractInterface = new utils.Interface(abi)

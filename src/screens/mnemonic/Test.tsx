@@ -1,21 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import {
-  Animated,
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native"
+import { Animated, Pressable, ScrollView, Text, View } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import clsx from "clsx"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../../constants/theme"
+import { COLORS } from "../../constants/theme"
 import useWallet from "../../hooks/useWallet"
 import { BACKUP_DONE } from "../../utils/constants"
 import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
 import { logger } from "../../logger"
 import { SecureScreen } from "../../components/SecureScreen"
+import ModalScreen from "../../components/ModalScreen"
+import Container from "../../components/Container"
+import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
 
 const Test = () => {
   const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
@@ -106,143 +102,95 @@ const Test = () => {
 
   return (
     <SecureScreen>
-      <SafeAreaView style={{ flex: 1 }}>
+      <ModalScreen>
         <ScrollView
           alwaysBounceVertical={false}
-          contentContainerStyle={styles.container}
+          contentContainerClassName="flex-grow"
         >
-          <Text style={styles.heading}>Confirm your recovery phrase</Text>
-          <Text style={styles.paragraph}>
-            To be sure you wrote down your recovery phrase correctly, please
-            select the correct words in the fields below.
-          </Text>
-          <Animated.View
-            style={[
-              styles.mnemonicBox,
-              { transform: [{ translateX: shakeTranslate.current }] },
-            ]}
-          >
-            {mnemonicIndexes.map((key, index) => {
-              const active = selectedWords.length === index
+          <Container className="flex-row items-center justify-between">
+            {navigationRef.canGoBack() ? (
+              <Pressable
+                onPress={() => navigationRef.goBack()}
+                aria-label="Go back"
+                className="p-2.5 -ml-2.5"
+              >
+                <ArrowLeftSmIcon
+                  height={20}
+                  width={20}
+                  color={COLORS.slate[900]}
+                />
+              </Pressable>
+            ) : (
+              <View className="w-6" />
+            )}
+            <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+              Confirm your recovery phrase
+            </Text>
+            <View className="w-6" />
+          </Container>
 
-              return (
-                <View key={key} style={styles.mnemonicPhraseContainer}>
-                  <View
-                    style={[
-                      styles.mnemonicPhrase,
-                      {
-                        borderColor: active ? COLORS.gray[900] : "transparent",
-                      },
-                    ]}
-                  >
-                    <Text style={styles.mnemonicNumber}>{key + 1}</Text>
-                    <Text
-                      style={{ ...FONTS.lg, fontWeight: FONTWEIGHTS.medium }}
+          <Container className="flex-grow">
+            <Text className="mt-2 font-sans text-sm leading-5 text-center text-slate-500">
+              To be sure you wrote down your recovery phrase correctly, please
+              select the correct words in the fields below.
+            </Text>
+            <Animated.View
+              className="mt-4 bg-slate-50 rounded-xl p-4 flex-row flex-wrap gap-y-2.5"
+              style={{
+                transform: [{ translateX: shakeTranslate.current }],
+              }}
+            >
+              {mnemonicIndexes.map((key, index) => {
+                const active = selectedWords.length === index
+
+                return (
+                  <View key={key} className="flex-row w-1/2 pr-2">
+                    <View
+                      className={clsx(
+                        "rounded-lg border-2 flex-row p-2 flex-1 items-center",
+                        active ? "border-green-600" : "border-transparent"
+                      )}
                     >
-                      {selectedWords[index]}
-                    </Text>
+                      <View className="items-center justify-center w-6 h-6 rounded-full bg-slate-200">
+                        <Text className="text-slate-900 leading-none text-sm font-sans-medium mt-0.5">
+                          {key + 1}
+                        </Text>
+                      </View>
+                      <Text className="ml-2.5 text-slate-900 text-base leading-none font-sans-medium">
+                        {selectedWords[index]}
+                      </Text>
+                    </View>
                   </View>
-                  <View
-                    style={{
-                      width: SIZES.xl,
-                    }}
-                  />
-                </View>
-              )
-            })}
-          </Animated.View>
-          <View style={styles.mnemonicButtonContainer}>
-            {shuffledMnemonic.map((word) => {
-              const disabled = selectedWords.includes(word)
+                )
+              })}
+            </Animated.View>
 
-              return (
-                <Pressable
-                  key={word}
-                  style={[
-                    styles.mnemonicButton,
-                    { opacity: disabled ? 0.5 : 1 },
-                  ]}
-                  onPress={() => handleWordSelect(word)}
-                  disabled={disabled}
-                >
-                  <Text style={styles.mnemonicButtonText}>{word}</Text>
-                </Pressable>
-              )
-            })}
-          </View>
+            <View className="flex-row flex-wrap justify-center mt-5 gap-x-3 gap-y-2">
+              {shuffledMnemonic.map((word) => {
+                const disabled = selectedWords.includes(word)
+
+                return (
+                  <Pressable
+                    key={word}
+                    disabled={disabled}
+                    onPress={() => handleWordSelect(word)}
+                    className={clsx(
+                      "rounded-full bg-green-200",
+                      disabled && "opacity-40"
+                    )}
+                  >
+                    <Text className="text-green-900 text-base leading-none font-sans-medium py-2 px-3 mt-0.5">
+                      {word}
+                    </Text>
+                  </Pressable>
+                )
+              })}
+            </View>
+          </Container>
         </ScrollView>
-      </SafeAreaView>
+      </ModalScreen>
     </SecureScreen>
   )
 }
 
 export default Test
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    backgroundColor: COLORS.gray[100],
-    flexGrow: 1,
-    paddingHorizontal: SIZES.xl,
-    paddingVertical: SIZES["2xl"],
-  },
-  heading: {
-    ...FONTS["2xl"],
-    fontWeight: FONTWEIGHTS.medium,
-    textAlign: "center",
-  },
-  mnemonicBox: {
-    backgroundColor: COLORS.gray[300],
-    borderRadius: SIZES.lg,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    marginTop: SIZES["2xl"],
-    padding: SIZES.xl,
-    paddingBottom: SIZES.xl - SIZES.md,
-    width: "100%",
-  },
-  mnemonicButton: {
-    backgroundColor: COLORS.auroraDark,
-    borderRadius: SIZES.full,
-    marginLeft: SIZES.sm,
-    marginTop: SIZES.sm,
-  },
-  mnemonicButtonContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    marginTop: SIZES["2xl"],
-  },
-  mnemonicButtonText: {
-    ...FONTS.md,
-    color: COLORS.white,
-    fontWeight: FONTWEIGHTS.normal,
-    paddingHorizontal: 17,
-    paddingVertical: 12,
-  },
-  mnemonicNumber: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.medium,
-    width: 30,
-  },
-  mnemonicPhrase: {
-    borderRadius: SIZES.sm,
-    borderWidth: 2,
-    flex: 1,
-    flexDirection: "row",
-    padding: SIZES.sm,
-  },
-  mnemonicPhraseContainer: {
-    flexDirection: "row",
-    marginBottom: SIZES.md,
-    width: "50%",
-  },
-  paragraph: {
-    ...FONTS.lg,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.light,
-    marginTop: SIZES.sm,
-    textAlign: "center",
-  },
-})

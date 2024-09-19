@@ -1,30 +1,51 @@
-import { StyleSheet, Text } from "react-native"
-import { format } from "date-fns"
+import { Text } from "react-native"
 import { SavedTransaction } from "../../types/custom"
-import { COLORS, FONTS, FONTWEIGHTS } from "../../constants/theme"
-import { capitalizeFirstLetter } from "../../utils/helpers"
+import { capitalizeFirstLetter, midTruncate } from "../../utils/helpers"
 
 type TransactionStatusTextProps = {
   transaction: SavedTransaction
-  dateFormat: string
+  alwaysShowStatus?: boolean
+  className?: string
 }
 
-export const TransactionStatusText = ({
+const TransactionStatusText = ({
   transaction,
-  dateFormat,
-}: TransactionStatusTextProps) => (
-  <Text style={styles.transactionStatusText}>
-    {transaction.status === "succeded"
-      ? format(Date.parse(transaction.date), dateFormat)
-      : capitalizeFirstLetter(transaction.status)}
-  </Text>
-)
+  alwaysShowStatus = false,
+  className,
+}: TransactionStatusTextProps) => {
+  if (["pending", "failed", "dropped"].includes(transaction.status)) {
+    return (
+      <Text className={className}>
+        {capitalizeFirstLetter(transaction.status)}
+      </Text>
+    )
+  }
 
-const styles = StyleSheet.create({
-  transactionStatusText: {
-    ...FONTS.sm,
-    color: COLORS.gray[900],
-    fontWeight: FONTWEIGHTS.normal,
-    lineHeight: FONTS.sm.fontSize,
-  },
-})
+  if (transaction.status === "succeded") {
+    if (alwaysShowStatus) {
+      return <Text className={className}>Success</Text>
+    }
+
+    if (transaction.type === "send") {
+      return (
+        <Text className={className}>
+          To: {midTruncate(transaction.recipient)}
+        </Text>
+      )
+    }
+
+    if (transaction.type === "receive") {
+      return (
+        <Text className={className}>
+          From: {midTruncate(transaction.sender)}
+        </Text>
+      )
+    }
+
+    return <Text className={className}>Success</Text>
+  }
+
+  return null
+}
+
+export default TransactionStatusText

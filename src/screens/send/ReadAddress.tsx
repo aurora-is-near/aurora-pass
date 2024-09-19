@@ -24,17 +24,21 @@ const ReadAddress = ({ route }: Props) => {
 
   const showAlert = useCallback(
     (title: string, message: string | string[]) => {
-      showAlertModal(title, message, [
-        {
-          text: "OK",
-          onPress: () => {
-            navigate("SendModal", {
-              screen: "SendToken",
-              params: { token },
-            })
+      showAlertModal({
+        title,
+        message,
+        buttons: [
+          {
+            text: "OK",
+            onPress: () => {
+              navigate("SendModal", {
+                screen: "SendDetails",
+                params: { token },
+              })
+            },
           },
-        },
-      ])
+        ],
+      })
     },
     [navigate, showAlertModal, token]
   )
@@ -59,7 +63,7 @@ const ReadAddress = ({ route }: Props) => {
       }
 
       navigate("SendModal", {
-        screen: "SendToken",
+        screen: "SendDetails",
         params: { token, toAddress: address },
       })
     },
@@ -77,7 +81,7 @@ const ReadAddress = ({ route }: Props) => {
       }
 
       navigate("SendModal", {
-        screen: "SendToken",
+        screen: "SendDetails",
         params: { token, toAddress: address },
       })
     },

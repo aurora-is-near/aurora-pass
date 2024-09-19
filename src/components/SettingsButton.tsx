@@ -1,55 +1,65 @@
-import { Pressable, StyleSheet, Text } from "react-native"
-import { ReactNode } from "react"
-import ChevronRightIcon from "../icons/ChevronRightIcon"
-import { COLORS, FONTS, FONTWEIGHTS, SIZES } from "../constants/theme"
+import { Pressable, PressableProps, Text, View } from "react-native"
+import { PropsWithChildren } from "react"
+import clsx from "clsx"
+import { COLORS } from "../constants/theme"
+import ChevronRightIconSm from "../icons/ChevronRightIconSm"
+import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 
-export const SettingsButton = ({
-  children,
-  showBorder,
-  onPress,
-  type,
-}: {
-  children: ReactNode
+type SettingsButtonProps = PropsWithChildren<PressableProps> & {
+  icon?: React.ElementType
+  destructive?: boolean
+  external?: boolean
   showBorder?: boolean
-  onPress: () => void
-  type?: "default" | "destructive"
-}) => (
-  <Pressable
-    onPress={onPress}
-    style={[
-      styles.button,
-      showBorder && { borderBottomWidth: 1, borderColor: COLORS.gray[300] },
-    ]}
-  >
-    <Text
-      style={[
-        styles.buttonText,
-        type === "destructive" && styles.destructiveButtonText,
-      ]}
-    >
-      {children}
-    </Text>
-    <ChevronRightIcon
-      color={COLORS.gray[900]}
-      style={{ width: SIZES.md, height: SIZES.md }}
-    />
-  </Pressable>
-)
+  isAuroraIcon?: boolean
+}
 
-const styles = StyleSheet.create({
-  button: {
-    alignItems: "center",
-    backgroundColor: COLORS.white,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    padding: SIZES.lg,
-  },
-  buttonText: {
-    ...FONTS.lg,
-    fontWeight: FONTWEIGHTS.normal,
-    lineHeight: FONTS.lg.fontSize,
-  },
-  destructiveButtonText: {
-    color: COLORS.red["600"],
-  },
-})
+const SettingsButton = ({
+  children,
+  icon: Icon,
+  destructive = false,
+  external = false,
+  showBorder = false,
+  isAuroraIcon = false,
+  ...rest
+}: SettingsButtonProps) => {
+  const hasIcon = !!Icon
+
+  return (
+    <Pressable
+      className={clsx(
+        "flex-row items-center justify-between px-4 bg-white",
+        hasIcon ? "py-3" : "py-4",
+        showBorder && "border-b border-slate-200"
+      )}
+      {...rest}
+    >
+      <View className="flex-row items-center gap-x-2.5">
+        {hasIcon && (
+          <View
+            className={clsx(
+              "items-center justify-center flex-shrink-0 w-10 h-10 rounded-full",
+              isAuroraIcon ? "bg-green-900" : "bg-slate-200"
+            )}
+          >
+            {Icon && <Icon height={20} width={20} color={COLORS.slate[900]} />}
+          </View>
+        )}
+        <Text
+          className={clsx(
+            "text-base leading-none font-sans-medium",
+            destructive ? "text-red-500" : "text-slate-900"
+          )}
+        >
+          {children}
+        </Text>
+      </View>
+      {external ? (
+        <ExternalLinkIcon height={20} width={20} color={COLORS.slate[500]} />
+      ) : (
+        <ChevronRightIconSm height={16} width={16} color={COLORS.slate[500]} />
+      )}
+    </Pressable>
+  )
+}
+
+export default SettingsButton

@@ -69,9 +69,13 @@ export const useRemainingTransactions = () => {
   const { session } = useSession()
   const queryClient = useQueryClient()
 
-  const { data, isLoading } = useQuery(CACHE_KEY, getRemainingTransactions, {
-    enabled: !!session,
-  })
+  const { data, isLoading, refetch } = useQuery(
+    CACHE_KEY,
+    getRemainingTransactions,
+    {
+      enabled: !!session,
+    }
+  )
 
   const refreshRemainingTransactions = useCallback(() => {
     queryClient.invalidateQueries(CACHE_KEY)
@@ -79,6 +83,7 @@ export const useRemainingTransactions = () => {
 
   return {
     isLoading,
+    refetch,
     freeTransactions: getFreeTransactions(data),
     prepaidTransactions: data?.prepaidTransactions,
     refreshRemainingTransactions,

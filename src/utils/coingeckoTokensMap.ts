@@ -64,6 +64,7 @@ const coingeckoTokensMap = {
   MODA: "moda-dao",
   MYRIA: "myriad-social",
   NDOL: "",
+  NEAR: "near",
   NEARIA: "",
   NearX: "stader-nearx",
   NECC: "",
@@ -116,6 +117,6 @@ const coingeckoTokensMap = {
   xTRI: "tribar",
   YFI: "yearn-finance",
   ETH: "ethereum",
-}
+} as const
 
 export default coingeckoTokensMap

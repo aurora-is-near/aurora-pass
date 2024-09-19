@@ -1,26 +1,9 @@
-import { Image, View, ViewStyle } from "react-native"
-import { COLORS } from "../constants/theme"
+import { View } from "react-native"
+import AuroraTriangleGradient from "../icons/AuroraTriangleGradient"
 
-const Logo = ({ size = 110, style }: { size?: number; style?: ViewStyle }) => (
-  <View
-    style={{
-      alignItems: "center",
-      justifyContent: "center",
-      height: size,
-      width: size,
-      backgroundColor: COLORS.green[600],
-      borderRadius: size / 4,
-      ...style,
-    }}
-  >
-    <Image
-      source={require("../images/AuroraTriangleGradient.png")}
-      style={{
-        height: size / 2,
-        width: size / 2,
-        resizeMode: "contain",
-      }}
-    />
+const Logo = () => (
+  <View className="size-[72px] rounded-2xl items-center justify-center bg-green-900">
+    <AuroraTriangleGradient height={36} width={36} />
   </View>
 )
 

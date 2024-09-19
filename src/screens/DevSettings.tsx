@@ -1,11 +1,19 @@
-import { Platform, ScrollView, StyleSheet, View } from "react-native"
+import { Platform, ScrollView, View } from "react-native"
 import { useCallback } from "react"
-import { COLORS, SIZES } from "../constants/theme"
-import { BaseContainer } from "../components/BaseContainer"
-import { SettingsButton } from "../components/SettingsButton"
+import AsyncStorage from "@react-native-async-storage/async-storage"
+import SettingsButton from "../components/SettingsButton"
 import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { toError } from "../utils/errors"
+import Container from "../components/Container"
+import {
+  BACKUP_DISMISSED,
+  NOTIFICATIONS_LAST_ASKED,
+  RECEIVE_ASSETS_INTRO_SHOWN,
+  SEND_ASSETS_INTRO_SHOWN,
+} from "../utils/constants"
+import { deleteTransactions } from "../utils/localTransactions"
+import useWallet from "../hooks/useWallet"
 
 const DevSettings = () => {
   const {
@@ -14,7 +22,7 @@ const DevSettings = () => {
     getRemainingTransactions,
     submitSupportRequest,
   } = useAuroraPassApi()
-
+  const { deleteWallet } = useWallet()
   const { showAlertModal } = useAlertModal()
 
   const showSuccessModal = useCallback(
@@ -23,19 +31,23 @@ const DevSettings = () => {
         return
       }
 
-      showAlertModal(
-        "Success",
-        JSON.stringify(data, null, 2),
-        [{ text: "Yay!" }],
-        "success"
-      )
+      showAlertModal({
+        title: "Success",
+        message: JSON.stringify(data, null, 2),
+        buttons: [{ text: "Yay!" }],
+        type: "success",
+      })
     },
     [showAlertModal]
   )
 
   const showErrorModal = useCallback(
     (message: string) => {
-      showAlertModal("Uh oh", message, [{ text: "OK" }])
+      showAlertModal({
+        title: "Uh oh",
+        message,
+        buttons: [{ text: "OK" }],
+      })
     },
     [showAlertModal]
   )
@@ -93,54 +105,79 @@ const DevSettings = () => {
     )
   }, [handleRequest, submitSupportRequest])
 
+  const onDeleteWallet = useCallback(async () => {
+    const handleDeleteWallet = async () => {
+      await deleteWallet()
+      return { message: "Wallet deleted successfully." }
+    }
+
+    handleRequest(handleDeleteWallet())
+  }, [handleRequest, deleteWallet])
+
+  const resetOnboardingState = async () => {
+    await AsyncStorage.removeItem(SEND_ASSETS_INTRO_SHOWN)
+    await AsyncStorage.removeItem(RECEIVE_ASSETS_INTRO_SHOWN)
+    await AsyncStorage.removeItem(BACKUP_DISMISSED)
+    await AsyncStorage.removeItem(NOTIFICATIONS_LAST_ASKED)
+    return { message: "Onboarding state reset successfully" }
+  }
+
+  const onResetOnboardingState = useCallback(async () => {
+    handleRequest(resetOnboardingState())
+  }, [handleRequest])
+
+  const handleDeleteTransactions = async () => {
+    await deleteTransactions()
+    return { message: "Transaction history deleted" }
+  }
+
+  const onDeleteTransactions = useCallback(async () => {
+    handleRequest(handleDeleteTransactions())
+  }, [handleRequest])
+
   return (
     <ScrollView
-      contentContainerStyle={styles.container}
+      className="bg-slate-50"
+      contentContainerClassName="flex-grow pt-4"
       alwaysBounceVertical={false}
     >
-      <BaseContainer style={styles.innerContainer} size="large">
-        <View style={styles.buttonContainer}>
-          <SettingsButton onPress={onInitialiseUserPress}>
-            Initialise user
-          </SettingsButton>
+      <Container>
+        <View
+          className="bg-white shadow-light rounded-xl"
+          style={{
+            elevation: 10,
+          }}
+        >
+          <View className="overflow-hidden rounded-xl">
+            <SettingsButton onPress={onInitialiseUserPress} showBorder>
+              Initialise user
+            </SettingsButton>
+            <SettingsButton
+              onPress={onGetRemainingTransactionsPress}
+              showBorder
+            >
+              Get remaining transactions
+            </SettingsButton>
+            <SettingsButton onPress={onPurchaseTransactionPackPress} showBorder>
+              Purchase transaction pack
+            </SettingsButton>
+            <SettingsButton onPress={onSubmitSupportTicketPress} showBorder>
+              Submit support ticket
+            </SettingsButton>
+            <SettingsButton onPress={onResetOnboardingState} showBorder>
+              Reset onboarding state
+            </SettingsButton>
+            <SettingsButton onPress={onDeleteWallet} showBorder>
+              Delete wallet
+            </SettingsButton>
+            <SettingsButton onPress={onDeleteTransactions}>
+              Clear transaction history
+            </SettingsButton>
+          </View>
         </View>
-        <View style={styles.buttonContainer}>
-          <SettingsButton onPress={onGetRemainingTransactionsPress}>
-            Get Remaining Transactions
-          </SettingsButton>
-        </View>
-        <View style={styles.buttonContainer}>
-          <SettingsButton onPress={onPurchaseTransactionPackPress}>
-            Purchase transaction pack
-          </SettingsButton>
-        </View>
-        <View style={styles.buttonContainer}>
-          <SettingsButton onPress={onSubmitSupportTicketPress}>
-            Submit support ticket
-          </SettingsButton>
-        </View>
-      </BaseContainer>
+      </Container>
     </ScrollView>
   )
 }
-
-const styles = StyleSheet.create({
-  buttonContainer: {
-    borderRadius: SIZES.lg,
-    marginBottom: SIZES.xl,
-    overflow: "hidden",
-    width: "100%",
-  },
-  container: {
-    backgroundColor: COLORS.gray[100],
-    flexGrow: 1,
-    paddingBottom: 60,
-    paddingTop: SIZES["4xl"],
-  },
-  innerContainer: {
-    alignItems: "center",
-    flexGrow: 1,
-  },
-})
 
 export default DevSettings
