@@ -56,14 +56,14 @@ export const Carousel: FC<CarouselProps> = ({
     <View className="bg-slate-800 flex-grow">
       <AnimatedPager
         ref={carouselRef}
-        className=" flex-1"
+        className="flex-1"
         initialPage={0}
         onMoveShouldSetResponderCapture={() => true}
         onPageSelected={onPageSelected}
         onPageScroll={onPageScroll}
       >
-        {items.map((item) => (
-          <View className="flex-grow overflow-hidden">
+        {items.map((item, index) => (
+          <View className="flex-grow overflow-hidden" key={index}>
             <View className="relative flex-1 items-center">
               <View className="bg-slate-950 rounded-full aspect-square w-[200%] bottom-0 absolute overflow-hidden items-center">
                 <View className="absolute -bottom-24 w-[263px] h-[424px] border-[10px] border-white/15 rounded-[26px]">
