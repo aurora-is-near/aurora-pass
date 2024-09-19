@@ -1,6 +1,7 @@
 import { RefreshControl, ScrollView, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { ResizeMode, Video } from "expo-av"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS } from "../constants/theme"
 import Container from "../components/Container"
@@ -19,6 +20,7 @@ import LatestTransactions from "./LatestTransactions"
 
 const Wallet = () => {
   useNotificationPermission()
+
   const [refreshing, setRefreshing] = useState(false)
   const { refetch: refetchBalances } = useBalances()
   const { deepLinkAppId } = useDeepLinkConnection()
@@ -41,12 +43,11 @@ const Wallet = () => {
     }
   }, [deepLinkAppId])
 
+  const { top } = useSafeAreaInsets()
+
   return (
     <>
-      <SafeAreaView
-        edges={["top", "left", "right"]}
-        className="bg-[#171B49] flex-1"
-      >
+      <SafeAreaView edges={["left", "right"]} className="bg-[#171B49] flex-1">
         <ScrollView
           className="flex-1 bg-slate-50"
           alwaysBounceVertical={false}
@@ -60,7 +61,36 @@ const Wallet = () => {
             />
           }
         >
-          <View className="bg-[#171B49] pb-11">
+          <View
+            className="relative bg-gray-950 pb-11"
+            style={{
+              paddingTop: top,
+            }}
+          >
+            <Video
+              style={{
+                position: "absolute",
+                zIndex: 0,
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+              }}
+              source={require("../../assets/video.mp4")}
+              useNativeControls={false}
+              resizeMode={ResizeMode.COVER}
+              isLooping
+              shouldPlay
+            />
+            <View
+              className="absolute z-10 bg-black/50"
+              style={{
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+              }}
+            />
             <Balance />
           </View>
           <View className="-mt-4 bg-slate-50 rounded-t-xl">
