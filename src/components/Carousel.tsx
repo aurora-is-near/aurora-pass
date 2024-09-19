@@ -78,11 +78,11 @@ export const Carousel: FC<CarouselProps> = ({
                   <AuroraTriangleGradient height={40} width={40} />
                 </View>
 
-                <View className="items-center mt-10">
+                <View className="items-center mt-6">
                   <Text className="text-2xl leading-7 tracking-tighter text-center text-white font-sans-bold">
                     {item.heading}
                   </Text>
-                  <View className="mt-4 min-h-[72px]">
+                  <View className="mt-3 min-h-[72px]">
                     <Text className="text-base text-center font-sans-medium text-white/80">
                       {item.paragraph}
                     </Text>
@@ -93,14 +93,14 @@ export const Carousel: FC<CarouselProps> = ({
           </View>
         ))}
       </AnimatedPager>
-      <SafeAreaView edges={["bottom", "left", "right"]}>
-        <Container className="mt-8">
+      <SafeAreaView edges={["bottom", "left", "right"]} className="pb-4">
+        <Container className="mt-9">
           <CarouselPagination
             width={280}
             activePosition={activePosition}
             numberOfItems={items.length}
           />
-          <Button className="w-full mt-8" onPress={goToNextSlide}>
+          <Button className="w-full mt-9" onPress={goToNextSlide}>
             {isLastSlide ? lastButtonText : "Next"}
           </Button>
         </Container>
