@@ -20,12 +20,12 @@ import LatestTransactions from "./LatestTransactions"
 
 const Wallet = () => {
   useNotificationPermission()
-
   const [refreshing, setRefreshing] = useState(false)
   const { refetch: refetchBalances } = useBalances()
   const { deepLinkAppId } = useDeepLinkConnection()
   const { refreshRemainingTransactions } = useRemainingTransactions()
   const { transactions } = useTransactionHistory()
+  const { top } = useSafeAreaInsets()
 
   useWalletConnectDeepLink()
 
@@ -43,11 +43,9 @@ const Wallet = () => {
     }
   }, [deepLinkAppId])
 
-  const { top } = useSafeAreaInsets()
-
   return (
     <>
-      <SafeAreaView edges={["left", "right"]} className="bg-[#171B49] flex-1">
+      <SafeAreaView edges={["left", "right"]} className="flex-1 bg-gray-950">
         <ScrollView
           className="flex-1 bg-slate-50"
           alwaysBounceVertical={false}
@@ -82,15 +80,7 @@ const Wallet = () => {
               isLooping
               shouldPlay
             />
-            <View
-              className="absolute z-10 bg-black/50"
-              style={{
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-              }}
-            />
+            <View className="absolute top-0 bottom-0 left-0 right-0 z-10 bg-black/50" />
             <Balance />
           </View>
           <View className="-mt-4 bg-slate-50 rounded-t-xl">
