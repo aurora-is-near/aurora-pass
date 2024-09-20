@@ -60,7 +60,7 @@ const Wallet = () => {
     <>
       <SafeAreaView
         edges={["top", "left", "right"]}
-        className="flex-grow bg-black"
+        className="flex-1 bg-black"
       >
         <Video
           className="absolute top-0 left-0 right-0 h-96"
