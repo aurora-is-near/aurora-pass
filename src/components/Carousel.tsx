@@ -6,6 +6,7 @@ import Animated from "react-native-reanimated"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { cssInterop } from "nativewind"
+import { ResizeMode, Video } from "expo-av"
 import { usePagerView } from "../hooks/usePagerView"
 import Button from "./Button"
 import { WELCOME_SHOWN } from "../utils/constants"
@@ -26,6 +27,11 @@ interface CarouselProps {
 const AnimatedPager = Animated.createAnimatedComponent(PagerView)
 
 cssInterop(AnimatedPager, {
+  className: {
+    target: "style",
+  },
+})
+cssInterop(Video, {
   className: {
     target: "style",
   },
@@ -53,7 +59,7 @@ export const Carousel: FC<CarouselProps> = ({
   }
 
   return (
-    <View className="bg-slate-800 flex-grow">
+    <View className="flex-grow bg-slate-800">
       <AnimatedPager
         ref={carouselRef}
         className="flex-1"
@@ -64,11 +70,17 @@ export const Carousel: FC<CarouselProps> = ({
       >
         {items.map((item, index) => (
           <View className="flex-grow overflow-hidden" key={index}>
-            <View className="relative flex-1 items-center">
-              <View className="bg-slate-950 rounded-full aspect-square w-[200%] bottom-0 absolute overflow-hidden items-center">
-                <View className="absolute -bottom-24 w-[263px] h-[424px] border-[10px] border-white/15 rounded-[26px]">
-                  <Image className="w-full h-full" source={item.imageSrc} />
-                </View>
+            <View className="relative items-center flex-1 bg-slate-950 rounded-b-full -left-1/2 w-[200%] overflow-hidden">
+              <Video
+                className="absolute top-0 bottom-0 left-[24%] right-[24%]"
+                source={require("../../assets/video-blur.mp4")}
+                useNativeControls={false}
+                resizeMode={ResizeMode.COVER}
+                isLooping
+                shouldPlay
+              />
+              <View className="z-10 absolute -bottom-24 w-[263px] h-[424px] border-[10px] border-white/15 rounded-[26px]">
+                <Image className="w-full h-full" source={item.imageSrc} />
               </View>
             </View>
 

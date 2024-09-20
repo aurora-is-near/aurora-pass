@@ -1,7 +1,10 @@
-import { RefreshControl, ScrollView, View } from "react-native"
+import { Platform, RefreshControl, ScrollView, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { ResizeMode, Video } from "expo-av"
+import { cssInterop } from "nativewind"
+import { LinearGradient } from "expo-linear-gradient"
+import clsx from "clsx"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS } from "../constants/theme"
 import Container from "../components/Container"
@@ -18,6 +21,17 @@ import useNotificationPermission from "../hooks/useNotificationPermission"
 import useTransactionHistory from "../hooks/useTransactionHistory"
 import LatestTransactions from "./LatestTransactions"
 
+cssInterop(Video, {
+  className: {
+    target: "style",
+  },
+})
+cssInterop(LinearGradient, {
+  className: {
+    target: "style",
+  },
+})
+
 const Wallet = () => {
   useNotificationPermission()
   const [refreshing, setRefreshing] = useState(false)
@@ -25,7 +39,6 @@ const Wallet = () => {
   const { deepLinkAppId } = useDeepLinkConnection()
   const { refreshRemainingTransactions } = useRemainingTransactions()
   const { transactions } = useTransactionHistory()
-  const { top } = useSafeAreaInsets()
 
   useWalletConnectDeepLink()
 
@@ -45,45 +58,49 @@ const Wallet = () => {
 
   return (
     <>
-      <SafeAreaView edges={["left", "right"]} className="flex-1 bg-gray-950">
+      <SafeAreaView
+        edges={["top", "left", "right"]}
+        className="flex-grow bg-black"
+      >
+        <Video
+          className="absolute top-0 left-0 right-0 h-96"
+          source={require("../../assets/video.mp4")}
+          useNativeControls={false}
+          resizeMode={ResizeMode.COVER}
+          isLooping
+          shouldPlay
+        />
+        <LinearGradient
+          className="absolute top-0 w-full h-32"
+          colors={[COLORS.black, COLORS.transparentBlack(0)]}
+          start={{
+            x: 0,
+            y: 0,
+          }}
+          end={{
+            x: 0,
+            y: 1,
+          }}
+        />
         <ScrollView
-          className="flex-1 bg-slate-50"
+          className="relative flex-grow"
+          contentContainerClassName="flex-grow"
           alwaysBounceVertical={false}
           refreshControl={
             <RefreshControl
-              style={{ backgroundColor: "#0D103A" }}
               refreshing={refreshing}
               onRefresh={onRefresh}
               tintColor={COLORS.white}
-              colors={[COLORS.white]}
+              colors={[COLORS.slate[900]]}
             />
           }
         >
           <View
-            className="relative bg-gray-950 pb-11"
-            style={{
-              paddingTop: top,
-            }}
+            className={clsx("pb-11", Platform.OS === "android" && "pt-2.5")}
           >
-            <Video
-              style={{
-                position: "absolute",
-                zIndex: 0,
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-              }}
-              source={require("../../assets/video.mp4")}
-              useNativeControls={false}
-              resizeMode={ResizeMode.COVER}
-              isLooping
-              shouldPlay
-            />
-            <View className="absolute top-0 bottom-0 left-0 right-0 z-10 bg-black/50" />
             <Balance />
           </View>
-          <View className="-mt-4 bg-slate-50 rounded-t-xl">
+          <View className="flex-grow -mt-4 bg-slate-50 rounded-t-xl">
             <View className="h-5" />
             <View className="pb-5 gap-y-3">
               <Container className="gap-y-3">

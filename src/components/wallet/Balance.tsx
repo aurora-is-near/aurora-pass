@@ -53,7 +53,7 @@ const Balance = () => {
   }
 
   return (
-    <Container className="relative z-10">
+    <Container className="relative">
       <View className="pt-2 pb-3">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-x-2.5">
