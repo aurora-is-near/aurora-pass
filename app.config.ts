@@ -87,8 +87,19 @@ const config: ExpoConfig = {
     "@react-native-firebase/crashlytics",
     "expo-apple-authentication",
     "react-native-iap",
-    "expo-font",
     "expo-secure-store",
+    [
+      "expo-font",
+      {
+        fonts: [
+          "./assets/fonts/CircularStd-Black.otf",
+          "./assets/fonts/CircularStd-Bold.otf",
+          "./assets/fonts/CircularStd-Book.otf",
+          "./assets/fonts/CircularStd-BookItalic.otf",
+          "./assets/fonts/CircularStd-Medium.otf",
+        ],
+      },
+    ],
     [
       "expo-notifications",
       {
