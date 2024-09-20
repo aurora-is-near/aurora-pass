@@ -82,6 +82,7 @@ const Wallet = () => {
             y: 1,
           }}
         />
+        <View className="absolute bottom-0 w-full h-48 bg-slate-50" />
         <ScrollView
           className="relative flex-grow"
           contentContainerClassName="flex-grow"
