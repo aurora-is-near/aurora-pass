@@ -1,5 +1,10 @@
-import { type FC, useRef } from "react"
-import { Text, View } from "react-native"
+import { type FC, useCallback, useRef, useState } from "react"
+import {
+  LayoutChangeEvent,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native"
 import { Image } from "expo-image"
 import PagerView from "react-native-pager-view"
 import Animated from "react-native-reanimated"
@@ -7,6 +12,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { cssInterop } from "nativewind"
 import { ResizeMode, Video } from "expo-av"
+import { Circle, Defs, Mask, Rect, Svg } from "react-native-svg"
 import { usePagerView } from "../hooks/usePagerView"
 import Button from "./Button"
 import { WELCOME_SHOWN } from "../utils/constants"
@@ -14,6 +20,7 @@ import AuroraTriangleGradient from "../icons/AuroraTriangleGradient"
 import Container from "./Container"
 import { navigate } from "../utils/RootNavigation"
 import { CarouselPagination } from "./CarouselPagination"
+import { COLORS } from "../constants/theme"
 
 interface CarouselProps {
   lastButtonText?: string
@@ -41,6 +48,8 @@ export const Carousel: FC<CarouselProps> = ({
   items,
   lastButtonText = "Get started",
 }: CarouselProps) => {
+  const [headerHeight, setHeaderHeight] = useState(0)
+  const { width } = useWindowDimensions()
   const carouselRef = useRef<PagerView>(null)
   const { onPageScroll, onPageSelected, activePosition, activeIndex } =
     usePagerView()
@@ -58,8 +67,22 @@ export const Carousel: FC<CarouselProps> = ({
     carouselRef.current?.setPage(activeIndex + 1)
   }
 
+  const onHeaderLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
+    setHeaderHeight(nativeEvent.layout.height)
+  }, [])
+
   return (
     <View className="flex-grow bg-slate-800">
+      <View className="absolute top-0 aspect-square w-[200%] -left-1/2">
+        <Video
+          className="h-full w-full"
+          source={require("../../assets/video-blur.mp4")}
+          useNativeControls={false}
+          resizeMode={ResizeMode.COVER}
+          isLooping
+          shouldPlay
+        />
+      </View>
       <AnimatedPager
         ref={carouselRef}
         className="flex-1"
@@ -70,21 +93,44 @@ export const Carousel: FC<CarouselProps> = ({
       >
         {items.map((item, index) => (
           <View className="flex-grow overflow-hidden" key={index}>
-            <View className="relative items-center flex-1 bg-slate-950 rounded-b-full -left-1/2 w-[200%] overflow-hidden">
-              <Video
-                className="absolute top-0 bottom-0 left-[24%] right-[24%]"
-                source={require("../../assets/video-blur.mp4")}
-                useNativeControls={false}
-                resizeMode={ResizeMode.COVER}
-                isLooping
-                shouldPlay
-              />
-              <View className="z-10 absolute -bottom-24 w-[263px] h-[424px] border-[10px] border-white/15 rounded-[26px]">
-                <Image className="w-full h-full" source={item.imageSrc} />
+            <View
+              className="relative items-center flex-1 -left-1/2 w-[200%] overflow-hidden"
+              onLayout={onHeaderLayout}
+            >
+              {/* An SVG is used here to create a transparent circle mask over
+                the video background, which helps create the curved grey
+                background colour in the bottom section of the slide. */}
+              <Svg
+                height="100%"
+                width="100%"
+                className="w-[200%] h-full -left-1/2 absolute top-0"
+              >
+                <Defs>
+                  <Mask id="mask" x="0" y="0" height="100%" width="100%">
+                    <Rect height={width * 2} width={width * 2} fill="white" />
+                    <Circle
+                      cx={width}
+                      cy={headerHeight - width}
+                      r={width}
+                      fill={COLORS.slate[800]}
+                    />
+                  </Mask>
+                </Defs>
+                <Rect
+                  height="100%"
+                  width="100%"
+                  fill={COLORS.slate[800]}
+                  mask="url(#mask)"
+                />
+              </Svg>
+              <View className="w-full h-full overflow-hidden items-center rounded-b-full absolute top-0 left-0">
+                <View className="z-10 absolute -bottom-24 w-[263px] h-[424px] border-[10px] border-white/15 rounded-[26px]">
+                  <Image className="w-full h-full" source={item.imageSrc} />
+                </View>
               </View>
             </View>
 
-            <View className="flex-shrink-0">
+            <View className="flex-shrink-0 bg-slate-800">
               <Container className="items-center justify-between flex-grow">
                 <View className="items-center justify-center flex-shrink-0 w-20 h-20 -mt-10 rounded-full bg-slate-700">
                   <AuroraTriangleGradient height={40} width={40} />
@@ -105,7 +151,10 @@ export const Carousel: FC<CarouselProps> = ({
           </View>
         ))}
       </AnimatedPager>
-      <SafeAreaView edges={["bottom", "left", "right"]} className="pb-4">
+      <SafeAreaView
+        edges={["bottom", "left", "right"]}
+        className="pb-4 bg-slate-800"
+      >
         <Container className="mt-9">
           <CarouselPagination
             width={280}
