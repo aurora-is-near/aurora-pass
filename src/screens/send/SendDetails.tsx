@@ -57,6 +57,7 @@ const SendDetails = ({ route }: Props) => {
   const { walletAddress } = useWallet()
   const { userProfile } = useUserProfile()
   const { multiChainTokens } = useBalances()
+  const [loading, setLoading] = useState(false)
   const [isAddressFocused, setIsAddressFocused] = useState(false)
 
   const isMultiChain = multiChainTokens.some((t) => t === token.symbol)
@@ -101,12 +102,14 @@ const SendDetails = ({ route }: Props) => {
       if (!walletAddress) {
         return
       }
+      setLoading(true)
       const [queriedNonce, gasPrice] = await Promise.all([
         provider.getTransactionCount(walletAddress),
         getGasPrice(token.chain, provider),
       ])
       setGasPrice(gasPrice)
       setQueriedNonce(queriedNonce)
+      setLoading(false)
     })()
   }, [walletAddress, token.chain, provider])
 
@@ -114,6 +117,7 @@ const SendDetails = ({ route }: Props) => {
     if (!walletAddress || !amount || !toAddress) {
       return
     }
+
     if (token.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE") {
       return {
         from: walletAddress,
@@ -149,13 +153,18 @@ const SendDetails = ({ route }: Props) => {
       if (!tx || gasLimit) {
         return
       }
+      setLoading(true)
       const gas = await provider.estimateGas(tx)
       setGasLimit(gas)
+      setLoading(false)
     })()
   }, [tx, gasLimit, provider])
 
+  // console.log(tx, gasLimit, gasPrice, queriedNonce)
+  const ready = tx && gasLimit && gasPrice && queriedNonce
+
   const handleNextPress = handleSubmit(async ({ amount, toAddress }) => {
-    if (!tx || !gasLimit || !gasPrice || !queriedNonce) {
+    if (!ready) {
       return
     }
     navigate("SendModal", {
@@ -506,7 +515,8 @@ const SendDetails = ({ route }: Props) => {
               <Button
                 onPress={handleNextPress}
                 type={hasValues ? "primary" : "secondary"}
-                disabled={!tx || !gasLimit}
+                disabled={!ready}
+                loading={Boolean(hasValues && loading)}
               >
                 {hasValues ? "Next" : "Enter amount and address"}
               </Button>
