@@ -2,15 +2,11 @@ import { Text, View } from "react-native"
 import { useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import clsx from "clsx"
-import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { navigate } from "../../utils/RootNavigation"
 import { RECEIVE_ASSETS_INTRO_SHOWN } from "../../utils/constants"
 import Container from "../../components/Container"
 import Button from "../../components/Button"
-import { ReceiveStackParamList } from "../../components/Screens"
 import ModalScreen from "../../components/ModalScreen"
-
-type Props = NativeStackScreenProps<ReceiveStackParamList, "ReceiveIntro">
 
 const content = [
   {
@@ -27,12 +23,7 @@ const content = [
 
 const lastStep = content.length - 1
 
-const ReceiveIntro = ({ route }: Props) => {
-  const onComplete =
-    route.params?.onComplete ??
-    navigate("ReceiveModal", {
-      screen: "ReceiveAssets",
-    })
+const ReceiveIntro = () => {
   const [step, setStep] = useState<0 | 1>(0)
 
   const next = async () => {
@@ -40,7 +31,9 @@ const ReceiveIntro = ({ route }: Props) => {
       setStep(1)
     } else {
       await AsyncStorage.setItem(RECEIVE_ASSETS_INTRO_SHOWN, "true")
-      return onComplete()
+      navigate("ReceiveModal", {
+        screen: "ReceiveAssets",
+      })
     }
   }
 
