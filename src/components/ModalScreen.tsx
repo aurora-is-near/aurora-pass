@@ -36,6 +36,8 @@ const ModalScreen = ({
       return
     }
 
+    console.log(navigation.getState()?.routes)
+
     navigation.goBack()
   }
 
