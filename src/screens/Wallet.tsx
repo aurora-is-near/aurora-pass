@@ -1,6 +1,10 @@
-import { RefreshControl, ScrollView, View } from "react-native"
+import { Platform, RefreshControl, ScrollView, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { ResizeMode, Video } from "expo-av"
+import { cssInterop } from "nativewind"
+import { LinearGradient } from "expo-linear-gradient"
+import clsx from "clsx"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS } from "../constants/theme"
 import Container from "../components/Container"
@@ -16,6 +20,17 @@ import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
 import useNotificationPermission from "../hooks/useNotificationPermission"
 import useTransactionHistory from "../hooks/useTransactionHistory"
 import LatestTransactions from "./LatestTransactions"
+
+cssInterop(Video, {
+  className: {
+    target: "style",
+  },
+})
+cssInterop(LinearGradient, {
+  className: {
+    target: "style",
+  },
+})
 
 const Wallet = () => {
   useNotificationPermission()
@@ -45,25 +60,48 @@ const Wallet = () => {
     <>
       <SafeAreaView
         edges={["top", "left", "right"]}
-        className="bg-[#171B49] flex-1"
+        className="flex-1 bg-black"
       >
+        <Video
+          className="absolute top-0 left-0 right-0 h-96"
+          source={require("../../assets/video.mp4")}
+          useNativeControls={false}
+          resizeMode={ResizeMode.COVER}
+          isLooping
+          shouldPlay
+        />
+        <LinearGradient
+          className="absolute top-0 w-full h-32"
+          colors={[COLORS.black, COLORS.transparentBlack(0)]}
+          start={{
+            x: 0,
+            y: 0,
+          }}
+          end={{
+            x: 0,
+            y: 1,
+          }}
+        />
+        <View className="absolute bottom-0 w-full h-48 bg-slate-50" />
         <ScrollView
-          className="flex-1 bg-slate-50"
+          className="relative flex-grow"
+          contentContainerClassName="flex-grow"
           alwaysBounceVertical={false}
           refreshControl={
             <RefreshControl
-              style={{ backgroundColor: "#0D103A" }}
               refreshing={refreshing}
               onRefresh={onRefresh}
               tintColor={COLORS.white}
-              colors={[COLORS.white]}
+              colors={[COLORS.slate[900]]}
             />
           }
         >
-          <View className="bg-[#171B49] pb-11">
+          <View
+            className={clsx("pb-11", Platform.OS === "android" && "pt-2.5")}
+          >
             <Balance />
           </View>
-          <View className="-mt-4 bg-slate-50 rounded-t-xl">
+          <View className="flex-grow -mt-4 bg-slate-50 rounded-t-xl">
             <View className="h-5" />
             <View className="pb-5 gap-y-3">
               <Container className="gap-y-3">
