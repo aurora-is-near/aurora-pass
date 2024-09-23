@@ -13,19 +13,18 @@ import { createWrapper } from "../../../test-utils/create-wrapper"
 
 jest.mock("react-native-safe-area-context", () => mockSafeAreaContext)
 jest.mock("expo-clipboard")
-jest.mock("expo-barcode-scanner", () => {
+jest.mock("expo-camera", () => {
   const { View } = jest.requireActual("react-native")
 
-  const BarCodeScanner = (props: any) => (
+  const CameraView = (props: any) => (
     <View {...props} testID="bar-code-scanner" />
   )
 
-  BarCodeScanner.requestPermissionsAsync = jest.fn(() => ({
-    status: "granted",
-  }))
+  const useCameraPermissions = jest.fn(() => [{ status: "granted" }, jest.fn()])
 
   return {
-    BarCodeScanner,
+    CameraView,
+    useCameraPermissions,
   }
 })
 
@@ -62,9 +61,9 @@ describe("ReadAddress", () => {
       )
 
       const barCodeReader = await screen.findByTestId("bar-code-scanner")
-      const { onBarCodeScanned } = barCodeReader.props
+      const { onBarcodeScanned } = barCodeReader.props
 
-      onBarCodeScanned({ data })
+      onBarcodeScanned({ data })
 
       await waitFor(() => {
         expect(mockNavigation.navigate).toHaveBeenCalledTimes(1)
@@ -109,9 +108,9 @@ describe("ReadAddress", () => {
         )
 
         const barCodeReader = await screen.findByTestId("bar-code-scanner")
-        const { onBarCodeScanned } = barCodeReader.props
+        const { onBarcodeScanned } = barCodeReader.props
 
-        onBarCodeScanned({ data })
+        onBarcodeScanned({ data })
 
         await waitFor(() => {
           expect(showAlertModal).toHaveBeenCalled()

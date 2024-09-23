@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { Image, StyleSheet, View } from "react-native"
 import * as Clipboard from "expo-clipboard"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { Camera, CameraView } from "expo-camera"
+import { CameraView, useCameraPermissions } from "expo-camera"
 import { COLORS } from "../constants/theme"
 import ModalScreen from "../components/ModalScreen"
 import { useAlertModal } from "../providers/AlertModalProvider"
@@ -26,15 +26,16 @@ const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
 const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
   const [scanned, setScanned] = useState(false)
   const { bottom } = useSafeAreaInsets()
-  const [hasPermission, setHasPermission] = useState<null | boolean>(null)
+  const [permission, requestPermission] = useCameraPermissions()
+  const hasPermission = permission?.status === "granted"
+
   const { showAlertModal } = useAlertModal()
 
   useEffect(() => {
-    ;(async () => {
-      const { status } = await Camera.requestCameraPermissionsAsync()
-      setHasPermission(status === "granted")
-    })()
-  }, [])
+    if (requestPermission) {
+      requestPermission()
+    }
+  }, [requestPermission])
 
   const onPastePress = useCallback(async () => {
     let value
