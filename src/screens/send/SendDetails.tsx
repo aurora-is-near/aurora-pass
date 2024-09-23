@@ -117,7 +117,6 @@ const SendDetails = ({ route }: Props) => {
     if (!walletAddress || !amount || !toAddress) {
       return
     }
-
     if (token.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE") {
       return {
         from: walletAddress,
@@ -160,7 +159,6 @@ const SendDetails = ({ route }: Props) => {
     })()
   }, [tx, gasLimit, provider])
 
-  // console.log(tx, gasLimit, gasPrice, queriedNonce)
   const ready = tx && gasLimit && gasPrice && queriedNonce
 
   const handleNextPress = handleSubmit(async ({ amount, toAddress }) => {
