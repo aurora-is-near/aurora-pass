@@ -2,12 +2,16 @@ import { Keyboard, Pressable, Text } from "react-native"
 import { Controller, useForm } from "react-hook-form"
 import Toast from "react-native-toast-message"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { useCallback } from "react"
+import * as Clipboard from "expo-clipboard"
 import useWallet from "../hooks/useWallet"
 import { navigate } from "../utils/RootNavigation"
 import Button from "../components/Button"
 import Container from "../components/Container"
 import KeyboardAvoidingBottomView from "./KeyboardAvoidingBottomView"
 import TextInput from "../components/TextInput"
+import SquareTwoStackSmIcon from "../icons/SquareTwoStackSmIcon"
+import { COLORS } from "../constants/theme"
 
 type FormData = {
   mnemonic: string
@@ -19,6 +23,8 @@ const ImportWallet = () => {
   const {
     control,
     handleSubmit,
+    setValue,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<FormData>()
 
@@ -31,7 +37,7 @@ const ImportWallet = () => {
 
     try {
       await importWallet(cleanedMnemonic)
-      navigate("HomeTabs", { screen: "Wallet" })
+      navigate("WalletImported")
     } catch (error) {
       Toast.show({
         type: "error",
@@ -41,13 +47,22 @@ const ImportWallet = () => {
     }
   })
 
+  const onPastePress = useCallback(async () => {
+    try {
+      const value = await Clipboard.getStringAsync()
+      setValue("mnemonic", value)
+    } catch (error: unknown) {
+      setError("mnemonic", { message: "Unable to paste, please try again" })
+    }
+  }, [setValue, setError])
+
   return (
     <Pressable
       onPress={Keyboard.dismiss}
       accessible={false}
       className="flex-grow bg-slate-50"
     >
-      <Container className="mt-4">
+      <Container>
         <Text className="font-sans text-sm leading-5 text-slate-500">
           Enter your wallet recovery phrase. It’s a list of 12 to 24 words
           entered in a specific order.
@@ -69,10 +84,24 @@ const ImportWallet = () => {
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
-              className="h-40 mt-4"
+              className="h-32 mt-4"
             />
           )}
         />
+        <Button
+          className="mt-4"
+          type="outline"
+          size="sm"
+          disabled={isSubmitting}
+          onPress={onPastePress}
+        >
+          <SquareTwoStackSmIcon
+            height={20}
+            width={20}
+            color={COLORS.slate[900]}
+          />
+          Paste
+        </Button>
       </Container>
 
       <KeyboardAvoidingBottomView>

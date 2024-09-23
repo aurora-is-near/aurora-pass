@@ -2,14 +2,16 @@ import { useEffect, useState } from "react"
 import { Pressable, Text, View } from "react-native"
 import * as Clipboard from "expo-clipboard"
 import { SafeAreaView } from "react-native-safe-area-context"
+import clsx from "clsx"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS } from "../constants/theme"
 import useWallet from "../hooks/useWallet"
-import Logo from "../components/Logo"
 import CheckIcon from "../icons/CheckIcon"
-import CopyIcon from "../icons/CopyIcon"
 import Container from "../components/Container"
 import Button from "../components/Button"
+import { midTruncate } from "../utils/helpers"
+import SquareTwoStackIcon from "../icons/SquareTwoStackIcon"
+import CheckCircleIconSm from "../icons/CheckCircleIconSm"
 
 const WalletCreated = () => {
   const { walletAddress: address } = useWallet()
@@ -36,55 +38,50 @@ const WalletCreated = () => {
     return null
   }
 
-  const half1 = address.substring(0, address.length / 2)
-  const half2 = address.substring(address.length / 2)
-
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <Container className="justify-between flex-1 py-4">
-        <View />
-        <View className="items-center">
-          <Logo />
-          <Text className="mt-4 text-xl leading-6 tracking-tight text-center font-sans-bold text-slate-900">
-            Wallet created!
-          </Text>
-          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
-            Your wallet address is your public identifier. It is used to receive
-            digital assets and to connect to decentralized applications.
-          </Text>
-
-          <Pressable
-            onPress={copyAddress}
-            className="flex-row items-center justify-center px-6 py-4 mt-4 bg-slate-100 rounded-xl gap-x-4"
-          >
-            <View>
-              <Text className="text-base leading-5 text-center text-slate-900 font-sans-medium">
-                {half1}
-              </Text>
-              <Text className="text-base leading-5 text-center text-slate-900 font-sans-medium">
-                {half2}
-              </Text>
-            </View>
-            <View className="items-center justify-center w-5 h-5">
-              {didCopy ? (
-                <CheckIcon color={COLORS.green[600]} height={18} width={18} />
-              ) : (
-                <CopyIcon color={COLORS.slate[600]} height={22} width={22} />
-              )}
-            </View>
-          </Pressable>
+    <SafeAreaView className="flex-1 bg-slate-800">
+      <Container className="items-center justify-center flex-1">
+        <View className="items-center justify-center w-20 h-20 pt-1 bg-green-800 rounded-full">
+          <CheckIcon color={COLORS.green[400]} height={32} width={32} />
         </View>
+        <Text className="mt-4 text-xl tracking-tighter text-center text-white font-sans-bold">
+          We have created a wallet for you
+        </Text>
+        <Text className="mt-2 font-sans text-sm text-center max-w-80 text-slate-300">
+          Your wallet address is your public identifier. It is used to receive
+          digital assets and to connect to decentralized applications.
+        </Text>
+        <Pressable
+          className={clsx(
+            "flex-row items-center mt-5 gap-x-2 px-3.5 py-3 border rounded-lg",
+            didCopy ? "bg-green-950 border-green-900" : "border-slate-500"
+          )}
+          onPress={copyAddress}
+        >
+          <Text className="text-base text-slate-50 font-sans-medium">
+            {midTruncate(address)}
+          </Text>
+          {didCopy ? (
+            <CheckCircleIconSm
+              color={COLORS.green[600]}
+              height={24}
+              width={24}
+            />
+          ) : (
+            <SquareTwoStackIcon
+              color={COLORS.slate[50]}
+              height={24}
+              width={24}
+            />
+          )}
+        </Pressable>
+      </Container>
 
-        <View className="w-full">
-          <Button onPress={() => navigate("HomeTabs")}>Continue</Button>
-          <Button
-            type="secondary"
-            className="mt-3"
-            onPress={() => navigate("Mnemonic")}
-          >
-            Back up Recovery Phrase
-          </Button>
-        </View>
+      <Container className="gap-3 p-4 border-t border-slate-600">
+        <Button onPress={() => navigate("Mnemonic")}>Secure now</Button>
+        <Button onPress={() => navigate("HomeTabs")} type="outline-white">
+          I‘ll do it later
+        </Button>
       </Container>
     </SafeAreaView>
   )

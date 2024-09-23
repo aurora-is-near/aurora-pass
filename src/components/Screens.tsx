@@ -48,6 +48,7 @@ import ConnectedApps from "../screens/settings/ConnectedApps"
 import Welcome from "../screens/Welcome"
 import SendReview from "../screens/send/SendReview"
 import ChooseChain from "../screens/send/ChooseChain"
+import WalletImported from "../screens/WalletImported"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -57,6 +58,7 @@ type SessionRequestParams = {
 export type RootStackParamList = {
   HomeTabs: NavigatorScreenParams<HomeTabsParamList>
   WalletCreated: undefined
+  WalletImported: undefined
   Login: undefined
   EmailSent: { email: string }
   WalletConnect: undefined
@@ -413,6 +415,11 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
     <RootStack.Screen
       name="WalletCreated"
       component={WalletCreated}
+      options={{ headerShown: false }}
+    />
+    <RootStack.Screen
+      name="WalletImported"
+      component={WalletImported}
       options={{ headerShown: false }}
     />
     <RootStack.Screen
