@@ -54,7 +54,7 @@ const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
     await onPaste(value)
   }, [onPaste, showAlertModal])
 
-  const onBarCodeScanned = useCallback(
+  const onBarcodeScanned = useCallback(
     ({ data }: { data: string }) => {
       setScanned(true)
       onQrCodeRead(data)
@@ -66,7 +66,7 @@ const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
     <ModalScreen dark fullHeight>
       {hasPermission && (
         <CameraView
-          onBarcodeScanned={scanned ? undefined : onBarCodeScanned}
+          onBarcodeScanned={scanned ? undefined : onBarcodeScanned}
           barcodeScannerSettings={{
             barcodeTypes: ["qr"],
           }}
