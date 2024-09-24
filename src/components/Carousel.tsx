@@ -76,7 +76,7 @@ export const Carousel: FC<CarouselProps> = ({
       <View className="absolute top-0 aspect-square w-[200%] -left-1/2">
         <Video
           className="h-full w-full"
-          source={require("../../assets/video-blur.mp4")}
+          source={require("../../assets/videos/aurora-borealis-background-blurred.mp4")}
           useNativeControls={false}
           resizeMode={ResizeMode.COVER}
           isLooping

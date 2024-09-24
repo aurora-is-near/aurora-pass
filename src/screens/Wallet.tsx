@@ -64,7 +64,7 @@ const Wallet = () => {
       >
         <Video
           className="absolute top-0 left-0 right-0 h-96"
-          source={require("../../assets/video.mp4")}
+          source={require("../../assets/videos/aurora-borealis-background.mp4")}
           useNativeControls={false}
           resizeMode={ResizeMode.COVER}
           isLooping
