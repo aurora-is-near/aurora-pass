@@ -93,7 +93,8 @@ const SendDetails = ({ route }: Props) => {
 
   const amount = watch("amount")
   const toAddress = watch("toAddress")
-  const hasValues = amount && toAddress
+  const validToAddress = utils.isAddress(toAddress)
+  const hasValues = amount && validToAddress
   const truncatedToAddress = midTruncate(toAddress, 16)
 
   useEffect(() => {
@@ -111,7 +112,7 @@ const SendDetails = ({ route }: Props) => {
   }, [walletAddress, token.chain, provider])
 
   const tx = useMemo(() => {
-    if (!walletAddress || !amount || !toAddress) {
+    if (!walletAddress || !amount || !utils.isAddress(toAddress)) {
       return
     }
     if (token.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE") {
@@ -154,8 +155,10 @@ const SendDetails = ({ route }: Props) => {
     })()
   }, [tx, gasLimit, provider])
 
+  const ready = !!tx && !!gasLimit && !!gasPrice && !!queriedNonce
+
   const handleNextPress = handleSubmit(async ({ amount, toAddress }) => {
-    if (!tx || !gasLimit || !gasPrice || !queriedNonce) {
+    if (!ready) {
       return
     }
     navigate("SendModal", {
@@ -425,7 +428,7 @@ const SendDetails = ({ route }: Props) => {
                   <AvatarIcon2
                     height={40}
                     width={40}
-                    grayscale={!toAddress || !!errors.toAddress}
+                    grayscale={!validToAddress || !!errors.toAddress}
                   />
                   <View className="relative justify-center flex-1">
                     <Controller
@@ -506,7 +509,8 @@ const SendDetails = ({ route }: Props) => {
               <Button
                 onPress={handleNextPress}
                 type={hasValues ? "primary" : "secondary"}
-                disabled={!tx || !gasLimit}
+                disabled={!ready}
+                loading={!!hasValues && !ready}
               >
                 {hasValues ? "Next" : "Enter amount and address"}
               </Button>
