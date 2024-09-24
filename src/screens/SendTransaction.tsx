@@ -512,6 +512,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const nativeCurrencySymbol =
     EIP155_CHAINS[chainId as TEIP155Chain].nativeCurrency.symbol
   const cannotPayTxFee = nativeToken?.balance?.lt(gasFee.add(transaction.value))
+  const isApprove = parsedData?.sighash === ERC20_APPROVE_SIGHASH
 
   return (
     <ModalScreen className="!pt-10">
@@ -551,7 +552,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
               {parsedData ? (
                 <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
-                  {parsedData?.sighash === ERC20_APPROVE_SIGHASH ? (
+                  {isApprove ? (
                     <SetApproveAmount
                       spender={parsedData.args[0]}
                       amount={parsedData.args[1]}
@@ -626,7 +627,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
             />
           )}
           <Button onPress={onApprove} disabled={sending || cannotPayTxFee}>
-            {CONFIRM_TEXT}
+            {isApprove ? "Set spending cap" : CONFIRM_TEXT}
           </Button>
           <Button type="outline" onPress={onReject} disabled={sending}>
             {REJECT_TEXT}
