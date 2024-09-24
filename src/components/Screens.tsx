@@ -100,7 +100,7 @@ export type SettingsStackParamList = {
 }
 
 export type ReceiveStackParamList = {
-  ReceiveIntro: { onComplete: () => void }
+  ReceiveIntro: undefined
   ReceiveAssets: undefined
 }
 
