@@ -2,7 +2,8 @@ import { Text, View } from "react-native"
 import { useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import clsx from "clsx"
-import { navigate } from "../../utils/RootNavigation"
+import { StackActions } from "@react-navigation/native"
+import { navigationRef } from "../../utils/RootNavigation"
 import { RECEIVE_ASSETS_INTRO_SHOWN } from "../../utils/constants"
 import Container from "../../components/Container"
 import Button from "../../components/Button"
@@ -31,9 +32,7 @@ const ReceiveIntro = () => {
       setStep(1)
     } else {
       await AsyncStorage.setItem(RECEIVE_ASSETS_INTRO_SHOWN, "true")
-      navigate("ReceiveModal", {
-        screen: "ReceiveAssets",
-      })
+      navigationRef.dispatch(StackActions.replace("ReceiveAssets"))
     }
   }
 
