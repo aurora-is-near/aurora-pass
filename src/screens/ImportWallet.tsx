@@ -48,12 +48,19 @@ const ImportWallet = () => {
   })
 
   const onPastePress = useCallback(async () => {
+    let value
+
     try {
-      const value = await Clipboard.getStringAsync()
-      setValue("mnemonic", value)
+      value = await Clipboard.getStringAsync()
     } catch (error: unknown) {
-      setError("mnemonic", { message: "Unable to paste, please try again" })
+      setError("mnemonic", {
+        message: "Unable to paste, please try again",
+      })
+
+      return
     }
+
+    setValue("mnemonic", value)
   }, [setValue, setError])
 
   return (
