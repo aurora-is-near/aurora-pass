@@ -3,23 +3,22 @@ import { Text, View } from "react-native"
 import { Image } from "expo-image"
 import PagerView from "react-native-pager-view"
 import Animated from "react-native-reanimated"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { cssInterop } from "nativewind"
 import { usePagerView } from "../hooks/usePagerView"
 import Button from "./Button"
-import { WELCOME_SHOWN } from "../utils/constants"
 import AuroraTriangleGradient from "../icons/AuroraTriangleGradient"
 import Container from "./Container"
-import { navigate } from "../utils/RootNavigation"
 import { CarouselPagination } from "./CarouselPagination"
 
 interface CarouselProps {
-  lastButtonText?: string
+  continueButtonText?: string
+  onContinueButtonPress?: () => void
+  showAuroraLogo?: boolean
   items: {
     heading: string
     paragraph: string
-    imageSrc: string
+    imageSrc?: string
   }[]
 }
 
@@ -33,7 +32,9 @@ cssInterop(AnimatedPager, {
 
 export const Carousel: FC<CarouselProps> = ({
   items,
-  lastButtonText = "Get started",
+  continueButtonText = "Continue",
+  onContinueButtonPress,
+  showAuroraLogo,
 }: CarouselProps) => {
   const carouselRef = useRef<PagerView>(null)
   const { onPageScroll, onPageSelected, activePosition, activeIndex } =
@@ -43,8 +44,7 @@ export const Carousel: FC<CarouselProps> = ({
 
   const goToNextSlide = async () => {
     if (isLastSlide) {
-      await AsyncStorage.setItem(WELCOME_SHOWN, "true")
-      navigate("Login")
+      onContinueButtonPress?.()
 
       return
     }
@@ -64,19 +64,25 @@ export const Carousel: FC<CarouselProps> = ({
       >
         {items.map((item, index) => (
           <View className="flex-grow overflow-hidden" key={index}>
-            <View className="relative flex-1 items-center">
-              <View className="bg-slate-950 rounded-full aspect-square w-[200%] bottom-0 absolute overflow-hidden items-center">
-                <View className="absolute -bottom-24 w-[263px] h-[424px] border-[10px] border-white/15 rounded-[26px]">
-                  <Image className="w-full h-full" source={item.imageSrc} />
+            <View className="relative flex-1 items-center justify-center">
+              {item.imageSrc ? (
+                <View className="bg-slate-950 rounded-full aspect-square w-[200%] bottom-0 absolute overflow-hidden items-center">
+                  <View className="absolute -bottom-24 w-[263px] h-[424px] border-[10px] border-white/15 rounded-[26px]">
+                    <Image className="w-full h-full" source={item.imageSrc} />
+                  </View>
                 </View>
-              </View>
+              ) : (
+                <View className="w-64 h-64 rounded-full bg-black/20" />
+              )}
             </View>
 
             <View className="flex-shrink-0">
               <Container className="items-center justify-between flex-grow">
-                <View className="items-center justify-center flex-shrink-0 w-20 h-20 -mt-10 rounded-full bg-slate-700">
-                  <AuroraTriangleGradient height={40} width={40} />
-                </View>
+                {showAuroraLogo && (
+                  <View className="items-center justify-center flex-shrink-0 w-20 h-20 -mt-10 rounded-full bg-slate-700">
+                    <AuroraTriangleGradient height={40} width={40} />
+                  </View>
+                )}
 
                 <View className="items-center mt-6">
                   <Text className="text-2xl leading-7 tracking-tighter text-center text-white font-sans-bold">
@@ -101,7 +107,7 @@ export const Carousel: FC<CarouselProps> = ({
             numberOfItems={items.length}
           />
           <Button className="w-full mt-9" onPress={goToNextSlide}>
-            {isLastSlide ? lastButtonText : "Next"}
+            {isLastSlide ? continueButtonText : "Next"}
           </Button>
         </Container>
       </SafeAreaView>
