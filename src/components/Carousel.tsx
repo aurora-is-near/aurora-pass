@@ -1,4 +1,4 @@
-import { type FC, useCallback, useRef, useState } from "react"
+import { type FC, ReactNode, useCallback, useRef, useState } from "react"
 import {
   LayoutChangeEvent,
   Text,
@@ -26,7 +26,7 @@ interface CarouselProps {
   backgroundVideoSource?: AVPlaybackSource
   items: {
     heading: string
-    paragraph: string
+    paragraph: ReactNode
     imageSrc?: string
   }[]
 }

@@ -1,91 +1,60 @@
-import { Text, View } from "react-native"
-import { useState } from "react"
+import { Text } from "react-native"
+import { useCallback } from "react"
 import * as Linking from "expo-linking"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import { StackActions } from "@react-navigation/native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
-import clsx from "clsx"
-import { SendStackParamList } from "../../components/Screens"
 import { SEND_ASSETS_INTRO_SHOWN } from "../../utils/constants"
-import Container from "../../components/Container"
-import Button from "../../components/Button"
-import { navigate } from "../../utils/RootNavigation"
+import { navigationRef } from "../../utils/RootNavigation"
 import ModalScreen from "../../components/ModalScreen"
+import { Carousel } from "../../components/Carousel"
+import { SendStackParamList } from "../../components/Screens"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendIntro">
 
-const content = [
-  {
-    heading: "Send assets",
-    paragraph:
-      "To send assets to a wallet, scan the destination wallet QR code with your app.",
-  },
-  {
-    heading: "Wallet restrictions",
-    paragraph: (
-      <Text>
-        If you need to send assets from another chain, you can use the{" "}
-        <Text
-          className="text-white underline"
-          onPress={() => Linking.openURL("https://rainbowbridge.app/")}
-        >
-          Rainbow Bridge
-        </Text>
-        .
-      </Text>
-    ),
-  },
-]
-
-const lastStep = content.length - 1
-
 const SendIntro = ({ route }: Props) => {
-  const onComplete =
-    route.params?.onComplete ??
-    navigate("SendModal", {
-      screen: "ChooseToken",
-    })
-  const [step, setStep] = useState<0 | 1>(0)
+  const onContinueButtonPress = useCallback(async () => {
+    await AsyncStorage.setItem(SEND_ASSETS_INTRO_SHOWN, "true")
 
-  const next = async () => {
-    if (step === 0) {
-      setStep(1)
-    } else {
-      await AsyncStorage.setItem(SEND_ASSETS_INTRO_SHOWN, "true")
-      return onComplete()
+    if (route.params?.onComplete) {
+      route.params.onComplete()
+
+      return
     }
-  }
+
+    navigationRef.dispatch(
+      StackActions.replace("SendModal", { screen: "ChooseToken" })
+    )
+  }, [route.params])
 
   return (
     <ModalScreen className="flex-grow" dark>
-      <Container className="items-center justify-between flex-1 pt-6 pb-2">
-        <View />
-        <View className="items-center flex-1 mt-12">
-          <View className="w-64 h-64 rounded-full bg-black/20" />
-
-          <Text className="mt-12 text-2xl leading-7 tracking-tighter text-center text-white font-sans-bold">
-            {content[step].heading}
-          </Text>
-          <Text className="mt-3 text-base leading-6 text-center font-sans-medium text-white/80">
-            {content[step].paragraph}
-          </Text>
-        </View>
-        <View className="w-full">
-          <View className="flex-row mx-auto gap-x-2 w-72">
-            {content.map((_, index) => (
-              <View
-                key={index}
-                className={clsx(
-                  "flex-1 h-1 rounded-full",
-                  index === step ? "bg-white" : "bg-white/50"
-                )}
-              />
-            ))}
-          </View>
-          <Button className="w-full mt-10" onPress={next}>
-            {step === lastStep ? "Continue" : "Next"}
-          </Button>
-        </View>
-      </Container>
+      <Carousel
+        continueButtonText="Continue"
+        onContinueButtonPress={onContinueButtonPress}
+        items={[
+          {
+            heading: "Send assets",
+            paragraph:
+              "To send assets to a wallet, scan the destination wallet QR code with your app.",
+          },
+          {
+            heading: "Wallet restrictions",
+            paragraph: (
+              <Text>
+                If you need to send assets from another chain, you can use the{" "}
+                <Text
+                  className="text-white underline"
+                  onPress={() => Linking.openURL("https://rainbowbridge.app/")}
+                >
+                  Rainbow Bridge
+                </Text>
+                .
+              </Text>
+            ),
+          },
+        ]}
+      />
     </ModalScreen>
   )
 }
