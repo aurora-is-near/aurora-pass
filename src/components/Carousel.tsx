@@ -95,9 +95,44 @@ export const Carousel: FC<CarouselProps> = ({
           <View className="flex-grow overflow-hidden" key={index}>
             <View className="relative flex-1 items-center justify-center">
               {item.imageSrc ? (
-                <View className="bg-slate-950 rounded-full aspect-square w-[200%] bottom-0 absolute overflow-hidden items-center">
-                  <View className="absolute -bottom-24 w-[263px] h-[424px] border-[10px] border-white/15 rounded-[26px]">
-                    <Image className="w-full h-full" source={item.imageSrc} />
+                <View
+                  className="relative items-center flex-1 -left-1/2 w-[200%] overflow-hidden"
+                  onLayout={onHeaderLayout}
+                >
+                  {/* An SVG is used here to create a transparent circle mask over
+                  the video background, which helps create the curved grey
+                  background colour in the bottom section of the slide. */}
+                  <Svg
+                    height="100%"
+                    width="100%"
+                    className="w-[200%] h-full -left-1/2 absolute top-0"
+                  >
+                    <Defs>
+                      <Mask id="mask" x="0" y="0" height="100%" width="100%">
+                        <Rect
+                          height={width * 2}
+                          width={width * 2}
+                          fill="white"
+                        />
+                        <Circle
+                          cx={width}
+                          cy={headerHeight - width}
+                          r={width}
+                          fill={COLORS.slate[800]}
+                        />
+                      </Mask>
+                    </Defs>
+                    <Rect
+                      height="100%"
+                      width="100%"
+                      fill={COLORS.slate[800]}
+                      mask="url(#mask)"
+                    />
+                  </Svg>
+                  <View className="w-full h-full overflow-hidden items-center rounded-b-full absolute top-0 left-0">
+                    <View className="z-10 absolute -bottom-24 w-[263px] h-[424px] border-[10px] border-white/15 rounded-[26px]">
+                      <Image className="w-full h-full" source={item.imageSrc} />
+                    </View>
                   </View>
                 </View>
               ) : (
