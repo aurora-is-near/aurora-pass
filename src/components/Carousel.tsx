@@ -1,15 +1,23 @@
-import { type FC, useRef } from "react"
-import { Text, View } from "react-native"
+import { type FC, useCallback, useRef, useState } from "react"
+import {
+  LayoutChangeEvent,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native"
 import { Image } from "expo-image"
 import PagerView from "react-native-pager-view"
 import Animated from "react-native-reanimated"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { cssInterop } from "nativewind"
+import { ResizeMode, Video } from "expo-av"
+import { Circle, Defs, Mask, Rect, Svg } from "react-native-svg"
 import { usePagerView } from "../hooks/usePagerView"
 import Button from "./Button"
 import AuroraTriangleGradient from "../icons/AuroraTriangleGradient"
 import Container from "./Container"
 import { CarouselPagination } from "./CarouselPagination"
+import { COLORS } from "../constants/theme"
 
 interface CarouselProps {
   continueButtonText?: string
@@ -29,6 +37,11 @@ cssInterop(AnimatedPager, {
     target: "style",
   },
 })
+cssInterop(Video, {
+  className: {
+    target: "style",
+  },
+})
 
 export const Carousel: FC<CarouselProps> = ({
   items,
@@ -36,6 +49,8 @@ export const Carousel: FC<CarouselProps> = ({
   onContinueButtonPress,
   showAuroraLogo,
 }: CarouselProps) => {
+  const [headerHeight, setHeaderHeight] = useState(0)
+  const { width } = useWindowDimensions()
   const carouselRef = useRef<PagerView>(null)
   const { onPageScroll, onPageSelected, activePosition, activeIndex } =
     usePagerView()
@@ -52,8 +67,22 @@ export const Carousel: FC<CarouselProps> = ({
     carouselRef.current?.setPage(activeIndex + 1)
   }
 
+  const onHeaderLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
+    setHeaderHeight(nativeEvent.layout.height)
+  }, [])
+
   return (
-    <View className="bg-slate-800 flex-grow">
+    <View className="flex-grow bg-slate-800">
+      <View className="absolute top-0 aspect-square w-[200%] -left-1/2">
+        <Video
+          className="h-full w-full"
+          source={require("../../assets/videos/aurora-borealis-background-blurred.mp4")}
+          useNativeControls={false}
+          resizeMode={ResizeMode.COVER}
+          isLooping
+          shouldPlay
+        />
+      </View>
       <AnimatedPager
         ref={carouselRef}
         className="flex-1"
@@ -76,7 +105,7 @@ export const Carousel: FC<CarouselProps> = ({
               )}
             </View>
 
-            <View className="flex-shrink-0">
+            <View className="flex-shrink-0 bg-slate-800">
               <Container className="items-center justify-between flex-grow">
                 {showAuroraLogo && (
                   <View className="items-center justify-center flex-shrink-0 w-20 h-20 -mt-10 rounded-full bg-slate-700">
@@ -99,7 +128,10 @@ export const Carousel: FC<CarouselProps> = ({
           </View>
         ))}
       </AnimatedPager>
-      <SafeAreaView edges={["bottom", "left", "right"]} className="pb-4">
+      <SafeAreaView
+        edges={["bottom", "left", "right"]}
+        className="pb-4 bg-slate-800"
+      >
         <Container className="mt-9">
           <CarouselPagination
             width={280}

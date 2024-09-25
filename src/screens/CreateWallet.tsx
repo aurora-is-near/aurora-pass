@@ -1,18 +1,21 @@
-import { View } from "react-native"
+import { Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useState } from "react"
-import Animated from "react-native-reanimated"
+import { Image } from "expo-image"
+import * as Linking from "expo-linking"
 import { navigate } from "../utils/RootNavigation"
 import useWallet from "../hooks/useWallet"
-import Logo from "../components/Logo"
 import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
 import { useAlertModal } from "../providers/AlertModalProvider"
-import { useFadeInStyle } from "../hooks/useFadeInStyle"
 import Container from "../components/Container"
 import Button from "../components/Button"
+import PlusIcon from "../icons/PlusIcon"
+import { COLORS } from "../constants/theme"
+import PlusIconSm from "../icons/PlusIconSm"
+import ArrowDownTrayIcon from "../icons/ArrowDownTrayIcon"
 
-const IMPORT_WALLET_TEXT = "Recover existing wallet"
+const IMPORT_WALLET_TEXT = "Import wallet"
 const CREATE_WALLET_TEXT = "Create wallet"
 
 const CreateWallet = () => {
@@ -51,39 +54,66 @@ const CreateWallet = () => {
     analytics.logEvent("button_click", { click_text: IMPORT_WALLET_TEXT })
   }
 
-  const fadeInTextStyle = useFadeInStyle(loading)
-
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <Container className="items-center justify-between flex-1 py-4">
-        <View />
-        <View className="items-center">
-          <Logo />
-          <Animated.Text
-            className="mt-4 text-sm text-center opacity-0 text-slate-500"
-            style={fadeInTextStyle}
-          >
-            Setting up your new wallet.{"\n"}
-            It should be ready shortly.
-          </Animated.Text>
+      <Container className="items-center justify-center flex-1">
+        <View
+          className="relative w-full px-4 pt-5 pb-10 bg-slate-700 max-w-72 rounded-[20] overflow-hidden"
+          aria-hidden
+        >
+          <Text className="text-sm leading-none font-sans-medium text-slate-200">
+            My Wallet
+          </Text>
+          <Image
+            source={require("../images/AuroraTriangleBlur.png")}
+            className="absolute -top-[37] -right-[98] w-[227] h-[227]"
+          />
+          <View className="h-[72] w-[72] mt-2 bg-slate-200 items-center justify-center rounded-full self-center">
+            <PlusIconSm height={32} width={32} color={COLORS.slate[600]} />
+          </View>
         </View>
-        <View className="w-full">
-          <Button
-            onPress={handleCreateWallet}
-            loading={loading}
-            disabled={loading}
+        <Text className="mt-8 text-xl leading-6 tracking-tighter text-center text-slate-900 font-sans-bold">
+          Which wallet would you like to use?
+        </Text>
+        <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-80">
+          You can create a new wallet or import an existing one using your
+          recovery phrase.
+        </Text>
+      </Container>
+      <Container className="gap-3 p-4 border-t border-slate-200">
+        <Button
+          onPress={handleCreateWallet}
+          loading={loading}
+          disabled={loading}
+        >
+          <PlusIcon height={24} width={24} color={COLORS.slate[900]} />
+          {CREATE_WALLET_TEXT}
+        </Button>
+        <Button type="outline" disabled={loading} onPress={handleImportWallet}>
+          <ArrowDownTrayIcon height={24} width={24} color={COLORS.slate[900]} />
+          {IMPORT_WALLET_TEXT}
+        </Button>
+        <Text className="mx-auto font-sans text-xs text-center max-w-80 text-slate-500">
+          By proceeding, you agree with the{" "}
+          <Text
+            onPress={() =>
+              Linking.openURL("https://auroracloud.dev/pass/terms")
+            }
+            className="text-green-700 font-sans-medium "
           >
-            {CREATE_WALLET_TEXT}
-          </Button>
-          <Button
-            type="secondary"
-            disabled={loading}
-            onPress={handleImportWallet}
-            className="mt-3"
+            Terms of Use
+          </Text>
+          {" and "}
+          <Text
+            onPress={() =>
+              Linking.openURL("https://auroracloud.dev/pass/privacy")
+            }
+            className="text-green-700 font-sans-medium "
           >
-            {IMPORT_WALLET_TEXT}
-          </Button>
-        </View>
+            Privacy Policy
+          </Text>
+          .
+        </Text>
       </Container>
     </SafeAreaView>
   )

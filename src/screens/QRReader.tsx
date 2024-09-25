@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react"
 import { Image, StyleSheet, View } from "react-native"
-import { BarCodeScanner } from "expo-barcode-scanner"
 import * as Clipboard from "expo-clipboard"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { CameraView, useCameraPermissions } from "expo-camera"
 import { COLORS } from "../constants/theme"
 import ModalScreen from "../components/ModalScreen"
 import { useAlertModal } from "../providers/AlertModalProvider"
@@ -26,16 +26,16 @@ const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
 const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
   const [scanned, setScanned] = useState(false)
   const { bottom } = useSafeAreaInsets()
-  const [hasPermission, setHasPermission] = useState<null | boolean>(null)
+  const [permission, requestPermission] = useCameraPermissions()
+  const hasPermission = permission?.status === "granted"
+
   const { showAlertModal } = useAlertModal()
 
   useEffect(() => {
-    ;(async () => {
-      const { status } = await BarCodeScanner.requestPermissionsAsync()
-
-      setHasPermission(status === "granted")
-    })()
-  }, [])
+    if (requestPermission) {
+      requestPermission()
+    }
+  }, [requestPermission])
 
   const onPastePress = useCallback(async () => {
     let value
@@ -54,7 +54,7 @@ const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
     await onPaste(value)
   }, [onPaste, showAlertModal])
 
-  const onBarCodeScanned = useCallback(
+  const onBarcodeScanned = useCallback(
     ({ data }: { data: string }) => {
       setScanned(true)
       onQrCodeRead(data)
@@ -65,9 +65,13 @@ const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
   return (
     <ModalScreen dark fullHeight>
       {hasPermission && (
-        <BarCodeScanner
-          onBarCodeScanned={scanned ? undefined : onBarCodeScanned}
+        <CameraView
+          onBarcodeScanned={scanned ? undefined : onBarcodeScanned}
+          barcodeScannerSettings={{
+            barcodeTypes: ["qr"],
+          }}
           style={StyleSheet.absoluteFillObject}
+          mute
         />
       )}
 

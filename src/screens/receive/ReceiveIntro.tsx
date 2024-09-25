@@ -1,6 +1,7 @@
 import { useCallback } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { navigate } from "../../utils/RootNavigation"
+import { StackActions } from "@react-navigation/native"
+import { navigationRef } from "../../utils/RootNavigation"
 import { RECEIVE_ASSETS_INTRO_SHOWN } from "../../utils/constants"
 import ModalScreen from "../../components/ModalScreen"
 import { Carousel } from "../../components/Carousel"
@@ -8,9 +9,7 @@ import { Carousel } from "../../components/Carousel"
 const ReceiveIntro = () => {
   const onContinueButtonPress = useCallback(async () => {
     await AsyncStorage.setItem(RECEIVE_ASSETS_INTRO_SHOWN, "true")
-    navigate("ReceiveModal", {
-      screen: "ReceiveAssets",
-    })
+    navigationRef.dispatch(StackActions.replace("ReceiveAssets"))
   }, [])
 
   return (

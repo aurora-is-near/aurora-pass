@@ -70,7 +70,7 @@ const Portfolio = () => {
                 refreshing={refreshing}
                 onRefresh={onRefresh}
                 tintColor={COLORS.slate[300]}
-                colors={[COLORS.slate[300]]}
+                colors={[COLORS.slate[900]]}
               />
             }
           >

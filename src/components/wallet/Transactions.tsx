@@ -60,7 +60,7 @@ const Transactions = () => {
           refreshing={isRefetching}
           onRefresh={refetch}
           tintColor={COLORS.slate[300]}
-          colors={[COLORS.slate[300]]}
+          colors={[COLORS.slate[900]]}
         />
       }
       renderItem={({ item: date }) => (

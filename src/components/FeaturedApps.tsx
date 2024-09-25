@@ -23,7 +23,7 @@ const FeaturedApps = ({ apps }: { apps: any[] | undefined }) => {
       alwaysBounceHorizontal={false}
       showsHorizontalScrollIndicator={false}
       horizontal
-      contentContainerClassName="flex-row h-72 gap-x-2.5 px-4"
+      contentContainerClassName="flex-row h-72 gap-x-2.5 px-4 flex-grow"
     >
       {apps
         ? apps.map((app) => (
