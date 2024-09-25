@@ -65,6 +65,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
 const REJECT_TEXT = "Reject"
 const CONFIRM_TEXT = "Confirm"
+const SPENDING_CAP_TEXT = "Set spending cap"
 
 const SendTransaction = ({ route, navigation }: Props) => {
   const { userProfile } = useUserProfile()
@@ -84,6 +85,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
   const analytics = useAnalytics()
+  const isApprove = parsedData?.sighash === ERC20_APPROVE_SIGHASH
 
   const resetRequest = useCallback(() => {
     setCompleted(false)
@@ -250,7 +252,9 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
   // Handle approve action (logic varies based on request method)
   const onApprove = useCallback(async () => {
-    analytics.logEvent("button_click", { click_text: CONFIRM_TEXT })
+    analytics.logEvent("button_click", {
+      click_text: isApprove ? SPENDING_CAP_TEXT : CONFIRM_TEXT,
+    })
 
     if (!walletAddress || !requestSession || !requestEvent || !transaction) {
       return
@@ -382,6 +386,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     client,
     refetch,
     refreshRemainingTransactions,
+    isApprove,
   ])
 
   // Handle reject action
@@ -512,7 +517,6 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const nativeCurrencySymbol =
     EIP155_CHAINS[chainId as TEIP155Chain].nativeCurrency.symbol
   const cannotPayTxFee = nativeToken?.balance?.lt(gasFee.add(transaction.value))
-  const isApprove = parsedData?.sighash === ERC20_APPROVE_SIGHASH
 
   return (
     <ModalScreen className="!pt-10">
@@ -627,7 +631,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
             />
           )}
           <Button onPress={onApprove} disabled={sending || cannotPayTxFee}>
-            {isApprove ? "Set spending cap" : CONFIRM_TEXT}
+            {isApprove ? SPENDING_CAP_TEXT : CONFIRM_TEXT}
           </Button>
           <Button type="outline" onPress={onReject} disabled={sending}>
             {REJECT_TEXT}
