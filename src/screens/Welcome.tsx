@@ -15,6 +15,7 @@ const Welcome = () => {
       showAuroraLogo
       continueButtonText="Get started"
       onContinueButtonPress={onContinueButtonPress}
+      backgroundVideoSource={require("../../assets/videos/aurora-borealis-background-blurred.mp4")}
       items={[
         {
           heading: "Welcome to Aurora Pass",
