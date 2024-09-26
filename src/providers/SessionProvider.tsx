@@ -13,7 +13,6 @@ import analytics from "@react-native-firebase/analytics"
 import { supabase } from "../supabase"
 import { deleteNonces } from "../utils/localNonces"
 import { logger } from "../logger"
-import { navigate } from "../utils/RootNavigation"
 
 export interface ISessionContext {
   session: Session | null | undefined
@@ -44,7 +43,7 @@ export const SessionContext = React.createContext<ISessionContext | undefined>(
 export const SessionProvider: React.FC<SessionProviderProps> = ({
   children,
 }) => {
-  const [session, setSession] = useState<Session | null | undefined>(null)
+  const [session, setSession] = useState<Session | null>(null)
   const [authErrorMessage, setAuthErrorMessage] = useState<string>()
   const queryClient = useQueryClient()
 
@@ -57,8 +56,6 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       data: { session: newSession },
     } = await supabase.auth.setSession(session)
 
-    setSession(newSession)
-
     return newSession
   }, [session])
 
@@ -66,7 +63,6 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     await supabase.auth.signOut()
     queryClient.clear() // Clear the React Query cache
     await deleteNonces() // Reset local nonces.
-    setSession(undefined)
   }, [queryClient])
 
   const handleAuthCallback = useCallback(
@@ -115,29 +111,44 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     []
   )
 
+  const updateSession = useCallback(async (newSession: Session | null) => {
+    setSession(newSession)
+
+    // Set the user ID for analytics and logging.
+    await Promise.all([
+      analytics().setUserId(newSession?.user.id ?? null),
+      logger.setUserId(newSession?.user.id ?? ""),
+    ])
+  }, [])
+
+  const bootstrap = useCallback(async () => {
+    let currentSession: Session | null = null
+
+    try {
+      ;({
+        data: { session: currentSession },
+      } = await supabase.auth.getSession())
+    } catch (error) {
+      logger.error(error)
+    }
+
+    updateSession(currentSession)
+  }, [updateSession])
+
+  // Bootstrap the session on mount and setup a listener for auth state changes.
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session ?? undefined)
-    })
+    bootstrap()
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
-      setSession(newSession ?? undefined)
-
-      // Set the user ID for analytics and logging.
-      await Promise.all([
-        analytics().setUserId(newSession?.user.id ?? null),
-        logger.setUserId(newSession?.user.id ?? ""),
-      ])
-
-      navigate(newSession ? "HomeTabs" : "Login")
+      updateSession(newSession)
     })
 
     return () => {
       subscription.unsubscribe()
     }
-  }, [])
+  }, [bootstrap, updateSession])
 
   const ctx = useMemo(
     (): ISessionContext => ({
