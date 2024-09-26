@@ -35,7 +35,7 @@ const AppContent = () => {
   const statusBarStyle = useMemo(() => {
     if (
       activeScreen &&
-      ["HomeTabs", "Wallet", "Onboarding"].includes(activeScreen)
+      ["Welcome", "HomeTabs", "Wallet", "Onboarding"].includes(activeScreen)
     ) {
       return "light"
     }
@@ -55,12 +55,15 @@ const AppContent = () => {
       return
     }
 
-    // If the initial route is anything but the home tabs then navigate to it.
-    // This covers the cases where the user needs to be kicked back to the
-    // onboarding stack on logout, or to the wallet creation stack when they
-    // have no wallet. The responsibility of navigating from one of those stacks
-    // to the home tabs is handled by the stack itself.
-    if (initialRouteName !== "HomeTabs") {
+    const { name: rootRouteName } = navigationRef.getRootState().routes[0] ?? {}
+
+    // If the initial route name changes we navigate to it, unless we are within
+    // the wallet creation stack and navigating to the home tabs. That is
+    // handled within the wallet creation stack itself.
+    const shouldNavigate =
+      initialRouteName !== "HomeTabs" || rootRouteName === "Onboarding"
+
+    if (shouldNavigate) {
       navigationRef.navigate(initialRouteName)
     }
   }, [initialRouteName])
