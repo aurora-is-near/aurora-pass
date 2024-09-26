@@ -37,7 +37,7 @@ const ImportWallet = () => {
 
     try {
       await importWallet(cleanedMnemonic)
-      navigate("WalletImported")
+      navigate("WalletCreation", { screen: "WalletImported" })
     } catch (error) {
       Toast.show({
         type: "error",

@@ -71,7 +71,7 @@ const Login = () => {
     }
 
     if (!data.user) {
-      navigate("EmailSent", { email })
+      navigate("Onboarding", { screen: "EmailSent", params: { email } })
     }
   })
 

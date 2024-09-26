@@ -34,7 +34,7 @@ const CreateWallet = () => {
       })
       await createWallet()
       setLoading(false)
-      navigate("WalletCreated")
+      navigate("WalletCreation", { screen: "WalletCreated" })
     } catch (err) {
       setLoading(false)
       logger.error(err)
@@ -50,7 +50,7 @@ const CreateWallet = () => {
   }
 
   const handleImportWallet = () => {
-    navigate("ImportWallet")
+    navigate("WalletCreation", { screen: "ImportWallet" })
     analytics.logEvent("button_click", { click_text: IMPORT_WALLET_TEXT })
   }
 
