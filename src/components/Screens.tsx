@@ -6,17 +6,12 @@ import Wallet from "../screens/Wallet"
 import WalletConnect from "../screens/WalletConnect"
 import Proposal from "../screens/Proposal"
 import SignModal from "../screens/SignModal"
-import Login from "../screens/Login"
-import WalletCreated from "../screens/WalletCreated"
 import Intro from "../screens/mnemonic/Intro"
 import Phrase from "../screens/mnemonic/Phrase"
 import Test from "../screens/mnemonic/Test"
 import Complete from "../screens/mnemonic/Complete"
 import SendTransaction from "../screens/SendTransaction"
-import EmailSent from "../screens/EmailSent"
-import ImportWallet from "../screens/ImportWallet"
 import Settings from "../screens/settings/Settings"
-import CreateWallet from "../screens/CreateWallet"
 import ReceiveAssets from "../screens/receive/ReceiveAssets"
 import SendDetails from "../screens/send/SendDetails"
 import ChooseToken from "../screens/send/ChooseToken"
@@ -29,7 +24,6 @@ import ReceiveIntro from "../screens/receive/ReceiveIntro"
 import DevSettings from "../screens/DevSettings"
 import { AuthCallback } from "../screens/AuthCallback"
 import DeeplinkConnection from "../screens/DeeplinkConnection"
-import UnsecuredDevice from "../screens/UnsecuredDevice"
 import Support from "../screens/settings/Support"
 import EmailPreferences from "../screens/EmailPreferences"
 import TabBar from "./TabBar"
@@ -45,10 +39,16 @@ import ScreenHeader from "./ScreenHeader"
 import WalletSettings from "../screens/settings/WalletSettings"
 import Account from "../screens/settings/Account"
 import ConnectedApps from "../screens/settings/ConnectedApps"
-import Welcome from "../screens/Welcome"
 import SendReview from "../screens/send/SendReview"
 import ChooseChain from "../screens/send/ChooseChain"
-import WalletImported from "../screens/WalletImported"
+import {
+  OnboardingStack,
+  OnboardingStackParamList,
+} from "../navigation/OnboardingStack"
+import {
+  WalletCreationStack,
+  WalletCreationStackParamList,
+} from "../navigation/WalletCreationStack"
 
 type SessionRequestParams = {
   requestEvent: SignClientTypes.EventArguments["session_request"]
@@ -56,30 +56,24 @@ type SessionRequestParams = {
 }
 
 export type RootStackParamList = {
+  Onboarding?: NavigatorScreenParams<OnboardingStackParamList>
+  WalletCreation?: NavigatorScreenParams<WalletCreationStackParamList>
   HomeTabs: NavigatorScreenParams<HomeTabsParamList>
-  WalletCreated: undefined
-  WalletImported: undefined
-  Login: undefined
-  EmailSent: { email: string }
   WalletConnect: undefined
   Mnemonic: NavigatorScreenParams<MnemonicStackParamList>
   Connection: NavigatorScreenParams<ConnectionStackParamList>
   SignModal: SessionRequestParams
   SendTransaction: SessionRequestParams
   Transaction: { hash: string }
-  CreateWallet: undefined
-  ImportWallet: undefined
   Settings: NavigatorScreenParams<SettingsStackParamList>
   DevSettings: undefined
   ReceiveModal: NavigatorScreenParams<ReceiveStackParamList>
   SendModal: NavigatorScreenParams<SendStackParamList>
   TokenModal: { token: Token }
-  Welcome: undefined
   IapProducts: undefined
   TransactionsExplainer: undefined
   AuthCallback: undefined
   DeeplinkConnection: { appId: string }
-  UnsecuredDevice: undefined
 }
 
 export type HomeTabsParamList = {
@@ -349,27 +343,22 @@ type ScreenProps = {
 const Screens = ({ initialRouteName }: ScreenProps) => (
   <RootStack.Navigator initialRouteName={initialRouteName}>
     <RootStack.Screen
+      name="Onboarding"
+      component={OnboardingStack}
+      options={{ headerShown: false }}
+    />
+    <RootStack.Screen
+      name="WalletCreation"
+      component={WalletCreationStack}
+      options={{ headerShown: false }}
+    />
+    <RootStack.Screen
       name="HomeTabs"
       component={HomeTabs}
       options={{ headerShown: false }}
     />
 
     <RootStack.Group screenOptions={{ headerShown: false }}>
-      <RootStack.Screen
-        name="Welcome"
-        component={Welcome}
-        options={{ headerShown: false }}
-      />
-      <RootStack.Screen name="Login" component={Login} />
-      <RootStack.Screen name="EmailSent" component={EmailSent} />
-      <RootStack.Screen name="UnsecuredDevice" component={UnsecuredDevice} />
-      <RootStack.Screen
-        name="CreateWallet"
-        component={CreateWallet}
-        options={{
-          headerShown: false,
-        }}
-      />
       <RootStack.Screen
         name="SendTransaction"
         component={SendTransaction}
@@ -379,15 +368,6 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
         }}
       />
     </RootStack.Group>
-
-    <RootStack.Screen
-      name="ImportWallet"
-      component={ImportWallet}
-      options={{
-        header: ScreenHeader,
-        title: "Import wallet",
-      }}
-    />
 
     <RootStack.Group
       screenOptions={{ presentation: "modal", headerShown: false }}
@@ -411,16 +391,6 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
       options={{
         headerShown: false,
       }}
-    />
-    <RootStack.Screen
-      name="WalletCreated"
-      component={WalletCreated}
-      options={{ headerShown: false }}
-    />
-    <RootStack.Screen
-      name="WalletImported"
-      component={WalletImported}
-      options={{ headerShown: false }}
     />
     <RootStack.Screen
       name="AuthCallback"

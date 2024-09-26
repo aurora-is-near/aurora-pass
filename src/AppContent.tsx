@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo } from "react"
 import { StatusBar } from "expo-status-bar"
 import { NavigationState, useNavigationState } from "@react-navigation/native"
-import Screens, { RootStackParamList } from "./components/Screens"
+import Screens from "./components/Screens"
 import { SplashScreen } from "./components/splash/SplashScreen"
 import { Toast } from "./components/Toast"
-import { navigate } from "./utils/RootNavigation"
-import { useOnboardingRouteName } from "./hooks/useOnboardingRouteName"
-import { useDeepLinkConnection } from "./hooks/useDeepLinkConnection"
+import { navigationRef } from "./utils/RootNavigation"
+import { useInitialRouteName } from "./hooks/useInitialRouteName"
 
 const getActiveRouteName = (state: NavigationState): string | null => {
   if (!state?.routes || state.routes.length === 0) {
@@ -29,70 +28,48 @@ const getActiveRouteName = (state: NavigationState): string | null => {
  * screen once we are ready to present the app.
  */
 const AppContent = () => {
-  const [routeName, setRouteName] = useState<keyof RootStackParamList>()
-  const { getOnboardingRouteName } = useOnboardingRouteName()
-  const { deepLinkAppId } = useDeepLinkConnection()
-
   const activeScreen = useNavigationState((state) => getActiveRouteName(state))
-
-  const getRouteName = useCallback(async (): Promise<
-    keyof RootStackParamList | undefined
-  > => {
-    if (deepLinkAppId) {
-      return
-    }
-
-    const onboardingRouteName = await getOnboardingRouteName()
-
-    if (onboardingRouteName) {
-      return onboardingRouteName
-    }
-
-    // Not ready yet
-    if (onboardingRouteName === null) {
-      return undefined
-    }
-
-    if (onboardingRouteName === undefined && !routeName) {
-      return "HomeTabs"
-    }
-  }, [getOnboardingRouteName, routeName, deepLinkAppId])
-
-  const updateRoute = useCallback(async () => {
-    const newRouteName = await getRouteName()
-
-    if (!newRouteName) {
-      return
-    }
-
-    if (!routeName) {
-      setRouteName(newRouteName)
-
-      return
-    }
-
-    navigate(newRouteName)
-  }, [getRouteName, routeName])
-
-  useEffect(() => {
-    void updateRoute()
-  }, [updateRoute])
+  const { initialRouteName, isLoading: isLoadingInitialRouteName } =
+    useInitialRouteName()
 
   const statusBarStyle = useMemo(() => {
     if (
-      !routeName ||
-      (activeScreen && ["HomeTabs", "Wallet", "Welcome"].includes(activeScreen))
+      activeScreen &&
+      ["HomeTabs", "Wallet", "Onboarding"].includes(activeScreen)
     ) {
       return "light"
     }
     return "dark"
-  }, [routeName, activeScreen])
+  }, [activeScreen])
+
+  // If the navigation stack has already been mounted and the initial route
+  // changes (e.g. due to a user logging out), navigate to the new initial
+  // route.
+  useEffect(() => {
+    if (!navigationRef.isReady()) {
+      return
+    }
+
+    // If there is no current state then the `initialRouteName` will be used.
+    if (!navigationRef.getRootState()) {
+      return
+    }
+
+    // If the initial route is anything but the home tabs then navigate to it.
+    // This covers the cases where the user needs to be kicked back to the
+    // onboarding stack on logout, or to the wallet creation stack when they
+    // have no wallet. The responsibility of navigating from one of those stacks
+    // to the home tabs is handled by the stack itself.
+    if (initialRouteName !== "HomeTabs") {
+      navigationRef.navigate(initialRouteName)
+    }
+  }, [initialRouteName])
 
   return (
     <>
       <StatusBar style={statusBarStyle} translucent />
-      <SplashScreen hide={!!routeName}>
-        <Screens initialRouteName={routeName} />
+      <SplashScreen hide={!isLoadingInitialRouteName}>
+        <Screens initialRouteName={initialRouteName} />
         <Toast />
       </SplashScreen>
     </>
