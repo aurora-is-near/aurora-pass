@@ -72,7 +72,6 @@ export const createWrapper = ({
                 deleteWallet: async () => {},
                 getSignerWallet: async () => undefined,
                 getMnemonic: async () => "mock-mnemonic",
-                hasValidWallet: async () => true,
                 ...walletContext,
               }}
             >
