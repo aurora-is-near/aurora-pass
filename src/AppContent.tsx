@@ -7,7 +7,7 @@ import { Toast } from "./components/Toast"
 import { navigationRef } from "./utils/RootNavigation"
 import { useInitialRouteName } from "./hooks/useInitialRouteName"
 
-const getActiveRouteName = (state: NavigationState): string | null => {
+const getActiveRouteName = (state?: NavigationState): string | null => {
   if (!state?.routes || state.routes.length === 0) {
     return null
   }
@@ -21,6 +21,17 @@ const getActiveRouteName = (state: NavigationState): string | null => {
   return route.name
 }
 
+const getActiveStackName = (state?: NavigationState): string | null => {
+  const stacks = state?.routes.filter((route) => route.state?.type === "stack")
+  const mostRecentStack = stacks?.[stacks.length - 1]
+
+  if (!mostRecentStack) {
+    return null
+  }
+
+  return mostRecentStack.name
+}
+
 /**
  * AppContent component.
  *
@@ -28,19 +39,23 @@ const getActiveRouteName = (state: NavigationState): string | null => {
  * screen once we are ready to present the app.
  */
 const AppContent = () => {
-  const activeScreen = useNavigationState((state) => getActiveRouteName(state))
+  const [activeRouteName, activeStackName] = useNavigationState((state) => [
+    getActiveRouteName(state),
+    getActiveStackName(state),
+  ])
   const { initialRouteName, isLoading: isLoadingInitialRouteName } =
     useInitialRouteName()
 
   const statusBarStyle = useMemo(() => {
     if (
-      activeScreen &&
-      ["Welcome", "HomeTabs", "Wallet", "Onboarding"].includes(activeScreen)
+      activeRouteName &&
+      ["Welcome", "HomeTabs", "Wallet", "Onboarding"].includes(activeRouteName)
     ) {
       return "light"
     }
+
     return "dark"
-  }, [activeScreen])
+  }, [activeRouteName])
 
   // If the navigation stack has already been mounted and the initial route
   // changes (e.g. due to a user logging out), navigate to the new initial
@@ -55,18 +70,17 @@ const AppContent = () => {
       return
     }
 
-    const { name: rootRouteName } = navigationRef.getRootState().routes[0] ?? {}
-
-    // If the initial route name changes we navigate to it, unless we are within
-    // the wallet creation stack and navigating to the home tabs. That is
-    // handled within the wallet creation stack itself.
-    const shouldNavigate =
-      initialRouteName !== "HomeTabs" || rootRouteName === "Onboarding"
-
-    if (shouldNavigate) {
-      navigationRef.navigate(initialRouteName)
+    // Navigation to the home tabs from the wallet creation stack is handled
+    // within the stack itself.
+    if (
+      activeStackName === "WalletCreation" &&
+      initialRouteName === "HomeTabs"
+    ) {
+      return
     }
-  }, [initialRouteName])
+
+    navigationRef.navigate(initialRouteName)
+  }, [initialRouteName, activeStackName])
 
   return (
     <>
