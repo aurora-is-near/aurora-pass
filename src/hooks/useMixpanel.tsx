@@ -54,11 +54,9 @@ export const MixpanelProvider = ({ children }: { children: ReactNode }) => {
     }
   })
 
-  const trackEvent = <T extends EventName>(
-    name: T,
-    properties?: EventProperties[T] extends undefined
-      ? never
-      : EventProperties[T]
+  const trackEvent = (
+    name: EventName,
+    properties?: EventProperties[EventName]
   ) => mixpanel.track(name, properties)
 
   const reset = () => mixpanel.reset()
