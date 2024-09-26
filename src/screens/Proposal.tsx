@@ -27,6 +27,7 @@ import Button from "../components/Button"
 import CheckCircleIconSm from "../icons/CheckCircleIconSm"
 import XCircleIconSm from "../icons/XCircleIconSm"
 import ExclamationCircleIconSm from "../icons/ExclamationCircleIconSm"
+import useMixpanel from "../hooks/useMixpanel"
 
 type Props = NativeStackScreenProps<ConnectionStackParamList, "Proposal">
 
@@ -41,6 +42,7 @@ const Proposal = ({ route, navigation }: Props) => {
   const analytics = useAnalytics()
   const { showAlertModal } = useAlertModal()
   const { isPairingViaDeepLink, setIsPairingViaDeepLink } = usePairingProvider()
+  const { trackEvent } = useMixpanel()
 
   const onApprove = useCallback(async () => {
     analytics.logEvent("button_click", { click_text: APPROVE_TEXT })
@@ -78,6 +80,9 @@ const Proposal = ({ route, navigation }: Props) => {
         namespaces: approvedNamespaces,
       })
       updatePairings()
+      trackEvent("Connect to dApp", {
+        name: proposal.params.proposer.metadata.name,
+      })
     } catch (error) {
       showAlertModal({
         title: "Approval failed",
@@ -98,6 +103,7 @@ const Proposal = ({ route, navigation }: Props) => {
     }
   }, [
     analytics,
+    trackEvent,
     client,
     deletePairing,
     proposal,

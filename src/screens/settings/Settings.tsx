@@ -20,6 +20,7 @@ import AuroraPlusGradient from "../../icons/AuroraPlusGradient"
 import Button from "../../components/Button"
 import SignOutIcon from "../../icons/SignOutIcon"
 import RefreshIcon from "../../icons/RefreshIcon"
+import useMixpanel from "../../hooks/useMixpanel"
 
 type RouteItem = {
   icon: React.ElementType
@@ -49,6 +50,12 @@ const Settings = () => {
   const { user, endSession } = useSession()
   const { showAlertModal } = useAlertModal()
   const { checkForUpdates, startUpdate } = useInAppUpdates()
+  const { reset } = useMixpanel()
+
+  const handleSignOut = useCallback(() => {
+    reset()
+    endSession()
+  }, [endSession, reset])
 
   const openDevSettings = useCallback(() => {
     if (featureFlags.getAsBoolean("dev_settings_enabled")) {
@@ -136,7 +143,7 @@ const Settings = () => {
                 </SettingsButton>
               </View>
             </View>
-            <Button onPress={endSession} type="outline">
+            <Button onPress={handleSignOut} type="outline">
               <SignOutIcon height={24} width={24} color={COLORS.slate[900]} />
               <Text className="text-sm font-sans-medium text-slate-900">
                 Sign out

@@ -12,6 +12,7 @@ import { SecureScreen } from "../../components/SecureScreen"
 import ModalScreen from "../../components/ModalScreen"
 import Container from "../../components/Container"
 import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
+import useMixpanel from "../../hooks/useMixpanel"
 
 const Test = () => {
   const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
@@ -19,6 +20,7 @@ const Test = () => {
   const [mnemonic, setMnemonic] = useState<string[]>([])
   const { getMnemonic } = useWallet()
   const { setItem } = useSecureUserStorage()
+  const { trackEvent } = useMixpanel()
   const shakeTranslate = useRef(new Animated.Value(0))
 
   const shake = useCallback(() => {
@@ -76,9 +78,10 @@ const Test = () => {
 
     ;(async () => {
       await AsyncStorage.setItem(BACKUP_DONE, "true")
+      trackEvent("Backup done")
       navigate("MnemonicComplete")
     })()
-  }, [selectedWords, setItem])
+  }, [selectedWords, setItem, trackEvent])
 
   const shuffledMnemonic = useMemo(
     () => [...mnemonic].sort(() => Math.random() - 0.5),
