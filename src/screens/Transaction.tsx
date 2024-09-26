@@ -7,7 +7,7 @@ import {
   useRoute,
 } from "@react-navigation/native"
 import { BigNumber, utils } from "ethers"
-import { RootStackParamList } from "../components/Screens"
+import { RootStackParamList } from "../types/navigation"
 import { COLORS } from "../constants/theme"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
 import { getTransaction } from "../utils/localTransactions"

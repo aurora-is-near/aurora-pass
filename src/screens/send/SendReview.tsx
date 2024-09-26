@@ -13,7 +13,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { parseUnits } from "ethers/lib/utils"
 import { providers, utils } from "ethers"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
-import { SendStackParamList } from "../../components/Screens"
+import { SendStackParamList } from "../../types/navigation"
 import { COLORS } from "../../constants/theme"
 
 import useWallet from "../../hooks/useWallet"

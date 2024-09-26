@@ -1,7 +1,7 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { useCallback } from "react"
 import { NavigationProp, useNavigation } from "@react-navigation/native"
-import { SendStackParamList } from "../../components/Screens"
+import { SendStackParamList } from "../../types/navigation"
 import { ParamList } from "../../utils/RootNavigation"
 import QRReader from "../QRReader"
 import {

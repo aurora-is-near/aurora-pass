@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react"
 import { StatusBar } from "expo-status-bar"
 import { NavigationState, useNavigationState } from "@react-navigation/native"
-import Screens from "./components/Screens"
+import { Navigator } from "./navigation/Navigator"
 import { SplashScreen } from "./components/splash/SplashScreen"
 import { Toast } from "./components/Toast"
 import { navigationRef } from "./utils/RootNavigation"
@@ -86,7 +86,7 @@ const AppContent = () => {
     <>
       <StatusBar style={statusBarStyle} translucent />
       <SplashScreen hide={!isLoadingInitialRouteName}>
-        <Screens initialRouteName={initialRouteName} />
+        <Navigator initialRouteName={initialRouteName} />
         <Toast />
       </SplashScreen>
     </>

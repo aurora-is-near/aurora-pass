@@ -8,14 +8,7 @@ import UnsecuredDevice from "../screens/UnsecuredDevice"
 import ScreenHeader from "../components/ScreenHeader"
 import WalletImported from "../screens/WalletImported"
 import { Loader } from "../components/Loader"
-
-export type WalletCreationStackParamList = {
-  UnsecuredDevice: undefined
-  CreateWallet: undefined
-  ImportWallet: undefined
-  WalletCreated: undefined
-  WalletImported: undefined
-}
+import { WalletCreationStackParamList } from "../types/navigation"
 
 const Stack = createNativeStackNavigator<WalletCreationStackParamList>()
 
