@@ -7,7 +7,7 @@ import {
 import { useCallback, useEffect, useState } from "react"
 import * as Linking from "expo-linking"
 import { Text, View } from "react-native"
-import { RootStackParamList } from "../components/Screens"
+import { RootStackParamList } from "../types/navigation"
 import { logger } from "../logger"
 import ModalScreen from "../components/ModalScreen"
 import Logo from "../components/Logo"

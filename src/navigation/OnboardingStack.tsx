@@ -6,12 +6,7 @@ import EmailSent from "../screens/EmailSent"
 import Welcome from "../screens/Welcome"
 import { WELCOME_SHOWN } from "../utils/constants"
 import { Loader } from "../components/Loader"
-
-export type OnboardingStackParamList = {
-  Welcome: undefined
-  Login?: { authErrorMessage?: string }
-  EmailSent: { email: string }
-}
+import { OnboardingStackParamList } from "../types/navigation"
 
 const Stack = createNativeStackNavigator<OnboardingStackParamList>()
 

@@ -3,7 +3,7 @@ import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ScrollView, Text, View } from "react-native"
 import * as PreviousAppSwitcher from "../../modules/expo-previous-app-switcher"
-import { RootStackParamList } from "../components/Screens"
+import { RootStackParamList } from "../types/navigation"
 import { navigate } from "../utils/RootNavigation"
 import {
   getSignParamsMessage,

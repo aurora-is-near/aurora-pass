@@ -18,7 +18,7 @@ import { useFocusEffect } from "@react-navigation/native"
 import clsx from "clsx"
 import { Controller, useForm } from "react-hook-form"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
-import { SendStackParamList } from "../../components/Screens"
+import { SendStackParamList } from "../../types/navigation"
 import { COLORS } from "../../constants/theme"
 
 import TokenAmount from "../../components/TokenAmount"

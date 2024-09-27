@@ -1,7 +1,7 @@
 import Constants from "expo-constants"
 import { getStateFromPath, type LinkingOptions } from "@react-navigation/native"
 import * as Linking from "expo-linking"
-import { RootStackParamList } from "./components/Screens"
+import { RootStackParamList } from "./types/navigation"
 import { logger } from "./logger"
 
 const SCHEME_PREFIX = `${Constants.expoConfig?.scheme}://`
