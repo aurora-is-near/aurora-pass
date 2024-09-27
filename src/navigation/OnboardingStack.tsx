@@ -9,7 +9,7 @@ import { Loader } from "../components/Loader"
 
 export type OnboardingStackParamList = {
   Welcome: undefined
-  Login: undefined
+  Login?: { authErrorMessage?: string }
   EmailSent: { email: string }
 }
 

@@ -395,7 +395,7 @@ const Screens = ({ initialRouteName }: ScreenProps) => (
     <RootStack.Screen
       name="AuthCallback"
       component={AuthCallback}
-      options={{ headerShown: false }}
+      options={{ headerShown: false, animation: "none" }}
     />
   </RootStack.Navigator>
 )
