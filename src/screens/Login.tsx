@@ -23,7 +23,7 @@ import TextInput from "../components/TextInput"
 import Button from "../components/Button"
 import AppleLoginButton from "../components/AppleLoginButton"
 import GoogleLoginButton from "../components/GoogleLoginButton"
-import { OnboardingStackParamList } from "../navigation/OnboardingStack"
+import { OnboardingStackParamList } from "../types/navigation"
 
 type FormData = {
   email: string
