@@ -1,12 +1,12 @@
 import { useMemo } from "react"
 import { useUserProfile } from "./useUserProfile"
 
-type InitialRouteName = "Onboarding" | "WalletCreation" | "HomeTabs"
+type InitialStackName = "Onboarding" | "WalletCreation" | "HomeTabs"
 
-export const useInitialRouteName = () => {
+export const useInitialStackName = () => {
   const { userProfile, isLoading } = useUserProfile()
 
-  const initialRouteName = useMemo((): InitialRouteName => {
+  const initialStackName = useMemo((): InitialStackName => {
     if (!userProfile) {
       return "Onboarding"
     }
@@ -18,5 +18,5 @@ export const useInitialRouteName = () => {
     return "HomeTabs"
   }, [userProfile])
 
-  return { initialRouteName, isLoading }
+  return { initialStackName, isLoading }
 }

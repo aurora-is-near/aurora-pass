@@ -5,7 +5,7 @@ import Screens from "./components/Screens"
 import { SplashScreen } from "./components/splash/SplashScreen"
 import { Toast } from "./components/Toast"
 import { navigationRef } from "./utils/RootNavigation"
-import { useInitialRouteName } from "./hooks/useInitialRouteName"
+import { useInitialStackName } from "./hooks/useInitialStackName"
 
 const getActiveRouteName = (state?: NavigationState): string | null => {
   if (!state?.routes || state.routes.length === 0) {
@@ -13,6 +13,10 @@ const getActiveRouteName = (state?: NavigationState): string | null => {
   }
 
   const route = state.routes[state.index]
+
+  if (!route) {
+    return null
+  }
 
   if (route.state) {
     return getActiveRouteName(route.state as NavigationState)
@@ -39,12 +43,9 @@ const getActiveStackName = (state?: NavigationState): string | null => {
  * screen once we are ready to present the app.
  */
 const AppContent = () => {
-  const [activeRouteName, activeStackName] = useNavigationState((state) => [
-    getActiveRouteName(state),
-    getActiveStackName(state),
-  ])
-  const { initialRouteName, isLoading: isLoadingInitialRouteName } =
-    useInitialRouteName()
+  const activeRouteName = useNavigationState(getActiveRouteName)
+  const { initialStackName, isLoading: isLoadingInitialRouteName } =
+    useInitialStackName()
 
   const statusBarStyle = useMemo(() => {
     if (
@@ -70,23 +71,37 @@ const AppContent = () => {
       return
     }
 
+    const activeStackName = getActiveStackName(navigationRef.getState())
+
     // Navigation to the home tabs from the wallet creation stack is handled
     // within the stack itself.
     if (
       activeStackName === "WalletCreation" &&
-      initialRouteName === "HomeTabs"
+      initialStackName === "HomeTabs"
     ) {
       return
     }
 
-    navigationRef.navigate(initialRouteName)
-  }, [initialRouteName, activeStackName])
+    // If we're already on the initial stack there's no need to navigate.
+    if (activeStackName === initialStackName) {
+      return
+    }
+
+    // Reset the navigation state with the initial route as the first route.
+    // This prevents the user from being able to navigate back to the previous
+    // stack. Also, when the user logs out, the first screen of the relevant
+    // stack will be displayed.
+    navigationRef.reset({
+      index: 0,
+      routes: [{ name: initialStackName }],
+    })
+  }, [initialStackName])
 
   return (
     <>
       <StatusBar style={statusBarStyle} translucent />
       <SplashScreen hide={!isLoadingInitialRouteName}>
-        <Screens initialRouteName={initialRouteName} />
+        <Screens initialRouteName={initialStackName} />
         <Toast />
       </SplashScreen>
     </>

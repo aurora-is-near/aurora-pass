@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useCallback } from "react"
 import * as Clipboard from "expo-clipboard"
 import useWallet from "../hooks/useWallet"
-import { navigate } from "../utils/RootNavigation"
+import { navigationRef } from "../utils/RootNavigation"
 import Button from "../components/Button"
 import Container from "../components/Container"
 import KeyboardAvoidingBottomView from "./KeyboardAvoidingBottomView"
@@ -37,7 +37,21 @@ const ImportWallet = () => {
 
     try {
       await importWallet(cleanedMnemonic)
-      navigate("WalletCreation", { screen: "WalletImported" })
+
+      // Reset the navigation state as, once a wallet has been successfully
+      // imported, we don't want to be able to use the hardware back buttons or
+      // gestures to go back to the import wallet screen.
+      navigationRef.reset({
+        index: 0,
+        routes: [
+          {
+            name: "WalletCreation",
+            params: {
+              screen: "WalletImported",
+            },
+          },
+        ],
+      })
     } catch (error) {
       Toast.show({
         type: "error",
