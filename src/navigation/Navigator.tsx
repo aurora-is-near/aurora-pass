@@ -43,6 +43,10 @@ export const Navigator = ({ initialRouteName }: ScreenProps) => (
     </Stack.Group>
 
     <Stack.Screen name="Settings" component={SettingsStack} />
-    <Stack.Screen name="AuthCallback" component={AuthCallback} />
+    <Stack.Screen
+      name="AuthCallback"
+      component={AuthCallback}
+      options={{ animation: "none" }}
+    />
   </Stack.Navigator>
 )

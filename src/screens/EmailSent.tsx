@@ -14,7 +14,6 @@ import clsx from "clsx"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS } from "../constants/theme"
 import { OnboardingStackParamList } from "../types/navigation"
-import { useSession } from "../providers/SessionProvider"
 import Envelope from "../icons/Envelope"
 import Button from "../components/Button"
 
@@ -56,8 +55,6 @@ const EmailSent = ({ route }: Props) => {
     EmailProvider[]
   >([])
 
-  const { authErrorMessage } = useSession()
-
   const loadEmailProviders = async () => {
     const providers: EmailProvider[] = []
 
@@ -75,12 +72,6 @@ const EmailSent = ({ route }: Props) => {
   useEffect(() => {
     void loadEmailProviders()
   }, [])
-
-  useEffect(() => {
-    if (authErrorMessage) {
-      navigate("Onboarding", { screen: "Login" })
-    }
-  }, [authErrorMessage])
 
   return (
     <SafeAreaView className="flex-1">

@@ -1,7 +1,8 @@
 import Constants from "expo-constants"
-import type { LinkingOptions } from "@react-navigation/native"
+import { getStateFromPath, type LinkingOptions } from "@react-navigation/native"
 import * as Linking from "expo-linking"
 import { RootStackParamList } from "./types/navigation"
+import { logger } from "./logger"
 
 const SCHEME_PREFIX = `${Constants.expoConfig?.scheme}://`
 
@@ -20,6 +21,8 @@ export const linking: LinkingOptions<RootStackParamList> = {
   async getInitialURL() {
     const url = await Linking.getInitialURL()
 
+    logger.debug(`Getting initial URL: ${url}`)
+
     if (url) {
       return parseUrl(url)
     }
@@ -29,12 +32,22 @@ export const linking: LinkingOptions<RootStackParamList> = {
 
   subscribe(listener: (url: string) => void) {
     const linkingSubscription = Linking.addEventListener("url", (event) => {
+      logger.debug(`Received deep link: ${event.url}`)
       listener(parseUrl(event.url))
     })
 
     return () => {
       linkingSubscription.remove()
     }
+  },
+  getStateFromPath: (path, options) => {
+    logger.debug(`Getting state from path: ${path}`)
+
+    const parsedPath = parseUrl(path)
+
+    logger.debug(`Parsed path: ${parsedPath}`)
+
+    return getStateFromPath<RootStackParamList>(parsedPath, options)
   },
   config: {
     screens: {

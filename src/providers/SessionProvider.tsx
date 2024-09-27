@@ -1,7 +1,5 @@
 import type { Session, User } from "@supabase/supabase-js"
 import React, {
-  Dispatch,
-  SetStateAction,
   useCallback,
   useContext,
   useEffect,
@@ -13,12 +11,11 @@ import analytics from "@react-native-firebase/analytics"
 import { supabase } from "../supabase"
 import { deleteNonces } from "../utils/localNonces"
 import { logger } from "../logger"
+import { navigationRef } from "../utils/RootNavigation"
 
 export interface ISessionContext {
   session: Session | null | undefined
   user?: User | null | undefined
-  authErrorMessage?: string
-  setAuthErrorMessage: Dispatch<SetStateAction<string | undefined>>
   refreshSession: () => Promise<Session | null>
   endSession: () => Promise<void>
   handleAuthCallback: (url: URLSearchParams) => void
@@ -44,8 +41,27 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
   children,
 }) => {
   const [session, setSession] = useState<Session | null>(null)
-  const [authErrorMessage, setAuthErrorMessage] = useState<string>()
   const queryClient = useQueryClient()
+
+  /**
+   * Navigate back to the login screen if there was an authentication error.
+   */
+  const handleAuthError = useCallback((message: string) => {
+    navigationRef.reset({
+      index: 0,
+      routes: [
+        {
+          name: "Onboarding",
+          params: {
+            screen: "Login",
+            params: {
+              authErrorMessage: message,
+            },
+          },
+        },
+      ],
+    })
+  }, [])
 
   const refreshSession = useCallback(async () => {
     if (!session) {
@@ -74,10 +90,8 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       const errorDescription = searchParams.get("error_description")
       const tokenType = searchParams.get("token_type")
 
-      setAuthErrorMessage(undefined)
-
       if (error) {
-        setAuthErrorMessage(errorDescription ?? "Sign in failed")
+        handleAuthError(errorDescription ?? "Sign in failed")
 
         return
       }
@@ -94,7 +108,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
           `Auth callback failed as the access or refresh token was missing`
         )
 
-        setAuthErrorMessage(
+        handleAuthError(
           "Sign in failed as the magic link URL appears to be invalid"
         )
 
@@ -108,7 +122,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
 
       analytics().logLogin({ method: "email" })
     },
-    []
+    [handleAuthError]
   )
 
   const updateSession = useCallback(async (newSession: Session | null) => {
@@ -156,11 +170,9 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       refreshSession,
       endSession,
       user: session?.user,
-      authErrorMessage,
-      setAuthErrorMessage,
       handleAuthCallback,
     }),
-    [session, refreshSession, endSession, authErrorMessage, handleAuthCallback]
+    [session, refreshSession, endSession, handleAuthCallback]
   )
 
   return (
