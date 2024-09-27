@@ -1,7 +1,5 @@
 import type { Session, User } from "@supabase/supabase-js"
 import React, {
-  Dispatch,
-  SetStateAction,
   useCallback,
   useContext,
   useEffect,
@@ -13,13 +11,11 @@ import analytics from "@react-native-firebase/analytics"
 import { supabase } from "../supabase"
 import { deleteNonces } from "../utils/localNonces"
 import { logger } from "../logger"
-import { navigate } from "../utils/RootNavigation"
+import { navigationRef } from "../utils/RootNavigation"
 
 export interface ISessionContext {
   session: Session | null | undefined
   user?: User | null | undefined
-  authErrorMessage?: string
-  setAuthErrorMessage: Dispatch<SetStateAction<string | undefined>>
   refreshSession: () => Promise<Session | null>
   endSession: () => Promise<void>
   handleAuthCallback: (url: URLSearchParams) => void
@@ -44,9 +40,28 @@ export const SessionContext = React.createContext<ISessionContext | undefined>(
 export const SessionProvider: React.FC<SessionProviderProps> = ({
   children,
 }) => {
-  const [session, setSession] = useState<Session | null | undefined>(null)
-  const [authErrorMessage, setAuthErrorMessage] = useState<string>()
+  const [session, setSession] = useState<Session | null>(null)
   const queryClient = useQueryClient()
+
+  /**
+   * Navigate back to the login screen if there was an authentication error.
+   */
+  const handleAuthError = useCallback((message: string) => {
+    navigationRef.reset({
+      index: 0,
+      routes: [
+        {
+          name: "Onboarding",
+          params: {
+            screen: "Login",
+            params: {
+              authErrorMessage: message,
+            },
+          },
+        },
+      ],
+    })
+  }, [])
 
   const refreshSession = useCallback(async () => {
     if (!session) {
@@ -57,8 +72,6 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       data: { session: newSession },
     } = await supabase.auth.setSession(session)
 
-    setSession(newSession)
-
     return newSession
   }, [session])
 
@@ -66,7 +79,6 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
     await supabase.auth.signOut()
     queryClient.clear() // Clear the React Query cache
     await deleteNonces() // Reset local nonces.
-    setSession(undefined)
   }, [queryClient])
 
   const handleAuthCallback = useCallback(
@@ -78,10 +90,8 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       const errorDescription = searchParams.get("error_description")
       const tokenType = searchParams.get("token_type")
 
-      setAuthErrorMessage(undefined)
-
       if (error) {
-        setAuthErrorMessage(errorDescription ?? "Sign in failed")
+        handleAuthError(errorDescription ?? "Sign in failed")
 
         return
       }
@@ -98,7 +108,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
           `Auth callback failed as the access or refresh token was missing`
         )
 
-        setAuthErrorMessage(
+        handleAuthError(
           "Sign in failed as the magic link URL appears to be invalid"
         )
 
@@ -112,32 +122,47 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
 
       analytics().logLogin({ method: "email" })
     },
-    []
+    [handleAuthError]
   )
 
+  const updateSession = useCallback(async (newSession: Session | null) => {
+    setSession(newSession)
+
+    // Set the user ID for analytics and logging.
+    await Promise.all([
+      analytics().setUserId(newSession?.user.id ?? null),
+      logger.setUserId(newSession?.user.id ?? ""),
+    ])
+  }, [])
+
+  const bootstrap = useCallback(async () => {
+    let currentSession: Session | null = null
+
+    try {
+      ;({
+        data: { session: currentSession },
+      } = await supabase.auth.getSession())
+    } catch (error) {
+      logger.error(error)
+    }
+
+    updateSession(currentSession)
+  }, [updateSession])
+
+  // Bootstrap the session on mount and setup a listener for auth state changes.
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session ?? undefined)
-    })
+    bootstrap()
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
-      setSession(newSession ?? undefined)
-
-      // Set the user ID for analytics and logging.
-      await Promise.all([
-        analytics().setUserId(newSession?.user.id ?? null),
-        logger.setUserId(newSession?.user.id ?? ""),
-      ])
-
-      navigate(newSession ? "HomeTabs" : "Login")
+      updateSession(newSession)
     })
 
     return () => {
       subscription.unsubscribe()
     }
-  }, [])
+  }, [bootstrap, updateSession])
 
   const ctx = useMemo(
     (): ISessionContext => ({
@@ -145,11 +170,9 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       refreshSession,
       endSession,
       user: session?.user,
-      authErrorMessage,
-      setAuthErrorMessage,
       handleAuthCallback,
     }),
-    [session, refreshSession, endSession, authErrorMessage, handleAuthCallback]
+    [session, refreshSession, endSession, handleAuthCallback]
   )
 
   return (

@@ -13,12 +13,11 @@ import { cssInterop } from "nativewind"
 import clsx from "clsx"
 import { navigate } from "../utils/RootNavigation"
 import { COLORS } from "../constants/theme"
-import { RootStackParamList } from "../components/Screens"
-import { useSession } from "../providers/SessionProvider"
+import { OnboardingStackParamList } from "../navigation/OnboardingStack"
 import Envelope from "../icons/Envelope"
 import Button from "../components/Button"
 
-type Props = NativeStackScreenProps<RootStackParamList, "EmailSent">
+type Props = NativeStackScreenProps<OnboardingStackParamList, "EmailSent">
 
 type EmailProvider = {
   name: string
@@ -56,8 +55,6 @@ const EmailSent = ({ route }: Props) => {
     EmailProvider[]
   >([])
 
-  const { authErrorMessage } = useSession()
-
   const loadEmailProviders = async () => {
     const providers: EmailProvider[] = []
 
@@ -75,12 +72,6 @@ const EmailSent = ({ route }: Props) => {
   useEffect(() => {
     void loadEmailProviders()
   }, [])
-
-  useEffect(() => {
-    if (authErrorMessage) {
-      navigate("Login")
-    }
-  }, [authErrorMessage])
 
   return (
     <SafeAreaView className="flex-1">
@@ -101,7 +92,10 @@ const EmailSent = ({ route }: Props) => {
         <Text className="mt-6 font-sans text-xs leading-4 text-center text-slate-500">
           Didn’t receive an email?
         </Text>
-        <Pressable className="p-1.5" onPress={() => navigate("Login")}>
+        <Pressable
+          className="p-1.5"
+          onPress={() => navigate("Onboarding", { screen: "Login" })}
+        >
           <Text className="text-sm leading-none text-green-600 font-sans-medium">
             Try again
           </Text>

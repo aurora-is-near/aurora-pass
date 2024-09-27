@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Pressable, Text, View } from "react-native"
 import * as Clipboard from "expo-clipboard"
 import { SafeAreaView } from "react-native-safe-area-context"
 import clsx from "clsx"
-import { navigate } from "../utils/RootNavigation"
+import { navigationRef } from "../utils/RootNavigation"
 import { COLORS } from "../constants/theme"
 import useWallet from "../hooks/useWallet"
 import CheckIcon from "../icons/CheckIcon"
@@ -33,6 +33,10 @@ const WalletImported = () => {
     await Clipboard.setStringAsync(address)
     setDidCopy(true)
   }
+
+  const onContinuePress = useCallback(() => {
+    navigationRef.reset({ routes: [{ name: "HomeTabs" }] })
+  }, [])
 
   if (!address) {
     return null
@@ -77,7 +81,7 @@ const WalletImported = () => {
       </Container>
 
       <Container className="gap-3 p-4 border-t border-slate-600">
-        <Button onPress={() => navigate("HomeTabs")}>Continue</Button>
+        <Button onPress={onContinuePress}>Continue</Button>
       </Container>
     </SafeAreaView>
   )

@@ -7,7 +7,7 @@ import { WELCOME_SHOWN } from "../utils/constants"
 const Welcome = () => {
   const onContinueButtonPress = useCallback(async () => {
     await AsyncStorage.setItem(WELCOME_SHOWN, "true")
-    navigate("Login")
+    navigate("Onboarding", { screen: "Login" })
   }, [])
 
   return (

@@ -21,6 +21,7 @@ import { useSecureUserStorage } from "./useSecureUserStorage"
 import { useUserProfile } from "./useUserProfile"
 import { useLocalAuthentication } from "./useLocalAuthentication"
 import { useSession } from "../providers/SessionProvider"
+import { logger } from "../logger"
 
 type GetMnemonicOptions = {
   alwaysAuthenticate?: boolean
@@ -33,7 +34,6 @@ export type UseWalletContextType = {
   deleteWallet: () => Promise<void>
   getSignerWallet: (opts: { address: string }) => Promise<Wallet | undefined>
   getMnemonic: (opts?: GetMnemonicOptions) => Promise<string>
-  hasValidWallet: () => Promise<boolean>
 }
 
 const DEFAULT_PATH = "m/44'/60'/0'/0/0"
@@ -54,6 +54,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useSession()
   const { getItem, setItem, deleteItem } = useSecureUserStorage()
   const { updateUserProfile, userProfile } = useUserProfile()
+
   const { authenticate } = useLocalAuthentication()
   const [walletAddress, setWalletAddress] = useState<string>()
 
@@ -184,23 +185,39 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
     [authenticate, getItem]
   )
 
-  const hasValidWallet = useCallback(async (): Promise<boolean> => {
+  const validateWallet = useCallback(async () => {
+    if (!userProfile) {
+      return
+    }
+
+    let localData: (string | null)[] = []
+
     try {
-      const data = await Promise.all([
+      localData = await Promise.all([
         getItem(MNEMONIC),
         getItem(SIGNERS),
         getItem(PRIVATE_KEYS),
       ])
-
-      // Any data stored locally, such as the mnemonic, may have been deleted if
-      // the user uninstalled and re-installed the app, or cleared local storage.
-      const hasLocalData = data.every((item) => !!item)
-
-      return !!userProfile?.wallet_address && hasLocalData
     } catch (error) {
-      return false
+      logger.error(error)
+
+      return
     }
-  }, [getItem, userProfile?.wallet_address])
+
+    // Any data stored locally, such as the mnemonic, may have been deleted if
+    // the user uninstalled and re-installed the app, or cleared local storage.
+    const hasLocalData = localData.every((item) => !!item)
+
+    // If the wallet is not valid, delete it. This will kick the user back to
+    // the wallet creation stack.
+    if (!hasLocalData) {
+      deleteWallet()
+    }
+  }, [getItem, userProfile, deleteWallet])
+
+  useEffect(() => {
+    void validateWallet()
+  }, [userProfile, validateWallet])
 
   return (
     <UseWalletContext.Provider
@@ -211,7 +228,6 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
         deleteWallet,
         getSignerWallet,
         getMnemonic,
-        hasValidWallet,
       }}
     >
       {children}

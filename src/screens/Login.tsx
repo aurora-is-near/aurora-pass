@@ -12,6 +12,7 @@ import * as Yup from "yup"
 import { isAuthError } from "@supabase/supabase-js"
 import { Controller, useForm } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
+import { RouteProp, useRoute } from "@react-navigation/native"
 import { navigate } from "../utils/RootNavigation"
 import { supabase } from "../supabase"
 import { AUTH_CALLBACK_URL } from "../utils/constants"
@@ -22,6 +23,7 @@ import TextInput from "../components/TextInput"
 import Button from "../components/Button"
 import AppleLoginButton from "../components/AppleLoginButton"
 import GoogleLoginButton from "../components/GoogleLoginButton"
+import { OnboardingStackParamList } from "../navigation/OnboardingStack"
 
 type FormData = {
   email: string
@@ -35,6 +37,8 @@ const schema = Yup.object().shape({
 
 const Login = () => {
   const { showAlertModal } = useAlertModal()
+  const route = useRoute<RouteProp<OnboardingStackParamList, "Login">>()
+  const { authErrorMessage } = route.params ?? {}
 
   const {
     control,
@@ -71,7 +75,7 @@ const Login = () => {
     }
 
     if (!data.user) {
-      navigate("EmailSent", { email })
+      navigate("Onboarding", { screen: "EmailSent", params: { email } })
     }
   })
 
@@ -101,6 +105,14 @@ const Login = () => {
             <Text className="mt-2 text-sm leading-none text-slate-500 font-sans-medium">
               Explore the decentralized web today
             </Text>
+
+            {/* This block is used for generic error messages, such as those
+              raised when an email link is valid or has expired. */}
+            {authErrorMessage && (
+              <Text className="mt-5 text-sm leading-none text-red-500 font-bold">
+                {authErrorMessage}
+              </Text>
+            )}
             <Controller
               control={control}
               name="email"

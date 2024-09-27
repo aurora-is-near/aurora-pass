@@ -16,7 +16,7 @@ import Icon from "../components/Icon"
 import { COLORS } from "../constants/theme"
 import QRCodeIcon from "../icons/QRCodeIcon"
 import { useEffectWithNavigation } from "../hooks/useEffectWithNavigation"
-import { useOnboardingRouteName } from "../hooks/useOnboardingRouteName"
+import { useInitialStackName } from "../hooks/useInitialStackName"
 import { navigate } from "../utils/RootNavigation"
 import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
 import { getDappIconFromWebpage } from "../utils/icons"
@@ -76,18 +76,16 @@ const DeeplinkConnection = () => {
   const appDetails = APP_DETAILS[params.appId]
   const [isReady, setIsReady] = useState(false)
   const { setDeepLinkAppId } = useDeepLinkConnection()
-  const { getOnboardingRouteName } = useOnboardingRouteName()
+  const { initialStackName } = useInitialStackName()
   const [iconUrl, setIconUrl] = useState<string>()
 
   const callback = useCallback(async () => {
     logger.debug(`${LOG_MSG_PREFIX} Processing app ID "${params?.appId}"`)
     setDeepLinkAppId(params.appId)
 
-    const onboardingRouteName = await getOnboardingRouteName()
-
-    if (onboardingRouteName) {
-      logger.debug(`${LOG_MSG_PREFIX} Navigating to "${onboardingRouteName}"`)
-      navigate(onboardingRouteName)
+    if (initialStackName) {
+      logger.debug(`${LOG_MSG_PREFIX} Navigating to "${initialStackName}"`)
+      navigate(initialStackName)
 
       return
     }
@@ -98,14 +96,17 @@ const DeeplinkConnection = () => {
       logger.error(
         `${LOG_MSG_PREFIX} No app details found, navigating to "HomeTabs"`
       )
-      navigation.navigate("HomeTabs", { screen: "Wallet" })
+      navigation.reset({
+        index: 0,
+        routes: [{ name: "HomeTabs", params: { screen: "Wallet" } }],
+      })
 
       return
     }
 
     setIsReady(true)
     setDeepLinkAppId(null)
-  }, [appDetails, getOnboardingRouteName, navigation, params, setDeepLinkAppId])
+  }, [appDetails, navigation, params, setDeepLinkAppId, initialStackName])
 
   useEffectWithNavigation(() => {
     void callback()
