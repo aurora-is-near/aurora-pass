@@ -29,7 +29,6 @@ export type OnboardingStackParamList = {
 }
 
 export type SendStackParamList = {
-  SendIntro: { onComplete: () => void }
   ChooseToken?: { toAddress?: string }
   ChooseChain?: { token: Token; toAddress?: string }
   SendDetails: { token: Token; toAddress?: string }
