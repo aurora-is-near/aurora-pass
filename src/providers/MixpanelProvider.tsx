@@ -18,8 +18,13 @@ type Event = {
   "Backup done": undefined
 }
 
+type TrackEvent = <TEventName extends keyof Event>(
+  name: TEventName,
+  properties?: Event[TEventName]
+) => void
+
 type MixpanelContextType = {
-  trackEvent: (name: keyof Event, properties?: Event[keyof Event]) => void
+  trackEvent: TrackEvent
   reset: () => void
 }
 
@@ -53,9 +58,8 @@ const MixpanelProvider = ({ children }: { children: ReactNode }) => {
     }
   })
 
-  const trackEvent = useCallback(
-    (name: keyof Event, properties?: Event[keyof Event]) =>
-      mixpanel.track(name, properties),
+  const trackEvent: TrackEvent = useCallback(
+    (name, properties) => mixpanel.track(name, properties),
     []
   )
 
