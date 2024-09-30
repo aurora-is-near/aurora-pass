@@ -97,7 +97,7 @@ const App = () => {
             <LocalAuthProvider>
               <DeepLinkConnectionProvider>
                 <PairingProviderProvider>
-                  <NavigationContainer linking={linking}>
+                  <NavigationContainer>
                     <IapProvider>
                       <UseWalletProvider>
                         <UseBalancesProvider>
