@@ -1,5 +1,4 @@
 import { useCallback, useEffect } from "react"
-import { Text } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { COLORS } from "../constants/theme"
 import {
@@ -8,7 +7,11 @@ import {
 } from "../utils/notifications"
 import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
 import NotificationsBellIcon from "../icons/NotificationsBellIcon"
-import { useBottomSheet } from "../providers/BottomSheetProvider"
+import {
+  BottomSheetHeading,
+  BottomSheetText,
+  useBottomSheet,
+} from "../providers/BottomSheetProvider"
 import Button from "../components/Button"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
@@ -51,13 +54,13 @@ const useNotificationPermission = () => {
                 width={80}
                 color={COLORS.slate[300]}
               />
-              <Text className="mt-3 text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+              <BottomSheetHeading className="mt-3">
                 Don’t miss these alerts
-              </Text>
-              <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
+              </BottomSheetHeading>
+              <BottomSheetText className="mt-2">
                 Enable push notifications so you can get important updates about
                 your wallet.
-              </Text>
+              </BottomSheetText>
             </>
           ),
           buttons: [

@@ -15,7 +15,11 @@ import { useSession } from "../../providers/SessionProvider"
 import Container from "../../components/Container"
 import AvatarIcon from "../../icons/AvatarIcon"
 import SettingsButton from "../../components/SettingsButton"
-import { useBottomSheet } from "../../providers/BottomSheetProvider"
+import {
+  BottomSheetHeading,
+  BottomSheetText,
+  useBottomSheet,
+} from "../../providers/BottomSheetProvider"
 import DeleteWalletIcon from "../../icons/DeleteWalletIcon"
 import Button from "../../components/Button"
 import { featureFlags } from "../../feature-flags"
@@ -46,13 +50,13 @@ const Account = () => {
       content: (
         <>
           <DeleteWalletIcon height={80} width={100} />
-          <Text className="mt-3 text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+          <BottomSheetHeading className="mt-3">
             Wallet not backed up!
-          </Text>
-          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
+          </BottomSheetHeading>
+          <BottomSheetText className="mt-2">
             You can only recover your wallet with your Secret Recovery Phrase.
             Aurora Pass does not have your Secret Recovery Phrase.
-          </Text>
+          </BottomSheetText>
         </>
       ),
       buttons: [
@@ -77,14 +81,14 @@ const Account = () => {
       content: (
         <>
           <DeleteWalletIcon height={80} width={100} />
-          <Text className="mt-3 text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
+          <BottomSheetHeading className="mt-3">
             Delete account?
-          </Text>
-          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-72">
+          </BottomSheetHeading>
+          <BottomSheetText className="mt-2">
             Your wallet and its assets will be removed from this app
             permanently. This cannot be undone. You can only recover your wallet
             with your secret recovery phrase.
-          </Text>
+          </BottomSheetText>
         </>
       ),
       buttons: [

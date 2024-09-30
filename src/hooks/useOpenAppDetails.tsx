@@ -1,6 +1,10 @@
 import { Pressable, Text, View } from "react-native"
 import * as Linking from "expo-linking"
-import { useBottomSheet } from "../providers/BottomSheetProvider"
+import {
+  BottomSheetHeading,
+  BottomSheetText,
+  useBottomSheet,
+} from "../providers/BottomSheetProvider"
 import Icon from "../components/Icon"
 import GlobeIcon from "../icons/GlobeIcon"
 import { COLORS } from "../constants/theme"
@@ -40,12 +44,10 @@ const useOpenAppDetails = () => {
             bgClassName="bg-slate-200"
             url={app.logo.url}
           />
-          <Text className="mt-3 text-2xl leading-7 tracking-tighter text-center text-slate-900 font-sans-bold">
+          <BottomSheetHeading className="mt-3 !text-2xl !leading-7 !tracking-tighter">
             {app.name}
-          </Text>
-          <Text className="mt-1 font-sans text-base leading-5 text-center text-slate-500">
-            {app.description}
-          </Text>
+          </BottomSheetHeading>
+          <BottomSheetText className="mt-1">{app.description}</BottomSheetText>
           {app.website && (
             <View className="flex-row items-center justify-between w-full p-4 mt-5 bg-slate-100 rounded-xl">
               <View className="flex-row items-center gap-x-1.5">
