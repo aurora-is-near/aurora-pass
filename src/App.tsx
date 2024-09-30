@@ -33,7 +33,7 @@ import { PairingProviderProvider } from "./providers/PairingProvider"
 import { useInAppUpdates } from "./hooks/useInAppUpdates"
 import { LocalAuthProvider } from "./providers/LocalAuthProvider"
 import { BottomSheetProvider } from "./providers/BottomSheetProvider"
-import { MixpanelProvider } from "./hooks/useMixpanel"
+import MixpanelProvider from "./providers/MixpanelProvider"
 
 const queryClient = new QueryClient()
 
