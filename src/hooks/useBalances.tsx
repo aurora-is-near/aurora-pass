@@ -10,12 +10,14 @@ import {
   AURORA_CHAINS,
   AuroraChain,
   EIP155_CHAINS,
+  EIP155_TEST_CHAINS,
   TEIP155Chain,
   TESTNET_CHAINS,
 } from "../utils/EIP155Data"
 import { getTokenBalances } from "../utils/getTokenBalances"
 import { logger } from "../logger"
 import { toError } from "../utils/errors"
+import useTestnetVisibility from "./useTestnetVisibility"
 
 const auroraTokenListUrl =
   "https://raw.githubusercontent.com/aurora-is-near/bridge-assets/master/assets/aurora.tokenlist.json"
@@ -53,6 +55,7 @@ const useBalances = () => {
 export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
   const { walletAddress: address } = useWallet()
   const tokenPrices = useTokenPrices()
+  const { testnetAssetsVisible } = useTestnetVisibility()
 
   const { data: auroraMainnetTokenList } = useQuery(
     "auroraMainnetTokenList",
@@ -115,7 +118,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
     refetch,
     isLoading,
   } = useQuery(
-    ["tokenBalances", address, tokenLists],
+    ["tokenBalances", address, tokenLists, testnetAssetsVisible],
     async () => {
       if (!address || !tokenLists) {
         return
@@ -127,6 +130,13 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
             const provider = new providers.JsonRpcBatchProvider(
               EIP155_CHAINS[chain].rpc
             )
+
+            if (
+              !testnetAssetsVisible &&
+              Object.keys(EIP155_TEST_CHAINS).includes(chain)
+            ) {
+              return []
+            }
 
             const tokens = await getTokenBalances(
               address,
