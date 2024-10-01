@@ -62,7 +62,7 @@ const MixpanelProvider = ({ children }: { children: ReactNode }) => {
   })
 
   const trackEvent: TrackEvent = useCallback(
-    (name, properties) => mixpanel.track(name, properties),
+    (name, ...properties) => mixpanel.track(name, properties[0]),
     []
   )
 
