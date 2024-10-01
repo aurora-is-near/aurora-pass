@@ -44,6 +44,7 @@ import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
 import { midTruncate } from "../../utils/helpers"
 import { useRemainingTransactions } from "../../hooks/useRemainingTransactions"
 import formatMoney from "../../utils/formatMoney"
+import useMixpanel from "../../hooks/useMixpanel"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendReview">
 type ErrorType = "unknown" | "topUpFreeTx" | null
@@ -55,6 +56,7 @@ const SendReview = ({ route }: Props) => {
   const { refetch: refetchBalances } = useBalances()
   const { freeTransactions, refetch: refetchRemainingTransactions } =
     useRemainingTransactions()
+  const { trackEvent } = useMixpanel()
 
   const [txHash, setTxHash] = useState<string | null>(null)
   const [error, setError] = useState<ErrorType>(null)
@@ -180,6 +182,11 @@ const SendReview = ({ route }: Props) => {
       sender: walletAddress,
     })
     setTxHash(hash)
+    trackEvent("Send asset", {
+      asset: token.name,
+      amount,
+      chain: chain.name,
+    })
     await refetchBalances()
     await refetchRemainingTransactions()
   }, [
@@ -194,6 +201,8 @@ const SendReview = ({ route }: Props) => {
     refetchRemainingTransactions,
     getSignerWallet,
     userProfile?.borealis_api_token,
+    trackEvent,
+    amount,
   ])
 
   if (txHash) {

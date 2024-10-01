@@ -16,7 +16,6 @@ import NetInfo from "@react-native-community/netinfo"
 import { Alert } from "react-native"
 import { useEffect } from "react"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
-import { linking } from "./linking"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
 import { UseWalletProvider } from "./hooks/useWallet"
 import { UseBalancesProvider } from "./hooks/useBalances"
@@ -33,6 +32,7 @@ import { PairingProviderProvider } from "./providers/PairingProvider"
 import { useInAppUpdates } from "./hooks/useInAppUpdates"
 import { LocalAuthProvider } from "./providers/LocalAuthProvider"
 import { BottomSheetProvider } from "./providers/BottomSheetProvider"
+import MixpanelProvider from "./providers/MixpanelProvider"
 
 const queryClient = new QueryClient()
 
@@ -97,20 +97,22 @@ const App = () => {
             <LocalAuthProvider>
               <DeepLinkConnectionProvider>
                 <PairingProviderProvider>
-                  <NavigationContainer linking={linking}>
-                    <IapProvider>
-                      <UseWalletProvider>
-                        <UseBalancesProvider>
-                          <GestureHandlerRootView style={{ flex: 1 }}>
-                            <BottomSheetProvider>
-                              <UseWalletConnectProvider>
-                                <AppContent />
-                              </UseWalletConnectProvider>
-                            </BottomSheetProvider>
-                          </GestureHandlerRootView>
-                        </UseBalancesProvider>
-                      </UseWalletProvider>
-                    </IapProvider>
+                  <NavigationContainer>
+                    <MixpanelProvider>
+                      <IapProvider>
+                        <UseWalletProvider>
+                          <UseBalancesProvider>
+                            <GestureHandlerRootView style={{ flex: 1 }}>
+                              <BottomSheetProvider>
+                                <UseWalletConnectProvider>
+                                  <AppContent />
+                                </UseWalletConnectProvider>
+                              </BottomSheetProvider>
+                            </GestureHandlerRootView>
+                          </UseBalancesProvider>
+                        </UseWalletProvider>
+                      </IapProvider>
+                    </MixpanelProvider>
                   </NavigationContainer>
                 </PairingProviderProvider>
               </DeepLinkConnectionProvider>
