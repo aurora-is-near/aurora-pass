@@ -5,9 +5,9 @@ import TransactionTypeText from "./TransactionTypeText"
 import TransactionStatusText from "./TransactionStatusText"
 import TransactionAmount from "./TransactionAmount"
 import TransactionStatusIcon from "./TransactionStatusIcon"
-import { RootStackParamList } from "../Screens"
 import { SavedTransaction } from "../../types/custom"
 import ChainIcon from "../ChainIcon"
+import { RootStackParamList } from "../../types/navigation"
 
 const TransactionItem = ({
   transaction,

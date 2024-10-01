@@ -8,7 +8,7 @@ import { SEND_ASSETS_INTRO_SHOWN } from "../../utils/constants"
 import { navigationRef } from "../../utils/RootNavigation"
 import ModalScreen from "../../components/ModalScreen"
 import { Carousel } from "../../components/Carousel"
-import { SendStackParamList } from "../../components/Screens"
+import { SendStackParamList } from "../../types/navigation"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendIntro">
 
