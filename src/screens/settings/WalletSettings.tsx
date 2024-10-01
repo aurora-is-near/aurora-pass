@@ -18,7 +18,7 @@ import SettingsButton from "../../components/SettingsButton"
 import useWalletConnect from "../../hooks/useWalletConnect"
 import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
 import Switch from "../../components/Switch"
-import useTestnetVisibility from "../../hooks/useTestnetVisibility"
+import { useUserProfile } from "../../hooks/useUserProfile"
 
 const WalletSettings = () => {
   const { pairings } = useWalletConnect()
@@ -26,7 +26,11 @@ const WalletSettings = () => {
   const analytics = useAnalytics()
   const [didCopy, setDidCopy] = useState(false)
   const openReceiveModal = useOpenReceiveModal()
-  const { testnetAssetsVisible, setTestnetVisibility } = useTestnetVisibility()
+  const { userProfile, updateUserProfile } = useUserProfile()
+  const showTestnetAssets = userProfile?.show_testnet_assets ?? true
+
+  const setShowTestnetAssets = (value: boolean) =>
+    updateUserProfile({ show_testnet_assets: value })
 
   const { walletAddress: address } = useWallet()
   const { portfolioValue, portfolioValueLoading } = useBalances()
@@ -134,14 +138,12 @@ const WalletSettings = () => {
                 <Text className="text-base leading-none font-sans-medium text-slate-900">
                   Display testnet tokens
                 </Text>
-                {testnetAssetsVisible !== undefined && (
-                  <Switch
-                    value={testnetAssetsVisible}
-                    onValueChange={(newValue: boolean) =>
-                      setTestnetVisibility(newValue)
-                    }
-                  />
-                )}
+                <Switch
+                  value={showTestnetAssets}
+                  onValueChange={(newValue: boolean) =>
+                    setShowTestnetAssets(newValue)
+                  }
+                />
               </View>
             </View>
           </View>

@@ -17,7 +17,7 @@ import {
 import { getTokenBalances } from "../utils/getTokenBalances"
 import { logger } from "../logger"
 import { toError } from "../utils/errors"
-import useTestnetVisibility from "./useTestnetVisibility"
+import { useUserProfile } from "./useUserProfile"
 
 const auroraTokenListUrl =
   "https://raw.githubusercontent.com/aurora-is-near/bridge-assets/master/assets/aurora.tokenlist.json"
@@ -53,9 +53,10 @@ const useBalances = () => {
 }
 
 export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
+  const { userProfile } = useUserProfile()
+  const showTestnetAssets = userProfile?.show_testnet_assets ?? true
   const { walletAddress: address } = useWallet()
   const tokenPrices = useTokenPrices()
-  const { testnetAssetsVisible } = useTestnetVisibility()
 
   const { data: auroraMainnetTokenList } = useQuery(
     "auroraMainnetTokenList",
@@ -118,7 +119,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
     refetch,
     isLoading,
   } = useQuery(
-    ["tokenBalances", address, tokenLists, testnetAssetsVisible],
+    ["tokenBalances", address, tokenLists, showTestnetAssets],
     async () => {
       if (!address || !tokenLists) {
         return
@@ -132,7 +133,7 @@ export const UseBalancesProvider = ({ children }: { children: ReactNode }) => {
             )
 
             if (
-              !testnetAssetsVisible &&
+              !showTestnetAssets &&
               Object.keys(EIP155_TEST_CHAINS).includes(chain)
             ) {
               return []

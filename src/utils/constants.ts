@@ -25,5 +25,3 @@ export const NUMBER_OF_FREE_TRANSACTIONS = 50
 
 export const AURORA_PROTOCOL = "aurora:"
 export const ETHEREUM_PROTOCOL = "ethereum:"
-
-export const SHOW_TESTNET_ASSETS = "showTestnetAssets"
