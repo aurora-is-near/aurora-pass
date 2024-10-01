@@ -3,7 +3,7 @@ import { useCallback } from "react"
 import { NavigatorScreenParams, StackActions } from "@react-navigation/native"
 import { SEND_ASSETS_INTRO_SHOWN } from "../utils/constants"
 import { navigate, navigationRef } from "../utils/RootNavigation"
-import { SendStackParamList } from "../components/Screens"
+import { SendStackParamList } from "../types/navigation"
 
 type Options = {
   screen?: Exclude<keyof SendStackParamList, "SendIntro">

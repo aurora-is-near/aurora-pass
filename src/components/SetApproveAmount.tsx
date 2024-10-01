@@ -1,11 +1,9 @@
-import { View } from "react-native"
-import { BigNumber, constants, utils } from "ethers"
+import { Text, View } from "react-native"
+import { BigNumber, utils } from "ethers"
 import { Controller, useForm } from "react-hook-form"
 import { midTruncate } from "../utils/helpers"
 import { TokenInfo } from "../types/custom"
-import Button from "./Button"
 import TextInput from "./TextInput"
-import TransactionInfo from "./TransactionInfo"
 
 type FormData = {
   amount: string
@@ -26,63 +24,53 @@ const SetApproveAmount = ({
 }) => {
   const {
     control,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<FormData>()
-
-  const submit = handleSubmit(async ({ amount }) => {
-    onSubmit(amount)
+    formState: { errors },
+  } = useForm<FormData>({
+    defaultValues: {
+      amount: utils.formatUnits(amount, tokenInfo?.decimals ?? 0),
+    },
   })
 
   return (
-    <View className="gap-y-2.5 items-start">
-      <TransactionInfo
-        title={`Current spending cap for ${midTruncate(spender)}`}
-        direction="column"
-      >
-        {`${
-          amount.gt(constants.MaxUint256.div(2))
-            ? "unlimited"
-            : utils.formatUnits(amount, tokenInfo?.decimals ?? 0)
-        } ${tokenInfo?.symbol ?? `${midTruncate(tokenAddress)} tokens`}`}
-      </TransactionInfo>
+    <View className="gap-y-2.5">
+      <Text className="text-sm leading-none font-sans-medium text-slate-500">
+        Set new spending cap for {midTruncate(spender)}
+      </Text>
 
       <Controller
         control={control}
         name="amount"
         rules={{
           required: true,
-          validate: {
-            positive: (value) => {
-              value = value.replace(",", ".")
-              const bigNumAmount = utils.parseUnits(value)
-              return bigNumAmount.gt(0) || "Enter a valid amount"
-            },
-          },
         }}
         render={({ field: { onChange, onBlur, value } }) => (
-          <TextInput
-            label="New spending cap"
-            keyboardType="numeric"
-            error={errors?.amount?.message}
-            onBlur={onBlur}
-            onChangeText={(value) => {
-              if (value === ".") {
-                onChange("0.")
-              } else if (value === ",") {
-                onChange("0,")
-              } else {
-                onChange(value.replace(/[^\d.,]/g, ""))
-              }
-            }}
-            value={value}
-          />
+          <View className="relative w-full">
+            <TextInput
+              label="New spending cap"
+              keyboardType="numeric"
+              className={tokenInfo?.symbol ? "pr-14" : "pr-32"}
+              error={errors?.amount?.message}
+              onBlur={onBlur}
+              onChangeText={(value) => {
+                if (value === ".") {
+                  value = "0."
+                } else if (value === ",") {
+                  value = "0,"
+                } else {
+                  value = value.replace(/[^\d.,]/g, "")
+                }
+
+                onChange(value)
+                onSubmit(value)
+              }}
+              value={value}
+            />
+            <Text className="absolute text-xs font-sans-medium right-3 top-8 text-slate-500">
+              {tokenInfo?.symbol ?? `${midTruncate(tokenAddress)} tokens`}
+            </Text>
+          </View>
         )}
       />
-
-      <Button loading={isSubmitting} onPress={submit} size="sm" type="dark">
-        Set new spending cap
-      </Button>
     </View>
   )
 }

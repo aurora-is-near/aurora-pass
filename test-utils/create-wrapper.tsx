@@ -53,7 +53,6 @@ export const createWrapper = ({
               new Promise((resolve) => {
                 resolve()
               }),
-            setAuthErrorMessage: () => {},
             handleAuthCallback: () => {},
             ...sessionContext,
           }}
@@ -72,7 +71,6 @@ export const createWrapper = ({
                 deleteWallet: async () => {},
                 getSignerWallet: async () => undefined,
                 getMnemonic: async () => "mock-mnemonic",
-                hasValidWallet: async () => true,
                 ...walletContext,
               }}
             >
