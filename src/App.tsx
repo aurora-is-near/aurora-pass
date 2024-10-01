@@ -16,7 +16,6 @@ import NetInfo from "@react-native-community/netinfo"
 import { Alert } from "react-native"
 import { useEffect } from "react"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
-import { linking } from "./linking"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
 import { UseWalletProvider } from "./hooks/useWallet"
 import { UseBalancesProvider } from "./hooks/useBalances"
@@ -98,7 +97,7 @@ const App = () => {
             <LocalAuthProvider>
               <DeepLinkConnectionProvider>
                 <PairingProviderProvider>
-                  <NavigationContainer linking={linking}>
+                  <NavigationContainer>
                     <MixpanelProvider>
                       <IapProvider>
                         <UseWalletProvider>
