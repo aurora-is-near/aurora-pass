@@ -5,9 +5,9 @@ import {
 import { ReactNode, useCallback, useRef } from "react"
 import analytics from "@react-native-firebase/analytics"
 import { navigationRef } from "../utils/RootNavigation"
-import { RootStackParamList } from "./Screens"
 import { useAppsFlyer } from "../hooks/useAppsFlyer"
 import { useInternalLink } from "../hooks/useInternalLink"
+import { RootStackParamList } from "../types/navigation"
 
 type NavigationContainerProps = {
   children: ReactNode

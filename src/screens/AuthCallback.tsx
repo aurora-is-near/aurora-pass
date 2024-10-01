@@ -1,7 +1,7 @@
 import { RouteProp, useRoute } from "@react-navigation/native"
 import { useEffect } from "react"
 import { useSession } from "../providers/SessionProvider"
-import { RootStackParamList } from "../components/Screens"
+import { RootStackParamList } from "../types/navigation"
 import { logger } from "../logger"
 
 type RoutingFallbackRouteProp = RouteProp<RootStackParamList, "AuthCallback">

@@ -10,7 +10,7 @@ import {
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { BigNumber, constants, utils } from "ethers"
 import { formatJsonRpcError } from "@json-rpc-tools/utils"
-import { RootStackParamList } from "../components/Screens"
+import { RootStackParamList } from "../types/navigation"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
 import { midTruncate } from "../utils/helpers"
@@ -65,6 +65,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "SendTransaction">
 
 const REJECT_TEXT = "Reject"
 const CONFIRM_TEXT = "Confirm"
+const SPENDING_CAP_TEXT = "Set spending cap"
 
 const SendTransaction = ({ route, navigation }: Props) => {
   const { userProfile } = useUserProfile()
@@ -84,6 +85,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const { client } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
   const analytics = useAnalytics()
+  const isApprove = parsedData?.sighash === ERC20_APPROVE_SIGHASH
 
   const resetRequest = useCallback(() => {
     setCompleted(false)
@@ -250,7 +252,9 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
   // Handle approve action (logic varies based on request method)
   const onApprove = useCallback(async () => {
-    analytics.logEvent("button_click", { click_text: CONFIRM_TEXT })
+    analytics.logEvent("button_click", {
+      click_text: isApprove ? SPENDING_CAP_TEXT : CONFIRM_TEXT,
+    })
 
     if (!walletAddress || !requestSession || !requestEvent || !transaction) {
       return
@@ -382,6 +386,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     client,
     refetch,
     refreshRemainingTransactions,
+    isApprove,
   ])
 
   // Handle reject action
@@ -551,7 +556,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
               {parsedData ? (
                 <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
-                  {parsedData?.sighash === ERC20_APPROVE_SIGHASH ? (
+                  {isApprove ? (
                     <SetApproveAmount
                       spender={parsedData.args[0]}
                       amount={parsedData.args[1]}
@@ -626,7 +631,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
             />
           )}
           <Button onPress={onApprove} disabled={sending || cannotPayTxFee}>
-            {CONFIRM_TEXT}
+            {isApprove ? SPENDING_CAP_TEXT : CONFIRM_TEXT}
           </Button>
           <Button type="outline" onPress={onReject} disabled={sending}>
             {REJECT_TEXT}

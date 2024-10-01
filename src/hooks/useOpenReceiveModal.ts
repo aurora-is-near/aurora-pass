@@ -6,7 +6,7 @@ import { navigate } from "../utils/RootNavigation"
 const useOpenReceiveModal = () => {
   const openReceiveModal = useCallback(async () => {
     const introShown = await AsyncStorage.getItem(RECEIVE_ASSETS_INTRO_SHOWN)
-    const screen = introShown !== "true" ? "ReceiveIntro" : "ReceiveAssets"
+    const screen = introShown === "true" ? "ReceiveAssets" : "ReceiveIntro"
 
     navigate("ReceiveModal", { screen })
   }, [])

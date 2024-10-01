@@ -6,7 +6,7 @@ import ErrorScreen from "../components/ErrorScreen"
 
 const UnsecuredDevice = () => {
   const onContinuePress = useCallback(() => {
-    navigationRef.navigate("CreateWallet")
+    navigationRef.navigate("WalletCreation", { screen: "CreateWallet" })
   }, [])
 
   return (
