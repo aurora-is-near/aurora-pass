@@ -18,9 +18,12 @@ type Event = {
   "Backup done": undefined
 }
 
-type TrackEvent = <TEventName extends keyof Event>(
+type TrackEvent = <
+  TEventName extends keyof Event,
+  TProperties extends Event[TEventName]
+>(
   name: TEventName,
-  properties?: Event[TEventName]
+  ...properties: undefined extends TProperties ? [] : [TProperties]
 ) => void
 
 type MixpanelContextType = {
