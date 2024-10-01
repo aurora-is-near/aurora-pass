@@ -32,6 +32,7 @@ import { PairingProviderProvider } from "./providers/PairingProvider"
 import { useInAppUpdates } from "./hooks/useInAppUpdates"
 import { LocalAuthProvider } from "./providers/LocalAuthProvider"
 import { BottomSheetProvider } from "./providers/BottomSheetProvider"
+import MixpanelProvider from "./providers/MixpanelProvider"
 
 const queryClient = new QueryClient()
 
@@ -97,19 +98,21 @@ const App = () => {
               <DeepLinkConnectionProvider>
                 <PairingProviderProvider>
                   <NavigationContainer>
-                    <IapProvider>
-                      <UseWalletProvider>
-                        <UseBalancesProvider>
-                          <GestureHandlerRootView style={{ flex: 1 }}>
-                            <BottomSheetProvider>
-                              <UseWalletConnectProvider>
-                                <AppContent />
-                              </UseWalletConnectProvider>
-                            </BottomSheetProvider>
-                          </GestureHandlerRootView>
-                        </UseBalancesProvider>
-                      </UseWalletProvider>
-                    </IapProvider>
+                    <MixpanelProvider>
+                      <IapProvider>
+                        <UseWalletProvider>
+                          <UseBalancesProvider>
+                            <GestureHandlerRootView style={{ flex: 1 }}>
+                              <BottomSheetProvider>
+                                <UseWalletConnectProvider>
+                                  <AppContent />
+                                </UseWalletConnectProvider>
+                              </BottomSheetProvider>
+                            </GestureHandlerRootView>
+                          </UseBalancesProvider>
+                        </UseWalletProvider>
+                      </IapProvider>
+                    </MixpanelProvider>
                   </NavigationContainer>
                 </PairingProviderProvider>
               </DeepLinkConnectionProvider>

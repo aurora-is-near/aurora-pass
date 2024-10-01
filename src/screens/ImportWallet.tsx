@@ -12,6 +12,7 @@ import KeyboardAvoidingBottomView from "./KeyboardAvoidingBottomView"
 import TextInput from "../components/TextInput"
 import SquareTwoStackSmIcon from "../icons/SquareTwoStackSmIcon"
 import { COLORS } from "../constants/theme"
+import useMixpanel from "../hooks/useMixpanel"
 
 type FormData = {
   mnemonic: string
@@ -27,6 +28,7 @@ const ImportWallet = () => {
     setError,
     formState: { errors, isSubmitting },
   } = useForm<FormData>()
+  const { trackEvent } = useMixpanel()
 
   const submit = handleSubmit(async ({ mnemonic }) => {
     const cleanedMnemonic = mnemonic.replace(/(\r\n|\r|\n|\s+)/g, " ").trim()
@@ -37,6 +39,7 @@ const ImportWallet = () => {
 
     try {
       await importWallet(cleanedMnemonic)
+      trackEvent("Import wallet")
 
       // Reset the navigation state as, once a wallet has been successfully
       // imported, we don't want to be able to use the hardware back buttons or
