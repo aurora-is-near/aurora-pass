@@ -40,11 +40,18 @@ type BottomSheetTextProps = {
 
 export const BottomSheetHeading = ({
   children,
+  size = "md",
   className,
-}: BottomSheetTextProps) => (
+}: BottomSheetTextProps & {
+  size?: "md" | "lg"
+}) => (
   <Text
     className={clsx(
-      "text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900",
+      "tracking-tighter text-center font-sans-bold text-slate-900",
+      {
+        "text-xl leading-6": size === "md",
+        "text-2xl leading-7": size === "lg",
+      },
       className
     )}
   >

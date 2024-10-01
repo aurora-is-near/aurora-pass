@@ -51,7 +51,7 @@ const useOpenPairingDetails = () => {
               />
             )}
           </View>
-          <BottomSheetHeading className="mt-3 !text-2xl !leading-7 !tracking-tighter">
+          <BottomSheetHeading size="lg" className="mt-3">
             {pairing.peerMetadata?.name ?? "Unknown app"}
           </BottomSheetHeading>
           {!!pairing.peerMetadata?.description && (

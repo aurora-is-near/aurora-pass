@@ -44,7 +44,7 @@ const useOpenAppDetails = () => {
             bgClassName="bg-slate-200"
             url={app.logo.url}
           />
-          <BottomSheetHeading className="mt-3 !text-2xl !leading-7 !tracking-tighter">
+          <BottomSheetHeading size="lg" className="mt-3">
             {app.name}
           </BottomSheetHeading>
           <BottomSheetText className="mt-1">{app.description}</BottomSheetText>
