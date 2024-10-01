@@ -14,6 +14,7 @@ import PlusIcon from "../icons/PlusIcon"
 import { COLORS } from "../constants/theme"
 import PlusIconSm from "../icons/PlusIconSm"
 import ArrowDownTrayIcon from "../icons/ArrowDownTrayIcon"
+import useMixpanel from "../hooks/useMixpanel"
 
 const IMPORT_WALLET_TEXT = "Import wallet"
 const CREATE_WALLET_TEXT = "Create wallet"
@@ -23,6 +24,7 @@ const CreateWallet = () => {
   const { createWallet } = useWallet()
   const analytics = useAnalytics()
   const { showAlertModal } = useAlertModal()
+  const { trackEvent } = useMixpanel()
 
   const handleCreateWallet = async () => {
     analytics.logEvent("button_click", { click_text: CREATE_WALLET_TEXT })
@@ -34,6 +36,7 @@ const CreateWallet = () => {
       })
       await createWallet()
       setLoading(false)
+      trackEvent("Create wallet")
 
       // Reset the navigation state as, once a wallet has been successfully
       // created, we don't want to be able to use the hardware back buttons or
