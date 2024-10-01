@@ -4,7 +4,7 @@ import TransactionItem from "../components/wallet/TransactionItem"
 import { COLORS } from "../constants/theme"
 import ChevronRightIconSm from "../icons/ChevronRightIconSm"
 import { SavedTransaction } from "../types/custom"
-import { RootStackParamList } from "../components/Screens"
+import { RootStackParamList } from "../types/navigation"
 
 const LatestTransactions = ({
   transactions,

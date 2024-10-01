@@ -3,7 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { useState } from "react"
 import { Image } from "expo-image"
 import * as Linking from "expo-linking"
-import { navigate } from "../utils/RootNavigation"
+import { navigate, navigationRef } from "../utils/RootNavigation"
 import useWallet from "../hooks/useWallet"
 import { logger } from "../logger"
 import { useAnalytics } from "../hooks/useAnalytics"
@@ -37,7 +37,21 @@ const CreateWallet = () => {
       await createWallet()
       setLoading(false)
       trackEvent("Create wallet")
-      navigate("WalletCreated")
+
+      // Reset the navigation state as, once a wallet has been successfully
+      // created, we don't want to be able to use the hardware back buttons or
+      // gestures to go back to the create wallet screen.
+      navigationRef.reset({
+        index: 0,
+        routes: [
+          {
+            name: "WalletCreation",
+            params: {
+              screen: "WalletCreated",
+            },
+          },
+        ],
+      })
     } catch (err) {
       setLoading(false)
       logger.error(err)
@@ -53,7 +67,7 @@ const CreateWallet = () => {
   }
 
   const handleImportWallet = () => {
-    navigate("ImportWallet")
+    navigate("WalletCreation", { screen: "ImportWallet" })
     analytics.logEvent("button_click", { click_text: IMPORT_WALLET_TEXT })
   }
 

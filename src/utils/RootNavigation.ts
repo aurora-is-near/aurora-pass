@@ -6,7 +6,7 @@ import {
   ConnectionStackParamList,
   MnemonicStackParamList,
   RootStackParamList,
-} from "../components/Screens"
+} from "../types/navigation"
 
 export type ParamList = RootStackParamList &
   MnemonicStackParamList &
