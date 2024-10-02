@@ -11,14 +11,14 @@ import analytics from "@react-native-firebase/analytics"
 import { supabase } from "../supabase"
 import { deleteNonces } from "../utils/localNonces"
 import { logger } from "../logger"
-import { navigationRef } from "../utils/RootNavigation"
+import { AuthError } from "../errors"
 
 export interface ISessionContext {
   session: Session | null | undefined
   user?: User | null | undefined
   refreshSession: () => Promise<Session | null>
   endSession: () => Promise<void>
-  handleAuthCallback: (url: URLSearchParams) => void
+  handleAuthCallback: (url: URLSearchParams) => Promise<void>
 }
 
 type SessionProviderProps = {
@@ -42,26 +42,6 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
 }) => {
   const [session, setSession] = useState<Session | null>(null)
   const queryClient = useQueryClient()
-
-  /**
-   * Navigate back to the login screen if there was an authentication error.
-   */
-  const handleAuthError = useCallback((message: string) => {
-    navigationRef.reset({
-      index: 0,
-      routes: [
-        {
-          name: "Onboarding",
-          params: {
-            screen: "Login",
-            params: {
-              authErrorMessage: message,
-            },
-          },
-        },
-      ],
-    })
-  }, [])
 
   const refreshSession = useCallback(async () => {
     if (!session) {
@@ -91,9 +71,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       const tokenType = searchParams.get("token_type")
 
       if (error) {
-        handleAuthError(errorDescription ?? "Sign in failed")
-
-        return
+        throw new AuthError(errorDescription ?? "Sign in failed")
       }
 
       // Only magic links are handled in this way. Social Oauth goes through a
@@ -108,11 +86,9 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
           `Auth callback failed as the access or refresh token was missing`
         )
 
-        handleAuthError(
+        throw new AuthError(
           "Sign in failed as the magic link URL appears to be invalid"
         )
-
-        return
       }
 
       await supabase.auth.setSession({
@@ -122,7 +98,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
 
       analytics().logLogin({ method: "email" })
     },
-    [handleAuthError]
+    []
   )
 
   const updateSession = useCallback(async (newSession: Session | null) => {
