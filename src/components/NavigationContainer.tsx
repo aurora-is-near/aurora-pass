@@ -4,7 +4,7 @@ import analytics from "@react-native-firebase/analytics"
 import { navigationRef } from "../utils/RootNavigation"
 import { useAppsFlyer } from "../hooks/useAppsFlyer"
 import { useInternalLink } from "../hooks/useInternalLink"
-import { useLinkingOptions } from "../hooks/useLinkingOptions"
+import { linking } from "../linking"
 
 type NavigationContainerProps = {
   children: ReactNode
@@ -14,7 +14,6 @@ export const NavigationContainer = ({ children }: NavigationContainerProps) => {
   const routeNameRef = useRef<string>()
   const { pendingDeepLinkData } = useAppsFlyer(navigationRef)
   const { navigateToInternalLink } = useInternalLink()
-  const linking = useLinkingOptions()
 
   const onStateChange = useCallback(async () => {
     const previousRouteName = routeNameRef.current
