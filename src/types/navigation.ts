@@ -28,13 +28,7 @@ export type OnboardingStackParamList = {
   EmailSent: { email: string }
 }
 
-export type ReceiveStackParamList = {
-  ReceiveIntro: undefined
-  ReceiveAssets: undefined
-}
-
 export type SendStackParamList = {
-  SendIntro: { onComplete: () => void }
   ChooseToken?: { toAddress?: string }
   ChooseChain?: { token: Token; toAddress?: string }
   SendDetails: { token: Token; toAddress?: string }
@@ -83,7 +77,7 @@ export type RootStackParamList = {
   Transaction: { hash: string }
   Settings?: NavigatorScreenParams<SettingsStackParamList>
   DevSettings: undefined
-  ReceiveModal?: NavigatorScreenParams<ReceiveStackParamList>
+  ReceiveAssets: undefined
   SendModal?: NavigatorScreenParams<SendStackParamList>
   TokenModal: { token: Token }
   IapProducts: undefined

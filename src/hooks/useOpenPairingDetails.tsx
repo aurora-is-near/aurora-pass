@@ -1,7 +1,10 @@
 import { PairingTypes } from "@walletconnect/types"
 import { Pressable, Text, View } from "react-native"
 import * as Linking from "expo-linking"
-import { useBottomSheet } from "../providers/BottomSheetProvider"
+import {
+  BottomSheetHeading,
+  useBottomSheet,
+} from "../providers/BottomSheetProvider"
 import Icon from "../components/Icon"
 import { getDappIcon } from "../utils/icons"
 import GlobeIcon from "../icons/GlobeIcon"
@@ -48,10 +51,9 @@ const useOpenPairingDetails = () => {
               />
             )}
           </View>
-
-          <Text className="mt-3 text-2xl leading-7 tracking-tighter text-center text-slate-900 font-sans-bold">
+          <BottomSheetHeading size="lg" className="mt-3">
             {pairing.peerMetadata?.name ?? "Unknown app"}
-          </Text>
+          </BottomSheetHeading>
           {!!pairing.peerMetadata?.description && (
             <View className="w-full p-4 mt-4 bg-slate-100 rounded-xl">
               <Text className="font-sans text-sm text-slate-900">
