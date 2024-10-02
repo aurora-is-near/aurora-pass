@@ -19,19 +19,30 @@ export const useAppsFlyer = (navigationRef: RootNavigationRef) => {
 
   useEffect(() => {
     const deepLinkCallback = (res: UnifiedDeepLinkData) => {
+      const deepLinkValue = res.data.deep_link_value
+
+      // If no `deep_link_value` was specified then this is not an AppsFlyer
+      // deep link.
+      if (!deepLinkValue) {
+        return
+      }
+
+      logger.debug(`Received AppsFlyer deep link: ${res.data.link}`)
+      logger.debug(`AppsFlyer deep link value: ${deepLinkValue}`)
+
       // If the navigation ref isn't ready yet then store the deep link data for
       // when it is.
       if (!navigationRef.current) {
+        logger.debug(
+          "AppsFlyer deep link marked as pending until navigation ref is ready"
+        )
+
         setPendingDeepLinkData(res)
 
         return
       }
 
-      const link = res.data.deep_link_value ?? res.data.link
-
-      if (link) {
-        void navigateToInternalLink(link)
-      }
+      void navigateToInternalLink(deepLinkValue)
     }
 
     const onDeepLinkUnsubscribe = appsFlyer.onDeepLink(deepLinkCallback)
@@ -64,7 +75,9 @@ export const useAppsFlyer = (navigationRef: RootNavigationRef) => {
         timeToWaitForATTUserAuthorization: 10,
         onDeepLinkListener: true,
       },
-      () => {},
+      () => {
+        logger.debug("AppsFlyer initialised successfully")
+      },
       logger.error
     )
 
