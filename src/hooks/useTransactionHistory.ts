@@ -9,12 +9,16 @@ import {
 import { SavedTransaction, WalletTransaction } from "../types/custom"
 import useWallet from "./useWallet"
 import { logger } from "../logger"
+import { useUserProfile } from "./useUserProfile"
+import { EIP155_TEST_CHAINS } from "../utils/EIP155Data"
 
 const FIVE_MINUTES = 1000 * 60 * 5
 
 const useTransactionHistory = () => {
   const { walletAddress } = useWallet()
   const queryClient = useQueryClient()
+  const { userProfile } = useUserProfile()
+  const showTestnetAssets = userProfile?.show_testnet_assets ?? true
 
   const {
     data: rawTransactions = [],
@@ -59,21 +63,32 @@ const useTransactionHistory = () => {
       return []
     }
     const wallet = walletAddress.toLowerCase()
-    const filteredTransactions = rawTransactions.filter(
-      (t) =>
+    const filteredTransactions = rawTransactions.filter((t) => {
+      if (!showTestnetAssets) {
+        const testnetChainIds = Object.keys(EIP155_TEST_CHAINS).map(
+          (chain) => chain.split(":")[1]
+        )
+
+        if (testnetChainIds.includes(t.tx.chainId.toString())) {
+          return false
+        }
+      }
+
+      return (
         (t.recipient && t.recipient.toLowerCase() === wallet) ||
         (t.sender && t.sender.toLowerCase() === wallet) ||
         ((t.tx as WalletTransaction).from &&
           (t.tx as WalletTransaction).from.toLowerCase() === wallet) ||
         ((t.tx as WalletTransaction).to &&
           (t.tx as WalletTransaction).to.toLowerCase() === wallet)
-    )
+      )
+    })
     const sortedTransactions = filteredTransactions.sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
     )
 
     return sortedTransactions
-  }, [rawTransactions, walletAddress])
+  }, [rawTransactions, walletAddress, showTestnetAssets])
 
   const groupedTransactions = useMemo(
     () =>

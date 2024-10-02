@@ -8,6 +8,7 @@ import { useAuroraPassApi } from "./useAuroraPassApi"
 type PartialProfile = {
   wallet_address?: string | null
   marketing_opt_out?: boolean
+  show_testnet_assets?: boolean
 }
 
 const getProfile = async (userId?: string): Promise<UserProfile | null> => {

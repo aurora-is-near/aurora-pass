@@ -104,6 +104,7 @@ export type UserProfile = {
   wallet_address: string | null
   borealis_api_token: string | null
   marketing_opt_out: boolean
+  show_testnet_assets: boolean
 }
 
 export type FeaturedApp = {
