@@ -6,7 +6,7 @@ import {
 import { NavigationContext } from "@react-navigation/native"
 import { useCallback, useContext } from "react"
 import { RootNavigationRef } from "../utils/RootNavigation"
-import { useLinkingOptions } from "./useLinkingOptions"
+import { linking } from "../linking"
 
 const isDeepLink = (href: string, deepLinkPrefixes?: string[]): boolean =>
   !!deepLinkPrefixes?.some((prefix) => href.startsWith(prefix))
@@ -24,7 +24,6 @@ const getPath = (href: string, deepLinkPrefixes?: string[]) => {
 export const useInternalLink = (navigationRef?: RootNavigationRef) => {
   const defaultNavigation = useContext(NavigationContext)
   const navigation = navigationRef ?? defaultNavigation
-  const linking = useLinkingOptions()
 
   const navigateToInternalLink = useCallback(
     async (href: string) => {

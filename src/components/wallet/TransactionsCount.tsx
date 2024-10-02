@@ -9,7 +9,11 @@ import { useIap } from "../../providers/IapProvider"
 import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
 import { useRemainingTransactions } from "../../hooks/useRemainingTransactions"
 import { NUMBER_OF_FREE_TRANSACTIONS } from "../../utils/constants"
-import { useBottomSheet } from "../../providers/BottomSheetProvider"
+import {
+  BottomSheetHeading,
+  BottomSheetText,
+  useBottomSheet,
+} from "../../providers/BottomSheetProvider"
 import Button from "../Button"
 
 cssInterop(LinearGradient, {
@@ -48,10 +52,8 @@ const TransactionsCount = () => {
     showBottomSheet({
       content: (
         <>
-          <Text className="text-xl leading-6 tracking-tighter text-center font-sans-bold text-slate-900">
-            Get more transactions
-          </Text>
-          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-80">
+          <BottomSheetHeading>Get more transactions</BottomSheetHeading>
+          <BottomSheetText className="mt-2">
             {nextResetDate &&
               `Your ${NUMBER_OF_FREE_TRANSACTIONS} free transactions will renew on ${format(
                 nextResetDate,
@@ -59,10 +61,10 @@ const TransactionsCount = () => {
               )}. `}
             Get a value pack as a backup to ensure a smooth and uninterrupted
             experience.
-          </Text>
-          <Text className="mt-2 font-sans text-sm text-center text-slate-500 max-w-80">
+          </BottomSheetText>
+          <BottomSheetText className="mt-2">
             The value pack transactions do not expire.
-          </Text>
+          </BottomSheetText>
           {product && (
             <View className="flex-row items-center justify-between w-full p-4 mt-5 rounded-xl bg-slate-100">
               <Text className="text-base leading-none font-sans-medium text-slate-900">

@@ -53,7 +53,7 @@ export const createWrapper = ({
               new Promise((resolve) => {
                 resolve()
               }),
-            handleAuthCallback: () => {},
+            handleAuthCallback: async () => {},
             ...sessionContext,
           }}
         >

@@ -9,12 +9,13 @@ import React, {
   useRef,
   useState,
 } from "react"
-import { StyleSheet } from "react-native"
+import { StyleSheet, Text } from "react-native"
 import BottomSheet, {
   BottomSheetBackdrop,
   BottomSheetView,
 } from "@gorhom/bottom-sheet"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import clsx from "clsx"
 import { COLORS } from "../constants/theme"
 import Container from "../components/Container"
 
@@ -31,6 +32,46 @@ export interface IBottomSheetContext {
 type BottomSheetProviderProps = {
   children: ReactNode
 }
+
+type BottomSheetTextProps = {
+  children: ReactNode
+  className?: string
+}
+
+export const BottomSheetHeading = ({
+  children,
+  size = "md",
+  className,
+}: BottomSheetTextProps & {
+  size?: "md" | "lg"
+}) => (
+  <Text
+    className={clsx(
+      "tracking-tighter text-center font-sans-bold text-slate-900",
+      {
+        "text-xl leading-6": size === "md",
+        "text-2xl leading-7": size === "lg",
+      },
+      className
+    )}
+  >
+    {children}
+  </Text>
+)
+
+export const BottomSheetText = ({
+  children,
+  className,
+}: BottomSheetTextProps) => (
+  <Text
+    className={clsx(
+      "font-sans text-sm text-center text-slate-500 max-w-72",
+      className
+    )}
+  >
+    {children}
+  </Text>
+)
 
 export const BottomSheetContext = createContext<IBottomSheetContext>({
   showBottomSheet: () => {},
@@ -95,7 +136,7 @@ export const BottomSheetProvider: React.FC<BottomSheetProviderProps> = ({
             paddingBottom: bottom,
           }}
         >
-          <Container className="items-center pt-2 pb-5">{content}</Container>
+          <Container className="items-center pt-2.5 pb-5">{content}</Container>
           {buttons?.length ? (
             <Container className="border-t border-slate-300 py-3 gap-2.5 flex-row">
               {buttons.map((button) => {

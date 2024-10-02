@@ -1,13 +1,8 @@
 import Constants from "expo-constants"
-import {
-  getStateFromPath,
-  type LinkingOptions,
-  PathConfigMap,
-} from "@react-navigation/native"
+import { getStateFromPath, type LinkingOptions } from "@react-navigation/native"
 import * as Linking from "expo-linking"
-import { useSession } from "../providers/SessionProvider"
-import { RootStackParamList } from "../types/navigation"
-import { logger } from "../logger"
+import { RootStackParamList } from "./types/navigation"
+import { logger } from "./logger"
 
 const SCHEME_PREFIX = `${Constants.expoConfig?.scheme}://`
 
@@ -21,7 +16,7 @@ const parseUrl = (url: string) => {
   return parsedUrl
 }
 
-const baseLinkingOptions: Omit<LinkingOptions<RootStackParamList>, "config"> = {
+export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [SCHEME_PREFIX],
   async getInitialURL() {
     const url = await Linking.getInitialURL()
@@ -54,28 +49,11 @@ const baseLinkingOptions: Omit<LinkingOptions<RootStackParamList>, "config"> = {
 
     return getStateFromPath<RootStackParamList>(parsedPath, options)
   },
-}
-
-export const useLinkingOptions = (): LinkingOptions<RootStackParamList> => {
-  const session = useSession()
-
-  const screens: PathConfigMap<RootStackParamList> = {
-    HomeTabs: "*",
-    DeeplinkConnection: "connect/:appId",
-  }
-
-  // Only add the auth callback path if the user is not logged in. This is to
-  // catch the case where a user clicks an old login link in a magic link
-  // email. Clicking the link again will have resulted in an error but that's
-  // fine, we can just ignore it, as the user is already logged in anyway.
-  if (!session) {
-    screens.AuthCallback = "auth-callback"
-  }
-
-  return {
-    ...baseLinkingOptions,
-    config: {
-      screens,
+  config: {
+    screens: {
+      HomeTabs: "*",
+      DeeplinkConnection: "connect/:appId",
+      AuthCallback: "auth-callback",
     },
-  }
+  },
 }

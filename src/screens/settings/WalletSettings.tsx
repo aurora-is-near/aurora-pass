@@ -17,6 +17,8 @@ import formatMoney from "../../utils/formatMoney"
 import SettingsButton from "../../components/SettingsButton"
 import useWalletConnect from "../../hooks/useWalletConnect"
 import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
+import Switch from "../../components/Switch"
+import { useUserProfile } from "../../hooks/useUserProfile"
 
 const WalletSettings = () => {
   const { pairings } = useWalletConnect()
@@ -24,6 +26,11 @@ const WalletSettings = () => {
   const analytics = useAnalytics()
   const [didCopy, setDidCopy] = useState(false)
   const openReceiveModal = useOpenReceiveModal()
+  const { userProfile, updateUserProfile } = useUserProfile()
+  const showTestnetAssets = userProfile?.show_testnet_assets ?? true
+
+  const setShowTestnetAssets = (value: boolean) =>
+    updateUserProfile({ show_testnet_assets: value })
 
   const { walletAddress: address } = useWallet()
   const { portfolioValue, portfolioValueLoading } = useBalances()
@@ -122,10 +129,22 @@ const WalletSettings = () => {
                 onPress={() =>
                   navigate("Settings", { screen: "ConnectedApps" })
                 }
+                showBorder
               >
                 Connected apps{" "}
                 <Text className="text-slate-500">({pairingsAmount})</Text>
               </SettingsButton>
+              <View className="flex-row items-center justify-between px-4 py-3 bg-white">
+                <Text className="text-base leading-none font-sans-medium text-slate-900">
+                  Display testnet tokens
+                </Text>
+                <Switch
+                  value={showTestnetAssets}
+                  onValueChange={(newValue: boolean) =>
+                    setShowTestnetAssets(newValue)
+                  }
+                />
+              </View>
             </View>
           </View>
         </Container>

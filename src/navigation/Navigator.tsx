@@ -8,7 +8,7 @@ import TokenModal from "../screens/TokenModal"
 import { OnboardingStack } from "./OnboardingStack"
 import { WalletCreationStack } from "./WalletCreationStack"
 import { MnemonicStack } from "./MnemonicStack"
-import { ReceiveStack } from "./ReceiveStack"
+import ReceiveAssets from "../screens/receive/ReceiveAssets"
 import { ConnectionStack } from "./ConnectionStack"
 import { SendStack } from "./SendStack"
 import { SettingsStack } from "./SettingsStack"
@@ -35,7 +35,7 @@ export const Navigator = ({ initialRouteName }: ScreenProps) => (
       <Stack.Screen name="Connection" component={ConnectionStack} />
       <Stack.Screen name="Mnemonic" component={MnemonicStack} />
       <Stack.Screen name="SignModal" component={SignModal} />
-      <Stack.Screen name="ReceiveModal" component={ReceiveStack} />
+      <Stack.Screen name="ReceiveAssets" component={ReceiveAssets} />
       <Stack.Screen name="TokenModal" component={TokenModal} />
       <Stack.Screen name="SendModal" component={SendStack} />
       <Stack.Screen name="Transaction" component={Transaction} />
