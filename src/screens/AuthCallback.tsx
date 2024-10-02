@@ -6,24 +6,38 @@ import { logger } from "../logger"
 import { navigationRef } from "../utils/RootNavigation"
 import { toError } from "../utils/errors"
 import { AuthError } from "../errors"
+import { useInitialStackName } from "../hooks/useInitialStackName"
 
 type RoutingFallbackRouteProp = RouteProp<RootStackParamList, "AuthCallback">
 
 export const AuthCallback = () => {
   const { path: href } = useRoute<RoutingFallbackRouteProp>()
   const { handleAuthCallback } = useSession()
-  const { session } = useSession()
+  const { initialStackName, isLoading: isLoadingInitialStackName } =
+    useInitialStackName()
 
   useFocusEffect(
     useCallback(() => {
-      // Go back to the previous screen if the user is already logged in. This is
-      // to cover the case where a user clicks an old login link.
-      if (session) {
+      if (isLoadingInitialStackName) {
+        return
+      }
+
+      // If the user is already logged in continue to the stack they should be
+      // taken for (i.e. HomeTabs or WalletCreation).
+      if (initialStackName !== "Onboarding") {
         logger.debug(
-          "User is already logged in, going back to the previous screen"
+          `User is already logged in, going to the ${initialStackName} stack`
         )
 
-        navigationRef.goBack()
+        // The `setImmediate` is necessary to avoid an issue with the navigation
+        // ref not being ready, even though we have already navigated at this
+        // point.
+        setImmediate(() => {
+          navigationRef.reset({
+            index: 0,
+            routes: [{ name: initialStackName }],
+          })
+        })
 
         return
       }
@@ -62,7 +76,7 @@ export const AuthCallback = () => {
           })
         }
       })()
-    }, [handleAuthCallback, href, session])
+    }, [handleAuthCallback, href, initialStackName, isLoadingInitialStackName])
   )
 
   return null
