@@ -1,10 +1,8 @@
 import { Keyboard, Pressable, ScrollView, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { useQuery } from "react-query"
 import { useState } from "react"
 import Container from "../components/Container"
 import Apps from "../components/wallet/Apps"
-import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
 import FeaturedApps from "../components/FeaturedApps"
 // import AppCategories from "../components/AppCategories"
 import AppsList from "../components/AppsList"
@@ -12,12 +10,12 @@ import SearchInput from "../components/SearchInput"
 import Button from "../components/Button"
 import WarningTriangle from "../icons/WarningTriangle"
 import { COLORS } from "../constants/theme"
+import { useApps } from "../hooks/useApps"
 
 const Explore = () => {
-  const { getApps } = useAuroraPassApi()
+  const { data, isError } = useApps()
   const [searchValue, setSearchValue] = useState("")
 
-  const { data, isError } = useQuery("apps", getApps)
   const { apps } = data || {}
 
   const featuredApps = apps?.filter(
