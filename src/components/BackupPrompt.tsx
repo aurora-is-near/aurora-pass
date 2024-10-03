@@ -7,15 +7,46 @@ import { COLORS } from "../constants/theme"
 import XIcon from "../icons/XIcon"
 import { navigate } from "../utils/RootNavigation"
 import Button from "./Button"
+import {
+  BottomSheetHeading,
+  BottomSheetText,
+  useBottomSheet,
+} from "../providers/BottomSheetProvider"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
 const BackupPrompt = () => {
   const [show, setShow] = useState(false)
+  const { showBottomSheet, hideBottomSheet } = useBottomSheet()
 
   const dismissBackupPrompt = async () => {
     await AsyncStorage.setItem(BACKUP_DISMISSED, Date.now().toString())
     setShow(false)
+  }
+
+  const showBackupIntro = () => {
+    showBottomSheet({
+      content: (
+        <>
+          <BottomSheetHeading>Your recovery phrase</BottomSheetHeading>
+          <BottomSheetText className="mt-2">
+            The recovery phrase is a readable version of your private key which
+            enables wallet recovery and gives full access to your digital
+            assets. Keep it private, write it down, and store securely.
+          </BottomSheetText>
+        </>
+      ),
+      buttons: [
+        <Button
+          onPress={() => {
+            hideBottomSheet()
+            navigate("Mnemonic")
+          }}
+        >
+          Continue
+        </Button>,
+      ],
+    })
   }
 
   useFocusEffect(
@@ -70,7 +101,7 @@ const BackupPrompt = () => {
         future.
       </Text>
       <View className="items-start mt-2">
-        <Button type="dark" size="xs" onPress={() => navigate("Mnemonic")}>
+        <Button type="dark" size="xs" onPress={() => showBackupIntro()}>
           Backup now
         </Button>
       </View>

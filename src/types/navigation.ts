@@ -16,7 +16,6 @@ export type HomeTabsParamList = {
 }
 
 export type MnemonicStackParamList = {
-  MnemonicIntro: undefined
   MnemonicPhrase: undefined
   MnemonicTest: undefined
   MnemonicComplete: undefined
