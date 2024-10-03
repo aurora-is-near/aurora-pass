@@ -20,6 +20,7 @@ import { useDeepLinkConnection } from "../hooks/useDeepLinkConnection"
 import useNotificationPermission from "../hooks/useNotificationPermission"
 import useTransactionHistory from "../hooks/useTransactionHistory"
 import LatestTransactions from "./LatestTransactions"
+import { useApps } from "../hooks/useApps"
 
 cssInterop(Video, {
   className: {
@@ -41,6 +42,7 @@ const Wallet = () => {
   const { transactions } = useTransactionHistory()
 
   useWalletConnectDeepLink()
+  useApps()
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true)
