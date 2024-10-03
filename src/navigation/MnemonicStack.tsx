@@ -1,5 +1,4 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
-import Intro from "../screens/mnemonic/Intro"
 import Phrase from "../screens/mnemonic/Phrase"
 import Test from "../screens/mnemonic/Test"
 import Complete from "../screens/mnemonic/Complete"
@@ -14,7 +13,6 @@ export const MnemonicStack = () => (
       headerShown: false,
     }}
   >
-    <Stack.Screen name="MnemonicIntro" component={Intro} />
     <Stack.Screen
       name="MnemonicPhrase"
       component={Phrase}
