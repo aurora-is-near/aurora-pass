@@ -31,7 +31,7 @@ const Success = ({
   }
 
   return (
-    <SafeAreaView className="relative flex-grow pb-4 bg-slate-800">
+    <SafeAreaView className="flex-grow pb-4 bg-slate-800">
       <Container className="justify-between flex-grow">
         <View className="relative items-center justify-between flex-1">
           <LottieView
