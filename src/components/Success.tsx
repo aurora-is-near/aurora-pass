@@ -1,5 +1,6 @@
-import { Linking, Text, View } from "react-native"
+import { Linking, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+import LottieView from "lottie-react-native"
 import CheckIcon from "../icons/CheckIcon"
 import ShareIcon from "../icons/ShareIcon"
 import { COLORS } from "../constants/theme"
@@ -31,21 +32,30 @@ const Success = ({
 
   return (
     <SafeAreaView className="flex-grow pb-4 bg-slate-800">
-      <Container className="items-center justify-between flex-grow">
-        <View />
-
-        <View className="items-center">
-          <View className="items-center justify-center w-20 h-20 pt-1 bg-green-800 rounded-full">
-            <CheckIcon color={COLORS.green[400]} height={32} width={32} />
-          </View>
-          <Text className="mt-4 text-xl leading-6 tracking-tighter text-center text-white font-sans-bold">
-            {heading}
-          </Text>
-          {subHeading && (
-            <Text className="mt-2 font-sans text-sm leading-5 text-center text-white/80">
-              {subHeading}
+      <Container className="justify-between flex-grow">
+        <View className="relative items-center justify-between flex-1">
+          <LottieView
+            autoPlay
+            loop={false}
+            duration={2000}
+            source={require("../../assets/confetti.json")}
+            style={StyleSheet.absoluteFillObject}
+          />
+          <View />
+          <View className="items-center">
+            <View className="items-center justify-center w-20 h-20 pt-1 bg-green-800 rounded-full">
+              <CheckIcon color={COLORS.green[400]} height={32} width={32} />
+            </View>
+            <Text className="mt-4 text-xl leading-6 tracking-tighter text-center text-white font-sans-bold">
+              {heading}
             </Text>
-          )}
+            {subHeading && (
+              <Text className="mt-2 font-sans text-sm leading-5 text-center text-white/80">
+                {subHeading}
+              </Text>
+            )}
+          </View>
+          <View />
         </View>
 
         <View className="w-full gap-y-3">
