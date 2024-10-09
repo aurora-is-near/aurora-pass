@@ -23,15 +23,15 @@ const FeaturedApps = ({ apps }: { apps: any[] | undefined }) => {
       alwaysBounceHorizontal={false}
       showsHorizontalScrollIndicator={false}
       horizontal
-      contentContainerClassName="flex-row h-72 gap-x-2.5 px-4 flex-grow"
+      contentContainerClassName="flex-row gap-x-2.5 px-4 flex-grow"
     >
       {apps
         ? apps.map((app) => (
             <Pressable
               key={app.slug}
               className={clsx(
-                "relative bg-slate-200 rounded-xl overflow-hidden",
-                apps.length > 1 ? "w-[88vw]" : "w-full"
+                "relative bg-slate-200 rounded-xl overflow-hidden aspect-[6/5] mx-auto",
+                apps.length > 1 ? "w-[88vw] sm:w-[60vw]" : "w-full sm:max-w-md"
               )}
               onPress={() => openAppDetails(app)}
             >
@@ -66,7 +66,7 @@ const FeaturedApps = ({ apps }: { apps: any[] | undefined }) => {
         : [1, 2].map((i) => (
             <View
               key={i}
-              className="bg-slate-200 rounded-xl overflow-hidden relative w-[88vw]"
+              className="bg-slate-200 rounded-xl overflow-hidden relative w-[88vw] sm:w-[60vw] aspect-[16/13]"
             >
               <View className="absolute inset-x-0 bottom-0 flex-row items-center p-3 bg-slate-300 gap-x-3">
                 <View className="flex-shrink-0 w-12 h-12 bg-slate-400 rounded-xl" />
