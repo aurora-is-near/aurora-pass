@@ -19,7 +19,7 @@ const ErrorScreen = ({
 }) => (
   <View className="flex-col items-center justify-center flex-grow">
     <View className="rounded-full bg-rose-500 h-9 w-9">
-      <ExclamationCircleIcon height={36} width={36} color="#FECDD3" />
+      <ExclamationCircleIcon height={36} width={36} color={COLORS.rose[200]} />
     </View>
     <Text className="mt-3 text-base text-center font-sans-medium text-slate-900">
       {heading}

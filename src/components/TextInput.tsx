@@ -43,7 +43,7 @@ const TextInput = ({ label, className, error, ...rest }: TextInputProps) => {
         </Pressable>
       </View>
       {error && (
-        <Text className="mt-2.5 text-sm leading-none text-red-500 font-sans-medium">
+        <Text className="mt-2.5 text-sm leading-none text-rose-600 font-sans-medium">
           {error}
         </Text>
       )}

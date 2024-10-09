@@ -25,7 +25,11 @@ const Transactions = () => {
     return (
       <View className="flex flex-col items-center justify-center flex-grow gap-y-3">
         <View className="rounded-full bg-rose-500 h-9 w-9">
-          <ExclamationCircleIcon height={36} width={36} color="#FECDD3" />
+          <ExclamationCircleIcon
+            height={36}
+            width={36}
+            color={COLORS.rose[200]}
+          />
         </View>
         <Text className="text-base leading-none text-center font-sans-medium text-slate-900">
           Error loading transactions

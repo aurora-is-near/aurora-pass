@@ -109,7 +109,7 @@ const Login = () => {
             {/* This block is used for generic error messages, such as those
               raised when an email link is valid or has expired. */}
             {authErrorMessage && (
-              <Text className="mt-5 text-sm leading-none text-red-500 font-sans-bold">
+              <Text className="mt-5 text-sm leading-none text-rose-600 font-sans-bold">
                 {authErrorMessage}
               </Text>
             )}

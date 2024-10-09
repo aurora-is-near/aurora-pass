@@ -24,7 +24,7 @@ const TransactionStatusIcon = ({
   }
 
   if (status === "failed" || status === "dropped") {
-    return <XCircleIconSm color={COLORS.red[600]} height={size} width={size} />
+    return <XCircleIconSm color={COLORS.rose[600]} height={size} width={size} />
   }
 
   return null

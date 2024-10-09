@@ -139,7 +139,7 @@ const TokenModal = (
                         <View
                           className={clsx(
                             "flex-row items-center gap-x-0.5 px-1.5 py-[5] rounded-full",
-                            positive ? "bg-green-600" : "bg-red-600"
+                            positive ? "bg-green-600" : "bg-rose-600"
                           )}
                         >
                           {positive ? (
