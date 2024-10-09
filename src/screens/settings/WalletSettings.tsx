@@ -94,7 +94,7 @@ const WalletSettings = () => {
                 <Pressable
                   onPress={() => openReceiveModal()}
                   className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
-                  accessibilityLabel="Open WalletConnect"
+                  accessibilityLabel="Receive assets"
                 >
                   <QRCodeIcon height={16} width={16} color={COLORS.slate[50]} />
                 </Pressable>
