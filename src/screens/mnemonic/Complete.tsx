@@ -1,8 +1,13 @@
+import { useCallback } from "react"
 import Success from "../../components/Success"
-import { navigate } from "../../utils/RootNavigation"
+import { navigationRef } from "../../utils/RootNavigation"
 
-const Complete = () => (
-  <Success heading="You're all done!" onContinue={() => navigate("HomeTabs")} />
-)
+const Complete = () => {
+  const onContinuePress = useCallback(() => {
+    navigationRef.reset({ routes: [{ name: "HomeTabs" }] })
+  }, [])
+
+  return <Success heading="You're all done!" onContinue={onContinuePress} />
+}
 
 export default Complete
