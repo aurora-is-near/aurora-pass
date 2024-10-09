@@ -44,7 +44,7 @@ const getActiveStackName = (state?: NavigationState): string | null => {
  */
 const AppContent = () => {
   const activeRouteName = useNavigationState(getActiveRouteName)
-  const { initialStackName, isLoading: isLoadingInitialRouteName } =
+  const { initialStackName, isLoading: isLoadingInitialStackName } =
     useInitialStackName()
 
   const statusBarStyle = useMemo(() => {
@@ -73,6 +73,11 @@ const AppContent = () => {
 
     const activeStackName = getActiveStackName(navigationRef.getState())
 
+    // If there is no active stack name then the `initialRouteName` will be used.
+    if (!activeStackName) {
+      return
+    }
+
     // Navigation to the home tabs from the wallet creation stack is handled
     // within the stack itself.
     if (
@@ -100,8 +105,10 @@ const AppContent = () => {
   return (
     <>
       <StatusBar style={statusBarStyle} translucent />
-      <SplashScreen hide={!isLoadingInitialRouteName}>
-        <Navigator initialRouteName={initialStackName} />
+      <SplashScreen hide={!isLoadingInitialStackName}>
+        {!isLoadingInitialStackName && (
+          <Navigator initialRouteName={initialStackName} />
+        )}
         <Toast />
       </SplashScreen>
     </>
