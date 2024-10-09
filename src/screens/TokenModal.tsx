@@ -22,7 +22,6 @@ import usePulseAnimation from "../hooks/usePulseAnimation"
 import ArrowDownRightIconSm from "../icons/ArrowDownRightIconSm"
 import useTransactionHistory from "../hooks/useTransactionHistory"
 import TransactionListLoader from "../components/wallet/TransactionListLoader"
-import useOpenSendModal from "../hooks/useOpenSendModal"
 import getCoingeckoSymbol from "../utils/getCoingeckoSymbol"
 import formatMoney from "../utils/formatMoney"
 import LatestTransactions from "./LatestTransactions"
@@ -33,7 +32,6 @@ import { navigate } from "../utils/RootNavigation"
 const TokenModal = (
   params: NativeStackScreenProps<RootStackParamList, "TokenModal">
 ) => {
-  const openSendModal = useOpenSendModal()
   const { transactions, isLoading: transactionsLoading } =
     useTransactionHistory()
 
@@ -287,7 +285,7 @@ const TokenModal = (
       <Container className="flex-row items-center justify-center py-4 mx-auto bg-white border-t gap-x-4 border-slate-200">
         <Pressable
           onPress={() =>
-            openSendModal({
+            navigate("SendModal", {
               screen: "SendDetails",
               params: {
                 token,
