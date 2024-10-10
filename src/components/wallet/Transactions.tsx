@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { FlatList, RefreshControl, Text, View } from "react-native"
+import { FlatList, Pressable, RefreshControl, Text, View } from "react-native"
 import TransactionsGroup from "./TransactionsGroup"
 import TransactionListLoader from "./TransactionListLoader"
 import ExclamationCircleIcon from "../../icons/ExclamationCircleIcon"
@@ -9,6 +9,8 @@ import useTransactionHistory from "../../hooks/useTransactionHistory"
 import Container from "../Container"
 import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
 import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
+import AppsIcon from "../../icons/AppsIcon"
+import { navigate } from "../../utils/RootNavigation"
 
 const Transactions = () => {
   // TODO: Settings button to let the user clear history and sync from scratch.
@@ -61,15 +63,30 @@ const Transactions = () => {
         <Text className="text-base leading-none text-center text-slate-900 font-sans-medium">
           No transactions found!
         </Text>
-        <Button
-          className="mt-2.5"
-          type="outline"
-          size="md"
-          onPress={() => openReceiveModal()}
-        >
-          <ArrowDownIconSm height={24} width={24} color={COLORS.slate[900]} />
-          Receive tokens
-        </Button>
+        <View className="flex-row gap-2.5">
+          <Pressable
+            onPress={() => navigate("HomeTabs", { screen: "Explore" })}
+            className="items-center justify-center w-1/2 mt-6 rounded-xl bg-slate-50 p-11"
+          >
+            <View className="items-center justify-center w-10 h-10 rounded-full bg-slate-500">
+              <AppsIcon height={20} width={20} color={COLORS.white} />
+            </View>
+            <Text className="mt-2 text-sm leading-none text-center text-slate-500 font-sans-medium">
+              Browse apps
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => openReceiveModal()}
+            className="items-center justify-center w-1/2 px-4 mt-6 rounded-xl bg-slate-50 py-11"
+          >
+            <View className="items-center justify-center w-10 h-10 rounded-full bg-slate-500">
+              <ArrowDownIconSm height={20} width={20} color={COLORS.white} />
+            </View>
+            <Text className="mt-2 text-sm leading-none text-center text-slate-500 font-sans-medium">
+              Receive tokens
+            </Text>
+          </Pressable>
+        </View>
       </Container>
     )
   }
