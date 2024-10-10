@@ -82,10 +82,10 @@ describe("ReadAddress", () => {
       ${"invalid"}                                                                    | ${["No protocol was specified."]}
       ${"0xc0ffee254729296a45a3885639AC7E10F9d54979"}                                 | ${["No protocol was specified."]}
       ${"unknown:0xc0ffee254729296a45a3885639AC7E10F9d54979"}                         | ${["That is not a known protocol."]}
-      ${"ethereum:invalid@1313161554"}                                                | ${["That is not a valid Ethereum address.", "You can only send assets to Ethereum addresses on the Aurora networks."]}
-      ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979"}                        | ${["No chain ID was provided and the default of Ethereum Mainnet is not supported.", "You can only send assets on the Aurora networks."]}
-      ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979@1"}                      | ${["The provided chain ID 1 is not supported.", "You can only send assets on the Aurora networks."]}
-      ${"ethereum:0xAaAAAA20D9E0e2461697782ef11675f668207961/transfer?address=0x123"} | ${["No chain ID was provided and the default of Ethereum Mainnet is not supported.", "You can only send assets on the Aurora networks."]}
+      ${"ethereum:invalid@1313161554"}                                                | ${["That is not a valid Ethereum address.", "You can only send assets to Ethereum addresses on the Aurora networks and NEAR Protocol."]}
+      ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979"}                        | ${["No chain ID was provided and the default of Ethereum Mainnet is not supported.", "You can only send assets on the Aurora networks and NEAR Protocol."]}
+      ${"ethereum:0xc0ffee254729296a45a3885639AC7E10F9d54979@1"}                      | ${["The provided chain ID 1 is not supported.", "You can only send assets on the Aurora networks and NEAR Protocol."]}
+      ${"ethereum:0xAaAAAA20D9E0e2461697782ef11675f668207961/transfer?address=0x123"} | ${["No chain ID was provided and the default of Ethereum Mainnet is not supported.", "You can only send assets on the Aurora networks and NEAR Protocol."]}
     `(
       'does not parse an invalid address of "$data"',
       async ({ data, errorMessage }) => {

@@ -146,14 +146,14 @@ export const extractEOAAddressFromQrCode = (str: string): string => {
   if (!chainId && !isAuroraProtocol) {
     throw new QrCodeParsingError(
       "No chain ID was provided and the default of Ethereum Mainnet is not supported.",
-      "You can only send assets on the Aurora networks."
+      "You can only send assets on the Aurora networks and NEAR Protocol."
     )
   }
 
   if (!isAuroraChain(chainId) && !isAuroraProtocol) {
     throw new QrCodeParsingError(
       `The provided chain ID ${chainId ?? "1"} is not supported.`,
-      "You can only send assets on the Aurora networks."
+      "You can only send assets on the Aurora networks and NEAR Protocol."
     )
   }
 
@@ -163,7 +163,7 @@ export const extractEOAAddressFromQrCode = (str: string): string => {
   if (!eoaAddress) {
     throw new QrCodeParsingError(
       "That is not a valid Ethereum address.",
-      "You can only send assets to Ethereum addresses on the Aurora networks."
+      "You can only send assets to Ethereum addresses on the Aurora networks and NEAR Protocol."
     )
   }
 

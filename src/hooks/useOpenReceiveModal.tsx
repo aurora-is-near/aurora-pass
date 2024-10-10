@@ -20,8 +20,8 @@ const useOpenReceiveModal = () => {
           <BottomSheetHeading>Wallet restrictions</BottomSheetHeading>
           <BottomSheetText className="mt-2">
             Please note that your wallet can only interact with the Aurora
-            networks. If you need to receive assets, make sure the other party
-            selects the Aurora network when proceeding.
+            networks and NEAR Protocol. If you need to receive assets, make sure
+            the other party selects a compatible network when proceeding.
           </BottomSheetText>
           <View className="flex-row mt-6 mb-1 max-w-32 gap-x-2">
             <View className="flex-1 h-1 rounded-full bg-slate-300" />
