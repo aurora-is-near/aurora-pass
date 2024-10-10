@@ -227,9 +227,7 @@ const TokenModal = (
                 </Text>
                 <Pressable
                   onPress={() =>
-                    Linking.openURL(
-                      `https://explorer.aurora.dev/token/${token?.address}`
-                    )
+                    Linking.openURL(`${chain.explorer}/token/${token?.address}`)
                   }
                   className="flex-row items-center gap-x-1.5"
                 >
