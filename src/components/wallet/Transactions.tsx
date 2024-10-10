@@ -6,11 +6,15 @@ import ExclamationCircleIcon from "../../icons/ExclamationCircleIcon"
 import Button from "../Button"
 import { COLORS } from "../../constants/theme"
 import useTransactionHistory from "../../hooks/useTransactionHistory"
+import Container from "../Container"
+import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
+import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
 
 const Transactions = () => {
   // TODO: Settings button to let the user clear history and sync from scratch.
   const { groupedTransactions, isLoading, isError, refetch, isRefetching } =
     useTransactionHistory()
+  const openReceiveModal = useOpenReceiveModal()
 
   const daysArray = useMemo(
     () => Object.keys(groupedTransactions),
@@ -48,6 +52,25 @@ const Transactions = () => {
           </Button>
         </View>
       </View>
+    )
+  }
+
+  if (!daysArray.length) {
+    return (
+      <Container className="items-center justify-center flex-grow gap-y-2.5">
+        <Text className="text-base leading-none text-center text-slate-900 font-sans-medium">
+          No transactions found!
+        </Text>
+        <Button
+          className="mt-2.5"
+          type="outline"
+          size="md"
+          onPress={() => openReceiveModal()}
+        >
+          <ArrowDownIconSm height={24} width={24} color={COLORS.slate[900]} />
+          Receive tokens
+        </Button>
+      </Container>
     )
   }
 
