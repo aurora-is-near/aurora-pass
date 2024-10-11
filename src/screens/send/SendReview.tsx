@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   Alert,
   Keyboard,
@@ -47,13 +47,13 @@ import formatMoney from "../../utils/formatMoney"
 import useMixpanel from "../../hooks/useMixpanel"
 
 type Props = NativeStackScreenProps<SendStackParamList, "SendReview">
-type ErrorType = "unknown" | "topUpFreeTx" | null
+type ErrorType = "unknown" | "topUpFreeTx" | "notEnoughNativeCurrency" | null
 
 const SendReview = ({ route }: Props) => {
   const { amount, token, toAddress, tx } = route.params
   const { userProfile } = useUserProfile()
   const { walletAddress, getSignerWallet } = useWallet()
-  const { refetch: refetchBalances } = useBalances()
+  const { refetch: refetchBalances, balances } = useBalances()
   const { freeTransactions, refetch: refetchRemainingTransactions } =
     useRemainingTransactions()
   const { trackEvent } = useMixpanel()
@@ -67,6 +67,17 @@ const SendReview = ({ route }: Props) => {
   const amountBigNumber = getBigNumberAmount(amount, token.decimals)
 
   const chain = EIP155_CHAINS[token.chain]
+
+  useEffect(() => {
+    const nativeCurrencyBalance = balances.find(
+      (token) =>
+        EIP155_CHAINS[token.chain].chainId === chain.chainId &&
+        token.address === "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE"
+    )
+    if (nativeCurrencyBalance?.balance.lt(tx.gasLimit.mul(tx.gasPrice))) {
+      setError("notEnoughNativeCurrency")
+    }
+  }, [balances, chain, tx])
 
   const provider = useMemo(
     () =>
@@ -348,6 +359,8 @@ const SendReview = ({ route }: Props) => {
                   <Text className="text-xs leading-4 text-center text-rose-900 font-sans-medium">
                     {error === "topUpFreeTx"
                       ? "You are out of free transactions. \n Top up your transactions to continue."
+                      : error === "notEnoughNativeCurrency"
+                      ? `Insufficient ${chain.nativeCurrency.symbol} on ${chain.name} to pay the transaction fee. Send some ${chain.nativeCurrency.symbol} to your address.`
                       : "Transaction failed. Something went wrong."}
                   </Text>
                 </View>
@@ -381,6 +394,7 @@ const SendReview = ({ route }: Props) => {
                 loading={isSending}
                 onPress={sendTokens}
                 className="flex-1"
+                disabled={!!error || isSending}
               >
                 Confirm
               </Button>

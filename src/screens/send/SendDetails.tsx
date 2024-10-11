@@ -155,7 +155,8 @@ const SendDetails = ({ route }: Props) => {
     })()
   }, [tx, gasLimit, provider])
 
-  const ready = !!tx && !!gasLimit && !!gasPrice && !!queriedNonce
+  const ready =
+    !!tx && !!gasLimit && !!gasPrice && (!!queriedNonce || queriedNonce === 0)
 
   const handleNextPress = handleSubmit(async ({ amount, toAddress }) => {
     if (!ready) {
