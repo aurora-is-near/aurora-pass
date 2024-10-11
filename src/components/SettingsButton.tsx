@@ -47,7 +47,7 @@ const SettingsButton = ({
         <Text
           className={clsx(
             "text-base leading-none font-sans-medium",
-            destructive ? "text-red-500" : "text-slate-900"
+            destructive ? "text-rose-600" : "text-slate-900"
           )}
         >
           {children}

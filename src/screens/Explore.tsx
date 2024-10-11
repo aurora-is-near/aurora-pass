@@ -60,9 +60,9 @@ const Explore = () => {
 
           {isError ? (
             <Container className="items-center justify-center flex-grow gap-y-2.5">
-              <View className="items-center justify-center w-10 h-10 rounded-full bg-slate-200">
+              <View className="items-center justify-center w-10 h-10 rounded-full bg-rose-200">
                 <WarningTriangle
-                  color={COLORS.slate[900]}
+                  color={COLORS.rose[600]}
                   height={20}
                   width={20}
                 />

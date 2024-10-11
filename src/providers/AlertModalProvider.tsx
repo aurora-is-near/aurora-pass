@@ -119,13 +119,13 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
               className={clsx(
                 "items-center justify-center w-10 h-10 rounded-full",
                 {
-                  "bg-red-100": alertModalType === "error",
+                  "bg-rose-100": alertModalType === "error",
                   "bg-green-100": alertModalType === "success",
                 }
               )}
             >
               {alertModalType === "error" ? (
-                <ErrorIcon color={COLORS.red[600]} height={20} width={20} />
+                <ErrorIcon color={COLORS.rose[600]} height={20} width={20} />
               ) : (
                 <CheckIcon color={COLORS.green[600]} height={16} width={16} />
               )}

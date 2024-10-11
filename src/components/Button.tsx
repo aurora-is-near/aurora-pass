@@ -46,7 +46,7 @@ const Button = ({
           "bg-transparent border border-black/40": type === "outline",
           "bg-transparent border border-white/40": type === "outline-white",
           "bg-slate-900": type === "dark",
-          "bg-red-500": type === "destructive",
+          "bg-rose-500": type === "destructive",
           "opacity-50": disabled,
         },
         className

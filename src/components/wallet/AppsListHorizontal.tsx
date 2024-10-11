@@ -45,7 +45,7 @@ const AppsListHorizontal = ({
             {item.name}
           </Text>
           {item.label && (
-            <Text className="mt-1 text-xs leading-none text-center text-red-400 font-sans-medium">
+            <Text className="mt-1 text-xs leading-none text-center text-rose-500 font-sans-medium">
               {item.label}
             </Text>
           )}

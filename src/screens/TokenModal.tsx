@@ -22,21 +22,18 @@ import usePulseAnimation from "../hooks/usePulseAnimation"
 import ArrowDownRightIconSm from "../icons/ArrowDownRightIconSm"
 import useTransactionHistory from "../hooks/useTransactionHistory"
 import TransactionListLoader from "../components/wallet/TransactionListLoader"
-import useOpenSendModal from "../hooks/useOpenSendModal"
-import useOpenReceiveModal from "../hooks/useOpenReceiveModal"
 import getCoingeckoSymbol from "../utils/getCoingeckoSymbol"
 import formatMoney from "../utils/formatMoney"
 import LatestTransactions from "./LatestTransactions"
 import { EIP155_CHAINS } from "../utils/EIP155Data"
 import ChainIcon from "../components/ChainIcon"
+import { navigate } from "../utils/RootNavigation"
 
 const TokenModal = (
   params: NativeStackScreenProps<RootStackParamList, "TokenModal">
 ) => {
-  const openSendModal = useOpenSendModal()
   const { transactions, isLoading: transactionsLoading } =
     useTransactionHistory()
-  const openReceiveModal = useOpenReceiveModal()
 
   const token = params?.route?.params?.token
   const chain = EIP155_CHAINS[token?.chain]
@@ -139,7 +136,7 @@ const TokenModal = (
                         <View
                           className={clsx(
                             "flex-row items-center gap-x-0.5 px-1.5 py-[5] rounded-full",
-                            positive ? "bg-green-600" : "bg-red-600"
+                            positive ? "bg-green-600" : "bg-rose-600"
                           )}
                         >
                           {positive ? (
@@ -286,7 +283,7 @@ const TokenModal = (
       <Container className="flex-row items-center justify-center py-4 mx-auto bg-white border-t gap-x-4 border-slate-200">
         <Pressable
           onPress={() =>
-            openSendModal({
+            navigate("SendModal", {
               screen: "SendDetails",
               params: {
                 token,
@@ -305,7 +302,7 @@ const TokenModal = (
           </Text>
         </Pressable>
         <Pressable
-          onPress={() => openReceiveModal()}
+          onPress={() => navigate("ReceiveAssets")}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 min-w-[140px] border-slate-300"
         >
           <ArrowDownIconSm height={24} width={24} color={COLORS.slate[900]} />

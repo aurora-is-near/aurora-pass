@@ -344,8 +344,8 @@ const SendReview = ({ route }: Props) => {
 
             <View className="gap-y-2">
               {error ? (
-                <View className="items-center justify-center px-4 py-3 bg-red-100 rounded-xl">
-                  <Text className="text-xs leading-4 text-center text-red-900 font-sans-medium">
+                <View className="items-center justify-center px-4 py-3 bg-rose-100 rounded-xl">
+                  <Text className="text-xs leading-4 text-center text-rose-900 font-sans-medium">
                     {error === "topUpFreeTx"
                       ? "You are out of free transactions. \n Top up your transactions to continue."
                       : "Transaction failed. Something went wrong."}

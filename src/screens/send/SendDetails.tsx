@@ -367,7 +367,7 @@ const SendDetails = ({ route }: Props) => {
                 <View className="flex-shrink-0 w-10" />
 
                 {errors?.amount?.message ? (
-                  <Text className="absolute text-sm text-center text-red-500 -bottom-8 font-sans-medium">
+                  <Text className="absolute text-sm text-center text-rose-600 -bottom-8 font-sans-medium">
                     {errors.amount.message}
                   </Text>
                 ) : null}
@@ -498,7 +498,7 @@ const SendDetails = ({ route }: Props) => {
             </View>
 
             {errors?.toAddress?.message ? (
-              <Text className="mt-2 text-sm text-center text-red-500 font-sans-medium">
+              <Text className="mt-2 text-sm text-center text-rose-600 font-sans-medium">
                 {errors.toAddress.message}
               </Text>
             ) : null}

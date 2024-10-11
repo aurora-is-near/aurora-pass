@@ -11,7 +11,6 @@ import TokenRow from "../components/TokenRow"
 import useOpenReceiveModal from "../hooks/useOpenReceiveModal"
 import formatMoney from "../utils/formatMoney"
 import Button from "../components/Button"
-import ArrowDownRightIconSm from "../icons/ArrowDownRightIconSm"
 
 const Portfolio = () => {
   const [refreshing, setRefreshing] = useState(false)
@@ -146,7 +145,7 @@ const Portfolio = () => {
                       size="md"
                       onPress={() => openReceiveModal()}
                     >
-                      <ArrowDownRightIconSm
+                      <ArrowDownIconSm
                         height={24}
                         width={24}
                         color={COLORS.slate[900]}

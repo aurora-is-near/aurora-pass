@@ -59,14 +59,14 @@ const SuccessIcon = () => (
 )
 
 const ErrorIcon = () => (
-  <IconContainer className="bg-red-300">
-    <XIcon color={COLORS.red[700]} height={12} width={12} />
+  <IconContainer className="bg-rose-200">
+    <XIcon color={COLORS.rose[600]} height={12} width={12} />
   </IconContainer>
 )
 
 const WarningIcon = () => (
   <IconContainer className="bg-yellow-300">
-    <Text className="text-lg leading-none font-sans-medium text-yellow-800 mt-1">
+    <Text className="mt-1 text-lg leading-none text-yellow-800 font-sans-medium">
       !
     </Text>
   </IconContainer>

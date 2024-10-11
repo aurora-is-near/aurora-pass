@@ -12,7 +12,6 @@ import { useAnalytics } from "../../hooks/useAnalytics"
 import ModalScreen from "../../components/ModalScreen"
 import Container from "../../components/Container"
 import TokenRow from "../../components/TokenRow"
-import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
 import { COLORS } from "../../constants/theme"
 import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
 import Button from "../../components/Button"
@@ -25,7 +24,6 @@ const ChooseToken = ({ route }: Props) => {
   const { balances, balancesLoading } = useBalances()
   const [searchValue, setSearchValue] = useState("")
   const analytics = useAnalytics()
-  const openReceiveModal = useOpenReceiveModal()
 
   const filteredBalances = useMemo(
     () =>
@@ -141,7 +139,7 @@ const ChooseToken = ({ route }: Props) => {
               You can add funds by transferring{"\n"} to your wallet address.
             </Text>
             <Pressable
-              onPress={() => openReceiveModal()}
+              onPress={() => navigate("ReceiveAssets")}
               className="items-center justify-center px-16 py-8 mt-6 rounded-xl bg-slate-100"
             >
               <View className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-500">
