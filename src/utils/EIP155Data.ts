@@ -83,6 +83,20 @@ export const EIP155_MAINNET_CHAINS = {
       logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
   },
+  "eip155:397": {
+    chainId: 397,
+    name: "NEAR Protocol",
+    icon: NearMainnet,
+    rgb: "99, 125, 234",
+    rpc: "https://eth-rpc.mainnet.near.org",
+    explorer: "https://eth-explorer.near.org",
+    nativeCurrency: {
+      decimals: 18,
+      name: "NEAR",
+      symbol: "NEAR",
+      logoURI: "https://rainbowbridge.app/static/tokens/near.svg",
+    },
+  },
 }
 
 export const EIP155_TEST_CHAINS = {
@@ -121,20 +135,6 @@ export const EIP155_TEST_CHAINS = {
     rgb: "99, 125, 234",
     rpc: "https://eth-rpc.testnet.near.org",
     explorer: "https://eth-explorer-testnet.near.org",
-    nativeCurrency: {
-      decimals: 18,
-      name: "NEAR",
-      symbol: "NEAR",
-      logoURI: "https://rainbowbridge.app/static/tokens/near.svg",
-    },
-  },
-  "eip155:397": {
-    chainId: 397,
-    name: "NEAR Protocol",
-    icon: NearMainnet,
-    rgb: "99, 125, 234",
-    rpc: "https://eth-rpc.mainnet.near.org",
-    explorer: "https://eth-explorer.near.org",
     nativeCurrency: {
       decimals: 18,
       name: "NEAR",
