@@ -73,11 +73,6 @@ const AppContent = () => {
 
     const activeStackName = getActiveStackName(navigationRef.getState())
 
-    // If there is no active stack name then the `initialRouteName` will be used.
-    if (!activeStackName) {
-      return
-    }
-
     // Navigation to the home tabs from the wallet creation stack is handled
     // within the stack itself.
     if (
