@@ -130,26 +130,32 @@ export const BottomSheetProvider: React.FC<BottomSheetProviderProps> = ({
           />
         )}
       >
-        <BottomSheetView
-          className="flex-none min-h-24"
-          style={{
-            paddingBottom: bottom,
-          }}
-        >
-          <Container className="items-center pt-2.5 pb-5">{content}</Container>
-          {buttons?.length ? (
-            <Container className="border-t border-slate-300 py-3 gap-2.5 flex-row">
-              {buttons.map((button) => {
-                const buttonWithClassName = cloneElement(button, {
-                  className: `${button.props.className} flex-grow`,
-                  key: button.props.children,
-                })
-
-                return buttonWithClassName
-              })}
+        {/* We conditionally render the entire content of the bottom sheet as
+          otherwise it opens on app mount on an iPad. */}
+        {content && (
+          <BottomSheetView
+            className="flex-none min-h-24"
+            style={{
+              paddingBottom: bottom,
+            }}
+          >
+            <Container className="items-center pt-2.5 pb-5">
+              {content}
             </Container>
-          ) : null}
-        </BottomSheetView>
+            {buttons?.length ? (
+              <Container className="border-t border-slate-300 py-3 gap-2.5 flex-row">
+                {buttons.map((button) => {
+                  const buttonWithClassName = cloneElement(button, {
+                    className: `${button.props.className} flex-grow`,
+                    key: button.props.children,
+                  })
+
+                  return buttonWithClassName
+                })}
+              </Container>
+            ) : null}
+          </BottomSheetView>
+        )}
       </BottomSheet>
     </BottomSheetContext.Provider>
   )
