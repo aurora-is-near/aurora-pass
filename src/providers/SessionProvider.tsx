@@ -78,7 +78,9 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
       // different flow. Strangely, on the initial signup we will have
       // `token_type=bearer`, on subsequent logins we will have `type=magiclink`
       if (authType !== "magiclink" && tokenType !== "bearer") {
-        return
+        throw new AuthError(
+          "Sign in failed as the magic link URL appears to be invalid"
+        )
       }
 
       if (!accessToken || !refreshToken) {
