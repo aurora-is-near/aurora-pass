@@ -16,6 +16,30 @@ export const AuthCallback = () => {
   const { initialStackName, isLoading: isLoadingInitialStackName } =
     useInitialStackName()
 
+  const handleError = useCallback((error: Error) => {
+    const log = error instanceof AuthError ? logger.debug : logger.error
+
+    // If the error is an AuthError it is probably an expected case
+    // (e.g. a user clicking an expired login link) so we log those at the
+    // debug level, otherwise we log at the error level.
+    log(error.message)
+
+    navigationRef.reset({
+      index: 0,
+      routes: [
+        {
+          name: "Onboarding",
+          params: {
+            screen: "Login",
+            params: {
+              authErrorMessage: error.message,
+            },
+          },
+        },
+      ],
+    })
+  }, [])
+
   useFocusEffect(
     useCallback(() => {
       if (isLoadingInitialStackName) {
@@ -43,7 +67,9 @@ export const AuthCallback = () => {
       }
 
       if (!href) {
-        logger.error("No path was associated with the auth callback route")
+        handleError(
+          new Error("No path was associated with the auth callback route")
+        )
 
         return
       }
@@ -52,31 +78,16 @@ export const AuthCallback = () => {
         try {
           await handleAuthCallback(new URLSearchParams(href.split("?")[1]))
         } catch (error) {
-          const authErrorMessage = toError(error).message
-          const log = error instanceof AuthError ? logger.debug : logger.error
-
-          // If the error is an AuthError it is probably an expected case
-          // (e.g. a user clicking an expired login link) so we log those at the
-          // debug level, otherwise we log at the error level.
-          log(authErrorMessage)
-
-          navigationRef.reset({
-            index: 0,
-            routes: [
-              {
-                name: "Onboarding",
-                params: {
-                  screen: "Login",
-                  params: {
-                    authErrorMessage: toError(error).message,
-                  },
-                },
-              },
-            ],
-          })
+          handleError(toError(error))
         }
       })()
-    }, [handleAuthCallback, href, initialStackName, isLoadingInitialStackName])
+    }, [
+      handleAuthCallback,
+      handleError,
+      href,
+      initialStackName,
+      isLoadingInitialStackName,
+    ])
   )
 
   return null
