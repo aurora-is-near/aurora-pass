@@ -1,3 +1,6 @@
+import { logger } from "../logger"
+import { toError } from "./errors"
+
 const formatMoney = (amount: number, forceDecimals?: number) => {
   if (amount === 0) {
     return "0.00"
@@ -10,9 +13,18 @@ const formatMoney = (amount: number, forceDecimals?: number) => {
     decimals = Math.max(2, -Math.floor(Math.log10(absAmount)) + 1)
   }
 
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: decimals,
-  }).format(amount)
+  // Decimals must be in the range 0 - 20, inclusive.
+  decimals = Math.min(Math.max(decimals, 0), 20)
+
+  try {
+    return new Intl.NumberFormat("en-US", {
+      maximumFractionDigits: decimals,
+    }).format(amount)
+  } catch (err) {
+    logger.error(`Failed to format amount: ${amount}: ${toError(err).message}`)
+
+    return amount.toFixed(decimals)
+  }
 }
 
 export default formatMoney
