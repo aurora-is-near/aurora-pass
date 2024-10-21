@@ -31,7 +31,7 @@ serve(async () => {
     `
       query AllEcosystemProjects {
         allEcosystemProjects(
-          orderBy: name_ASC
+          orderBy: position_ASC
           filter: {
             showOnAuroraPass: {
               eq: true
