@@ -12,7 +12,7 @@ import { logger } from "../logger"
 import { useUserProfile } from "./useUserProfile"
 import { EIP155_TEST_CHAINS } from "../utils/EIP155Data"
 
-const FIVE_MINUTES = 1000 * 60 * 5
+const ONE_MINUTE = 1000 * 60
 
 const useTransactionHistory = () => {
   const { walletAddress } = useWallet()
@@ -54,7 +54,8 @@ const useTransactionHistory = () => {
     },
     {
       enabled: !!walletAddress,
-      staleTime: FIVE_MINUTES,
+      staleTime: ONE_MINUTE,
+      refetchInterval: ONE_MINUTE,
     }
   )
 
