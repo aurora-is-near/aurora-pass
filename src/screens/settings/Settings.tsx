@@ -3,7 +3,7 @@ import Constants from "expo-constants"
 import * as Linking from "expo-linking"
 import { useCallback } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import { navigate } from "../../utils/RootNavigation"
 import { useSession } from "../../providers/SessionProvider"
 import { useAlertModal } from "../../providers/AlertModalProvider"
@@ -47,6 +47,7 @@ const routes: RouteItem[] = [
 ]
 
 const Settings = () => {
+  const { colors } = useTheme()
   const { user, endSession } = useSession()
   const { showAlertModal } = useAlertModal()
   const { checkForUpdates, startUpdate } = useInAppUpdates()
@@ -144,7 +145,7 @@ const Settings = () => {
               </View>
             </View>
             <Button onPress={handleSignOut} type="outline">
-              <SignOutIcon height={24} width={24} color={COLORS.slate[900]} />
+              <SignOutIcon height={24} width={24} color={colors.slate[900]} />
               <Text className="text-sm font-sans-medium text-slate-900">
                 Sign out
               </Text>

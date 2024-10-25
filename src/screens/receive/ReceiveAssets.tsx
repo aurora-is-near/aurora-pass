@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Text, View } from "react-native"
 import QRCodeStyled from "react-native-qrcode-styled"
 import * as Clipboard from "expo-clipboard"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import useWallet from "../../hooks/useWallet"
 import ShareIcon from "../../icons/ShareIcon"
 import CheckIcon from "../../icons/CheckIcon"
@@ -16,6 +16,7 @@ import { AURORA_PROTOCOL } from "../../utils/constants"
 import { COPY_ADDRESS_TEXT } from "../../components/wallet/Balance"
 
 const ReceiveAssets = () => {
+  const { colors } = useTheme()
   const [didCopy, setDidCopy] = useState(false)
   const { walletAddress: address } = useWallet()
   const analytics = useAnalytics()
@@ -65,7 +66,7 @@ const ReceiveAssets = () => {
               pieceSize={6.5}
               pieceBorderRadius={3}
               isPiecesGlued
-              color={COLORS.slate[900]}
+              color={colors.slate[900]}
               outerEyesOptions={{
                 borderRadius: 10,
               }}
@@ -85,14 +86,14 @@ const ReceiveAssets = () => {
         <Container className="gap-3 p-4 border-t border-slate-200">
           <Button onPress={copyAddress}>
             {didCopy ? (
-              <CheckIcon color={COLORS.slate[900]} width={18} height={18} />
+              <CheckIcon color={colors.slate[900]} width={18} height={18} />
             ) : (
-              <CopyIconSolid color={COLORS.slate[900]} width={24} height={24} />
+              <CopyIconSolid color={colors.slate[900]} width={24} height={24} />
             )}
             {didCopy ? "Copied!" : COPY_ADDRESS_TEXT}
           </Button>
           <Button type="outline" onPress={shareAddress}>
-            <ShareIcon color={COLORS.slate[900]} width={24} height={24} />
+            <ShareIcon color={colors.slate[900]} width={24} height={24} />
             Share
           </Button>
         </Container>

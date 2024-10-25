@@ -26,7 +26,7 @@ const ModalScreen = ({
   className,
   onClosePress,
 }: ModalScreenProps) => {
-  const theme = useTheme()
+  const { colors } = useTheme()
   const navigation = useNavigation()
   const { top } = useSafeAreaInsets()
   const iOS = Platform.OS === "ios"
@@ -76,7 +76,7 @@ const ModalScreen = ({
           style={{ top: top + 4 }}
         >
           <XIcon
-            color={dark ? theme.colors.slate[300] : theme.colors.slate[600]}
+            color={dark ? colors.slate[300] : colors.slate[600]}
             width={16}
             height={16}
           />

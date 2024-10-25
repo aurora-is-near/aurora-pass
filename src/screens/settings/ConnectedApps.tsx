@@ -5,11 +5,12 @@ import Container from "../../components/Container"
 import useWalletConnect from "../../hooks/useWalletConnect"
 import Icon from "../../components/Icon"
 import { getDappIcon } from "../../utils/icons"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import XIconSm from "../../icons/XIconSm"
 import Button from "../../components/Button"
 
 const ConnectedApps = () => {
+  const { colors } = useTheme()
   const [loading, setLoading] = useState(false)
   const { pairings, disconnectDApp, disconnectAllDApps } = useWalletConnect()
   const hasConnectedApps = pairings.length > 0
@@ -63,7 +64,7 @@ const ConnectedApps = () => {
                     }
                     className="items-center justify-center w-10 h-10"
                   >
-                    <XIconSm height={20} width={20} color={COLORS.slate[500]} />
+                    <XIconSm height={20} width={20} color={colors.slate[500]} />
                   </Pressable>
                 </View>
               ))}

@@ -8,7 +8,7 @@ import {
 import Icon from "../components/Icon"
 import { getDappIcon } from "../utils/icons"
 import GlobeIcon from "../icons/GlobeIcon"
-import { COLORS } from "../constants/theme"
+import useTheme from "./useTheme"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 import { getDisplayUrl } from "../utils/helpers"
 import { useAnalytics } from "./useAnalytics"
@@ -18,6 +18,7 @@ import useWalletConnect from "./useWalletConnect"
 const OPEN_APP_TEXT = "Open app"
 
 const useOpenPairingDetails = () => {
+  const { colors } = useTheme()
   const { showBottomSheet, hideBottomSheet } = useBottomSheet()
   const { logEvent } = useAnalytics()
   const { deletePairing } = useWalletConnect()
@@ -65,7 +66,7 @@ const useOpenPairingDetails = () => {
           {pairing.peerMetadata?.url && (
             <View className="flex-row items-center justify-between w-full p-4 mt-1 bg-slate-100 rounded-xl">
               <View className="flex-row items-center gap-x-1.5">
-                <GlobeIcon height={16} width={16} color={COLORS.slate[500]} />
+                <GlobeIcon height={16} width={16} color={colors.slate[500]} />
                 <Text className="mt-0.5 text-slate-500 text-sm leading-none font-sans-medium">
                   Site
                 </Text>
@@ -78,7 +79,7 @@ const useOpenPairingDetails = () => {
                   {getDisplayUrl(pairing.peerMetadata.url)}
                 </Text>
                 <ExternalLinkIcon
-                  color={COLORS.green[600]}
+                  color={colors.green[600]}
                   width={16}
                   height={16}
                 />

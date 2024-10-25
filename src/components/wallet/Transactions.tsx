@@ -4,7 +4,7 @@ import TransactionsGroup from "./TransactionsGroup"
 import TransactionListLoader from "./TransactionListLoader"
 import ExclamationCircleIcon from "../../icons/ExclamationCircleIcon"
 import Button from "../Button"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import useTransactionHistory from "../../hooks/useTransactionHistory"
 import Container from "../Container"
 import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
@@ -13,6 +13,8 @@ import AppsIcon from "../../icons/AppsIcon"
 import { navigate } from "../../utils/RootNavigation"
 
 const Transactions = () => {
+  const { colors } = useTheme()
+
   // TODO: Settings button to let the user clear history and sync from scratch.
   const { groupedTransactions, isLoading, isError, refetch, isRefetching } =
     useTransactionHistory()
@@ -34,7 +36,7 @@ const Transactions = () => {
           <ExclamationCircleIcon
             height={36}
             width={36}
-            color={COLORS.rose[200]}
+            color={colors.rose[200]}
           />
         </View>
         <Text className="text-base leading-none text-center font-sans-medium text-slate-900">
@@ -69,7 +71,7 @@ const Transactions = () => {
             className="items-center justify-center w-1/2 mt-6 rounded-xl bg-slate-50 p-11"
           >
             <View className="items-center justify-center w-10 h-10 rounded-full bg-slate-500">
-              <AppsIcon height={20} width={20} color={COLORS.white} />
+              <AppsIcon height={20} width={20} color={colors.white} />
             </View>
             <Text className="mt-2 text-sm leading-none text-center text-slate-500 font-sans-medium">
               Browse apps
@@ -80,7 +82,7 @@ const Transactions = () => {
             className="items-center justify-center w-1/2 px-4 mt-6 rounded-xl bg-slate-50 py-11"
           >
             <View className="items-center justify-center w-10 h-10 rounded-full bg-slate-500">
-              <ArrowDownIconSm height={20} width={20} color={COLORS.white} />
+              <ArrowDownIconSm height={20} width={20} color={colors.white} />
             </View>
             <Text className="mt-2 text-sm leading-none text-center text-slate-500 font-sans-medium">
               Receive tokens
@@ -99,12 +101,12 @@ const Transactions = () => {
       refreshControl={
         <RefreshControl
           style={{
-            backgroundColor: COLORS.white,
+            backgroundColor: colors.white,
           }}
           refreshing={isRefetching}
           onRefresh={refetch}
-          tintColor={COLORS.slate[300]}
-          colors={[COLORS.slate[900]]}
+          tintColor={colors.slate[300]}
+          colors={[colors.slate[900]]}
         />
       }
       renderItem={({ item: date }) => (

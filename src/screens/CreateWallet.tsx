@@ -11,7 +11,7 @@ import { useAlertModal } from "../providers/AlertModalProvider"
 import Container from "../components/Container"
 import Button from "../components/Button"
 import PlusIcon from "../icons/PlusIcon"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import PlusIconSm from "../icons/PlusIconSm"
 import ArrowDownTrayIcon from "../icons/ArrowDownTrayIcon"
 import useMixpanel from "../hooks/useMixpanel"
@@ -20,6 +20,7 @@ const IMPORT_WALLET_TEXT = "Import wallet"
 const CREATE_WALLET_TEXT = "Create wallet"
 
 const CreateWallet = () => {
+  const { colors } = useTheme()
   const [loading, setLoading] = useState(false)
   const { createWallet } = useWallet()
   const analytics = useAnalytics()
@@ -86,7 +87,7 @@ const CreateWallet = () => {
             className="absolute -top-[37] -right-[98] w-[227] h-[227]"
           />
           <View className="h-[72] w-[72] mt-2 bg-slate-200 items-center justify-center rounded-full self-center">
-            <PlusIconSm height={32} width={32} color={COLORS.slate[600]} />
+            <PlusIconSm height={32} width={32} color={colors.slate[600]} />
           </View>
         </View>
         <Text className="mt-8 text-xl leading-6 tracking-tighter text-center text-slate-900 font-sans-bold">
@@ -103,11 +104,11 @@ const CreateWallet = () => {
           loading={loading}
           disabled={loading}
         >
-          <PlusIcon height={24} width={24} color={COLORS.slate[900]} />
+          <PlusIcon height={24} width={24} color={colors.slate[900]} />
           {CREATE_WALLET_TEXT}
         </Button>
         <Button type="outline" disabled={loading} onPress={handleImportWallet}>
-          <ArrowDownTrayIcon height={24} width={24} color={COLORS.slate[900]} />
+          <ArrowDownTrayIcon height={24} width={24} color={colors.slate[900]} />
           {IMPORT_WALLET_TEXT}
         </Button>
         <Text className="mx-auto font-sans text-xs text-center max-w-80 text-slate-500">

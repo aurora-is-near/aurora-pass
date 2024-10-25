@@ -5,7 +5,7 @@ import TokenIcon from "../TokenIcon"
 
 import ArrowDownIcon from "../../icons/ArrowDownIcon"
 import ArrowUpIcon from "../../icons/ArrowUpIcon"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import AppsIcon from "../../icons/AppsIcon"
 
 type TransactionIconProps = {
@@ -17,6 +17,8 @@ const TransactionIcon = ({
   transaction,
   sizeClassName = "size-10",
 }: TransactionIconProps) => {
+  const { colors } = useTheme()
+
   if (transaction.type === "send" || transaction.type === "receive") {
     return (
       <View
@@ -29,9 +31,9 @@ const TransactionIcon = ({
           token={transaction.token as TokenInfo}
           placeholder={
             transaction.type === "send" ? (
-              <ArrowUpIcon color={COLORS.slate[700]} height={16} width={16} />
+              <ArrowUpIcon color={colors.slate[700]} height={16} width={16} />
             ) : (
-              <ArrowDownIcon color={COLORS.slate[700]} height={16} width={16} />
+              <ArrowDownIcon color={colors.slate[700]} height={16} width={16} />
             )
           }
         />
@@ -82,7 +84,7 @@ const TransactionIcon = ({
           sizeClassName
         )}
       >
-        <AppsIcon color={COLORS.slate[500]} height={24} width={24} />
+        <AppsIcon color={colors.slate[500]} height={24} width={24} />
       </View>
     )
   }

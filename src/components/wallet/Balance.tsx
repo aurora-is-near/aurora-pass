@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 import * as Clipboard from "expo-clipboard"
 import Animated from "react-native-reanimated"
 import clsx from "clsx"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import useBalances from "../../hooks/useBalances"
 import { navigate } from "../../utils/RootNavigation"
 import { useUserProfile } from "../../hooks/useUserProfile"
@@ -25,6 +25,7 @@ import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
 export const COPY_ADDRESS_TEXT = "Copy address"
 
 const Balance = () => {
+  const { colors } = useTheme()
   const { userProfile } = useUserProfile()
   const { walletAddress: address } = useWallet()
   const { portfolioValue, portfolioValueLoading } = useBalances()
@@ -82,9 +83,9 @@ const Balance = () => {
               accessibilityLabel={COPY_ADDRESS_TEXT}
             >
               {didCopy ? (
-                <CheckIconSm height={18} width={18} color={COLORS.slate[50]} />
+                <CheckIconSm height={18} width={18} color={colors.slate[50]} />
               ) : (
-                <CopyIcon height={16} width={16} color={COLORS.slate[50]} />
+                <CopyIcon height={16} width={16} color={colors.slate[50]} />
               )}
             </Pressable>
             <Pressable
@@ -92,7 +93,7 @@ const Balance = () => {
               className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
               accessibilityLabel="Receive assets"
             >
-              <QRCodeIcon height={16} width={16} color={COLORS.slate[50]} />
+              <QRCodeIcon height={16} width={16} color={colors.slate[50]} />
             </Pressable>
           </View>
         </View>
@@ -115,7 +116,7 @@ const Balance = () => {
           onPress={() => openSendModal()}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 flex-1 border-white/50"
         >
-          <ArrowUpRightIconSm height={24} width={24} color={COLORS.white} />
+          <ArrowUpRightIconSm height={24} width={24} color={colors.white} />
           <Text className="text-base leading-6 text-white font-sans-medium">
             Send
           </Text>
@@ -124,7 +125,7 @@ const Balance = () => {
           onPress={() => openReceiveModal()}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 flex-1 border-white/50"
         >
-          <ArrowDownIconSm height={24} width={24} color={COLORS.white} />
+          <ArrowDownIconSm height={24} width={24} color={colors.white} />
           <Text className="text-base leading-6 text-white font-sans-medium">
             Receive
           </Text>

@@ -17,7 +17,7 @@ const ErrorScreen = ({
   onContinueText: string
   explorerLink?: string
 }) => {
-  const theme = useTheme()
+  const { colors } = useTheme()
 
   return (
     <View className="flex-col items-center justify-center flex-grow">
@@ -25,7 +25,7 @@ const ErrorScreen = ({
         <ExclamationCircleIcon
           height={36}
           width={36}
-          color={theme.colors.rose[200]}
+          color={colors.rose[200]}
         />
       </View>
       <Text className="mt-3 text-base text-center font-sans-medium text-slate-900">
@@ -45,7 +45,7 @@ const ErrorScreen = ({
           >
             View on explorer
             <ArrowUpRightIconSm
-              color={theme.colors.slate[900]}
+              color={colors.slate[900]}
               height={16}
               width={16}
             />

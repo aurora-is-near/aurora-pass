@@ -3,13 +3,15 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs"
 import clsx from "clsx"
 import ScanIcon from "../icons/ScanIcon"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 
 const TabBar: React.FC<BottomTabBarProps> = ({
   state,
   descriptors,
   navigation,
 }) => {
+  const { colors } = useTheme()
+
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} className="bg-white">
       <View className="flex-row px-2 bg-white border-t border-slate-200">
@@ -25,7 +27,7 @@ const TabBar: React.FC<BottomTabBarProps> = ({
                 }
               >
                 <View className="items-center justify-center h-12 bg-green-400 rounded-[10] border-2 border-green-500 w-14">
-                  <ScanIcon height={28} width={28} color={COLORS.green[900]} />
+                  <ScanIcon height={28} width={28} color={colors.green[900]} />
                 </View>
               </Pressable>
             )
@@ -77,7 +79,7 @@ const TabBar: React.FC<BottomTabBarProps> = ({
               {Icon && (
                 <Icon
                   size={20}
-                  color={isFocused ? COLORS.green[900] : COLORS.slate[400]}
+                  color={isFocused ? colors.green[900] : colors.slate[400]}
                   focused={isFocused}
                 />
               )}

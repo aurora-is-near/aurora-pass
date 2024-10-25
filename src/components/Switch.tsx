@@ -28,7 +28,6 @@ const Switch = ({
   value: boolean
   onValueChange: (newValue: boolean) => void | Promise<void>
 }) => {
-  // const theme = useTheme()
   const [isSwitching, setIsSwitching] = useState(false)
   const translateX = useSharedValue(value ? 20 : 0)
   const backgroundColor = useSharedValue<Color>(

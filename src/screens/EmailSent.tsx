@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { cssInterop } from "nativewind"
 import clsx from "clsx"
 import { navigate } from "../utils/RootNavigation"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import { OnboardingStackParamList } from "../types/navigation"
 import Envelope from "../icons/Envelope"
 import Button from "../components/Button"
@@ -50,6 +50,7 @@ const emailProviders: EmailProvider[] = [
 ]
 
 const EmailSent = ({ route }: Props) => {
+  const { colors } = useTheme()
   const { email } = route.params
   const [availableEmailProviders, setAvailableEmailProviders] = useState<
     EmailProvider[]
@@ -77,7 +78,7 @@ const EmailSent = ({ route }: Props) => {
     <SafeAreaView className="flex-1">
       <View className="items-center justify-center flex-1">
         <View className="relative">
-          <Envelope height={40} width={40} color={COLORS.green[500]} />
+          <Envelope height={40} width={40} color={colors.green[500]} />
           <View className="absolute top-0 w-2 h-2 rounded-full bg-rose-500 -right-2" />
         </View>
         <Text className="mt-3 text-xl leading-6 tracking-tight text-center font-sans-bold text-slate-900">

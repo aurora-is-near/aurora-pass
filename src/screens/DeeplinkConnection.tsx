@@ -13,7 +13,7 @@ import ModalScreen from "../components/ModalScreen"
 import Logo from "../components/Logo"
 import ArrowsLeftRight from "../icons/ArrowsLeftRight"
 import Icon from "../components/Icon"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import QRCodeIcon from "../icons/QRCodeIcon"
 import { useEffectWithNavigation } from "../hooks/useEffectWithNavigation"
 import { useInitialStackName } from "../hooks/useInitialStackName"
@@ -71,6 +71,7 @@ export const APP_DETAILS: Record<string, AppDetails> = {
 const LOG_MSG_PREFIX = "Deep Link App Connection:"
 
 const DeeplinkConnection = () => {
+  const { colors } = useTheme()
   const { params } = useRoute<DeeplinkConnectionRouteProp>()
   const navigation = useNavigation<NavigationProp<RootStackParamList>>()
   const appDetails = APP_DETAILS[params.appId]
@@ -142,7 +143,7 @@ const DeeplinkConnection = () => {
   if (!isReady) {
     return (
       <View className="items-center justify-center flex-grow">
-        <Spinner color={COLORS.slate[700]} />
+        <Spinner color={colors.slate[700]} />
       </View>
     )
   }
@@ -152,7 +153,7 @@ const DeeplinkConnection = () => {
       <Container className="items-center justify-center flex-grow">
         <View className="flex-row items-center justify-center gap-4">
           <Logo />
-          <ArrowsLeftRight height={32} width={32} color={COLORS.slate[600]} />
+          <ArrowsLeftRight height={32} width={32} color={colors.slate[600]} />
           <Icon
             className="h-[72px] w-[72px] rounded-2xl border border-slate-300"
             url={iconUrl}
@@ -180,7 +181,7 @@ const DeeplinkConnection = () => {
           Scan the Wallet Connect QR code with Aurora Pass.
         </Text>
         <Button type="secondary" onPress={onScanQrCodePress}>
-          <QRCodeIcon color={COLORS.slate[700]} height={16} width={16} />
+          <QRCodeIcon color={colors.slate[700]} height={16} width={16} />
           Scan QR code
         </Button>
       </Container>

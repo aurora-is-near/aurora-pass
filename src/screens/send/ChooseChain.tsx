@@ -10,12 +10,13 @@ import { EIP155_CHAINS } from "../../utils/EIP155Data"
 import ChainIcon from "../../components/ChainIcon"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import { useAnalytics } from "../../hooks/useAnalytics"
 
 type Props = NativeStackScreenProps<SendStackParamList, "ChooseChain">
 
 const ChooseChain = ({ route }: Props) => {
+  const { colors } = useTheme()
   const { token, toAddress } = route?.params || {}
   const { balances } = useBalances()
   const analytics = useAnalytics()
@@ -64,7 +65,7 @@ const ChooseChain = ({ route }: Props) => {
               <ArrowLeftSmIcon
                 height={20}
                 width={20}
-                color={COLORS.slate[900]}
+                color={colors.slate[900]}
               />
             </Pressable>
           ) : (

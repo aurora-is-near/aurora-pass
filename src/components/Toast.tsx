@@ -8,7 +8,7 @@ import { Text, View } from "react-native"
 import clsx from "clsx"
 import { cssInterop } from "nativewind"
 import { ScreenReaderOnlyText } from "./ScreenReaderOnlyText"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import XIcon from "../icons/XIcon"
 import CheckIcon from "../icons/CheckIcon"
 
@@ -52,20 +52,28 @@ const IconContainer = ({
   </View>
 )
 
-const SuccessIcon = () => (
-  <IconContainer className="bg-green-300">
-    <CheckIcon color={COLORS.green[800]} height={12} width={12} />
-  </IconContainer>
-)
+const SuccessIcon = () => {
+  const { colors } = useTheme()
 
-const ErrorIcon = () => (
-  <IconContainer className="bg-rose-200">
-    <XIcon color={COLORS.rose[600]} height={12} width={12} />
-  </IconContainer>
-)
+  return (
+    <IconContainer className="bg-green-300">
+      <CheckIcon color={colors.green[800]} height={12} width={12} />
+    </IconContainer>
+  )
+}
+
+const ErrorIcon = () => {
+  const { colors } = useTheme()
+
+  return (
+    <IconContainer className="bg-rose-200">
+      <XIcon color={colors.rose[600]} height={12} width={12} />
+    </IconContainer>
+  )
+}
 
 const WarningIcon = () => (
-  <IconContainer className="bg-yellow-300">
+  <IconContainer className="bg-yellow-50">
     <Text className="mt-1 text-lg leading-none text-yellow-800 font-sans-medium">
       !
     </Text>

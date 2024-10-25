@@ -3,7 +3,6 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import clsx from "clsx"
 import { useCallback, useState } from "react"
 import Container from "../components/Container"
-import { COLORS } from "../constants/theme"
 import useBalances from "../hooks/useBalances"
 import { navigate } from "../utils/RootNavigation"
 import ArrowDownIconSm from "../icons/ArrowDownIconSm"
@@ -11,8 +10,10 @@ import TokenRow from "../components/TokenRow"
 import useOpenReceiveModal from "../hooks/useOpenReceiveModal"
 import formatMoney from "../utils/formatMoney"
 import Button from "../components/Button"
+import useTheme from "../hooks/useTheme"
 
 const Portfolio = () => {
+  const { colors } = useTheme()
   const [refreshing, setRefreshing] = useState(false)
   const {
     balancesLoading,
@@ -64,12 +65,12 @@ const Portfolio = () => {
             refreshControl={
               <RefreshControl
                 style={{
-                  backgroundColor: COLORS.slate[50],
+                  backgroundColor: colors.slate[50],
                 }}
                 refreshing={refreshing}
                 onRefresh={onRefresh}
-                tintColor={COLORS.slate[300]}
-                colors={[COLORS.slate[900]]}
+                tintColor={colors.slate[300]}
+                colors={[colors.slate[900]]}
               />
             }
           >
@@ -121,7 +122,7 @@ const Portfolio = () => {
                         <ArrowDownIconSm
                           height={20}
                           width={20}
-                          color={COLORS.white}
+                          color={colors.white}
                         />
                       </View>
                       <Text className="mt-2 text-sm leading-none text-slate-500 font-sans-medium">
@@ -148,7 +149,7 @@ const Portfolio = () => {
                       <ArrowDownIconSm
                         height={24}
                         width={24}
-                        color={COLORS.slate[900]}
+                        color={colors.slate[900]}
                       />
                       Receive tokens
                     </Button>

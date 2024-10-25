@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Pressable, ScrollView, Text, View } from "react-native"
 import * as Clipboard from "expo-clipboard"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import useWallet from "../../hooks/useWallet"
 import { logger } from "../../logger"
@@ -40,6 +40,7 @@ const MnemonicPhrase = ({
 )
 
 const Phrase = () => {
+  const { colors } = useTheme()
   const [checked, setChecked] = useState(false)
   const [didCopy, setDidCopy] = useState(false)
   const [mnemonic, setMnemonic] = useState<string[]>(Array(12).fill(""))
@@ -105,7 +106,7 @@ const Phrase = () => {
                 <ArrowLeftSmIcon
                   height={20}
                   width={20}
-                  color={COLORS.slate[900]}
+                  color={colors.slate[900]}
                 />
               </Pressable>
             ) : (
@@ -152,7 +153,7 @@ const Phrase = () => {
             >
               {didCopy ? (
                 <CheckIconSm
-                  color={COLORS.slate[900]}
+                  color={colors.slate[900]}
                   style={{
                     height: 20,
                     width: 20,
@@ -160,7 +161,7 @@ const Phrase = () => {
                 />
               ) : (
                 <CopyIconSolid
-                  color={COLORS.slate[900]}
+                  color={colors.slate[900]}
                   style={{
                     height: 20,
                     width: 20,

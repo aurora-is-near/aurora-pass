@@ -52,7 +52,7 @@ export const Carousel: FC<CarouselProps> = ({
   backgroundVideoSource,
 }: CarouselProps) => {
   const [headerHeight, setHeaderHeight] = useState(0)
-  const theme = useTheme()
+  const { colors } = useTheme()
   const { width } = useWindowDimensions()
   const carouselRef = useRef<PagerView>(null)
   const { onPageScroll, onPageSelected, activePosition, activeIndex } =
@@ -118,14 +118,14 @@ export const Carousel: FC<CarouselProps> = ({
                         cx={width}
                         cy={headerHeight - width}
                         r={width}
-                        fill={theme.colors.slate[800]}
+                        fill={colors.slate[800]}
                       />
                     </Mask>
                   </Defs>
                   <Rect
                     height="100%"
                     width="100%"
-                    fill={theme.colors.slate[800]}
+                    fill={colors.slate[800]}
                     mask="url(#mask)"
                   />
                 </Svg>

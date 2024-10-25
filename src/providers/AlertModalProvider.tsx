@@ -2,7 +2,7 @@ import React, { useCallback, useContext, useMemo, useState } from "react"
 import { Text, View } from "react-native"
 import Modal from "react-native-modal"
 import clsx from "clsx"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import ErrorIcon from "../icons/ErrorIcon"
 import CheckIcon from "../icons/CheckIcon"
 import { ALERT_MODAL_ANIMATION_DURATION } from "../utils/constants"
@@ -52,6 +52,7 @@ export const AlertModalContext = React.createContext<IAlertModalContext>({
 export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
   children,
 }) => {
+  const { colors } = useTheme()
   const [isAlertModalVisible, setIsAlertModalVisible] = useState(false)
   const [alertModalTitle, setAlertModalTitle] = useState<string>()
   const [alertModalMessage, setAlertModalMessage] = useState<
@@ -125,9 +126,9 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
               )}
             >
               {alertModalType === "error" ? (
-                <ErrorIcon color={COLORS.rose[600]} height={20} width={20} />
+                <ErrorIcon color={colors.rose[600]} height={20} width={20} />
               ) : (
-                <CheckIcon color={COLORS.green[600]} height={16} width={16} />
+                <CheckIcon color={colors.green[600]} height={16} width={16} />
               )}
             </View>
             <View>

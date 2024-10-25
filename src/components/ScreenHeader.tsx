@@ -10,7 +10,7 @@ const ScreenHeader = ({
   route,
   options,
 }: NativeStackHeaderProps) => {
-  const theme = useTheme()
+  const { colors } = useTheme()
   const title = options.title ?? route.name
 
   return (
@@ -27,7 +27,7 @@ const ScreenHeader = ({
                 <ArrowLeftSmIcon
                   height={20}
                   width={20}
-                  color={theme.colors.slate[900]}
+                  color={colors.slate[900]}
                 />
               </Pressable>
             )}

@@ -16,8 +16,8 @@ import BottomSheet, {
 } from "@gorhom/bottom-sheet"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import clsx from "clsx"
-import { COLORS } from "../constants/theme"
 import Container from "../components/Container"
+import useTheme from "../hooks/useTheme"
 
 type BottomSheetProps = {
   content: ReactNode
@@ -81,6 +81,7 @@ export const BottomSheetContext = createContext<IBottomSheetContext>({
 export const BottomSheetProvider: React.FC<BottomSheetProviderProps> = ({
   children,
 }) => {
+  const { colors } = useTheme()
   const [content, setContent] = useState<ReactNode>()
   const [buttons, setButtons] = useState<ReactElement[]>()
   const { bottom } = useSafeAreaInsets()
@@ -124,7 +125,7 @@ export const BottomSheetProvider: React.FC<BottomSheetProviderProps> = ({
             disappearsOnIndex={-1}
             opacity={0.7}
             style={[
-              { backgroundColor: COLORS.slate[900] },
+              { backgroundColor: colors.slate[900] },
               StyleSheet.absoluteFillObject,
             ]}
           />

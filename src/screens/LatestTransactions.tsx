@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from "react-native"
 import { NavigationProp, useNavigation } from "@react-navigation/native"
 import TransactionItem from "../components/wallet/TransactionItem"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import ChevronRightIconSm from "../icons/ChevronRightIconSm"
 import { SavedTransaction } from "../types/custom"
 import { RootStackParamList } from "../types/navigation"
@@ -11,6 +11,7 @@ const LatestTransactions = ({
 }: {
   transactions: SavedTransaction[]
 }) => {
+  const { colors } = useTheme()
   const navigation = useNavigation<NavigationProp<RootStackParamList>>()
 
   return (
@@ -31,7 +32,7 @@ const LatestTransactions = ({
           <ChevronRightIconSm
             height={14}
             width={14}
-            color={COLORS.slate[500]}
+            color={colors.slate[500]}
           />
         </Pressable>
       </View>

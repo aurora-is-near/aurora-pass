@@ -11,14 +11,15 @@ import Container from "../components/Container"
 import KeyboardPaddingView from "../components/KeyboardPaddingView"
 import TextInput from "../components/TextInput"
 import SquareTwoStackSmIcon from "../icons/SquareTwoStackSmIcon"
-import { COLORS } from "../constants/theme"
 import useMixpanel from "../hooks/useMixpanel"
+import useTheme from "../hooks/useTheme"
 
 type FormData = {
   mnemonic: string
 }
 
 const ImportWallet = () => {
+  const { colors } = useTheme()
   const { bottom } = useSafeAreaInsets()
   const { importWallet } = useWallet()
   const {
@@ -127,7 +128,7 @@ const ImportWallet = () => {
             <SquareTwoStackSmIcon
               height={20}
               width={20}
-              color={COLORS.slate[900]}
+              color={colors.slate[900]}
             />
             Paste
           </Button>

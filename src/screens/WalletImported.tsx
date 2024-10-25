@@ -4,7 +4,7 @@ import * as Clipboard from "expo-clipboard"
 import { SafeAreaView } from "react-native-safe-area-context"
 import clsx from "clsx"
 import { navigationRef } from "../utils/RootNavigation"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import useWallet from "../hooks/useWallet"
 import CheckIcon from "../icons/CheckIcon"
 import Container from "../components/Container"
@@ -14,6 +14,7 @@ import SquareTwoStackIcon from "../icons/SquareTwoStackIcon"
 import CheckCircleIconSm from "../icons/CheckCircleIconSm"
 
 const WalletImported = () => {
+  const { colors } = useTheme()
   const { walletAddress: address } = useWallet()
   const [didCopy, setDidCopy] = useState(false)
 
@@ -46,7 +47,7 @@ const WalletImported = () => {
     <SafeAreaView className="flex-1 bg-slate-800">
       <Container className="items-center justify-center flex-1">
         <View className="items-center justify-center w-20 h-20 pt-1 bg-green-800 rounded-full">
-          <CheckIcon color={COLORS.green[400]} height={32} width={32} />
+          <CheckIcon color={colors.green[400]} height={32} width={32} />
         </View>
         <Text className="mt-4 text-xl tracking-tighter text-center text-white font-sans-bold">
           Wallet added!
@@ -66,13 +67,13 @@ const WalletImported = () => {
           </Text>
           {didCopy ? (
             <CheckCircleIconSm
-              color={COLORS.green[600]}
+              color={colors.green[600]}
               height={24}
               width={24}
             />
           ) : (
             <SquareTwoStackIcon
-              color={COLORS.slate[50]}
+              color={colors.slate[50]}
               height={24}
               width={24}
             />

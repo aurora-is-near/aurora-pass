@@ -3,7 +3,7 @@ import { Animated, Pressable, ScrollView, Text, View } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import clsx from "clsx"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import useWallet from "../../hooks/useWallet"
 import { BACKUP_DONE } from "../../utils/constants"
 import { useSecureUserStorage } from "../../hooks/useSecureUserStorage"
@@ -15,6 +15,7 @@ import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
 import useMixpanel from "../../hooks/useMixpanel"
 
 const Test = () => {
+  const { colors } = useTheme()
   const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
   const [selectedWords, setSelectedWords] = useState<string[]>([])
   const [mnemonic, setMnemonic] = useState<string[]>([])
@@ -120,7 +121,7 @@ const Test = () => {
                 <ArrowLeftSmIcon
                   height={20}
                   width={20}
-                  color={COLORS.slate[900]}
+                  color={colors.slate[900]}
                 />
               </Pressable>
             ) : (

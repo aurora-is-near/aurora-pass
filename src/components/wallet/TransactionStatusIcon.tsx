@@ -1,6 +1,6 @@
 import { SavedTransaction } from "../../types/custom"
 import CheckCircleIconSm from "../../icons/CheckCircleIconSm"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import XCircleIconSm from "../../icons/XCircleIconSm"
 import ClockIconSm from "../../icons/ClockIconSm"
 
@@ -11,20 +11,21 @@ const TransactionStatusIcon = ({
   transaction: SavedTransaction
   size?: number
 }) => {
+  const { colors } = useTheme()
   const { status } = transaction
 
   if (status === "pending") {
-    return <ClockIconSm color={COLORS.gray[600]} height={size} width={size} />
+    return <ClockIconSm color={colors.gray[600]} height={size} width={size} />
   }
 
   if (status === "succeded") {
     return (
-      <CheckCircleIconSm color={COLORS.green[600]} height={size} width={size} />
+      <CheckCircleIconSm color={colors.green[600]} height={size} width={size} />
     )
   }
 
   if (status === "failed" || status === "dropped") {
-    return <XCircleIconSm color={COLORS.rose[600]} height={size} width={size} />
+    return <XCircleIconSm color={colors.rose[600]} height={size} width={size} />
   }
 
   return null
