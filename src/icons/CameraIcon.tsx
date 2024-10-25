@@ -1,13 +1,14 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const CameraIcon = ({ color, ...rest }: IconProps) => (
+const CameraIcon = ({ color, size, height, width }: IconProps) => (
   <Svg
     fill="none"
     viewBox="0 0 24 24"
     strokeWidth={1.5}
     stroke={color}
-    {...rest}
+    height={size ?? height}
+    width={size ?? width}
   >
     <Path
       strokeLinecap="round"

@@ -77,8 +77,7 @@ const ModalScreen = ({
         >
           <XIcon
             color={dark ? colors.slate[300] : colors.slate[600]}
-            width={16}
-            height={16}
+            size={16}
           />
         </Pressable>
       )}

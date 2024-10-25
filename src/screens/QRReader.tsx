@@ -75,10 +75,10 @@ const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
       <ModalScreen>
         <View className="items-center justify-center flex-1">
           <View className="relative size-20">
-            <CameraIcon color={colors.slate[300]} width={64} height={64} />
+            <CameraIcon color={colors.slate[300]} size={64} />
             <View className="absolute right-0 items-center justify-center bg-white rounded-full bottom-2 size-10">
               <View className="rounded-full bg-rose-500 size-8">
-                <ExclamationCircleIcon color="#FECDD3" width={32} height={32} />
+                <ExclamationCircleIcon color={colors.rose[200]} size={32} />
               </View>
             </View>
           </View>

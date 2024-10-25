@@ -29,11 +29,7 @@ const LatestTransactions = ({
           <Text className="text-sm leading-none text-slate-500 font-sans-medium">
             Transactions
           </Text>
-          <ChevronRightIconSm
-            height={14}
-            width={14}
-            color={colors.slate[500]}
-          />
+          <ChevronRightIconSm size={14} color={colors.slate[500]} />
         </Pressable>
       </View>
       <View className="gap-y-3">

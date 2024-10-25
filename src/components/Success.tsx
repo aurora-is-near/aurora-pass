@@ -45,7 +45,7 @@ const Success = ({
           <View />
           <View className="items-center">
             <View className="items-center justify-center w-20 h-20 pt-1 bg-green-800 rounded-full">
-              <CheckIcon color={colors.green[400]} height={32} width={32} />
+              <CheckIcon color={colors.green[400]} size={32} />
             </View>
             <Text className="mt-4 text-xl leading-6 tracking-tighter text-center text-white font-sans-bold">
               {heading}
@@ -67,14 +67,11 @@ const Success = ({
                 onPress={() => Linking.openURL(explorerLink)}
               >
                 View on explorer
-                <ExternalLinkIcon color={colors.white} height={24} width={24} />
+                <ExternalLinkIcon color={colors.white} size={24} />
               </Button>
               <Button type="outline-white" onPress={shareAddress}>
                 Share explorer link
-                <ShareIcon
-                  style={{ width: 20, height: 20 }}
-                  color={colors.white}
-                />
+                <ShareIcon size={20} color={colors.white} />
               </Button>
             </>
           )}

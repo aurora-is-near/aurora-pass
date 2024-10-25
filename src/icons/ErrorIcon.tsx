@@ -1,13 +1,14 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const ErrorIcon = ({ color, ...rest }: IconProps) => (
+const ErrorIcon = ({ color, size, height, width }: IconProps) => (
   <Svg
     fill="none"
     viewBox="0 0 24 24"
     strokeWidth={1.5}
     stroke={color}
-    {...rest}
+    height={size ?? height}
+    width={size ?? width}
   >
     <Path
       strokeLinecap="round"

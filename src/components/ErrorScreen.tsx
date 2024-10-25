@@ -22,11 +22,7 @@ const ErrorScreen = ({
   return (
     <View className="flex-col items-center justify-center flex-grow">
       <View className="rounded-full bg-rose-500 h-9 w-9">
-        <ExclamationCircleIcon
-          height={36}
-          width={36}
-          color={colors.rose[200]}
-        />
+        <ExclamationCircleIcon size={36} color={colors.rose[200]} />
       </View>
       <Text className="mt-3 text-base text-center font-sans-medium text-slate-900">
         {heading}
@@ -44,11 +40,7 @@ const ErrorScreen = ({
             onPress={() => Linking.openURL(explorerLink)}
           >
             View on explorer
-            <ArrowUpRightIconSm
-              color={colors.slate[900]}
-              height={16}
-              width={16}
-            />
+            <ArrowUpRightIconSm color={colors.slate[900]} size={16} />
           </Button>
         )}
         <Button type="outline" size="xs" onPress={onContinue}>

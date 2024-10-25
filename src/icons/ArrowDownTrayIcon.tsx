@@ -1,8 +1,13 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const ArrowDownTrayIcon = ({ color, ...rest }: IconProps) => (
-  <Svg fill="none" viewBox="0 0 24 24" {...rest}>
+const ArrowDownTrayIcon = ({ color, size, height, width }: IconProps) => (
+  <Svg
+    fill="none"
+    viewBox="0 0 24 24"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       d="M12.9 3.3a.9.9 0 0 0-1.8 0v10.336L7.555 9.882a.9.9 0 1 0-1.309 1.236l5.1 5.4a.9.9 0 0 0 1.309 0l5.1-5.4a.9.9 0 0 0-1.309-1.236L12.9 13.636V3.3Z"
       fill={color}

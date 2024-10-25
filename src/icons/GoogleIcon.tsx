@@ -1,7 +1,8 @@
 import Svg, { G, Path } from "react-native-svg"
+import { IconPropsWithoutColor } from "../types/custom"
 
-const GoogleIcon = (props: { height: number; width: number }) => (
-  <Svg viewBox="0 0 16 16" {...props}>
+const GoogleIcon = ({ size, height, width }: IconPropsWithoutColor) => (
+  <Svg viewBox="0 0 16 16" height={size ?? height} width={size ?? width}>
     <G fill="none" fillRule="evenodd">
       <Path
         d="M15.68,8.18181818 C15.68,7.61454545 15.6290909,7.06909091 15.5345455,6.54545455 L8,6.54545455 L8,9.64363636 L12.3054545,9.64363636 C12.1163636,10.64 11.5490909,11.4836364 10.6981818,12.0509091 L10.6981818,14.0654545 L13.2945455,14.0654545 C14.8072727,12.6690909 15.68,10.6181818 15.68,8.18181818 L15.68,8.18181818 Z"

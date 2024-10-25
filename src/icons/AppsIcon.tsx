@@ -1,8 +1,13 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const AppsIcon = ({ color, ...rest }: IconProps) => (
-  <Svg fill="none" viewBox="0 0 24 24" {...rest}>
+const AppsIcon = ({ color, size, height, width }: IconProps) => (
+  <Svg
+    fill="none"
+    viewBox="0 0 24 24"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       fillRule="evenodd"
       clipRule="evenodd"

@@ -126,9 +126,9 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
               )}
             >
               {alertModalType === "error" ? (
-                <ErrorIcon color={colors.rose[600]} height={20} width={20} />
+                <ErrorIcon color={colors.rose[600]} size={20} />
               ) : (
-                <CheckIcon color={colors.green[600]} height={16} width={16} />
+                <CheckIcon color={colors.green[600]} size={16} />
               )}
             </View>
             <View>

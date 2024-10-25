@@ -24,11 +24,7 @@ const ScreenHeader = ({
                 aria-label="Go back"
                 className="p-2.5 -ml-2.5"
               >
-                <ArrowLeftSmIcon
-                  height={20}
-                  width={20}
-                  color={colors.slate[900]}
-                />
+                <ArrowLeftSmIcon size={20} color={colors.slate[900]} />
               </Pressable>
             )}
             <Text className="text-2xl leading-7 tracking-tighter text-slate-900 font-sans-bold">

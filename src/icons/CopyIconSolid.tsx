@@ -1,8 +1,13 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const CopyIconSolid = ({ color, ...rest }: IconProps) => (
-  <Svg viewBox="0 0 24 24" fill="none" {...rest}>
+const CopyIconSolid = ({ color, size, height, width }: IconProps) => (
+  <Svg
+    viewBox="0 0 24 24"
+    fill="none"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       d="M2.40002 5.0999C2.40002 3.60873 3.60886 2.3999 5.10002 2.3999H12.9C14.3912 2.3999 15.6 3.60873 15.6 5.0999V6.5999H11.1C8.61474 6.5999 6.60002 8.61462 6.60002 11.0999V15.5999H5.10002C3.60886 15.5999 2.40002 14.3911 2.40002 12.8999V5.0999Z"
       fill={color}

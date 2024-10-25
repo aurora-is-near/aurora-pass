@@ -50,11 +50,7 @@ const useNotificationPermission = () => {
         showBottomSheet({
           content: (
             <>
-              <NotificationsBellIcon
-                height={80}
-                width={80}
-                color={colors.slate[300]}
-              />
+              <NotificationsBellIcon size={80} color={colors.slate[300]} />
               <BottomSheetHeading className="mt-3">
                 Don’t miss these alerts
               </BottomSheetHeading>

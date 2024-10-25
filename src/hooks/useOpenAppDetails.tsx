@@ -52,7 +52,7 @@ const useOpenAppDetails = () => {
           {app.website && (
             <View className="flex-row items-center justify-between w-full p-4 mt-5 bg-slate-100 rounded-xl">
               <View className="flex-row items-center gap-x-1.5">
-                <GlobeIcon height={16} width={16} color={colors.slate[500]} />
+                <GlobeIcon size={16} color={colors.slate[500]} />
                 <Text className="mt-0.5 text-slate-500 text-sm leading-none font-sans-medium">
                   Site
                 </Text>
@@ -64,11 +64,7 @@ const useOpenAppDetails = () => {
                 <Text className="text-sm leading-none text-green-600 underline font-sans-medium">
                   {getDisplayUrl(app.website)}
                 </Text>
-                <ExternalLinkIcon
-                  color={colors.green[600]}
-                  width={16}
-                  height={16}
-                />
+                <ExternalLinkIcon color={colors.green[600]} size={16} />
               </Pressable>
             </View>
           )}

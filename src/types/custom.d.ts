@@ -11,8 +11,14 @@ export type UserStatus =
 
 export type IconProps = {
   color: string
-  [rest: string]: any
-}
+} & (
+  | { size: number; width?: never; height?: never }
+  | { size?: never; width: number; height: number }
+) & {
+    [rest: string]: any
+  }
+
+export type IconPropsWithoutColor = Omit<IconProps, "color">
 
 export type TokenInfo = {
   address: string

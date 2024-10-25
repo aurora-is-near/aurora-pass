@@ -67,11 +67,7 @@ const Apps = ({ hideExploreApps = false }: { hideExploreApps?: boolean }) => {
               <Text className="text-sm leading-none text-slate-500 font-sans-medium">
                 Explore apps
               </Text>
-              <ChevronRightIconSm
-                height={14}
-                width={14}
-                color={colors.slate[500]}
-              />
+              <ChevronRightIconSm size={14} color={colors.slate[500]} />
             </Pressable>
           </View>
           <AppsListHorizontal

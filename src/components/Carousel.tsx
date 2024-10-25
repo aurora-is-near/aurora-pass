@@ -145,7 +145,7 @@ export const Carousel: FC<CarouselProps> = ({
               <Container className="items-center justify-between flex-grow">
                 {showAuroraLogo && (
                   <View className="items-center justify-center flex-shrink-0 w-20 h-20 -mt-10 rounded-full bg-slate-700">
-                    <AuroraTriangleGradient height={40} width={40} />
+                    <AuroraTriangleGradient size={40} />
                   </View>
                 )}
 

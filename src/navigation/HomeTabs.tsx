@@ -39,11 +39,7 @@ export const HomeTabs = () => (
       component={Portfolio}
       options={{
         tabBarIcon: (props) => (
-          <WalletIcon
-            height={props.size}
-            width={props.size}
-            color={props.color}
-          />
+          <WalletIcon size={props.size} color={props.color} />
         ),
       }}
     />
@@ -53,11 +49,7 @@ export const HomeTabs = () => (
       component={History}
       options={{
         tabBarIcon: (props) => (
-          <ClockIcon
-            height={props.size}
-            width={props.size}
-            color={props.color}
-          />
+          <ClockIcon size={props.size} color={props.color} />
         ),
       }}
     />
@@ -66,11 +58,7 @@ export const HomeTabs = () => (
       component={Explore}
       options={{
         tabBarIcon: (props) => (
-          <SquaresIcon
-            height={props.size}
-            width={props.size}
-            color={props.color}
-          />
+          <SquaresIcon size={props.size} color={props.color} />
         ),
       }}
     />

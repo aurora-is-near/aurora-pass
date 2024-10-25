@@ -1,8 +1,13 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const ExclamationCircleIconSm = ({ color, ...rest }: IconProps) => (
-  <Svg viewBox="0 0 21 20" fill="none" {...rest}>
+const ExclamationCircleIconSm = ({ color, size, height, width }: IconProps) => (
+  <Svg
+    viewBox="0 0 21 20"
+    fill="none"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       fillRule="evenodd"
       clipRule="evenodd"

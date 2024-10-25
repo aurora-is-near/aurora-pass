@@ -125,11 +125,7 @@ const ImportWallet = () => {
             disabled={isSubmitting}
             onPress={onPastePress}
           >
-            <SquareTwoStackSmIcon
-              height={20}
-              width={20}
-              color={colors.slate[900]}
-            />
+            <SquareTwoStackSmIcon size={20} color={colors.slate[900]} />
             Paste
           </Button>
         </Container>

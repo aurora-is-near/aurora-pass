@@ -1,8 +1,13 @@
 import { Path, Svg } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const ArrowsLeftRight = ({ color, ...rest }: IconProps) => (
-  <Svg fill="none" viewBox="0 0 32 33" {...rest}>
+const ArrowsLeftRight = ({ color, size, height, width }: IconProps) => (
+  <Svg
+    fill="none"
+    viewBox="0 0 32 33"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       fillRule="evenodd"
       clipRule="evenodd"

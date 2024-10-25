@@ -1,8 +1,13 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const CheckIconSm = ({ color, ...rest }: IconProps) => (
-  <Svg viewBox="0 0 16 16" fill={color} {...rest}>
+const CheckIconSm = ({ color, size, height, width }: IconProps) => (
+  <Svg
+    viewBox="0 0 16 16"
+    fill={color}
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       fillRule="evenodd"
       clipRule="evenodd"

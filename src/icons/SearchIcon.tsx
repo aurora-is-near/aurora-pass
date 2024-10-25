@@ -1,8 +1,13 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const SearchIcon = ({ color, ...rest }: IconProps) => (
-  <Svg fill="none" viewBox="0 0 21 20" {...rest}>
+const SearchIcon = ({ color, size, height, width }: IconProps) => (
+  <Svg
+    fill="none"
+    viewBox="0 0 21 20"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       fillRule="evenodd"
       clipRule="evenodd"

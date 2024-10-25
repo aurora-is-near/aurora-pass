@@ -62,11 +62,7 @@ const ChooseChain = ({ route }: Props) => {
               aria-label="Go back"
               className="items-center justify-center w-10 h-10 -my-2 -ml-2"
             >
-              <ArrowLeftSmIcon
-                height={20}
-                width={20}
-                color={colors.slate[900]}
-              />
+              <ArrowLeftSmIcon size={20} color={colors.slate[900]} />
             </Pressable>
           ) : (
             <View className="w-8" />

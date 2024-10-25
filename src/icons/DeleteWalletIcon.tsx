@@ -1,8 +1,14 @@
 import Svg, { Circle, Path } from "react-native-svg"
 import tw from "../utils/tw"
+import { IconPropsWithoutColor } from "../types/custom"
 
-const DeleteWalletIcon = (props: any) => (
-  <Svg fill="none" viewBox="0 0 104 80" {...props}>
+const DeleteWalletIcon = ({ size, height, width }: IconPropsWithoutColor) => (
+  <Svg
+    fill="none"
+    viewBox="0 0 104 80"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       fillRule="evenodd"
       clipRule="evenodd"

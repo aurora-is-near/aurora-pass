@@ -236,11 +236,7 @@ const SendReview = ({ route }: Props) => {
                   aria-label="Go back"
                   className="items-center justify-center w-10 h-10 -my-2 -ml-2"
                 >
-                  <ArrowLeftSmIcon
-                    height={20}
-                    width={20}
-                    color={colors.slate[900]}
-                  />
+                  <ArrowLeftSmIcon size={20} color={colors.slate[900]} />
                 </Pressable>
               ) : (
                 <View className="w-8" />
@@ -298,7 +294,7 @@ const SendReview = ({ route }: Props) => {
 
               <View className="flex-row items-center justify-between max-w-full pr-3 bg-slate-100">
                 <View className="flex-1 flex-row items-center gap-x-2.5 py-3 pl-4">
-                  <AvatarIcon2 height={40} width={40} />
+                  <AvatarIcon2 size={40} />
                   <Text className="flex-1 text-sm leading-4 font-sans-medium placeholder:text-slate-500 text-slate-900">
                     {midTruncate(toAddress, 16)}
                   </Text>

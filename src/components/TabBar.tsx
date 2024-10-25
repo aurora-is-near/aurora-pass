@@ -27,7 +27,7 @@ const TabBar: React.FC<BottomTabBarProps> = ({
                 }
               >
                 <View className="items-center justify-center h-12 bg-green-400 rounded-[10] border-2 border-green-500 w-14">
-                  <ScanIcon height={28} width={28} color={colors.green[900]} />
+                  <ScanIcon size={28} color={colors.green[900]} />
                 </View>
               </Pressable>
             )

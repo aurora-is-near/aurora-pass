@@ -160,7 +160,7 @@ const Account = () => {
         <SafeAreaView edges={["bottom", "left", "right"]}>
           <Container className="gap-y-4">
             <View className="relative h-44 bg-slate-100 rounded-[20] overflow-hidden items-center justify-center p-4">
-              <AvatarIcon height={56} width={56} />
+              <AvatarIcon size={56} />
               <Text className="mt-3 text-base leading-none text-center text-slate-900 font-sans-medium">
                 {userProfile?.email}
               </Text>

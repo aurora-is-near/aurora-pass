@@ -1,8 +1,13 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const ChevronDownIconSm = ({ color, ...rest }: IconProps) => (
-  <Svg fill="none" viewBox="0 0 14 14" {...rest}>
+const ChevronDownIconSm = ({ color, size, height, width }: IconProps) => (
+  <Svg
+    fill="none"
+    viewBox="0 0 14 14"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       fillRule="evenodd"
       clipRule="evenodd"

@@ -1,8 +1,13 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const NotificationsBellIcon = ({ color, ...rest }: IconProps) => (
-  <Svg fill="none" viewBox="0 0 80 80" {...rest}>
+const NotificationsBellIcon = ({ color, size, height, width }: IconProps) => (
+  <Svg
+    fill="none"
+    viewBox="0 0 80 80"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       d="M16.858 12.907a3 3 0 0 0-4.626-3.821 35.88 35.88 0 0 0-7.426 15.302 3 3 0 1 0 5.866 1.263 29.88 29.88 0 0 1 6.186-12.744ZM67.767 9.086a3 3 0 1 0-4.626 3.821c3 3.633 5.16 7.98 6.186 12.744a3 3 0 1 0 5.865-1.263 35.879 35.879 0 0 0-7.425-15.302Z"
       fill={color}
