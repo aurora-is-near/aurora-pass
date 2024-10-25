@@ -1,4 +1,4 @@
-import { Keyboard, Pressable, Text } from "react-native"
+import { Keyboard, Pressable, ScrollView, Text } from "react-native"
 import { Controller, useForm } from "react-hook-form"
 import Toast from "react-native-toast-message"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -8,7 +8,7 @@ import useWallet from "../hooks/useWallet"
 import { navigationRef } from "../utils/RootNavigation"
 import Button from "../components/Button"
 import Container from "../components/Container"
-import KeyboardAvoidingBottomView from "./KeyboardAvoidingBottomView"
+import KeyboardPaddingView from "../components/KeyboardPaddingView"
 import TextInput from "../components/TextInput"
 import SquareTwoStackSmIcon from "../icons/SquareTwoStackSmIcon"
 import { COLORS } from "../constants/theme"
@@ -86,60 +86,65 @@ const ImportWallet = () => {
       accessible={false}
       className="flex-grow bg-slate-50"
     >
-      <Container>
-        <Text className="font-sans text-sm leading-5 text-slate-500">
-          Enter your wallet recovery phrase. It’s a list of 12 to 24 words
-          entered in a specific order.
-        </Text>
-        <Controller
-          control={control}
-          name="mnemonic"
-          rules={{
-            required: true,
-          }}
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              label="Wallet recovery phrase"
-              autoCapitalize="none"
-              multiline
-              textAlignVertical="top"
-              keyboardType="default"
-              error={errors?.mnemonic?.message}
-              onBlur={onBlur}
-              onChangeText={onChange}
-              value={value}
-              className="h-32 mt-4"
-            />
-          )}
-        />
-        <Button
-          className="mt-4"
-          type="outline"
-          size="sm"
-          disabled={isSubmitting}
-          onPress={onPastePress}
-        >
-          <SquareTwoStackSmIcon
-            height={20}
-            width={20}
-            color={COLORS.slate[900]}
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="pb-4 flex-grow"
+        alwaysBounceVertical={false}
+      >
+        <Container>
+          <Text className="font-sans text-sm leading-5 text-slate-500">
+            Enter your wallet recovery phrase. It’s a list of 12 to 24 words
+            entered in a specific order.
+          </Text>
+          <Controller
+            control={control}
+            name="mnemonic"
+            rules={{
+              required: true,
+            }}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <TextInput
+                label="Wallet recovery phrase"
+                autoCapitalize="none"
+                multiline
+                textAlignVertical="top"
+                keyboardType="default"
+                error={errors?.mnemonic?.message}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                value={value}
+                className="h-32 mt-4"
+              />
+            )}
           />
-          Paste
-        </Button>
-      </Container>
-
-      <KeyboardAvoidingBottomView>
-        <Container
-          className="gap-3 p-4 border-t border-slate-200"
-          style={{
-            marginBottom: bottom,
-          }}
-        >
-          <Button onPress={submit} loading={isSubmitting}>
-            Import
+          <Button
+            className="mt-4"
+            type="outline"
+            size="sm"
+            disabled={isSubmitting}
+            onPress={onPastePress}
+          >
+            <SquareTwoStackSmIcon
+              height={20}
+              width={20}
+              color={COLORS.slate[900]}
+            />
+            Paste
           </Button>
         </Container>
-      </KeyboardAvoidingBottomView>
+      </ScrollView>
+
+      <Container
+        className="py-4 border-t border-slate-200 bg-slate-50"
+        style={{
+          marginBottom: bottom,
+        }}
+      >
+        <Button onPress={submit} loading={isSubmitting}>
+          Import
+        </Button>
+        <KeyboardPaddingView />
+      </Container>
     </Pressable>
   )
 }

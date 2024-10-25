@@ -12,7 +12,7 @@ import ModalScreen from "../../components/ModalScreen"
 import Container from "../../components/Container"
 import TextInput from "../../components/TextInput"
 import Button from "../../components/Button"
-import KeyboardAvoidingBottomView from "../KeyboardAvoidingBottomView"
+import KeyboardPaddingView from "../../components/KeyboardPaddingView"
 
 const UPDATE_TEXT = "Update"
 
@@ -84,7 +84,7 @@ const ChangeEmail = () => {
         accessible={false}
         className="justify-between flex-grow"
       >
-        <Container className="flex-1">
+        <Container className="pb-4">
           <Text className="text-xl leading-6 tracking-tighter font-sans-bold text-slate-900">
             Change email
           </Text>
@@ -137,13 +137,12 @@ const ChangeEmail = () => {
           />
         </Container>
 
-        <KeyboardAvoidingBottomView>
-          <Container className="gap-3 p-4 border-t border-slate-200">
-            <Button loading={isSubmitting} onPress={handleUpdatePress}>
-              {UPDATE_TEXT}
-            </Button>
-          </Container>
-        </KeyboardAvoidingBottomView>
+        <Container className="py-4 border-t border-slate-200">
+          <Button loading={isSubmitting} onPress={handleUpdatePress}>
+            {UPDATE_TEXT}
+          </Button>
+          <KeyboardPaddingView />
+        </Container>
       </Pressable>
     </ModalScreen>
   )

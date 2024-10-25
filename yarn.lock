@@ -10559,6 +10559,11 @@ react-native-iap@^12.15.3:
   resolved "https://registry.yarnpkg.com/react-native-iap/-/react-native-iap-12.15.3.tgz#f51d32d1777e9b16bd623be8ec9943d45b6c6d1c"
   integrity sha512-lhw6Gz+f4yFxfYGHqO8MP/aRbUB0asqiMrfOFP1EedCgn8+5M/UK7QAlv1+hbsYYeBfFug0zkCImwCL7a8g4uA==
 
+react-native-keyboard-controller@^1.14.2:
+  version "1.14.2"
+  resolved "https://registry.yarnpkg.com/react-native-keyboard-controller/-/react-native-keyboard-controller-1.14.2.tgz#231882ac590eae3d9ea0aff859de59c44932bf48"
+  integrity sha512-1AgJo9byz9mJFnXH5WX4sGX88S9gh6lIREuurB96uoXdR7Xa17XCYd+JsrQx9pHcnK7Cz3mWcNh3IIwaHFvZKA==
+
 react-native-modal@^13.0.1:
   version "13.0.1"
   resolved "https://registry.yarnpkg.com/react-native-modal/-/react-native-modal-13.0.1.tgz#691f1e646abb96fa82c1788bf18a16d585da37cd"
