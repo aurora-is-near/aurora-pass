@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Pressable, ScrollView, Text, View } from "react-native"
 import * as Clipboard from "expo-clipboard"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import useTheme from "../../hooks/useTheme"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import useWallet from "../../hooks/useWallet"
@@ -19,6 +20,7 @@ import InfoIconSm from "../../icons/InfoIconSm"
 import Button from "../../components/Button"
 import CopyIconSolid from "../../icons/CopyIconSolid"
 import CheckIconSm from "../../icons/CheckIconSm"
+import { BACKUP_DONE } from "../../utils/constants"
 
 const MnemonicPhrase = ({
   children,
@@ -45,6 +47,18 @@ const Phrase = () => {
   const [didCopy, setDidCopy] = useState(false)
   const [mnemonic, setMnemonic] = useState<string[]>(Array(12).fill(""))
   const { getMnemonic } = useWallet()
+  const [backupDone, setBackupDone] = useState(false)
+  const canGoBack = navigationRef.canGoBack()
+
+  useEffect(() => {
+    ;(async () => {
+      const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
+
+      if (backupDone) {
+        setBackupDone(true)
+      }
+    })()
+  }, [])
 
   useEffect(() => {
     ;(async () => {
@@ -97,7 +111,7 @@ const Phrase = () => {
           contentContainerClassName="flex-grow"
         >
           <Container className="flex-row items-center justify-between">
-            {navigationRef.canGoBack() ? (
+            {canGoBack ? (
               <Pressable
                 onPress={() => navigationRef.goBack()}
                 aria-label="Go back"
@@ -173,17 +187,28 @@ const Phrase = () => {
           </Container>
 
           <Container className="gap-3 p-4 border-t border-slate-200">
-            <Checkbox
-              text="I understand that if I lose my recovery phrase, I will lose access to my funds"
-              checked={checked}
-              setChecked={setChecked}
-            />
-            <Button
-              disabled={!checked || !mnemonic.length}
-              onPress={() => navigate("MnemonicTest")}
-            >
-              Continue
-            </Button>
+            {backupDone ? (
+              canGoBack ? (
+                <Button type="outline" onPress={() => navigationRef.goBack()}>
+                  Close
+                </Button>
+              ) : null
+            ) : (
+              <>
+                <Checkbox
+                  text="I understand that if I lose my recovery phrase, I will lose access to my funds"
+                  checked={checked}
+                  setChecked={setChecked}
+                />
+                1
+                <Button
+                  disabled={!checked || !mnemonic.length}
+                  onPress={() => navigate("MnemonicTest")}
+                >
+                  Continue
+                </Button>
+              </>
+            )}
           </Container>
         </ScrollView>
       </ModalScreen>
