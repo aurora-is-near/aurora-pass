@@ -1,10 +1,9 @@
 import {
   Image,
   Keyboard,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   SafeAreaView,
+  ScrollView,
   Text,
   View,
 } from "react-native"
@@ -24,6 +23,7 @@ import Button from "../components/Button"
 import AppleLoginButton from "../components/AppleLoginButton"
 import GoogleLoginButton from "../components/GoogleLoginButton"
 import { OnboardingStackParamList } from "../types/navigation"
+import KeyboardPaddingView from "../components/KeyboardPaddingView"
 
 type FormData = {
   email: string
@@ -80,18 +80,18 @@ const Login = () => {
   })
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <Container className="flex-1">
-        <Pressable
-          onPress={Keyboard.dismiss}
-          accessible={false}
-          className="justify-center flex-1"
+    <SafeAreaView className="flex-grow bg-white">
+      <Pressable
+        className="flex-grow"
+        onPress={Keyboard.dismiss}
+        accessible={false}
+      >
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="py-4 flex-grow"
+          alwaysBounceVertical={false}
         >
-          <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            keyboardVerticalOffset={Platform.OS === "ios" ? 150 : 0}
-            className="items-center justify-center"
-          >
+          <Container className="items-center justify-center flex-grow">
             <Image
               source={require("../images/AuroraTriangleLarge.png")}
               className="w-10 h-10"
@@ -155,9 +155,11 @@ const Login = () => {
               <AppleLoginButton />
               <GoogleLoginButton />
             </View>
-          </KeyboardAvoidingView>
-        </Pressable>
-      </Container>
+          </Container>
+        </ScrollView>
+
+        <KeyboardPaddingView />
+      </Pressable>
     </SafeAreaView>
   )
 }

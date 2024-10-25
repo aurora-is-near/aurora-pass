@@ -2,9 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Alert,
   Keyboard,
-  KeyboardAvoidingView,
   LogBox,
-  Platform,
   Pressable,
   Text,
   TextInput,
@@ -27,7 +25,7 @@ import { EIP155_CHAINS } from "../../utils/EIP155Data"
 import { toError } from "../../utils/errors"
 import { logger } from "../../logger"
 import ModalScreen from "../../components/ModalScreen"
-import KeyboardAvoidingBottomView from "../KeyboardAvoidingBottomView"
+import KeyboardPaddingView from "../../components/KeyboardPaddingView"
 import Container from "../../components/Container"
 import Button from "../../components/Button"
 import formatTokenValue from "../../utils/formatTokenValue"
@@ -204,320 +202,309 @@ const SendDetails = ({ route }: Props) => {
         accessible={false}
         className="flex-grow"
       >
-        <KeyboardAvoidingView
-          className="flex-grow"
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 20}
-        >
-          <Container className="flex-1 mb-24">
-            <View className="flex-row items-center justify-between">
-              {navigationRef.canGoBack() ? (
-                <Pressable
-                  onPress={() => navigationRef.goBack()}
-                  aria-label="Go back"
-                  className="items-center justify-center w-10 h-10 -my-2 -ml-2"
-                >
-                  <ArrowLeftSmIcon
-                    height={20}
-                    width={20}
-                    color={COLORS.slate[900]}
-                  />
-                </Pressable>
-              ) : (
-                <View className="w-8" />
-              )}
-
-              {chain ? (
-                <Pressable
-                  onPress={() =>
-                    isMultiChain
-                      ? navigate("SendModal", {
-                          screen: "ChooseChain",
-                          params: { token, toAddress },
-                        })
-                      : undefined
-                  }
-                  className="flex-row items-center gap-x-1 justify-center p-1.5"
-                >
-                  <View className="flex-shrink-0 size-[22]">
-                    <ChainIcon chainId={chain.chainId} />
-                  </View>
-                  <Text className="text-sm text-center font-sans-medium text-slate-900">
-                    {chain.name}
-                  </Text>
-                  {isMultiChain && (
-                    <ChevronDownIconSm
-                      color={COLORS.slate[500]}
-                      height={14}
-                      width={14}
-                    />
-                  )}
-                </Pressable>
-              ) : null}
-
+        <Container className="flex-1 pb-4">
+          <View className="flex-row items-center justify-between">
+            {navigationRef.canGoBack() ? (
+              <Pressable
+                onPress={() => navigationRef.goBack()}
+                aria-label="Go back"
+                className="items-center justify-center w-10 h-10 -my-2 -ml-2"
+              >
+                <ArrowLeftSmIcon
+                  height={20}
+                  width={20}
+                  color={COLORS.slate[900]}
+                />
+              </Pressable>
+            ) : (
               <View className="w-8" />
-            </View>
+            )}
 
-            <View className="items-center justify-center flex-1 px-4 mt-12">
-              <View className="relative flex-row items-center justify-center w-full">
-                <Pressable
-                  onPress={() => {
-                    if (
-                      token.address !==
-                        "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE" ||
-                      !gasPrice ||
-                      !gasLimit
-                    ) {
-                      // NOTE: when transfering the native currency optimistally assume the fee will be 0
-                      // and set the token balance. After toAddress is added and gasLimit and gasPrice are available
-                      // the max amount becomes amountMinusFee.
-                      setValue(
-                        "amount",
-                        utils.formatUnits(token.balance, token.decimals)
+            {chain ? (
+              <Pressable
+                onPress={() =>
+                  isMultiChain
+                    ? navigate("SendModal", {
+                        screen: "ChooseChain",
+                        params: { token, toAddress },
+                      })
+                    : undefined
+                }
+                className="flex-row items-center gap-x-1 justify-center p-1.5"
+              >
+                <View className="flex-shrink-0 size-[22]">
+                  <ChainIcon chainId={chain.chainId} />
+                </View>
+                <Text className="text-sm text-center font-sans-medium text-slate-900">
+                  {chain.name}
+                </Text>
+                {isMultiChain && (
+                  <ChevronDownIconSm
+                    color={COLORS.slate[500]}
+                    height={14}
+                    width={14}
+                  />
+                )}
+              </Pressable>
+            ) : null}
+
+            <View className="w-8" />
+          </View>
+
+          <View className="items-center justify-center flex-1 px-4 py-12">
+            <View className="relative flex-row items-center justify-center w-full">
+              <Pressable
+                onPress={() => {
+                  if (
+                    token.address !==
+                      "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE" ||
+                    !gasPrice ||
+                    !gasLimit
+                  ) {
+                    // NOTE: when transfering the native currency optimistally assume the fee will be 0
+                    // and set the token balance. After toAddress is added and gasLimit and gasPrice are available
+                    // the max amount becomes amountMinusFee.
+                    setValue(
+                      "amount",
+                      utils.formatUnits(token.balance, token.decimals)
+                    )
+                  } else {
+                    const amountMinusFee = token.balance.sub(
+                      gasLimit.mul(gasPrice)
+                    )
+                    setValue(
+                      "amount",
+                      utils.formatUnits(
+                        amountMinusFee.isNegative() ? 0 : amountMinusFee,
+                        token.decimals
                       )
-                    } else {
-                      const amountMinusFee = token.balance.sub(
-                        gasLimit.mul(gasPrice)
-                      )
-                      setValue(
-                        "amount",
-                        utils.formatUnits(
-                          amountMinusFee.isNegative() ? 0 : amountMinusFee,
+                    )
+                  }
+                }}
+                className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-100"
+              >
+                <Text className="text-xs tracking-wide uppercase font-sans-bold text-slate-900">
+                  Max
+                </Text>
+              </Pressable>
+
+              <View className="items-center justify-center flex-1">
+                <Controller
+                  control={control}
+                  name="amount"
+                  rules={{
+                    required: true,
+                    validate: {
+                      positive: (value) => {
+                        value = value.replace(",", ".")
+                        const bigNumAmount = utils.parseUnits(
+                          value,
                           token.decimals
                         )
-                      )
-                    }
+                        return bigNumAmount.gt(0) || "Enter a valid amount"
+                      },
+                      lessThanBalance: (value) => {
+                        value = value.replace(",", ".")
+                        const bigNumAmount = utils.parseUnits(
+                          value,
+                          token.decimals
+                        )
+                        const availableBalance =
+                          gasPrice &&
+                          gasLimit &&
+                          token.address ===
+                            "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE"
+                            ? token.balance.sub(gasLimit.mul(gasPrice))
+                            : token.balance
+                        return (
+                          bigNumAmount.lte(availableBalance) ||
+                          "Insufficient balance"
+                        )
+                      },
+                    },
                   }}
-                  className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-100"
-                >
-                  <Text className="text-xs tracking-wide uppercase font-sans-bold text-slate-900">
-                    Max
-                  </Text>
-                </Pressable>
+                  render={({ field: { onChange, onBlur, value } }) => (
+                    <TextInput
+                      autoFocus
+                      keyboardType="numeric"
+                      textAlign="center"
+                      placeholder="0"
+                      onBlur={onBlur}
+                      onChangeText={(value) => {
+                        if (value === ".") {
+                          onChange("0.")
+                        } else if (value === ",") {
+                          onChange("0,")
+                        } else {
+                          onChange(value.replace(/[^\d.,]/g, ""))
+                        }
+                      }}
+                      value={value}
+                      className={clsx(
+                        "w-full leading-10 tracking-tighter font-sans-bold px-2 h-10",
+                        {
+                          "text-4xl": !amount || amount?.length <= 10,
+                          "text-3xl":
+                            amount?.length > 10 && amount?.length < 16,
+                          "text-2xl": amount?.length >= 16,
+                        }
+                      )}
+                    />
+                  )}
+                />
 
-                <View className="items-center justify-center flex-1">
+                <Text className="mt-1 text-sm leading-none text-center uppercase font-sans-medium text-slate-500">
+                  {token.symbol}
+                </Text>
+              </View>
+
+              <View className="flex-shrink-0 w-10" />
+
+              {errors?.amount?.message ? (
+                <Text className="absolute text-sm text-center text-rose-600 -bottom-8 font-sans-medium">
+                  {errors.amount.message}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+
+          <View className="overflow-hidden rounded-xl gap-y-1">
+            <Pressable
+              onPress={() =>
+                navigate("SendModal", {
+                  screen: "ChooseToken",
+                  params: { toAddress },
+                })
+              }
+              className="flex-row justify-between px-4 py-3 bg-slate-100"
+            >
+              <View className="flex-row items-center gap-x-2.5">
+                <View className="flex-shrink-0 w-10 h-10">
+                  <TokenIcon token={token} />
+                </View>
+                <View>
+                  <Text className="text-sm leading-none font-sans-medium text-slate-900">
+                    {token.name}
+                  </Text>
+                  <Text className="text-[13px] leading-none font-sans tracking-wide text-slate-500 mt-1">
+                    <TokenAmount
+                      amount={token.balance}
+                      decimals={token.decimals}
+                      digits={
+                        token.balance.lt(parseUnits("0.0001", token.decimals))
+                          ? 6
+                          : token.balance.lt(parseUnits("1", token.decimals))
+                          ? 4
+                          : 2
+                      }
+                    />{" "}
+                    {token.symbol}
+                  </Text>
+                </View>
+              </View>
+              <View className="flex-row items-center gap-x-3">
+                <Text className="mt-0.5 text-base leading-none font-sans-medium text-slate-900">
+                  {formatTokenValue(token)}
+                </Text>
+                <ChevronRightIcon
+                  height={18}
+                  width={18}
+                  color={COLORS.slate[500]}
+                />
+              </View>
+            </Pressable>
+
+            <View className="flex-row items-center justify-between max-w-full pr-3 bg-slate-100">
+              <Pressable
+                onPress={focusInput}
+                className="flex-1 flex-row items-center gap-x-2.5 py-3 pl-4"
+              >
+                <AvatarIcon2
+                  height={40}
+                  width={40}
+                  grayscale={!validToAddress || !!errors.toAddress}
+                />
+                <View className="relative justify-center flex-1">
                   <Controller
                     control={control}
-                    name="amount"
+                    name="toAddress"
                     rules={{
                       required: true,
                       validate: {
-                        positive: (value) => {
-                          value = value.replace(",", ".")
-                          const bigNumAmount = utils.parseUnits(
-                            value,
-                            token.decimals
-                          )
-                          return bigNumAmount.gt(0) || "Enter a valid amount"
-                        },
-                        lessThanBalance: (value) => {
-                          value = value.replace(",", ".")
-                          const bigNumAmount = utils.parseUnits(
-                            value,
-                            token.decimals
-                          )
-                          const availableBalance =
-                            gasPrice &&
-                            gasLimit &&
-                            token.address ===
-                              "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE"
-                              ? token.balance.sub(gasLimit.mul(gasPrice))
-                              : token.balance
-                          return (
-                            bigNumAmount.lte(availableBalance) ||
-                            "Insufficient balance"
-                          )
-                        },
+                        valid: (value) =>
+                          utils.isAddress(value) || "Enter a valid address",
                       },
                     }}
                     render={({ field: { onChange, onBlur, value } }) => (
                       <TextInput
-                        autoFocus
-                        keyboardType="numeric"
-                        textAlign="center"
-                        placeholder="0"
-                        onBlur={onBlur}
-                        onChangeText={(value) => {
-                          if (value === ".") {
-                            onChange("0.")
-                          } else if (value === ",") {
-                            onChange("0,")
-                          } else {
-                            onChange(value.replace(/[^\d.,]/g, ""))
-                          }
+                        ref={toInputRef}
+                        multiline
+                        autoCapitalize="none"
+                        placeholder="Receiver address"
+                        onBlur={() => {
+                          onBlur()
+                          setIsAddressFocused(false)
                         }}
+                        onFocus={() => setIsAddressFocused(true)}
+                        onChangeText={onChange}
                         value={value}
-                        className={clsx(
-                          "w-full leading-10 tracking-tighter font-sans-bold px-2 h-10",
-                          {
-                            "text-4xl": !amount || amount?.length <= 10,
-                            "text-3xl":
-                              amount?.length > 10 && amount?.length < 16,
-                            "text-2xl": amount?.length >= 16,
-                          }
-                        )}
+                        className="relative z-0 text-sm leading-4 font-sans-medium placeholder:text-slate-500 text-slate-900"
                       />
                     )}
                   />
-
-                  <Text className="mt-1 text-sm leading-none text-center uppercase font-sans-medium text-slate-500">
-                    {token.symbol}
-                  </Text>
-                </View>
-
-                <View className="flex-shrink-0 w-10" />
-
-                {errors?.amount?.message ? (
-                  <Text className="absolute text-sm text-center text-rose-600 -bottom-8 font-sans-medium">
-                    {errors.amount.message}
-                  </Text>
-                ) : null}
-              </View>
-            </View>
-
-            <View className="mt-16 overflow-hidden rounded-xl gap-y-1">
-              <Pressable
-                onPress={() =>
-                  navigate("SendModal", {
-                    screen: "ChooseToken",
-                    params: { toAddress },
-                  })
-                }
-                className="flex-row justify-between px-4 py-3 bg-slate-100"
-              >
-                <View className="flex-row items-center gap-x-2.5">
-                  <View className="flex-shrink-0 w-10 h-10">
-                    <TokenIcon token={token} />
-                  </View>
-                  <View>
-                    <Text className="text-sm leading-none font-sans-medium text-slate-900">
-                      {token.name}
-                    </Text>
-                    <Text className="text-[13px] leading-none font-sans tracking-wide text-slate-500 mt-1">
-                      <TokenAmount
-                        amount={token.balance}
-                        decimals={token.decimals}
-                        digits={
-                          token.balance.lt(parseUnits("0.0001", token.decimals))
-                            ? 6
-                            : token.balance.lt(parseUnits("1", token.decimals))
-                            ? 4
-                            : 2
-                        }
-                      />{" "}
-                      {token.symbol}
-                    </Text>
-                  </View>
-                </View>
-                <View className="flex-row items-center gap-x-3">
-                  <Text className="mt-0.5 text-base leading-none font-sans-medium text-slate-900">
-                    {formatTokenValue(token)}
-                  </Text>
-                  <ChevronRightIcon
-                    height={18}
-                    width={18}
-                    color={COLORS.slate[500]}
-                  />
+                  {!isAddressFocused && truncatedToAddress ? (
+                    <View className="absolute z-10 justify-center w-full h-full bg-slate-100">
+                      <Text className="text-sm leading-4 font-sans-medium text-slate-900">
+                        {truncatedToAddress}
+                      </Text>
+                    </View>
+                  ) : null}
                 </View>
               </Pressable>
-
-              <View className="flex-row items-center justify-between max-w-full pr-3 bg-slate-100">
+              <View className="flex-row items-center">
                 <Pressable
-                  onPress={focusInput}
-                  className="flex-1 flex-row items-center gap-x-2.5 py-3 pl-4"
+                  onPress={pasteToAddress}
+                  className="items-center justify-center flex-shrink-0 h-10 w-9"
                 >
-                  <AvatarIcon2
-                    height={40}
-                    width={40}
-                    grayscale={!validToAddress || !!errors.toAddress}
-                  />
-                  <View className="relative justify-center flex-1">
-                    <Controller
-                      control={control}
-                      name="toAddress"
-                      rules={{
-                        required: true,
-                        validate: {
-                          valid: (value) =>
-                            utils.isAddress(value) || "Enter a valid address",
-                        },
-                      }}
-                      render={({ field: { onChange, onBlur, value } }) => (
-                        <TextInput
-                          ref={toInputRef}
-                          multiline
-                          autoCapitalize="none"
-                          placeholder="Receiver address"
-                          onBlur={() => {
-                            onBlur()
-                            setIsAddressFocused(false)
-                          }}
-                          onFocus={() => setIsAddressFocused(true)}
-                          onChangeText={onChange}
-                          value={value}
-                          className="relative z-0 text-sm leading-4 font-sans-medium placeholder:text-slate-500 text-slate-900"
-                        />
-                      )}
-                    />
-                    {!isAddressFocused && truncatedToAddress ? (
-                      <View className="absolute z-10 justify-center w-full h-full bg-slate-100">
-                        <Text className="text-sm leading-4 font-sans-medium text-slate-900">
-                          {truncatedToAddress}
-                        </Text>
-                      </View>
-                    ) : null}
-                  </View>
+                  <PasteIcon height={24} width={24} color={COLORS.slate[500]} />
                 </Pressable>
-                <View className="flex-row items-center">
-                  <Pressable
-                    onPress={pasteToAddress}
-                    className="items-center justify-center flex-shrink-0 h-10 w-9"
-                  >
-                    <PasteIcon
-                      height={24}
-                      width={24}
-                      color={COLORS.slate[500]}
-                    />
-                  </Pressable>
-                  <Pressable
-                    onPress={() =>
-                      navigate("SendModal", {
-                        screen: "ReadAddress",
-                        params: { token },
-                      })
-                    }
-                    className="items-center justify-center flex-shrink-0 h-10 w-9"
-                  >
-                    <ScanIconSm
-                      height={24}
-                      width={24}
-                      color={COLORS.slate[700]}
-                    />
-                  </Pressable>
-                </View>
+                <Pressable
+                  onPress={() =>
+                    navigate("SendModal", {
+                      screen: "ReadAddress",
+                      params: { token },
+                    })
+                  }
+                  className="items-center justify-center flex-shrink-0 h-10 w-9"
+                >
+                  <ScanIconSm
+                    height={24}
+                    width={24}
+                    color={COLORS.slate[700]}
+                  />
+                </Pressable>
               </View>
             </View>
+          </View>
 
-            {errors?.toAddress?.message ? (
-              <Text className="mt-2 text-sm text-center text-rose-600 font-sans-medium">
-                {errors.toAddress.message}
-              </Text>
-            ) : null}
-          </Container>
+          {errors?.toAddress?.message ? (
+            <Text className="mt-2 text-sm text-center text-rose-600 font-sans-medium">
+              {errors.toAddress.message}
+            </Text>
+          ) : null}
+        </Container>
 
-          <KeyboardAvoidingBottomView>
-            <Container className="gap-3 p-4 border-t border-slate-200">
-              <Button
-                onPress={handleNextPress}
-                type={hasValues ? "primary" : "secondary"}
-                disabled={!ready}
-                loading={!!hasValues && !ready}
-              >
-                {hasValues ? "Next" : "Enter amount and address"}
-              </Button>
-            </Container>
-          </KeyboardAvoidingBottomView>
-        </KeyboardAvoidingView>
+        <Container className="py-4 border-t border-slate-200">
+          <Button
+            onPress={handleNextPress}
+            type={hasValues ? "primary" : "secondary"}
+            disabled={!ready}
+            loading={!!hasValues && !ready}
+          >
+            {hasValues ? "Next" : "Enter amount and address"}
+          </Button>
+          <KeyboardPaddingView />
+        </Container>
       </Pressable>
     </ModalScreen>
   )
