@@ -35,11 +35,7 @@ const Tokens = () => {
           <Text className="text-sm leading-none text-slate-500 font-sans-medium">
             Total assets
           </Text>
-          <ChevronRightIconSm
-            height={14}
-            width={14}
-            color={colors.slate[500]}
-          />
+          <ChevronRightIconSm size={14} color={colors.slate[500]} />
         </Pressable>
       </View>
       <View>
@@ -67,7 +63,7 @@ const Tokens = () => {
             className="items-center justify-center py-8 rounded-xl bg-slate-100"
           >
             <View className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-500">
-              <ArrowDownIconSm height={20} width={20} color={colors.white} />
+              <ArrowDownIconSm size={20} color={colors.white} />
             </View>
             <Text className="mt-2 text-sm leading-none text-center text-slate-500 font-sans-medium">
               Receive

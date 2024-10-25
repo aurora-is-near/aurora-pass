@@ -118,11 +118,7 @@ const Test = () => {
                 aria-label="Go back"
                 className="p-2.5 -ml-2.5"
               >
-                <ArrowLeftSmIcon
-                  height={20}
-                  width={20}
-                  color={colors.slate[900]}
-                />
+                <ArrowLeftSmIcon size={20} color={colors.slate[900]} />
               </Pressable>
             ) : (
               <View className="w-6" />

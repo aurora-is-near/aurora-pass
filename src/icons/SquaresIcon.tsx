@@ -1,8 +1,13 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const SquaresIcon = ({ color, ...rest }: IconProps) => (
-  <Svg viewBox="0 0 24 24" fill="none" {...rest}>
+const SquaresIcon = ({ color, size, height, width }: IconProps) => (
+  <Svg
+    viewBox="0 0 24 24"
+    fill="none"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       d="M6 3C4.34315 3 3 4.34315 3 6V8.25C3 9.90685 4.34315 11.25 6 11.25H8.25C9.90685 11.25 11.25 9.90685 11.25 8.25V6C11.25 4.34315 9.90685 3 8.25 3H6Z"
       fill={color}

@@ -1,13 +1,17 @@
 import Svg, { Path } from "react-native-svg"
+import { IconPropsWithoutColor } from "../types/custom"
 
-type Props = {
-  width: number
-  height: number
+type Props = IconPropsWithoutColor & {
   grayscale?: boolean
 }
 
-const AvatarIcon2 = ({ height, width, grayscale }: Props) => (
-  <Svg fill="none" viewBox="0 0 40 40" width={width} height={height}>
+const AvatarIcon2 = ({ size, height, width, grayscale }: Props) => (
+  <Svg
+    fill="none"
+    viewBox="0 0 40 40"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       d="M20 40c11.046 0 20-8.954 20-20S31.046 0 20 0 0 8.954 0 20s8.954 20 20 20Z"
       fill={grayscale ? "#E2E8F0" : "#DCFBDC"}

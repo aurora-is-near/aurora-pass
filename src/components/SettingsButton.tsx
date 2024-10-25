@@ -42,7 +42,7 @@ const SettingsButton = ({
               isAuroraIcon ? "bg-green-900" : "bg-slate-200"
             )}
           >
-            {Icon && <Icon height={20} width={20} color={colors.slate[900]} />}
+            {Icon && <Icon size={20} color={colors.slate[900]} />}
           </View>
         )}
         <Text
@@ -55,9 +55,9 @@ const SettingsButton = ({
         </Text>
       </View>
       {external ? (
-        <ExternalLinkIcon height={20} width={20} color={colors.slate[500]} />
+        <ExternalLinkIcon size={20} color={colors.slate[500]} />
       ) : (
-        <ChevronRightIconSm height={16} width={16} color={colors.slate[500]} />
+        <ChevronRightIconSm size={16} color={colors.slate[500]} />
       )}
     </Pressable>
   )

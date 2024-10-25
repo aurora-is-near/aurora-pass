@@ -124,7 +124,7 @@ const Transaction = () => {
             <View className="flex-row justify-between p-4 bg-slate-100">
               <View className="flex-row gap-2.5 items-center">
                 {isSendReceive ? (
-                  <AvatarIcon height={32} width={32} />
+                  <AvatarIcon size={32} />
                 ) : (
                   <View className="flex-shrink-0 w-8 h-8 bg-gray-200 rounded-full">
                     {transaction.fromToken && (
@@ -170,7 +170,7 @@ const Transaction = () => {
             <View className="flex-row justify-between p-4 bg-slate-100">
               <View className="flex-row gap-2.5">
                 {isSendReceive ? (
-                  <AvatarIcon3 height={32} width={32} />
+                  <AvatarIcon3 size={32} />
                 ) : (
                   <View className="items-center justify-center flex-shrink-0 w-8 h-8 bg-gray-200 rounded-full">
                     {transaction.toToken && (
@@ -214,7 +214,7 @@ const Transaction = () => {
             </View>
 
             <View className="absolute items-center justify-center -translate-x-1/2 -translate-y-1/2 border-4 border-white rounded-full w-11 h-11 bg-slate-900 top-1/2 left-1/2">
-              <ArrowDownIconSm height={20} width={20} color={colors.white} />
+              <ArrowDownIconSm size={20} color={colors.white} />
             </View>
           </View>
         )}
@@ -286,11 +286,7 @@ const Transaction = () => {
             type="outline"
           >
             View
-            <ExternalLinkIcon
-              height={24}
-              width={24}
-              color={colors.slate[900]}
-            />
+            <ExternalLinkIcon size={24} color={colors.slate[900]} />
           </Button>
         )}
         {transaction.type === "send" && balancesToken && hasBalance && (
@@ -306,7 +302,7 @@ const Transaction = () => {
               })
             }}
           >
-            <ArrowRepeatIcon color={colors.slate[900]} height={24} width={24} />
+            <ArrowRepeatIcon color={colors.slate[900]} size={24} />
             Send again
           </Button>
         )}

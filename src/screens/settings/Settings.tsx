@@ -145,7 +145,7 @@ const Settings = () => {
               </View>
             </View>
             <Button onPress={handleSignOut} type="outline">
-              <SignOutIcon height={24} width={24} color={colors.slate[900]} />
+              <SignOutIcon size={24} color={colors.slate[900]} />
               <Text className="text-sm font-sans-medium text-slate-900">
                 Sign out
               </Text>

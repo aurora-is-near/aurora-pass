@@ -62,11 +62,7 @@ const Explore = () => {
           {isError ? (
             <Container className="items-center justify-center flex-grow gap-y-2.5">
               <View className="items-center justify-center w-10 h-10 rounded-full bg-rose-200">
-                <WarningTriangle
-                  color={colors.rose[600]}
-                  height={20}
-                  width={20}
-                />
+                <WarningTriangle color={colors.rose[600]} size={20} />
               </View>
               <Text className="text-base leading-none text-center text-slate-900 font-sans-medium">
                 Failed to get apps.

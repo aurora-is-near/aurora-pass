@@ -86,14 +86,14 @@ const ReceiveAssets = () => {
         <Container className="gap-3 p-4 border-t border-slate-200">
           <Button onPress={copyAddress}>
             {didCopy ? (
-              <CheckIcon color={colors.slate[900]} width={18} height={18} />
+              <CheckIcon color={colors.slate[900]} size={18} />
             ) : (
-              <CopyIconSolid color={colors.slate[900]} width={24} height={24} />
+              <CopyIconSolid color={colors.slate[900]} size={24} />
             )}
             {didCopy ? "Copied!" : COPY_ADDRESS_TEXT}
           </Button>
           <Button type="outline" onPress={shareAddress}>
-            <ShareIcon color={colors.slate[900]} width={24} height={24} />
+            <ShareIcon color={colors.slate[900]} size={24} />
             Share
           </Button>
         </Container>

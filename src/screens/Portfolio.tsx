@@ -119,11 +119,7 @@ const Portfolio = () => {
                       className="items-center justify-center w-1/2 mt-6 rounded-xl bg-slate-50 p-11"
                     >
                       <View className="items-center justify-center w-10 h-10 rounded-full bg-slate-500">
-                        <ArrowDownIconSm
-                          height={20}
-                          width={20}
-                          color={colors.white}
-                        />
+                        <ArrowDownIconSm size={20} color={colors.white} />
                       </View>
                       <Text className="mt-2 text-sm leading-none text-slate-500 font-sans-medium">
                         Receive
@@ -146,11 +142,7 @@ const Portfolio = () => {
                       size="md"
                       onPress={() => openReceiveModal()}
                     >
-                      <ArrowDownIconSm
-                        height={24}
-                        width={24}
-                        color={colors.slate[900]}
-                      />
+                      <ArrowDownIconSm size={24} color={colors.slate[900]} />
                       Receive tokens
                     </Button>
                   </>

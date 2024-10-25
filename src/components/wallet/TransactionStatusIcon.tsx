@@ -15,17 +15,15 @@ const TransactionStatusIcon = ({
   const { status } = transaction
 
   if (status === "pending") {
-    return <ClockIconSm color={colors.gray[600]} height={size} width={size} />
+    return <ClockIconSm color={colors.gray[600]} size={size} />
   }
 
   if (status === "succeded") {
-    return (
-      <CheckCircleIconSm color={colors.green[600]} height={size} width={size} />
-    )
+    return <CheckCircleIconSm color={colors.green[600]} size={size} />
   }
 
   if (status === "failed" || status === "dropped") {
-    return <XCircleIconSm color={colors.rose[600]} height={size} width={size} />
+    return <XCircleIconSm color={colors.rose[600]} size={size} />
   }
 
   return null

@@ -211,11 +211,7 @@ const SendDetails = ({ route }: Props) => {
                 aria-label="Go back"
                 className="items-center justify-center w-10 h-10 -my-2 -ml-2"
               >
-                <ArrowLeftSmIcon
-                  height={20}
-                  width={20}
-                  color={colors.slate[900]}
-                />
+                <ArrowLeftSmIcon size={20} color={colors.slate[900]} />
               </Pressable>
             ) : (
               <View className="w-8" />
@@ -240,11 +236,7 @@ const SendDetails = ({ route }: Props) => {
                   {chain.name}
                 </Text>
                 {isMultiChain && (
-                  <ChevronDownIconSm
-                    color={colors.slate[500]}
-                    height={14}
-                    width={14}
-                  />
+                  <ChevronDownIconSm color={colors.slate[500]} size={14} />
                 )}
               </Pressable>
             ) : null}
@@ -407,11 +399,7 @@ const SendDetails = ({ route }: Props) => {
                 <Text className="mt-0.5 text-base leading-none font-sans-medium text-slate-900">
                   {formatTokenValue(token)}
                 </Text>
-                <ChevronRightIcon
-                  height={18}
-                  width={18}
-                  color={colors.slate[500]}
-                />
+                <ChevronRightIcon size={18} color={colors.slate[500]} />
               </View>
             </Pressable>
 
@@ -421,8 +409,7 @@ const SendDetails = ({ route }: Props) => {
                 className="flex-1 flex-row items-center gap-x-2.5 py-3 pl-4"
               >
                 <AvatarIcon2
-                  height={40}
-                  width={40}
+                  size={40}
                   grayscale={!validToAddress || !!errors.toAddress}
                 />
                 <View className="relative justify-center flex-1">
@@ -467,7 +454,7 @@ const SendDetails = ({ route }: Props) => {
                   onPress={pasteToAddress}
                   className="items-center justify-center flex-shrink-0 h-10 w-9"
                 >
-                  <PasteIcon height={24} width={24} color={colors.slate[500]} />
+                  <PasteIcon size={24} color={colors.slate[500]} />
                 </Pressable>
                 <Pressable
                   onPress={() =>
@@ -478,11 +465,7 @@ const SendDetails = ({ route }: Props) => {
                   }
                   className="items-center justify-center flex-shrink-0 h-10 w-9"
                 >
-                  <ScanIconSm
-                    height={24}
-                    width={24}
-                    color={colors.slate[700]}
-                  />
+                  <ScanIconSm size={24} color={colors.slate[700]} />
                 </Pressable>
               </View>
             </View>

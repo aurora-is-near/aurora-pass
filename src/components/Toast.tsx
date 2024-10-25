@@ -57,7 +57,7 @@ const SuccessIcon = () => {
 
   return (
     <IconContainer className="bg-green-300">
-      <CheckIcon color={colors.green[800]} height={12} width={12} />
+      <CheckIcon color={colors.green[800]} size={12} />
     </IconContainer>
   )
 }
@@ -67,7 +67,7 @@ const ErrorIcon = () => {
 
   return (
     <IconContainer className="bg-rose-200">
-      <XIcon color={colors.rose[600]} height={12} width={12} />
+      <XIcon color={colors.rose[600]} size={12} />
     </IconContainer>
   )
 }

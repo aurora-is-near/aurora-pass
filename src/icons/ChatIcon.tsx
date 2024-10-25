@@ -1,8 +1,13 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const ChatIcon = ({ color, ...rest }: IconProps) => (
-  <Svg viewBox="0 0 20 20" fill="none" {...rest}>
+const ChatIcon = ({ color, size, height, width }: IconProps) => (
+  <Svg
+    viewBox="0 0 20 20"
+    fill="none"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       fillRule="evenodd"
       clipRule="evenodd"

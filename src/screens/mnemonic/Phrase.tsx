@@ -103,11 +103,7 @@ const Phrase = () => {
                 aria-label="Go back"
                 className="p-2.5 -ml-2.5"
               >
-                <ArrowLeftSmIcon
-                  height={20}
-                  width={20}
-                  color={colors.slate[900]}
-                />
+                <ArrowLeftSmIcon size={20} color={colors.slate[900]} />
               </Pressable>
             ) : (
               <View className="w-6" />
@@ -124,7 +120,7 @@ const Phrase = () => {
               in a safe place.
             </Text>
             <View className="flex-row px-4 py-2 mt-4 bg-orange-100 rounded-xl">
-              <InfoIconSm height={20} width={20} color="#FB923C" />
+              <InfoIconSm size={20} color={colors.orange[400]} />
               <Text className="ml-2 text-sm leading-tight text-orange-900 font-sans-medium">
                 Never share your recovery phrase with anyone. Store it securely!
               </Text>
@@ -152,21 +148,9 @@ const Phrase = () => {
               onPress={copyMnemonic}
             >
               {didCopy ? (
-                <CheckIconSm
-                  color={colors.slate[900]}
-                  style={{
-                    height: 20,
-                    width: 20,
-                  }}
-                />
+                <CheckIconSm color={colors.slate[900]} size={20} />
               ) : (
-                <CopyIconSolid
-                  color={colors.slate[900]}
-                  style={{
-                    height: 20,
-                    width: 20,
-                  }}
-                />
+                <CopyIconSolid color={colors.slate[900]} size={20} />
               )}
               Copy to clipboard
             </Button>

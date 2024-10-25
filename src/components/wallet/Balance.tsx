@@ -62,7 +62,7 @@ const Balance = () => {
               onPress={() => navigate("Settings")}
               accessibilityLabel="Open settings"
             >
-              <AvatarIcon height={32} width={32} />
+              <AvatarIcon size={32} />
             </Pressable>
             <View>
               <Text className="text-sm leading-none text-white font-sans-medium">
@@ -83,9 +83,9 @@ const Balance = () => {
               accessibilityLabel={COPY_ADDRESS_TEXT}
             >
               {didCopy ? (
-                <CheckIconSm height={18} width={18} color={colors.slate[50]} />
+                <CheckIconSm size={18} color={colors.slate[50]} />
               ) : (
-                <CopyIcon height={16} width={16} color={colors.slate[50]} />
+                <CopyIcon size={16} color={colors.slate[50]} />
               )}
             </Pressable>
             <Pressable
@@ -93,7 +93,7 @@ const Balance = () => {
               className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
               accessibilityLabel="Receive assets"
             >
-              <QRCodeIcon height={16} width={16} color={colors.slate[50]} />
+              <QRCodeIcon size={16} color={colors.slate[50]} />
             </Pressable>
           </View>
         </View>
@@ -116,7 +116,7 @@ const Balance = () => {
           onPress={() => openSendModal()}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 flex-1 border-white/50"
         >
-          <ArrowUpRightIconSm height={24} width={24} color={colors.white} />
+          <ArrowUpRightIconSm size={24} color={colors.white} />
           <Text className="text-base leading-6 text-white font-sans-medium">
             Send
           </Text>
@@ -125,7 +125,7 @@ const Balance = () => {
           onPress={() => openReceiveModal()}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 flex-1 border-white/50"
         >
-          <ArrowDownIconSm height={24} width={24} color={colors.white} />
+          <ArrowDownIconSm size={24} color={colors.white} />
           <Text className="text-base leading-6 text-white font-sans-medium">
             Receive
           </Text>

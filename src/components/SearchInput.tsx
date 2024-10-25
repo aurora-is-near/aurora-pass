@@ -28,13 +28,7 @@ const SearchInput = ({
           className
         )}
       >
-        <SearchIcon
-          color={colors.slate[500]}
-          style={{
-            height: 20,
-            width: 20,
-          }}
-        />
+        <SearchIcon color={colors.slate[500]} size={20} />
         <TextInput
           onChangeText={onChange}
           value={value}
@@ -48,13 +42,7 @@ const SearchInput = ({
             onPress={() => onChange("")}
             className="items-center justify-center p-2 -m-2"
           >
-            <XIconSm
-              color={colors.slate[900]}
-              style={{
-                height: 20,
-                width: 20,
-              }}
-            />
+            <XIconSm color={colors.slate[900]} size={20} />
           </Pressable>
         )}
       </View>

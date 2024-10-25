@@ -83,13 +83,9 @@ const WalletSettings = () => {
                   accessibilityLabel={COPY_ADDRESS_TEXT}
                 >
                   {didCopy ? (
-                    <CheckIconSm
-                      height={16}
-                      width={16}
-                      color={colors.slate[50]}
-                    />
+                    <CheckIconSm size={16} color={colors.slate[50]} />
                   ) : (
-                    <CopyIcon height={16} width={16} color={colors.slate[50]} />
+                    <CopyIcon size={16} color={colors.slate[50]} />
                   )}
                 </Pressable>
                 <Pressable
@@ -97,7 +93,7 @@ const WalletSettings = () => {
                   className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
                   accessibilityLabel="Receive assets"
                 >
-                  <QRCodeIcon height={16} width={16} color={colors.slate[50]} />
+                  <QRCodeIcon size={16} color={colors.slate[50]} />
                 </Pressable>
               </View>
             </View>

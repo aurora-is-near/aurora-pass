@@ -1,8 +1,13 @@
 import Svg, { Path } from "react-native-svg"
 import { IconProps } from "../types/custom"
 
-const WalletIcon = ({ color, ...rest }: IconProps) => (
-  <Svg viewBox="0 0 21 20" fill="none" {...rest}>
+const WalletIcon = ({ color, size, height, width }: IconProps) => (
+  <Svg
+    viewBox="0 0 21 20"
+    fill="none"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       d="M1.75 4.24973C2.37675 3.77896 3.1558 3.5 4 3.5H17.5C18.3442 3.5 19.1233 3.77896 19.75 4.24973C19.7499 3.00721 18.7426 2 17.5 2H4C2.75745 2 1.75015 3.00721 1.75 4.24973Z"
       fill={color}

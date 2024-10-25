@@ -31,9 +31,9 @@ const TransactionIcon = ({
           token={transaction.token as TokenInfo}
           placeholder={
             transaction.type === "send" ? (
-              <ArrowUpIcon color={colors.slate[700]} height={16} width={16} />
+              <ArrowUpIcon color={colors.slate[700]} size={16} />
             ) : (
-              <ArrowDownIcon color={colors.slate[700]} height={16} width={16} />
+              <ArrowDownIcon color={colors.slate[700]} size={16} />
             )
           }
         />
@@ -84,7 +84,7 @@ const TransactionIcon = ({
           sizeClassName
         )}
       >
-        <AppsIcon color={colors.slate[500]} height={24} width={24} />
+        <AppsIcon color={colors.slate[500]} size={24} />
       </View>
     )
   }

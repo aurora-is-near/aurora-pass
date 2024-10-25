@@ -211,11 +211,7 @@ const Proposal = ({ route, navigation }: Props) => {
                   key={text}
                   className="flex-row items-center mt-2 gap-x-1.5"
                 >
-                  <CheckCircleIconSm
-                    height={20}
-                    width={20}
-                    color={colors.green[600]}
-                  />
+                  <CheckCircleIconSm size={20} color={colors.green[600]} />
                   <Text className="mt-0.5 text-sm leading-none text-slate-900 font-sans-medium">
                     {text}
                   </Text>
@@ -228,11 +224,7 @@ const Proposal = ({ route, navigation }: Props) => {
                 This app will not be able to:
               </Text>
               <View className="flex-row items-center mt-2 gap-x-1.5">
-                <XCircleIconSm
-                  height={20}
-                  width={20}
-                  color={colors.rose[600]}
-                />
+                <XCircleIconSm size={20} color={colors.rose[600]} />
                 <Text className="mt-0.5 text-sm leading-none text-slate-900 font-sans-medium">
                   Transfer assets without your consent
                 </Text>
@@ -247,11 +239,7 @@ const Proposal = ({ route, navigation }: Props) => {
       <Container className="gap-3 p-4 bg-white border-t border-slate-200">
         {invalidNetwork && (
           <View className="flex-row items-center justify-center px-4 py-3 bg-rose-100 rounded-xl gap-x-2">
-            <ExclamationCircleIconSm
-              height={20}
-              width={20}
-              color={colors.rose[600]}
-            />
+            <ExclamationCircleIconSm size={20} color={colors.rose[600]} />
             <Text className="text-sm text-center text-rose-900 font-sans-medium">
               Unsupported network requested.
             </Text>

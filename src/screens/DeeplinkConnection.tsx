@@ -153,7 +153,7 @@ const DeeplinkConnection = () => {
       <Container className="items-center justify-center flex-grow">
         <View className="flex-row items-center justify-center gap-4">
           <Logo />
-          <ArrowsLeftRight height={32} width={32} color={colors.slate[600]} />
+          <ArrowsLeftRight size={32} color={colors.slate[600]} />
           <Icon
             className="h-[72px] w-[72px] rounded-2xl border border-slate-300"
             url={iconUrl}
@@ -181,7 +181,7 @@ const DeeplinkConnection = () => {
           Scan the Wallet Connect QR code with Aurora Pass.
         </Text>
         <Button type="secondary" onPress={onScanQrCodePress}>
-          <QRCodeIcon color={colors.slate[700]} height={16} width={16} />
+          <QRCodeIcon color={colors.slate[700]} size={16} />
           Scan QR code
         </Button>
       </Container>

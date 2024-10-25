@@ -109,11 +109,7 @@ const TransactionsCount = () => {
             Free transactions
           </Text>
           {productsAvailable && (
-            <ChevronRightIconSm
-              height={14}
-              width={14}
-              color={colors.slate[500]}
-            />
+            <ChevronRightIconSm size={14} color={colors.slate[500]} />
           )}
         </Pressable>
         {nextResetDate && (

@@ -64,7 +64,7 @@ const ConnectedApps = () => {
                     }
                     className="items-center justify-center w-10 h-10"
                   >
-                    <XIconSm height={20} width={20} color={colors.slate[500]} />
+                    <XIconSm size={20} color={colors.slate[500]} />
                   </Pressable>
                 </View>
               ))}

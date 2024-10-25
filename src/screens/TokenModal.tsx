@@ -142,14 +142,12 @@ const TokenModal = (
                         >
                           {positive ? (
                             <ArrowUpRightIconSm
-                              height={14}
-                              width={14}
+                              size={14}
                               color={colors.white}
                             />
                           ) : (
                             <ArrowDownRightIconSm
-                              height={14}
-                              width={14}
+                              size={14}
                               color={colors.white}
                             />
                           )}
@@ -232,11 +230,7 @@ const TokenModal = (
                   <Text className="text-sm leading-none text-green-600 underline font-sans-medium">
                     {midTruncate(token?.address)}
                   </Text>
-                  <ExternalLinkIcon
-                    height={16}
-                    width={16}
-                    color={colors.green[600]}
-                  />
+                  <ExternalLinkIcon size={16} color={colors.green[600]} />
                 </Pressable>
               </View>
 
@@ -268,11 +262,7 @@ const TokenModal = (
                     <Text className="text-sm leading-none text-green-600 underline font-sans-medium">
                       CoinGecko
                     </Text>
-                    <ExternalLinkIcon
-                      height={16}
-                      width={16}
-                      color={colors.green[600]}
-                    />
+                    <ExternalLinkIcon size={16} color={colors.green[600]} />
                   </Pressable>
                 </View>
               ) : null}
@@ -293,11 +283,7 @@ const TokenModal = (
           }
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 min-w-[140px] border-slate-300"
         >
-          <ArrowUpRightIconSm
-            height={24}
-            width={24}
-            color={colors.slate[900]}
-          />
+          <ArrowUpRightIconSm size={24} color={colors.slate[900]} />
           <Text className="text-base leading-6 text-slate-900 font-sans-medium">
             Send
           </Text>
@@ -306,7 +292,7 @@ const TokenModal = (
           onPress={() => navigate("ReceiveAssets")}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 min-w-[140px] border-slate-300"
         >
-          <ArrowDownIconSm height={24} width={24} color={colors.slate[900]} />
+          <ArrowDownIconSm size={24} color={colors.slate[900]} />
           <Text className="text-base leading-6 text-slate-900 font-sans-medium">
             Receive
           </Text>

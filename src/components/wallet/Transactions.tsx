@@ -33,11 +33,7 @@ const Transactions = () => {
     return (
       <View className="flex flex-col items-center justify-center flex-grow gap-y-3">
         <View className="rounded-full bg-rose-500 h-9 w-9">
-          <ExclamationCircleIcon
-            height={36}
-            width={36}
-            color={colors.rose[200]}
-          />
+          <ExclamationCircleIcon size={36} color={colors.rose[200]} />
         </View>
         <Text className="text-base leading-none text-center font-sans-medium text-slate-900">
           Error loading transactions
@@ -71,7 +67,7 @@ const Transactions = () => {
             className="items-center justify-center w-1/2 mt-6 rounded-xl bg-slate-50 p-11"
           >
             <View className="items-center justify-center w-10 h-10 rounded-full bg-slate-500">
-              <AppsIcon height={20} width={20} color={colors.white} />
+              <AppsIcon size={20} color={colors.white} />
             </View>
             <Text className="mt-2 text-sm leading-none text-center text-slate-500 font-sans-medium">
               Browse apps
@@ -82,7 +78,7 @@ const Transactions = () => {
             className="items-center justify-center w-1/2 px-4 mt-6 rounded-xl bg-slate-50 py-11"
           >
             <View className="items-center justify-center w-10 h-10 rounded-full bg-slate-500">
-              <ArrowDownIconSm height={20} width={20} color={colors.white} />
+              <ArrowDownIconSm size={20} color={colors.white} />
             </View>
             <Text className="mt-2 text-sm leading-none text-center text-slate-500 font-sans-medium">
               Receive tokens

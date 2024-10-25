@@ -95,7 +95,7 @@ const BackupPrompt = () => {
         hitSlop={8}
         className="absolute items-center justify-center w-8 h-8 top-2 right-2"
       >
-        <XIcon color={colors.slate[900]} height={12} width={12} />
+        <XIcon color={colors.slate[900]} size={12} />
       </Pressable>
       <Text className="mt-1 font-sans text-sm leading-5 text-slate-500">
         Record your recovery phrase so you can {"\n"}restore your wallet in the

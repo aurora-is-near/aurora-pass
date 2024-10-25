@@ -47,7 +47,7 @@ const WalletImported = () => {
     <SafeAreaView className="flex-1 bg-slate-800">
       <Container className="items-center justify-center flex-1">
         <View className="items-center justify-center w-20 h-20 pt-1 bg-green-800 rounded-full">
-          <CheckIcon color={colors.green[400]} height={32} width={32} />
+          <CheckIcon color={colors.green[400]} size={32} />
         </View>
         <Text className="mt-4 text-xl tracking-tighter text-center text-white font-sans-bold">
           Wallet added!
@@ -66,17 +66,9 @@ const WalletImported = () => {
             {midTruncate(address)}
           </Text>
           {didCopy ? (
-            <CheckCircleIconSm
-              color={colors.green[600]}
-              height={24}
-              width={24}
-            />
+            <CheckCircleIconSm color={colors.green[600]} size={24} />
           ) : (
-            <SquareTwoStackIcon
-              color={colors.slate[50]}
-              height={24}
-              width={24}
-            />
+            <SquareTwoStackIcon color={colors.slate[50]} size={24} />
           )}
         </Pressable>
       </Container>

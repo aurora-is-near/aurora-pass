@@ -1,8 +1,13 @@
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg"
-import { IconProps } from "../types/custom"
+import { IconPropsWithoutColor } from "../types/custom"
 
-const AuroraPlusGradient = ({ color, ...rest }: IconProps) => (
-  <Svg fill="none" viewBox="0 0 20 20" {...rest}>
+const AuroraPlusGradient = ({ size, height, width }: IconPropsWithoutColor) => (
+  <Svg
+    fill="none"
+    viewBox="0 0 20 20"
+    height={size ?? height}
+    width={size ?? width}
+  >
     <Path
       fillRule="evenodd"
       clipRule="evenodd"
