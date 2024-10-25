@@ -16,6 +16,7 @@ import NetInfo from "@react-native-community/netinfo"
 import { Alert } from "react-native"
 import { useEffect } from "react"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
+import { KeyboardProvider } from "react-native-keyboard-controller"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
 import { UseWalletProvider } from "./hooks/useWallet"
 import { UseBalancesProvider } from "./hooks/useBalances"
@@ -105,7 +106,9 @@ const App = () => {
                             <GestureHandlerRootView style={{ flex: 1 }}>
                               <BottomSheetProvider>
                                 <UseWalletConnectProvider>
-                                  <AppContent />
+                                  <KeyboardProvider>
+                                    <AppContent />
+                                  </KeyboardProvider>
                                 </UseWalletConnectProvider>
                               </BottomSheetProvider>
                             </GestureHandlerRootView>

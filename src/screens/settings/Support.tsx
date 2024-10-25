@@ -11,7 +11,7 @@ import { useAlertModal } from "../../providers/AlertModalProvider"
 import Container from "../../components/Container"
 import Button from "../../components/Button"
 import TextInput from "../../components/TextInput"
-import KeyboardAvoidingBottomView from "../KeyboardAvoidingBottomView"
+import KeyboardPaddingView from "../../components/KeyboardPaddingView"
 import { navigationRef } from "../../utils/RootNavigation"
 
 type FormData = {
@@ -65,15 +65,15 @@ export const Support = () => {
   })
 
   return (
-    <ScrollView
-      className="bg-slate-50"
-      contentContainerClassName="flex-grow pt-4"
-      alwaysBounceVertical={false}
+    <Pressable
+      onPress={Keyboard.dismiss}
+      accessible={false}
+      className="flex-grow bg-slate-50"
     >
-      <Pressable
-        onPress={Keyboard.dismiss}
-        accessible={false}
-        className="justify-between flex-grow"
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="py-4 flex-grow"
+        alwaysBounceVertical={false}
       >
         <Container>
           <Text className="font-sans text-sm leading-5 text-slate-500">
@@ -122,21 +122,20 @@ export const Support = () => {
             )}
           />
         </Container>
+      </ScrollView>
 
-        <KeyboardAvoidingBottomView>
-          <Container
-            className="gap-3 p-4 border-t border-slate-200"
-            style={{
-              marginBottom: bottom,
-            }}
-          >
-            <Button onPress={submit} loading={isSubmitting}>
-              Send
-            </Button>
-          </Container>
-        </KeyboardAvoidingBottomView>
-      </Pressable>
-    </ScrollView>
+      <Container
+        className="py-4 border-t border-slate-200"
+        style={{
+          marginBottom: bottom,
+        }}
+      >
+        <Button onPress={submit} loading={isSubmitting}>
+          Send
+        </Button>
+        <KeyboardPaddingView />
+      </Container>
+    </Pressable>
   )
 }
 

@@ -72,6 +72,7 @@
     "react-native-get-random-values": "~1.11.0",
     "react-native-gifted-charts": "^1.4.29",
     "react-native-iap": "^12.15.3",
+    "react-native-keyboard-controller": "^1.14.2",
     "react-native-modal": "^13.0.1",
     "react-native-pager-view": "6.3.0",
     "react-native-qrcode-styled": "^0.3.2",
