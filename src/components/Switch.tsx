@@ -6,13 +6,13 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated"
-import { COLORS } from "../constants/theme"
+import tw from "../utils/tw"
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
 const colors = {
-  slate: COLORS.slate[200],
-  green: COLORS.green[600],
+  slate: tw.theme.colors.slate[200],
+  green: tw.theme.colors.green[600],
 }
 type Color = (typeof colors)[keyof typeof colors]
 

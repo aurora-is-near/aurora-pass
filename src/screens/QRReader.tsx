@@ -4,7 +4,7 @@ import * as Clipboard from "expo-clipboard"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { CameraView, useCameraPermissions } from "expo-camera"
 import * as Linking from "expo-linking"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import ModalScreen from "../components/ModalScreen"
 import { useAlertModal } from "../providers/AlertModalProvider"
 import { toError } from "../utils/errors"
@@ -22,12 +22,13 @@ const ShadedView = ({ flex = 1 }: { flex?: 1 | 2 }) => (
   <View
     style={{
       flex,
-      backgroundColor: COLORS.transparentBlack(200),
+      backgroundColor: "rgba(0, 0, 0, 0.2)",
     }}
   />
 )
 
 const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
+  const { colors } = useTheme()
   const [scanned, setScanned] = useState(false)
   const { bottom } = useSafeAreaInsets()
   const [permission, requestPermission] = useCameraPermissions()
@@ -74,7 +75,7 @@ const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
       <ModalScreen>
         <View className="items-center justify-center flex-1">
           <View className="relative size-20">
-            <CameraIcon color={COLORS.slate[300]} width={64} height={64} />
+            <CameraIcon color={colors.slate[300]} width={64} height={64} />
             <View className="absolute right-0 items-center justify-center bg-white rounded-full bottom-2 size-10">
               <View className="rounded-full bg-rose-500 size-8">
                 <ExclamationCircleIcon color="#FECDD3" width={32} height={32} />

@@ -5,7 +5,7 @@ import { parseUnits } from "ethers/lib/utils"
 import { providers, utils } from "ethers"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { SendStackParamList } from "../../types/navigation"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 
 import useWallet from "../../hooks/useWallet"
 
@@ -40,6 +40,7 @@ type Props = NativeStackScreenProps<SendStackParamList, "SendReview">
 type ErrorType = "unknown" | "topUpFreeTx" | "notEnoughNativeCurrency" | null
 
 const SendReview = ({ route }: Props) => {
+  const { colors } = useTheme()
   const { amount, token, toAddress, tx } = route.params
   const { userProfile } = useUserProfile()
   const { walletAddress, getSignerWallet } = useWallet()
@@ -238,7 +239,7 @@ const SendReview = ({ route }: Props) => {
                   <ArrowLeftSmIcon
                     height={20}
                     width={20}
-                    color={COLORS.slate[900]}
+                    color={colors.slate[900]}
                   />
                 </Pressable>
               ) : (

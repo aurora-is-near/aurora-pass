@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { COLORS } from "../constants/theme"
+import useTheme from "./useTheme"
 import {
   allowsNotifications,
   requestNotificationsPermission,
@@ -17,6 +17,7 @@ import Button from "../components/Button"
 const ONE_DAY = 60 * 60 * 24 * 1000
 
 const useNotificationPermission = () => {
+  const { colors } = useTheme()
   const { showBottomSheet, hideBottomSheet } = useBottomSheet()
 
   const handleAllow = useCallback(async () => {
@@ -52,7 +53,7 @@ const useNotificationPermission = () => {
               <NotificationsBellIcon
                 height={80}
                 width={80}
-                color={COLORS.slate[300]}
+                color={colors.slate[300]}
               />
               <BottomSheetHeading className="mt-3">
                 Don’t miss these alerts
@@ -72,7 +73,7 @@ const useNotificationPermission = () => {
         })
       }
     })()
-  }, [showBottomSheet, hideBottomSheet, handleAllow])
+  }, [showBottomSheet, hideBottomSheet, handleAllow, colors])
 }
 
 export default useNotificationPermission

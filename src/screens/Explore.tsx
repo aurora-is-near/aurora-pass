@@ -9,10 +9,11 @@ import AppsList from "../components/AppsList"
 import SearchInput from "../components/SearchInput"
 import Button from "../components/Button"
 import WarningTriangle from "../icons/WarningTriangle"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import { useApps } from "../hooks/useApps"
 
 const Explore = () => {
+  const { colors } = useTheme()
   const { data, isError } = useApps()
   const [searchValue, setSearchValue] = useState("")
 
@@ -62,7 +63,7 @@ const Explore = () => {
             <Container className="items-center justify-center flex-grow gap-y-2.5">
               <View className="items-center justify-center w-10 h-10 rounded-full bg-rose-200">
                 <WarningTriangle
-                  color={COLORS.rose[600]}
+                  color={colors.rose[600]}
                   height={20}
                   width={20}
                 />

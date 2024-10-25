@@ -17,7 +17,7 @@ import Button from "./Button"
 import AuroraTriangleGradient from "../icons/AuroraTriangleGradient"
 import Container from "./Container"
 import { CarouselPagination } from "./CarouselPagination"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 
 interface CarouselProps {
   continueButtonText?: string
@@ -52,6 +52,7 @@ export const Carousel: FC<CarouselProps> = ({
   backgroundVideoSource,
 }: CarouselProps) => {
   const [headerHeight, setHeaderHeight] = useState(0)
+  const { colors } = useTheme()
   const { width } = useWindowDimensions()
   const carouselRef = useRef<PagerView>(null)
   const { onPageScroll, onPageSelected, activePosition, activeIndex } =
@@ -78,7 +79,7 @@ export const Carousel: FC<CarouselProps> = ({
       {backgroundVideoSource && (
         <View className="absolute top-0 aspect-square w-[200%] -left-1/2">
           <Video
-            className="h-full w-full"
+            className="w-full h-full"
             source={backgroundVideoSource}
             useNativeControls={false}
             resizeMode={ResizeMode.COVER}
@@ -117,25 +118,25 @@ export const Carousel: FC<CarouselProps> = ({
                         cx={width}
                         cy={headerHeight - width}
                         r={width}
-                        fill={COLORS.slate[800]}
+                        fill={colors.slate[800]}
                       />
                     </Mask>
                   </Defs>
                   <Rect
                     height="100%"
                     width="100%"
-                    fill={COLORS.slate[800]}
+                    fill={colors.slate[800]}
                     mask="url(#mask)"
                   />
                 </Svg>
-                <View className="w-full h-full overflow-hidden items-center rounded-b-full absolute top-0 left-0">
+                <View className="absolute top-0 left-0 items-center w-full h-full overflow-hidden rounded-b-full">
                   <View className="z-10 absolute -bottom-24 w-[263px] h-[424px] border-[10px] border-white/15 rounded-[26px]">
                     <Image className="w-full h-full" source={item.imageSrc} />
                   </View>
                 </View>
               </View>
             ) : (
-              <View className="relative flex-1 items-center justify-center">
+              <View className="relative items-center justify-center flex-1">
                 <View className="w-64 h-64 rounded-full bg-black/20" />
               </View>
             )}

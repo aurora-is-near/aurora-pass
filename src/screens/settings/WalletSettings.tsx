@@ -10,7 +10,7 @@ import { COPY_ADDRESS_TEXT } from "../../components/wallet/Balance"
 import { useAnalytics } from "../../hooks/useAnalytics"
 import CheckIconSm from "../../icons/CheckIconSm"
 import CopyIcon from "../../icons/CopyIcon"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import { navigate } from "../../utils/RootNavigation"
 import QRCodeIcon from "../../icons/QRCodeIcon"
 import formatMoney from "../../utils/formatMoney"
@@ -21,6 +21,7 @@ import Switch from "../../components/Switch"
 import { useUserProfile } from "../../hooks/useUserProfile"
 
 const WalletSettings = () => {
+  const { colors } = useTheme()
   const { pairings } = useWalletConnect()
   const pairingsAmount = pairings.length
   const analytics = useAnalytics()
@@ -85,10 +86,10 @@ const WalletSettings = () => {
                     <CheckIconSm
                       height={16}
                       width={16}
-                      color={COLORS.slate[50]}
+                      color={colors.slate[50]}
                     />
                   ) : (
-                    <CopyIcon height={16} width={16} color={COLORS.slate[50]} />
+                    <CopyIcon height={16} width={16} color={colors.slate[50]} />
                   )}
                 </Pressable>
                 <Pressable
@@ -96,7 +97,7 @@ const WalletSettings = () => {
                   className="items-center justify-center w-8 h-8 rounded-lg bg-slate-50/15"
                   accessibilityLabel="Receive assets"
                 >
-                  <QRCodeIcon height={16} width={16} color={COLORS.slate[50]} />
+                  <QRCodeIcon height={16} width={16} color={colors.slate[50]} />
                 </Pressable>
               </View>
             </View>

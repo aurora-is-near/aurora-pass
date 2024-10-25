@@ -12,13 +12,14 @@ import { useAnalytics } from "../../hooks/useAnalytics"
 import ModalScreen from "../../components/ModalScreen"
 import Container from "../../components/Container"
 import TokenRow from "../../components/TokenRow"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import ArrowDownIconSm from "../../icons/ArrowDownIconSm"
 import Button from "../../components/Button"
 
 type Props = NativeStackScreenProps<SendStackParamList, "ChooseToken">
 
 const ChooseToken = ({ route }: Props) => {
+  const { colors } = useTheme()
   const { toAddress } = route?.params || {}
   const { walletAddress: address } = useWallet()
   const { balances, balancesLoading } = useBalances()
@@ -143,7 +144,7 @@ const ChooseToken = ({ route }: Props) => {
               className="items-center justify-center px-16 py-8 mt-6 rounded-xl bg-slate-100"
             >
               <View className="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-slate-500">
-                <ArrowDownIconSm height={20} width={20} color={COLORS.white} />
+                <ArrowDownIconSm height={20} width={20} color={colors.white} />
               </View>
               <Text className="mt-2 text-sm leading-none text-center text-slate-500 font-sans-medium">
                 Receive

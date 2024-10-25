@@ -1,5 +1,5 @@
 import { Linking, Text, View } from "react-native"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import ExclamationCircleIcon from "../icons/ExclamationCircleIcon"
 import Button from "./Button"
 import ArrowUpRightIconSm from "../icons/ArrowUpRightIconSm"
@@ -16,39 +16,47 @@ const ErrorScreen = ({
   onContinue: () => void
   onContinueText: string
   explorerLink?: string
-}) => (
-  <View className="flex-col items-center justify-center flex-grow">
-    <View className="rounded-full bg-rose-500 h-9 w-9">
-      <ExclamationCircleIcon height={36} width={36} color={COLORS.rose[200]} />
-    </View>
-    <Text className="mt-3 text-base text-center font-sans-medium text-slate-900">
-      {heading}
-    </Text>
-    {subHeading && (
-      <Text className="mt-1 font-sans text-sm text-center text-slate-500">
-        {subHeading}
+}) => {
+  const { colors } = useTheme()
+
+  return (
+    <View className="flex-col items-center justify-center flex-grow">
+      <View className="rounded-full bg-rose-500 h-9 w-9">
+        <ExclamationCircleIcon
+          height={36}
+          width={36}
+          color={colors.rose[200]}
+        />
+      </View>
+      <Text className="mt-3 text-base text-center font-sans-medium text-slate-900">
+        {heading}
       </Text>
-    )}
-    <View className="items-center gap-3 mt-3">
-      {explorerLink && (
-        <Button
-          type="outline"
-          size="xs"
-          onPress={() => Linking.openURL(explorerLink)}
-        >
-          View on explorer
-          <ArrowUpRightIconSm
-            color={COLORS.slate[900]}
-            height={16}
-            width={16}
-          />
-        </Button>
+      {subHeading && (
+        <Text className="mt-1 font-sans text-sm text-center text-slate-500">
+          {subHeading}
+        </Text>
       )}
-      <Button type="outline" size="xs" onPress={onContinue}>
-        {onContinueText}
-      </Button>
+      <View className="items-center gap-3 mt-3">
+        {explorerLink && (
+          <Button
+            type="outline"
+            size="xs"
+            onPress={() => Linking.openURL(explorerLink)}
+          >
+            View on explorer
+            <ArrowUpRightIconSm
+              color={colors.slate[900]}
+              height={16}
+              width={16}
+            />
+          </Button>
+        )}
+        <Button type="outline" size="xs" onPress={onContinue}>
+          {onContinueText}
+        </Button>
+      </View>
     </View>
-  </View>
-)
+  )
+}
 
 export default ErrorScreen

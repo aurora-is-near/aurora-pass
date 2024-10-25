@@ -1,6 +1,6 @@
 import { Platform, Pressable, Text, View } from "react-native"
 import * as Linking from "expo-linking"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import useWalletConnect from "../../hooks/useWalletConnect"
 import { navigate } from "../../utils/RootNavigation"
 import AppsListHorizontal from "./AppsListHorizontal"
@@ -11,6 +11,7 @@ import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
 import useOpenPairingDetails from "../../hooks/useOpenPairingDetails"
 
 const Apps = ({ hideExploreApps = false }: { hideExploreApps?: boolean }) => {
+  const { colors } = useTheme()
   const { pairings } = useWalletConnect()
   const { featuredApps } = useFeaturedApps()
   const { openPairingDetails } = useOpenPairingDetails()
@@ -69,7 +70,7 @@ const Apps = ({ hideExploreApps = false }: { hideExploreApps?: boolean }) => {
               <ChevronRightIconSm
                 height={14}
                 width={14}
-                color={COLORS.slate[500]}
+                color={colors.slate[500]}
               />
             </Pressable>
           </View>

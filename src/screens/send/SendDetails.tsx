@@ -17,7 +17,7 @@ import clsx from "clsx"
 import { Controller, useForm } from "react-hook-form"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { SendStackParamList } from "../../types/navigation"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 
 import TokenAmount from "../../components/TokenAmount"
 import TokenIcon from "../../components/TokenIcon"
@@ -51,6 +51,7 @@ type FormData = {
 }
 
 const SendDetails = ({ route }: Props) => {
+  const { colors } = useTheme()
   const { token, toAddress: initialToAddress } = route.params
   const { walletAddress } = useWallet()
   const { userProfile } = useUserProfile()
@@ -213,7 +214,7 @@ const SendDetails = ({ route }: Props) => {
                 <ArrowLeftSmIcon
                   height={20}
                   width={20}
-                  color={COLORS.slate[900]}
+                  color={colors.slate[900]}
                 />
               </Pressable>
             ) : (
@@ -240,7 +241,7 @@ const SendDetails = ({ route }: Props) => {
                 </Text>
                 {isMultiChain && (
                   <ChevronDownIconSm
-                    color={COLORS.slate[500]}
+                    color={colors.slate[500]}
                     height={14}
                     width={14}
                   />
@@ -409,7 +410,7 @@ const SendDetails = ({ route }: Props) => {
                 <ChevronRightIcon
                   height={18}
                   width={18}
-                  color={COLORS.slate[500]}
+                  color={colors.slate[500]}
                 />
               </View>
             </Pressable>
@@ -466,7 +467,7 @@ const SendDetails = ({ route }: Props) => {
                   onPress={pasteToAddress}
                   className="items-center justify-center flex-shrink-0 h-10 w-9"
                 >
-                  <PasteIcon height={24} width={24} color={COLORS.slate[500]} />
+                  <PasteIcon height={24} width={24} color={colors.slate[500]} />
                 </Pressable>
                 <Pressable
                   onPress={() =>
@@ -480,7 +481,7 @@ const SendDetails = ({ route }: Props) => {
                   <ScanIconSm
                     height={24}
                     width={24}
-                    color={COLORS.slate[700]}
+                    color={colors.slate[700]}
                   />
                 </Pressable>
               </View>

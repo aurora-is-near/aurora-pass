@@ -2,7 +2,7 @@ import { useRef } from "react"
 import { Pressable, TextInput, View } from "react-native"
 import clsx from "clsx"
 import SearchIcon from "../icons/SearchIcon"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import XIconSm from "../icons/XIconSm"
 
 const SearchInput = ({
@@ -16,6 +16,7 @@ const SearchInput = ({
   placeholder?: string
   className?: string
 }) => {
+  const { colors } = useTheme()
   const inputRef = useRef<TextInput>(null)
   const focusInput = () => inputRef.current?.focus()
 
@@ -28,7 +29,7 @@ const SearchInput = ({
         )}
       >
         <SearchIcon
-          color={COLORS.slate[500]}
+          color={colors.slate[500]}
           style={{
             height: 20,
             width: 20,
@@ -38,7 +39,7 @@ const SearchInput = ({
           onChangeText={onChange}
           value={value}
           placeholder={placeholder}
-          placeholderTextColor={COLORS.slate[500]}
+          placeholderTextColor={colors.slate[500]}
           className="flex-1 font-sans text-sm leading-4 text-slate-900"
           ref={inputRef}
         />
@@ -48,7 +49,7 @@ const SearchInput = ({
             className="items-center justify-center p-2 -m-2"
           >
             <XIconSm
-              color={COLORS.slate[900]}
+              color={colors.slate[900]}
               style={{
                 height: 20,
                 width: 20,

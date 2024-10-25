@@ -13,7 +13,7 @@ import {
   AuroraChain,
   EIP155_SIGNING_METHODS,
 } from "../utils/EIP155Data"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import { logger } from "../logger"
 import { toError } from "../utils/errors"
 import { useAnalytics } from "../hooks/useAnalytics"
@@ -35,6 +35,7 @@ const REJECT_TEXT = "Reject"
 const APPROVE_TEXT = "Approve"
 
 const Proposal = ({ route, navigation }: Props) => {
+  const { colors } = useTheme()
   const { walletAddress } = useWallet()
   const { client, updatePairings, deletePairing } = useWalletConnect()
   const { proposal } = route.params
@@ -213,7 +214,7 @@ const Proposal = ({ route, navigation }: Props) => {
                   <CheckCircleIconSm
                     height={20}
                     width={20}
-                    color={COLORS.green[600]}
+                    color={colors.green[600]}
                   />
                   <Text className="mt-0.5 text-sm leading-none text-slate-900 font-sans-medium">
                     {text}
@@ -230,7 +231,7 @@ const Proposal = ({ route, navigation }: Props) => {
                 <XCircleIconSm
                   height={20}
                   width={20}
-                  color={COLORS.rose[600]}
+                  color={colors.rose[600]}
                 />
                 <Text className="mt-0.5 text-sm leading-none text-slate-900 font-sans-medium">
                   Transfer assets without your consent
@@ -249,7 +250,7 @@ const Proposal = ({ route, navigation }: Props) => {
             <ExclamationCircleIconSm
               height={20}
               width={20}
-              color={COLORS.rose[600]}
+              color={colors.rose[600]}
             />
             <Text className="text-sm text-center text-rose-900 font-sans-medium">
               Unsupported network requested.

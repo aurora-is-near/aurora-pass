@@ -6,7 +6,7 @@ import { cssInterop } from "nativewind"
 import { LinearGradient } from "expo-linear-gradient"
 import clsx from "clsx"
 import { navigate } from "../utils/RootNavigation"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import Container from "../components/Container"
 import Balance from "../components/wallet/Balance"
 import Tokens from "../components/wallet/Tokens"
@@ -35,6 +35,7 @@ cssInterop(LinearGradient, {
 
 const Wallet = () => {
   useNotificationPermission()
+  const { colors } = useTheme()
   const [refreshing, setRefreshing] = useState(false)
   const { refetch: refetchBalances } = useBalances()
   const { deepLinkAppId } = useDeepLinkConnection()
@@ -74,7 +75,7 @@ const Wallet = () => {
         />
         <LinearGradient
           className="absolute top-0 w-full h-32"
-          colors={[COLORS.black, COLORS.transparentBlack(0)]}
+          colors={[colors.black, colors.transparent]}
           start={{
             x: 0,
             y: 0,
@@ -93,8 +94,8 @@ const Wallet = () => {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor={COLORS.white}
-              colors={[COLORS.slate[900]]}
+              tintColor={colors.white}
+              colors={[colors.slate[900]]}
             />
           }
         >

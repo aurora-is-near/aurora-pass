@@ -14,7 +14,7 @@ import TokenAmount from "../components/TokenAmount"
 import formatTokenValue from "../utils/formatTokenValue"
 import { midTruncate } from "../utils/helpers"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import ArrowUpRightIconSm from "../icons/ArrowUpRightIconSm"
 import ArrowDownIconSm from "../icons/ArrowDownIconSm"
 import useChartData from "../hooks/useChartData"
@@ -32,6 +32,7 @@ import { navigate } from "../utils/RootNavigation"
 const TokenModal = (
   params: NativeStackScreenProps<RootStackParamList, "TokenModal">
 ) => {
+  const { colors } = useTheme()
   const { transactions, isLoading: transactionsLoading } =
     useTransactionHistory()
 
@@ -143,13 +144,13 @@ const TokenModal = (
                             <ArrowUpRightIconSm
                               height={14}
                               width={14}
-                              color={COLORS.white}
+                              color={colors.white}
                             />
                           ) : (
                             <ArrowDownRightIconSm
                               height={14}
                               width={14}
-                              color={COLORS.white}
+                              color={colors.white}
                             />
                           )}
                           <Text className="mt-px text-xs leading-none text-white font-sans-bold">
@@ -185,7 +186,7 @@ const TokenModal = (
                       yAxisOffset={chartMinValue}
                       hideDataPoints
                       adjustToWidth
-                      color1={COLORS.green[500]}
+                      color1={colors.green[500]}
                       startFillColor1="#4CD964"
                       endFillColor1="#4CD964"
                       startOpacity={0.32}
@@ -234,7 +235,7 @@ const TokenModal = (
                   <ExternalLinkIcon
                     height={16}
                     width={16}
-                    color={COLORS.green[600]}
+                    color={colors.green[600]}
                   />
                 </Pressable>
               </View>
@@ -270,7 +271,7 @@ const TokenModal = (
                     <ExternalLinkIcon
                       height={16}
                       width={16}
-                      color={COLORS.green[600]}
+                      color={colors.green[600]}
                     />
                   </Pressable>
                 </View>
@@ -295,7 +296,7 @@ const TokenModal = (
           <ArrowUpRightIconSm
             height={24}
             width={24}
-            color={COLORS.slate[900]}
+            color={colors.slate[900]}
           />
           <Text className="text-base leading-6 text-slate-900 font-sans-medium">
             Send
@@ -305,7 +306,7 @@ const TokenModal = (
           onPress={() => navigate("ReceiveAssets")}
           className="flex-row items-center justify-center px-2.5 rounded-full h-11 border-[1.5px] gap-2.5 min-w-[140px] border-slate-300"
         >
-          <ArrowDownIconSm height={24} width={24} color={COLORS.slate[900]} />
+          <ArrowDownIconSm height={24} width={24} color={colors.slate[900]} />
           <Text className="text-base leading-6 text-slate-900 font-sans-medium">
             Receive
           </Text>

@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient"
 import { cssInterop } from "nativewind"
 import { useCallback } from "react"
 import { format, formatDistance, isPast } from "date-fns"
-import { COLORS } from "../../constants/theme"
+import useTheme from "../../hooks/useTheme"
 import { useIap } from "../../providers/IapProvider"
 import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
 import { useRemainingTransactions } from "../../hooks/useRemainingTransactions"
@@ -37,6 +37,7 @@ function timeUntil(dateString: string | Date) {
 }
 
 const TransactionsCount = () => {
+  const { colors } = useTheme()
   const { showBottomSheet } = useBottomSheet()
   const { iapProducts, purchase, isProcessingPurchase } = useIap()
   const { freeTransactions, nextResetDate } = useRemainingTransactions()
@@ -111,7 +112,7 @@ const TransactionsCount = () => {
             <ChevronRightIconSm
               height={14}
               width={14}
-              color={COLORS.slate[500]}
+              color={colors.slate[500]}
             />
           )}
         </Pressable>
@@ -130,15 +131,15 @@ const TransactionsCount = () => {
           width={23}
           backgroundWidth={23}
           fill={percentage}
-          tintColor={COLORS.green[400]}
-          backgroundColor={COLORS.slate[200]}
+          tintColor={colors.green[400]}
+          backgroundColor={colors.slate[200]}
           arcSweepAngle={156}
           rotation={282}
           lineCap="round"
         />
         <LinearGradient
           className="absolute bottom-0 w-full h-14"
-          colors={[COLORS.transparentWhite(0), COLORS.transparentWhite(800)]}
+          colors={["rgba(255,255,255,0)", "rgba(255,255,255,0.8)"]}
           start={{
             x: 0,
             y: 0,

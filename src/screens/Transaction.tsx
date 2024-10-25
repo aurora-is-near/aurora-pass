@@ -8,7 +8,7 @@ import {
 } from "@react-navigation/native"
 import { BigNumber, utils } from "ethers"
 import { RootStackParamList } from "../types/navigation"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
 import { getTransaction } from "../utils/localTransactions"
 import TransactionIcon from "../components/wallet/TransactionIcon"
@@ -35,6 +35,7 @@ import ChainIcon from "../components/ChainIcon"
 type TransactionRouteProp = RouteProp<RootStackParamList, "Transaction">
 
 const Transaction = () => {
+  const { colors } = useTheme()
   const route = useRoute<TransactionRouteProp>()
   const [transaction, setTransaction] = useState<SavedTransaction>()
   const { navigate } = useNavigation<NavigationProp<ParamList>>()
@@ -213,7 +214,7 @@ const Transaction = () => {
             </View>
 
             <View className="absolute items-center justify-center -translate-x-1/2 -translate-y-1/2 border-4 border-white rounded-full w-11 h-11 bg-slate-900 top-1/2 left-1/2">
-              <ArrowDownIconSm height={20} width={20} color={COLORS.white} />
+              <ArrowDownIconSm height={20} width={20} color={colors.white} />
             </View>
           </View>
         )}
@@ -288,7 +289,7 @@ const Transaction = () => {
             <ExternalLinkIcon
               height={24}
               width={24}
-              color={COLORS.slate[900]}
+              color={colors.slate[900]}
             />
           </Button>
         )}
@@ -305,7 +306,7 @@ const Transaction = () => {
               })
             }}
           >
-            <ArrowRepeatIcon color={COLORS.slate[900]} height={24} width={24} />
+            <ArrowRepeatIcon color={colors.slate[900]} height={24} width={24} />
             Send again
           </Button>
         )}
