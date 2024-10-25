@@ -3,7 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import LottieView from "lottie-react-native"
 import CheckIcon from "../icons/CheckIcon"
 import ShareIcon from "../icons/ShareIcon"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import { useShare } from "../hooks/useShare"
 import Button from "./Button"
 import Container from "./Container"
@@ -20,6 +20,7 @@ const Success = ({
   explorerLink?: string
   onContinue: () => void
 }) => {
+  const theme = useTheme()
   const { share } = useShare()
 
   const shareAddress = async () => {
@@ -44,7 +45,11 @@ const Success = ({
           <View />
           <View className="items-center">
             <View className="items-center justify-center w-20 h-20 pt-1 bg-green-800 rounded-full">
-              <CheckIcon color={COLORS.green[400]} height={32} width={32} />
+              <CheckIcon
+                color={theme.colors.green[400]}
+                height={32}
+                width={32}
+              />
             </View>
             <Text className="mt-4 text-xl leading-6 tracking-tighter text-center text-white font-sans-bold">
               {heading}
@@ -66,13 +71,17 @@ const Success = ({
                 onPress={() => Linking.openURL(explorerLink)}
               >
                 View on explorer
-                <ExternalLinkIcon color={COLORS.white} height={24} width={24} />
+                <ExternalLinkIcon
+                  color={theme.colors.white}
+                  height={24}
+                  width={24}
+                />
               </Button>
               <Button type="outline-white" onPress={shareAddress}>
                 Share explorer link
                 <ShareIcon
                   style={{ width: 20, height: 20 }}
-                  color={COLORS.white}
+                  color={theme.colors.white}
                 />
               </Button>
             </>

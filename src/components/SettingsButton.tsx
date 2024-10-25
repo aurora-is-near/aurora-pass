@@ -1,7 +1,7 @@
 import { Pressable, PressableProps, Text, View } from "react-native"
 import { PropsWithChildren } from "react"
 import clsx from "clsx"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import ChevronRightIconSm from "../icons/ChevronRightIconSm"
 import ExternalLinkIcon from "../icons/ExternalLinkIcon"
 
@@ -22,6 +22,7 @@ const SettingsButton = ({
   isAuroraIcon = false,
   ...rest
 }: SettingsButtonProps) => {
+  const theme = useTheme()
   const hasIcon = !!Icon
 
   return (
@@ -41,7 +42,9 @@ const SettingsButton = ({
               isAuroraIcon ? "bg-green-900" : "bg-slate-200"
             )}
           >
-            {Icon && <Icon height={20} width={20} color={COLORS.slate[900]} />}
+            {Icon && (
+              <Icon height={20} width={20} color={theme.colors.slate[900]} />
+            )}
           </View>
         )}
         <Text
@@ -54,9 +57,17 @@ const SettingsButton = ({
         </Text>
       </View>
       {external ? (
-        <ExternalLinkIcon height={20} width={20} color={COLORS.slate[500]} />
+        <ExternalLinkIcon
+          height={20}
+          width={20}
+          color={theme.colors.slate[500]}
+        />
       ) : (
-        <ChevronRightIconSm height={16} width={16} color={COLORS.slate[500]} />
+        <ChevronRightIconSm
+          height={16}
+          width={16}
+          color={theme.colors.slate[500]}
+        />
       )}
     </Pressable>
   )

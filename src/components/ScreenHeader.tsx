@@ -2,7 +2,7 @@ import { NativeStackHeaderProps } from "@react-navigation/native-stack"
 import { Pressable, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import ArrowLeftSmIcon from "../icons/ArrowLeftSmIcon"
-import { COLORS } from "../constants/theme"
+import useTheme from "../hooks/useTheme"
 import Container from "./Container"
 
 const ScreenHeader = ({
@@ -10,6 +10,7 @@ const ScreenHeader = ({
   route,
   options,
 }: NativeStackHeaderProps) => {
+  const theme = useTheme()
   const title = options.title ?? route.name
 
   return (
@@ -26,7 +27,7 @@ const ScreenHeader = ({
                 <ArrowLeftSmIcon
                   height={20}
                   width={20}
-                  color={COLORS.slate[900]}
+                  color={theme.colors.slate[900]}
                 />
               </Pressable>
             )}
