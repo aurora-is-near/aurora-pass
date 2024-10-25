@@ -188,11 +188,18 @@ const Phrase = () => {
 
           <Container className="gap-3 p-4 border-t border-slate-200">
             {backupDone ? (
-              canGoBack ? (
-                <Button type="outline" onPress={() => navigationRef.goBack()}>
-                  Close
-                </Button>
-              ) : null
+              <Button
+                type="outline"
+                onPress={() =>
+                  canGoBack
+                    ? navigationRef.goBack()
+                    : navigationRef.navigate("Settings", {
+                        screen: "WalletSettings",
+                      })
+                }
+              >
+                Close
+              </Button>
             ) : (
               <>
                 <Checkbox
@@ -200,7 +207,6 @@ const Phrase = () => {
                   checked={checked}
                   setChecked={setChecked}
                 />
-                1
                 <Button
                   disabled={!checked || !mnemonic.length}
                   onPress={() => navigate("MnemonicTest")}
