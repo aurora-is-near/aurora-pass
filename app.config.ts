@@ -5,6 +5,7 @@ dotenv.config()
 
 const VERSION = "2.0.6"
 const BUILD_NUMBER = 105
+const WEBSITE_DOMAIN = "aurorapass.app"
 
 const config: ExpoConfig = {
   scheme: "aurora-pass",
@@ -27,6 +28,7 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: "aurora.pass.app",
     buildNumber: String(BUILD_NUMBER),
+    associatedDomains: [`applinks:${WEBSITE_DOMAIN}`],
     googleServicesFile:
       process.env.FIREBASE_ENV === "production"
         ? "./firebase/GoogleService-Info.plist"
@@ -76,6 +78,17 @@ const config: ExpoConfig = {
         data: [
           {
             scheme: "wc",
+          },
+        ],
+        category: ["BROWSABLE", "DEFAULT"],
+      },
+      {
+        action: "VIEW",
+        autoVerify: true,
+        data: [
+          {
+            scheme: "https",
+            host: WEBSITE_DOMAIN,
           },
         ],
         category: ["BROWSABLE", "DEFAULT"],
