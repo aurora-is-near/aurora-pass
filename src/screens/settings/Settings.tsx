@@ -162,9 +162,7 @@ const Settings = () => {
             </Pressable>
             <View className="flex-row justify-center gap-4 mt-2.5">
               <Pressable
-                onPress={() =>
-                  Linking.openURL("https://auroracloud.dev/pass/terms")
-                }
+                onPress={() => Linking.openURL("https://aurorapass.app/terms")}
               >
                 <Text className="font-sans text-xs leading-4 text-center text-slate-900">
                   Terms of Use
@@ -172,7 +170,7 @@ const Settings = () => {
               </Pressable>
               <Pressable
                 onPress={() =>
-                  Linking.openURL("https://auroracloud.dev/pass/privacy")
+                  Linking.openURL("https://aurorapass.app/privacy")
                 }
               >
                 <Text className="font-sans text-xs leading-4 text-center text-slate-900">
