@@ -114,18 +114,14 @@ const CreateWallet = () => {
         <Text className="mx-auto font-sans text-xs text-center max-w-80 text-slate-500">
           By proceeding, you agree with the{" "}
           <Text
-            onPress={() =>
-              Linking.openURL("https://auroracloud.dev/pass/terms")
-            }
+            onPress={() => Linking.openURL("https://aurorapass.app/terms")}
             className="text-green-700 font-sans-medium "
           >
             Terms of Use
           </Text>
           {" and "}
           <Text
-            onPress={() =>
-              Linking.openURL("https://auroracloud.dev/pass/privacy")
-            }
+            onPress={() => Linking.openURL("https://aurorapass.app/privacy")}
             className="text-green-700 font-sans-medium "
           >
             Privacy Policy
