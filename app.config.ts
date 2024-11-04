@@ -123,6 +123,10 @@ const config: ExpoConfig = {
     [
       "expo-build-properties",
       {
+        android: {
+          compileSdkVersion: 34,
+          targetSdkVersion: 34,
+        },
         ios: {
           useFrameworks: "static",
         },
