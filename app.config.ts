@@ -3,8 +3,8 @@ import dotenv from "dotenv"
 
 dotenv.config()
 
-const VERSION = "2.0.7"
-const BUILD_NUMBER = 106
+const VERSION = "2.0.8"
+const BUILD_NUMBER = 107
 const WEBSITE_DOMAIN = "aurorapass.app"
 
 const config: ExpoConfig = {
