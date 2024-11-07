@@ -8,9 +8,25 @@ export const useWalletConnectUri = (): string | null | undefined => {
   const [wcUri, setWcUri] = useState<string | null | undefined>(undefined)
 
   const updateWcUri = useCallback((maybeWcUrl?: string | null) => {
+    if (!maybeWcUrl) {
+      setWcUri(null)
+
+      return
+    }
+
+    let url: URL
+
+    try {
+      url = new URL(maybeWcUrl)
+    } catch (error) {
+      setWcUri(null)
+
+      return
+    }
+
     // On Android the WalletConnect deep links come through like this:
     // wc:abc@2?relay-protocol=irn&symKey=def
-    if (maybeWcUrl?.startsWith("wc:")) {
+    if (url.protocol === "wc:") {
       setWcUri(maybeWcUrl)
 
       return
@@ -18,7 +34,10 @@ export const useWalletConnectUri = (): string | null | undefined => {
 
     // On iOS the WalletConnect deep links come through like this:
     // aurora-pass://wc?uri=wc%3Aabc%402%3Frelay-protocol%3Dirn%26symKey%3Ddef
-    if (maybeWcUrl?.startsWith(`${Constants.expoConfig?.scheme}://wc?`)) {
+    if (
+      url.protocol === `${Constants.expoConfig?.scheme}:` &&
+      url.hostname === "wc"
+    ) {
       const { queryParams } = Linking.parse(maybeWcUrl)
 
       if (typeof queryParams?.uri === "string") {
