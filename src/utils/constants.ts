@@ -17,6 +17,7 @@ export const LAST_SYNC_TXS_TIME = "lastSyncTxsTime"
 
 export const NONCES_BY_CHAIN_ID = "@noncesByChainId"
 export const TRANSACTIONS = "@transactions"
+export const TRANSACTIONS_CHUNK_SIZE = 500
 
 export const AUTH_CALLBACK_PATH = "auth-callback"
 export const AUTH_CALLBACK_URL = `${Constants.expoConfig?.scheme}://${AUTH_CALLBACK_PATH}`

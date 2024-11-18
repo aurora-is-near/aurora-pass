@@ -1,7 +1,11 @@
 import { providers } from "ethers"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
-import { TRANSACTIONS } from "./constants"
+import {
+  LAST_SYNC_TXS_TIME,
+  TRANSACTIONS,
+  TRANSACTIONS_CHUNK_SIZE,
+} from "./constants"
 import { featureFlags } from "../feature-flags"
 import { AURORA_CHAINS, EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
 import {
@@ -17,23 +21,32 @@ import {
 } from "./updateTransactionsNearData"
 
 export const saveTransaction = async (transaction: SavedTransaction) => {
-  const transactions = JSON.parse(
-    (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
-  )
+  const transactions = await getTransactions()
 
   const allTransactions = [...transactions, transaction]
 
-  await AsyncStorage.setItem(TRANSACTIONS, JSON.stringify(allTransactions))
+  await saveTransactions(allTransactions)
 }
 
 export const deleteTransactions = async () => {
   await AsyncStorage.removeItem(TRANSACTIONS)
+  let chunk = 0
+  while (true) {
+    const transactionChunk: SavedTransaction[] = JSON.parse(
+      (await AsyncStorage.getItem(`${TRANSACTIONS}_${chunk}`)) ?? "[]"
+    )
+    if (transactionChunk.length > 0) {
+      await AsyncStorage.removeItem(`${TRANSACTIONS}_${chunk}`)
+    } else {
+      break
+    }
+    chunk++
+  }
+  await AsyncStorage.removeItem(LAST_SYNC_TXS_TIME)
 }
 
 export const checkTransactionsStatus = async () => {
-  let transactions: SavedTransaction[] = JSON.parse(
-    (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
-  )
+  let transactions = await getTransactions()
   transactions = await Promise.all(
     transactions.map(async (transaction) => {
       const tx = transaction.tx as WalletTransaction
@@ -61,7 +74,7 @@ export const checkTransactionsStatus = async () => {
       }
     })
   )
-  await AsyncStorage.setItem(TRANSACTIONS, JSON.stringify(transactions))
+  await saveTransactions(transactions)
   return transactions
 }
 
@@ -118,9 +131,7 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
         }
       })
     )
-  const transactions: SavedTransaction[] = JSON.parse(
-    (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
-  )
+  const transactions = await getTransactions()
   // eslint-disable-next-line no-restricted-syntax
   for (const explorerData of explorerChainData) {
     if (
@@ -140,14 +151,47 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
       })
     }
   }
-  await AsyncStorage.setItem(TRANSACTIONS, JSON.stringify(transactions))
+  await saveTransactions(transactions)
   return transactions
 }
 
+export const saveTransactions = async (transactions: SavedTransaction[]) => {
+  const chunkCount =
+    Math.floor(transactions.length / TRANSACTIONS_CHUNK_SIZE) + 1
+  for (let chunk = 0; chunk < chunkCount; chunk++) {
+    await AsyncStorage.setItem(
+      `${TRANSACTIONS}_${chunk}`,
+      JSON.stringify(
+        transactions.slice(
+          chunk * TRANSACTIONS_CHUNK_SIZE,
+          chunk === chunkCount - 1
+            ? transactions.length
+            : (chunk + 1) * TRANSACTIONS_CHUNK_SIZE
+        )
+      )
+    )
+  }
+}
+
 export const getTransactions = async (): Promise<SavedTransaction[]> => {
-  const transactions: SavedTransaction[] = JSON.parse(
-    (await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]"
-  )
+  const transactions: SavedTransaction[] = []
+  let chunk = 0
+  while (true) {
+    const transactionChunk: SavedTransaction[] = JSON.parse(
+      (await AsyncStorage.getItem(`${TRANSACTIONS}_${chunk}`)) ?? "[]"
+    )
+    transactions.push(...transactionChunk)
+    if (transactionChunk.length < TRANSACTIONS_CHUNK_SIZE) {
+      break
+    }
+    chunk++
+  }
+  if (transactions.length === 0) {
+    // NOTE: get legacy transactions because they haven't yet been saved to the chunck format.
+    transactions.push(
+      ...JSON.parse((await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]")
+    )
+  }
   if (!featureFlags.getAsBoolean("example_transactions")) {
     return transactions
   }
