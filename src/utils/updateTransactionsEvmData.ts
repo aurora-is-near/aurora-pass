@@ -1,4 +1,4 @@
-import { BigNumber } from "ethers"
+import { BigNumber, utils } from "ethers"
 import {
   SavedTransaction,
   SavedTransactionStatus,
@@ -13,6 +13,7 @@ import parseTxData, {
 } from "./parseTxData"
 import { logger } from "../logger"
 import { toError } from "./errors"
+import { TokenListsType } from "../hooks/useBalances"
 
 export type EvmExplorerTx = {
   to: string
@@ -52,15 +53,207 @@ export type EvmExplorerData = {
   chainId: TEIP155Chain
 }
 
+const parseSimpleSendNep141 = ({
+  transactions,
+  parsedData,
+  tx,
+  chainId,
+  nep141Token,
+  localTransaction,
+}: {
+  transactions: SavedTransaction[]
+  parsedData: TransactionDescription
+  tx: EvmExplorerTx
+  chainId: number
+  nep141Token: TokenInfo
+  localTransaction?: SavedTransaction
+}) => {
+  const tokenTransfers: TokenTransfer[] = [
+    {
+      token: nep141Token,
+      amount: parsedData.nearData.amount,
+      from: tx.from.toLowerCase(),
+      to: parsedData.nearData.receiver_id,
+    },
+  ]
+  if (!localTransaction) {
+    transactions.push(
+      formatIndexedTransaction({
+        type: "send",
+        tx,
+        tokenTransfers,
+        parsedData,
+        chainId,
+      })
+    )
+  } else {
+    localTransaction.type = "send"
+    localTransaction.token = tokenTransfers[0].token
+    localTransaction.amount = tokenTransfers[0].amount
+    localTransaction.recipient = tokenTransfers[0].to
+    localTransaction.sender = tokenTransfers[0].from
+    localTransaction.tokenTransfers = tokenTransfers
+  }
+}
+
+const parseSimpleSendNativeNear = ({
+  transactions,
+  parsedData,
+  tx,
+  chainId,
+  nativeCurrency,
+  localTransaction,
+}: {
+  transactions: SavedTransaction[]
+  parsedData: TransactionDescription
+  tx: EvmExplorerTx
+  chainId: number
+  nativeCurrency: TokenInfo
+  localTransaction?: SavedTransaction
+}) => {
+  const tokenTransfers: TokenTransfer[] = [
+    {
+      token: nativeCurrency,
+      amount: tx.value,
+      from: tx.from.toLowerCase(),
+      to: parsedData?.nearReceiverId ?? "",
+    },
+  ]
+  if (!localTransaction) {
+    transactions.push(
+      formatIndexedTransaction({
+        type: "send",
+        tx,
+        tokenTransfers,
+        parsedData,
+        chainId,
+      })
+    )
+  } else {
+    localTransaction.type = "send"
+    localTransaction.token = tokenTransfers[0].token
+    localTransaction.amount = tokenTransfers[0].amount
+    localTransaction.recipient = tokenTransfers[0].to
+    localTransaction.sender = tokenTransfers[0].from
+    localTransaction.tokenTransfers = tokenTransfers
+  }
+}
+
+const parseNearTransaction = ({
+  transactions,
+  tx,
+  chainId,
+  nativeCurrency,
+  parsedData,
+  tokenLists,
+  localTransaction,
+}: {
+  transactions: SavedTransaction[]
+  tx: EvmExplorerTx
+  chainId: number
+  nativeCurrency: TokenInfo
+  parsedData?: TransactionDescription
+  tokenLists?: TokenListsType
+  localTransaction?: SavedTransaction
+}) => {
+  // NOTE: check if nep141Token or nep141TokenAsErc20 are known otherwise show the tx
+  // as a dapp transaction because we don't have the metadata.
+  const nep141Token = parsedData?.nearReceiverId
+    ? tokenLists?.[`eip155:${chainId}` as TEIP155Chain]?.find(
+        (t) =>
+          t.address.toLowerCase() ===
+          `0x${utils
+            .keccak256(Buffer.from(parsedData.nearReceiverId!))
+            .slice(26, 66)}`
+      )
+    : undefined
+  const nep141TokenAsErc20 = tokenLists?.[
+    `eip155:${chainId}` as TEIP155Chain
+  ]?.find((t) => t.address.toLowerCase() === tx.to.toLowerCase())
+  if (
+    nep141Token &&
+    parsedData?.nearData &&
+    parsedData?.nearReceiverId &&
+    parsedData?.nearFunctionName === "ft_transfer"
+  ) {
+    // Simple send NEP-141 from welcome-to-near portfolio.
+    parseSimpleSendNep141({
+      transactions,
+      parsedData,
+      tx,
+      chainId,
+      nep141Token,
+      localTransaction,
+    })
+  } else if (parsedData?.nearReceiverId && parsedData?.name === "transfer") {
+    // Simple send native $NEAR from welcome-to-near portfolio.
+    parseSimpleSendNativeNear({
+      transactions,
+      parsedData,
+      tx,
+      chainId,
+      nativeCurrency,
+      localTransaction,
+    })
+  } else if (
+    nep141TokenAsErc20 &&
+    parsedData?.args &&
+    tx.txreceipt_status === "1" &&
+    tx.input.startsWith(ERC20_TRANSFER_SIGHASH)
+  ) {
+    // Simple send ERC-20 from an Ethereum wallet.
+    const tokenTransfers: TokenTransfer[] = [
+      {
+        token: nep141TokenAsErc20,
+        amount: parsedData.args[1].toString(),
+        from: tx.from,
+        to: parsedData.args[0],
+      },
+    ]
+    if (!localTransaction) {
+      transactions.push(
+        formatIndexedTransaction({
+          type: "send",
+          tx,
+          tokenTransfers,
+          parsedData,
+          chainId,
+        })
+      )
+    } else {
+      localTransaction.type = "send"
+      localTransaction.sender = tx.from.toLowerCase()
+      localTransaction.tokenTransfers = tokenTransfers
+    }
+  } else {
+    if (!localTransaction) {
+      transactions.push(
+        formatIndexedTransaction({
+          type: "dapp",
+          tx,
+          tokenTransfers: [],
+          parsedData,
+          chainId,
+        })
+      )
+    } else {
+      localTransaction.type = "dapp"
+      localTransaction.tokenTransfers = []
+    }
+  }
+}
+
 // Update the transactions object with explorer data.
 export const updateTransactionsEvmData = async ({
   wallet,
   transactions,
   explorerData,
+  tokenLists,
 }: {
   wallet: string
   transactions: SavedTransaction[]
   explorerData: EvmExplorerData
+  tokenLists?: TokenListsType
 }) => {
   const { fromToTxs, fromToInternal, erc20Events, chainId } = explorerData
   try {
@@ -81,7 +274,7 @@ export const updateTransactionsEvmData = async ({
         (localTx) => localTx.hash === tx.hash
       )
       if (to === wallet && tx.value !== "0") {
-        // Receive ETH
+        // Receive native currency
         const tokenTransfers: TokenTransfer[] = [
           {
             token: nativeCurrency,
@@ -106,7 +299,7 @@ export const updateTransactionsEvmData = async ({
           localTransaction.tokenTransfers = tokenTransfers
         }
       } else if (from === wallet && tx.input === "0x") {
-        // Simple send ETH
+        // Simple send native currency
         const tokenTransfers: TokenTransfer[] = [
           {
             token: nativeCurrency,
@@ -147,8 +340,24 @@ export const updateTransactionsEvmData = async ({
             )
           } catch (error) {}
         }
+        if (parsedData && localTransaction) {
+          localTransaction.parsedData = parsedData
+        }
+        if (!parsedData && localTransaction?.parsedData) {
+          parsedData = localTransaction.parsedData
+        }
         const txErc20Events = erc20Events.filter((e) => e.hash === tx.hash)
-        if (
+        if (chainId === "eip155:398" || chainId === "eip155:397") {
+          parseNearTransaction({
+            transactions,
+            parsedData,
+            tx,
+            chainId: chain.chainId,
+            nativeCurrency,
+            tokenLists,
+            localTransaction,
+          })
+        } else if (
           txErc20Events.length === 1 &&
           tx.input.startsWith(ERC20_TRANSFER_SIGHASH)
         ) {
@@ -183,9 +392,6 @@ export const updateTransactionsEvmData = async ({
             localTransaction.type = "send"
             localTransaction.sender = event.from
             localTransaction.tokenTransfers = tokenTransfers
-          }
-          if (parsedData && localTransaction) {
-            localTransaction.parsedData = parsedData
           }
         } else {
           const sendEvents = txErc20Events.filter(
@@ -240,9 +446,6 @@ export const updateTransactionsEvmData = async ({
               localTransaction.toAmount = tokenTransfers[1].amount
               localTransaction.tokenTransfers = tokenTransfers
             }
-            if (parsedData && localTransaction) {
-              localTransaction.parsedData = parsedData
-            }
           } else if (sendEvents.length === 1 && receiveEvents.length === 1) {
             // Swap ERC-20 for ERC-20
             const sendEvent = sendEvents[0]
@@ -291,9 +494,6 @@ export const updateTransactionsEvmData = async ({
               localTransaction.toAmount = tokenTransfers[1].amount
               localTransaction.tokenTransfers = tokenTransfers
             }
-            if (parsedData && localTransaction) {
-              localTransaction.parsedData = parsedData
-            }
           } else if (
             sendEvents.length === 1 &&
             internalReceiveEth.length === 1
@@ -338,9 +538,6 @@ export const updateTransactionsEvmData = async ({
               localTransaction.toToken = tokenTransfers[1].token
               localTransaction.toAmount = tokenTransfers[1].amount
               localTransaction.tokenTransfers = tokenTransfers
-            }
-            if (parsedData && localTransaction) {
-              localTransaction.parsedData = parsedData
             }
           } else {
             // Other dapp interactions (claim, stake...)
@@ -411,9 +608,6 @@ export const updateTransactionsEvmData = async ({
             } else {
               localTransaction.type = "dapp"
               localTransaction.tokenTransfers = tokenTransfers
-            }
-            if (parsedData && localTransaction) {
-              localTransaction.parsedData = parsedData
             }
           }
         }

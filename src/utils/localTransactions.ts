@@ -2,6 +2,7 @@ import { providers } from "ethers"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
 import {
+  CHAIN_TRANSACTIONS_SYNC_INFO,
   LAST_SYNC_TXS_TIME,
   TRANSACTIONS,
   TRANSACTIONS_CHUNK_SIZE,
@@ -19,6 +20,7 @@ import {
   NearExplorerData,
   updateTransactionsNearData,
 } from "./updateTransactionsNearData"
+import { TokenListsType } from "../hooks/useBalances"
 
 export const saveTransaction = async (transaction: SavedTransaction) => {
   const transactions = await getTransactions()
@@ -43,6 +45,7 @@ export const deleteTransactions = async () => {
     chunk++
   }
   await AsyncStorage.removeItem(LAST_SYNC_TXS_TIME)
+  await AsyncStorage.removeItem(CHAIN_TRANSACTIONS_SYNC_INFO)
 }
 
 export const checkTransactionsStatus = async () => {
@@ -78,7 +81,13 @@ export const checkTransactionsStatus = async () => {
   return transactions
 }
 
-export const syncTransactionsIndexedData = async (walletAddress: string) => {
+export const syncTransactionsIndexedData = async ({
+  walletAddress,
+  tokenLists,
+}: {
+  walletAddress: string
+  tokenLists: TokenListsType
+}) => {
   const wallet = walletAddress.toLowerCase()
   const explorerChainData: (EvmExplorerData | NearExplorerData)[] =
     await Promise.all(
@@ -86,7 +95,61 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
         const chain = EIP155_CHAINS[chainId]
         try {
           if (chainId === "eip155:398" || chainId === "eip155:397") {
-            throw new Error("TODO")
+            const nearblocksApi = `https://api${
+              chainId === "eip155:397" ? "" : "-testnet"
+            }.nearblocks.io`
+            let cursor
+            const perPage = 25
+            const allTxns = []
+            let afterDate // YYYY-MM-DD
+            const lastSyncBlockTimestamp = await getTransactionsSyncInfo(
+              chainId
+            )
+            if (lastSyncBlockTimestamp) {
+              const date = new Date(Number(lastSyncBlockTimestamp) / 1e6)
+              date.setDate(date.getDate() - 1)
+              ;[afterDate] = date.toISOString().split("T")
+            }
+            while (true) {
+              // NOTE: on 1st sync get all txns starting from the latest ones until rate limit is reached.
+              // kitwallet provides 150 requests per minute per user ip.
+              const result: any = await fetch(
+                `${nearblocksApi}/v1/kitwallet/account/${wallet}/receipts?order=desc&per_page=${perPage}${
+                  cursor ? `&cursor=${cursor}` : ""
+                }${afterDate ? `&after_date=${afterDate}` : ""}`,
+                { method: "GET" }
+              )
+              const resultJson: {
+                txns?: any
+                cursor?: number
+                message?: string
+              } = await result.json()
+              const {
+                txns,
+                cursor: nextCursor,
+              }: { txns?: any[]; cursor?: number } = resultJson
+              if (txns?.length) {
+                allTxns.push(...txns)
+              }
+              if (!nextCursor) {
+                break
+              } else {
+                cursor = nextCursor
+              }
+            }
+            if (allTxns.length) {
+              await saveTransactionsSyncInfo({
+                chainId,
+                info: allTxns[0].block_timestamp,
+              })
+            }
+            const fromToTxs = allTxns.filter(
+              (tx) => tx.predecessor_account_id !== "system"
+            )
+            return {
+              chainId,
+              fromToTxs,
+            }
           } else {
             // All wallet transaction where from or to is the wallet.
             const fromToResult = await fetch(
@@ -142,6 +205,7 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
         wallet,
         transactions,
         explorerData: explorerData as NearExplorerData,
+        tokenLists,
       })
     } else {
       await updateTransactionsEvmData({
@@ -171,6 +235,34 @@ export const saveTransactions = async (transactions: SavedTransaction[]) => {
       )
     )
   }
+}
+
+export const getTransactionsSyncInfo = async (
+  chainId: TEIP155Chain
+): Promise<string> => {
+  const chainTransactionsSyncHeight = JSON.parse(
+    (await AsyncStorage.getItem(CHAIN_TRANSACTIONS_SYNC_INFO)) ?? "{}"
+  )
+  return chainTransactionsSyncHeight[chainId]
+}
+
+export const saveTransactionsSyncInfo = async ({
+  chainId,
+  info,
+}: {
+  chainId: TEIP155Chain
+  info: string
+}) => {
+  const chainTransactionsSyncInfo = JSON.parse(
+    (await AsyncStorage.getItem(CHAIN_TRANSACTIONS_SYNC_INFO)) ?? "{}"
+  )
+  await AsyncStorage.setItem(
+    CHAIN_TRANSACTIONS_SYNC_INFO,
+    JSON.stringify({
+      ...chainTransactionsSyncInfo,
+      [chainId]: info,
+    })
+  )
 }
 
 export const getTransactions = async (): Promise<SavedTransaction[]> => {

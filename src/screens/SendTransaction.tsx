@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react"
+import React, { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import {
   Alert,
   Keyboard,
@@ -13,7 +13,6 @@ import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import { RootStackParamList } from "../types/navigation"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
-import { midTruncate } from "../utils/helpers"
 import { saveLatestNonce } from "../utils/localNonces"
 import { saveTransaction } from "../utils/localTransactions"
 import {
@@ -421,7 +420,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
   // Edit transaction data with user input.
   const onEditErc20Approve = useCallback(
     async (approveAmount: string) => {
-      if (!parsedData) {
+      if (!parsedData?.args) {
         return
       }
 
@@ -556,7 +555,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
 
               {parsedData ? (
                 <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
-                  {isApprove ? (
+                  {isApprove && parsedData.args?.length === 2 ? (
                     <SetApproveAmount
                       spender={parsedData.args[0]}
                       amount={parsedData.args[1]}
@@ -566,7 +565,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
                     />
                   ) : (
                     <TransactionInfo title="Function">
-                      {parsedData.nearFunctionName ?? parsedData.name}
+                      {parsedData.nearFunctionName ?? parsedData.name ?? ""}
                     </TransactionInfo>
                   )}
                 </View>
@@ -579,11 +578,10 @@ const SendTransaction = ({ route, navigation }: Props) => {
                   </TransactionInfo>
                 )}
 
-                <TransactionInfo title="Recipient">
+                <TransactionInfo title="Recipient" direction="column">
                   {parsedData?.nearReceiverId ??
-                    ((transaction.to
-                      ? midTruncate(transaction.to)
-                      : "Deploy contract") as string)}
+                    transaction.to ??
+                    "Deploy contract"}
                 </TransactionInfo>
               </View>
 
@@ -605,19 +603,21 @@ const SendTransaction = ({ route, navigation }: Props) => {
               </View>
 
               <View className="p-4 bg-slate-100 rounded-xl gap-y-6">
+                {parsedData?.nearData && (
+                  <TransactionInfo title="NEAR Action Data" direction="column">
+                    {JSON.stringify(parsedData.nearData)}
+                  </TransactionInfo>
+                )}
+                {parsedData?.args && (
+                  <TransactionInfo title="Parsed Data" direction="column">
+                    {`${parsedData.signature}\n${JSON.stringify(
+                      parsedData.args.map((arg) => arg.toString())
+                    )}`}
+                  </TransactionInfo>
+                )}
                 <TransactionInfo title="Data" direction="column">
                   {transaction.data}
                 </TransactionInfo>
-
-                {parsedData && (
-                  <TransactionInfo title="Parsed Data" direction="column">
-                    {(parsedData.nearData &&
-                      JSON.stringify(parsedData.nearData)) ??
-                      `${parsedData.signature}\n${JSON.stringify(
-                        parsedData.args.map((arg) => arg.toString())
-                      )}`}
-                  </TransactionInfo>
-                )}
               </View>
             </View>
           </Container>

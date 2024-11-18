@@ -24,7 +24,7 @@ const auroraTokenListUrl =
 
 const silosTokenListUrl = `${env.AURORA_PLUS_API_URL}/ap/silo-tokens`
 
-type TokenListsType = { [key in TEIP155Chain]?: TokenInfo[] }
+export type TokenListsType = { [key in TEIP155Chain]?: TokenInfo[] }
 
 type UseBalancesContextType = {
   balances: Token[]
