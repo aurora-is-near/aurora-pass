@@ -1,4 +1,4 @@
-import { providers } from "ethers"
+import { BigNumber, providers } from "ethers"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
 import {
@@ -10,10 +10,10 @@ import {
 import { featureFlags } from "../feature-flags"
 import { AURORA_CHAINS, EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
 import {
-  EvmExplorerData,
-  EvmExplorerErc20Event,
-  EvmExplorerTx,
-  EvmInternalExplorerTx,
+  ExplorerData,
+  ExplorerFtEvent,
+  ExplorerTx,
+  InternalExplorerTx,
   updateTransactionsEvmData,
 } from "./updateTransactionsEvmData"
 import {
@@ -89,7 +89,7 @@ export const syncTransactionsIndexedData = async ({
   tokenLists: TokenListsType
 }) => {
   const wallet = walletAddress.toLowerCase()
-  const explorerChainData: (EvmExplorerData | NearExplorerData)[] =
+  const explorerChainData: (ExplorerData | NearExplorerData)[] =
     await Promise.all(
       AURORA_CHAINS.map(async (chainId) => {
         const chain = EIP155_CHAINS[chainId]
@@ -143,12 +143,67 @@ export const syncTransactionsIndexedData = async ({
                 info: allTxns[0].block_timestamp,
               })
             }
-            const fromToTxs = allTxns.filter(
+            const nearReceipts = allTxns.filter(
               (tx) => tx.predecessor_account_id !== "system"
             )
+            const nep141Events = []
+            cursor = undefined
+            while (true) {
+              // NOTE: on 1st sync get all txns starting from the latest ones until rate limit is reached.
+              // kitwallet provides 150 requests per minute per user ip.
+              const result: any = await fetch(
+                `${nearblocksApi}/v1/account/${wallet}/ft-txns?order=desc&per_page=${perPage}${
+                  cursor ? `&cursor=${cursor}` : ""
+                }${afterDate ? `&after_date=${afterDate}` : ""}`,
+                { method: "GET" }
+              )
+              const resultJson: {
+                txns?: any
+                cursor?: number
+                message?: string
+              } = await result.json()
+              const {
+                txns,
+                cursor: nextCursor,
+              }: { txns?: any[]; cursor?: number } = resultJson
+              if (txns?.length) {
+                nep141Events.push(...txns)
+              }
+              if (!nextCursor) {
+                break
+              } else {
+                cursor = nextCursor
+              }
+            }
+            const ftEvents = nep141Events
+              .filter((e) => e.cause === "TRANSFER")
+              .map((e) => ({
+                to:
+                  e.delta_amount[0] === "-"
+                    ? e.involved_account_id
+                    : e.affected_account_id,
+                from:
+                  e.delta_amount[0] === "-"
+                    ? e.affected_account_id
+                    : e.involved_account_id,
+                input: "",
+                value:
+                  e.delta_amount[0] === "-"
+                    ? e.delta_amount.slice(1)
+                    : e.delta_amount,
+                hash: e.transaction_hash,
+                timeStamp: BigNumber.from(e.block_timestamp)
+                  .div(1e9)
+                  .toString(),
+                contractAddress: e.ft.contract,
+                tokenDecimal: e.ft.decimals,
+                tokenName: e.ft.name,
+                tokenSymbol: e.ft.symbol,
+              }))
             return {
               chainId,
-              fromToTxs,
+              nearReceipts,
+              ftEvents,
             }
           } else {
             // All wallet transaction where from or to is the wallet.
@@ -156,7 +211,7 @@ export const syncTransactionsIndexedData = async ({
               `${chain.explorer}/api?module=account&action=txlist&address=${wallet}&sort=desc`,
               { method: "GET" }
             )
-            const { result: fromToTxs }: { result: EvmExplorerTx[] } =
+            const { result: fromToTxs }: { result: ExplorerTx[] } =
               await fromToResult.json()
 
             // All internal transactions where from or to is the wallet. Since the wallet is EOA, this should only return results where to is the wallet (received ETH)
@@ -164,9 +219,7 @@ export const syncTransactionsIndexedData = async ({
               `${chain.explorer}/api?module=account&action=txlistinternal&address=${wallet}&sort=desc`,
               { method: "GET" }
             )
-            const {
-              result: fromToInternal,
-            }: { result: EvmInternalExplorerTx[] } =
+            const { result: fromToInternal }: { result: InternalExplorerTx[] } =
               await fromToInternalResult.json()
 
             // All ERC-20 transfers: some happened within fromToTxs transactions.
@@ -174,14 +227,14 @@ export const syncTransactionsIndexedData = async ({
               `${chain.explorer}/api?module=account&action=tokentx&address=${wallet}&sort=desc`,
               { method: "GET" }
             )
-            const { result: erc20Events }: { result: EvmExplorerErc20Event[] } =
+            const { result: ftEvents }: { result: ExplorerFtEvent[] } =
               await erc20Results.json()
 
             return {
               chainId,
               fromToTxs,
               fromToInternal,
-              erc20Events,
+              ftEvents,
             }
           }
         } catch (error) {
@@ -189,7 +242,7 @@ export const syncTransactionsIndexedData = async ({
             chainId,
             fromToTxs: null,
             fromToInternal: null,
-            erc20Events: null,
+            ftEvents: null,
           }
         }
       })
@@ -211,7 +264,7 @@ export const syncTransactionsIndexedData = async ({
       await updateTransactionsEvmData({
         wallet,
         transactions,
-        explorerData: explorerData as EvmExplorerData,
+        explorerData: explorerData as ExplorerData,
       })
     }
   }

@@ -76,6 +76,7 @@ export type TokenTransfer = {
 
 export type SavedTransaction = {
   hash: string
+  nearHash?: string
   type: SavedTransactionType
   status: SavedTransactionStatus
   date: string

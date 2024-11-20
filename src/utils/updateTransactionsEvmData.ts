@@ -15,29 +15,29 @@ import { logger } from "../logger"
 import { toError } from "./errors"
 import { TokenListsType } from "../hooks/useBalances"
 
-export type EvmExplorerTx = {
+export type ExplorerTx = {
   to: string
   from: string
   input: string
   value: string
   hash: string
+  nearHash?: string
   txreceipt_status: string
   timeStamp: string
   gasPrice: string
   gas: string
   nonce: string
 }
-export type EvmInternalExplorerTx = {
+export type InternalExplorerTx = {
   transactionHash: string
   to: string
   from: string
   value: string
   timeStamp: string
 }
-export type EvmExplorerErc20Event = {
+export type ExplorerFtEvent = {
   to: string
   from: string
-  input: string
   value: string
   hash: string
   timeStamp: string
@@ -46,10 +46,10 @@ export type EvmExplorerErc20Event = {
   tokenName: string
   tokenSymbol: string
 }
-export type EvmExplorerData = {
-  fromToTxs: EvmExplorerTx[] | null
-  fromToInternal: EvmInternalExplorerTx[] | null
-  erc20Events: EvmExplorerErc20Event[] | null
+export type ExplorerData = {
+  fromToTxs: ExplorerTx[] | null
+  fromToInternal: InternalExplorerTx[] | null
+  ftEvents: ExplorerFtEvent[] | null
   chainId: TEIP155Chain
 }
 
@@ -63,7 +63,7 @@ const parseSimpleSendNep141 = ({
 }: {
   transactions: SavedTransaction[]
   parsedData: TransactionDescription
-  tx: EvmExplorerTx
+  tx: ExplorerTx
   chainId: number
   nep141Token: TokenInfo
   localTransaction?: SavedTransaction
@@ -106,7 +106,7 @@ const parseSimpleSendNativeNear = ({
 }: {
   transactions: SavedTransaction[]
   parsedData: TransactionDescription
-  tx: EvmExplorerTx
+  tx: ExplorerTx
   chainId: number
   nativeCurrency: TokenInfo
   localTransaction?: SavedTransaction
@@ -144,20 +144,24 @@ const parseNearTransaction = ({
   tx,
   chainId,
   nativeCurrency,
+  tokenTransfers,
   parsedData,
   tokenLists,
   localTransaction,
 }: {
   transactions: SavedTransaction[]
-  tx: EvmExplorerTx
+  tx: ExplorerTx
   chainId: number
   nativeCurrency: TokenInfo
+  tokenTransfers: TokenTransfer[]
   parsedData?: TransactionDescription
   tokenLists?: TokenListsType
   localTransaction?: SavedTransaction
 }) => {
   // NOTE: check if nep141Token or nep141TokenAsErc20 are known otherwise show the tx
   // as a dapp transaction because we don't have the metadata.
+  // This function is not called if ftEvents and fromToInternal were available and the
+  // transaction was already processed earlier in updateTransactionsEvmData.
   const nep141Token = parsedData?.nearReceiverId
     ? tokenLists?.[`eip155:${chainId}` as TEIP155Chain]?.find(
         (t) =>
@@ -231,14 +235,14 @@ const parseNearTransaction = ({
         formatIndexedTransaction({
           type: "dapp",
           tx,
-          tokenTransfers: [],
+          tokenTransfers,
           parsedData,
           chainId,
         })
       )
     } else {
       localTransaction.type = "dapp"
-      localTransaction.tokenTransfers = []
+      localTransaction.tokenTransfers = tokenTransfers
     }
   }
 }
@@ -252,12 +256,12 @@ export const updateTransactionsEvmData = async ({
 }: {
   wallet: string
   transactions: SavedTransaction[]
-  explorerData: EvmExplorerData
+  explorerData: ExplorerData
   tokenLists?: TokenListsType
 }) => {
-  const { fromToTxs, fromToInternal, erc20Events, chainId } = explorerData
+  const { fromToTxs, fromToInternal, ftEvents, chainId } = explorerData
   try {
-    if (!fromToTxs || !fromToInternal || !erc20Events) {
+    if (!fromToTxs || !fromToInternal || !ftEvents) {
       throw new Error(`Explorer data not available for chain: ${chainId}`)
     }
     const chain = EIP155_CHAINS[chainId]
@@ -273,6 +277,14 @@ export const updateTransactionsEvmData = async ({
       const localTransaction = transactions.find(
         (localTx) => localTx.hash === tx.hash
       )
+      if (localTransaction && localTransaction.type !== "dapp") {
+        // NOTE: the transaction was already processed to a send/receive/swap.
+        // If processed again with fewer events it would be converted to the wrong type.
+        // There is still a small chance that a tx is parsed to the wrong type in case of
+        // missing event data (for example a send instead of a swap).
+        // eslint-disable-next-line no-continue
+        continue
+      }
       if (to === wallet && tx.value !== "0") {
         // Receive native currency
         const tokenTransfers: TokenTransfer[] = [
@@ -346,18 +358,10 @@ export const updateTransactionsEvmData = async ({
         if (!parsedData && localTransaction?.parsedData) {
           parsedData = localTransaction.parsedData
         }
-        const txErc20Events = erc20Events.filter((e) => e.hash === tx.hash)
-        if (chainId === "eip155:398" || chainId === "eip155:397") {
-          parseNearTransaction({
-            transactions,
-            parsedData,
-            tx,
-            chainId: chain.chainId,
-            nativeCurrency,
-            tokenLists,
-            localTransaction,
-          })
-        } else if (
+        const txErc20Events = ftEvents.filter(
+          (e) => e.hash === (tx.nearHash ?? tx.hash)
+        )
+        if (
           txErc20Events.length === 1 &&
           tx.input.startsWith(ERC20_TRANSFER_SIGHASH)
         ) {
@@ -402,7 +406,7 @@ export const updateTransactionsEvmData = async ({
           )
           const internalReceiveEth = fromToInternal.filter(
             (internalTx) =>
-              internalTx.transactionHash === tx.hash &&
+              internalTx.transactionHash === (tx.nearHash ?? tx.hash) &&
               internalTx.from !== wallet
           )
           if (tx.value !== "0" && receiveEvents.length === 1) {
@@ -413,7 +417,9 @@ export const updateTransactionsEvmData = async ({
                 token: nativeCurrency,
                 amount: tx.value,
                 from: tx.from,
-                to: tx.to,
+                // NOTE: nearReceiverId is the actual recipient of a NEAR Protocol tx.
+                // But this case should never happen because $NEAR is converted to wNEAR before a swap.
+                to: parsedData?.nearReceiverId ?? tx.to,
               },
               {
                 token: {
@@ -446,7 +452,12 @@ export const updateTransactionsEvmData = async ({
               localTransaction.toAmount = tokenTransfers[1].amount
               localTransaction.tokenTransfers = tokenTransfers
             }
-          } else if (sendEvents.length === 1 && receiveEvents.length === 1) {
+          } else if (
+            sendEvents.length === 1 &&
+            receiveEvents.length === 1 &&
+            // NOTE: a failed NEP-141 swap will refund the token and create events.
+            sendEvents[0].contractAddress !== receiveEvents[0].contractAddress
+          ) {
             // Swap ERC-20 for ERC-20
             const sendEvent = sendEvents[0]
             const receiveEvent = receiveEvents[0]
@@ -550,7 +561,8 @@ export const updateTransactionsEvmData = async ({
                       token: nativeCurrency,
                       amount: tx.value,
                       from: tx.from,
-                      to: tx.to,
+                      // NOTE: nearReceiverId is the actual recipient of a NEAR Protocol tx.
+                      to: parsedData?.nearReceiverId ?? tx.to,
                       timeStamp: tx.timeStamp,
                     },
                   ]
@@ -595,19 +607,34 @@ export const updateTransactionsEvmData = async ({
                 new Date(b.timeStamp).getTime() -
                 new Date(a.timeStamp).getTime()
             )
-            if (!localTransaction) {
-              transactions.push(
-                formatIndexedTransaction({
-                  type: "dapp",
-                  tx,
-                  tokenTransfers,
-                  parsedData,
-                  chainId: chain.chainId,
-                })
-              )
+            if (chainId === "eip155:398" || chainId === "eip155:397") {
+              // NOTE: If the transfer type was not parsed previously using ftEvents and fromToInternal,
+              // parseNearTransaction will parse simple sends (NEP-141, ERC-20, native NEAR) without using events.
+              parseNearTransaction({
+                transactions,
+                parsedData,
+                tx,
+                chainId: chain.chainId,
+                nativeCurrency,
+                tokenTransfers,
+                tokenLists,
+                localTransaction,
+              })
             } else {
-              localTransaction.type = "dapp"
-              localTransaction.tokenTransfers = tokenTransfers
+              if (!localTransaction) {
+                transactions.push(
+                  formatIndexedTransaction({
+                    type: "dapp",
+                    tx,
+                    tokenTransfers,
+                    parsedData,
+                    chainId: chain.chainId,
+                  })
+                )
+              } else if (!localTransaction.tokenTransfers) {
+                localTransaction.type = "dapp"
+                localTransaction.tokenTransfers = tokenTransfers
+              }
             }
           }
         }
@@ -615,18 +642,20 @@ export const updateTransactionsEvmData = async ({
     }
 
     // Send/receive tokens (ERC-20 or ETH) in a transaction not initiated by the wallet.
-    const involvedErc20Events = erc20Events.filter(
-      (e) => !fromToTxs.find((tx) => tx.hash === e.hash)
+    const involvedErc20Events = ftEvents.filter(
+      (e) => !fromToTxs.find((tx) => (tx.nearHash ?? tx.hash) === e.hash)
     )
     // Only receive because sending ETH from EOA is not possible without signing a tx (in case of ERC-20 it is possible with approve/transaferFrom).
     const receiveEth = fromToInternal.filter(
       (internalTx) =>
-        !fromToTxs.find((tx) => tx.hash === internalTx.transactionHash)
+        !fromToTxs.find(
+          (tx) => (tx.nearHash ?? tx.hash) === internalTx.transactionHash
+        )
     )
     // eslint-disable-next-line no-restricted-syntax
     for (const event of involvedErc20Events) {
       const localTransaction = transactions.find(
-        (localTx) => localTx.hash === event.hash
+        (localTx) => (localTx.nearHash ?? localTx.hash) === event.hash
       )
       if (localTransaction) {
         // Already processed and created a local transaction for this token transfer
@@ -714,7 +743,8 @@ export const updateTransactionsEvmData = async ({
     // eslint-disable-next-line no-restricted-syntax
     for (const internalTx of receiveEth) {
       const localTransaction = transactions.find(
-        (localTx) => localTx.hash === internalTx.transactionHash
+        (localTx) =>
+          (localTx.nearHash ?? localTx.hash) === internalTx.transactionHash
       )
       if (localTransaction) {
         // Already processed and created a local transaction for this token transfer
@@ -807,7 +837,7 @@ const formatIndexedTransaction = ({
 }: {
   type: SavedTransactionType
   tokenTransfers: TokenTransfer[]
-  tx: EvmExplorerTx
+  tx: ExplorerTx
   chainId: number
   parsedData?: TransactionDescription
 }): SavedTransaction => {

@@ -4,13 +4,26 @@ import { EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
 import { logger } from "../logger"
 import { toError } from "./errors"
 import {
-  EvmExplorerTx,
+  ExplorerFtEvent,
+  ExplorerTx,
+  InternalExplorerTx,
   updateTransactionsEvmData,
 } from "./updateTransactionsEvmData"
 import { TokenListsType } from "../hooks/useBalances"
 
+export type NearExplorerReceipt = {
+  receiver_account_id: string
+  actions: any[]
+  transaction_hash: string
+  predecessor_account_id: string
+  receipt_outcome: any
+  block_timestamp: string
+  outcomes: any
+}
+
 export type NearExplorerData = {
-  fromToTxs: any[] | null
+  nearReceipts: NearExplorerReceipt[] | null
+  ftEvents: ExplorerFtEvent[] | null
   chainId: TEIP155Chain
 }
 
@@ -26,18 +39,14 @@ export const updateTransactionsNearData = async ({
   explorerData: NearExplorerData
   tokenLists: TokenListsType
 }) => {
-  const { fromToTxs, chainId } = explorerData
-  const chain = EIP155_CHAINS[chainId]
-  const nativeCurrency = {
-    address: "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
-    ...chain.nativeCurrency,
-  }
+  const { nearReceipts, ftEvents, chainId } = explorerData
   try {
-    if (!fromToTxs) {
+    if (!nearReceipts) {
       throw new Error(`Explorer data not available for chain: ${chainId}`)
     }
-    const rlpExecuteTxs: EvmExplorerTx[] = []
-    fromToTxs.forEach((nearReceipt) => {
+    const rlpExecuteTxs: ExplorerTx[] = []
+    const receiveNearTxs: InternalExplorerTx[] = []
+    nearReceipts.forEach((nearReceipt) => {
       if (
         nearReceipt.receiver_account_id === wallet &&
         nearReceipt.actions.length === 1 &&
@@ -49,7 +58,7 @@ export const updateTransactionsNearData = async ({
           "hex"
         )}`
         const ethTx = utils.parseTransaction(rawEthTx)
-        const rlpExecuteCallback = fromToTxs.find(
+        const rlpExecuteCallback = nearReceipts.find(
           (otherTx) =>
             otherTx.transaction_hash === nearReceipt.transaction_hash &&
             otherTx.predecessor_account_id === wallet &&
@@ -60,7 +69,11 @@ export const updateTransactionsNearData = async ({
           // NOTE: ignore tx without a callback (it could still be pending)
           return
         }
-        const foundFailedReceipt = fromToTxs.find(
+        // NOTE: the tx can have other failed receipts, for example a swap (token contract -> ref finance),
+        // can fail due to slippage, but we cannot know this without checking individual transactions.
+        // eth_getTransactionReceipt returns a failed status, but it will be success
+        // when syncing the tx on a new device.
+        const foundFailedReceipt = nearReceipts.find(
           (tx) =>
             tx.transaction_hash === nearReceipt.transaction_hash &&
             tx.receipt_outcome.status === false
@@ -93,12 +106,13 @@ export const updateTransactionsNearData = async ({
             .toString(),
           txreceipt_status: status,
           hash: ethTx.hash,
+          nearHash: nearReceipt.transaction_hash,
         })
       } else {
         const txAlreadyProcessed = transactions.find(
           (otherTx) => otherTx.hash === nearReceipt.transaction_hash
         )
-        const isRlpExecuteTransaction = fromToTxs.find(
+        const isRlpExecuteTransaction = nearReceipts.find(
           (otherReceipt) =>
             otherReceipt.transaction_hash === nearReceipt.transaction_hash &&
             otherReceipt.receiver_account_id === wallet &&
@@ -143,26 +157,22 @@ export const updateTransactionsNearData = async ({
           nearReceipt.actions[0].action === "TRANSFER"
         ) {
           // Received NEAR transfer.
-          transactions.push({
-            hash: nearReceipt.transaction_hash,
-            type: "receive",
-            status:
-              nearReceipt.outcomes.status === true ? "succeded" : "failed",
-            date: new Date(
-              BigNumber.from(nearReceipt.block_timestamp)
-                .div(1_000_000)
-                .toNumber()
-            ).toISOString(),
-            tx: {
-              chainId: EIP155_CHAINS[chainId].chainId,
-              hash: nearReceipt.transaction_hash,
-            },
-            token: nativeCurrency,
-            amount: (
-              BigInt(nearReceipt.actions[0].deposit) / BigInt(1e6)
-            ).toString(),
-            recipient: nearReceipt.receiver_account_id,
-            sender: nearReceipt.predecessor_account_id,
+          // NOTE: Deposit can be in scientific notation.
+          const stringValue = String(nearReceipt.actions[0].deposit).includes(
+            "e"
+          )
+            ? nearReceipt.actions[0].deposit.toLocaleString("en-US", {
+                useGrouping: false,
+              })
+            : String(nearReceipt.actions[0].deposit)
+          receiveNearTxs.push({
+            transactionHash: nearReceipt.transaction_hash,
+            to: nearReceipt.receiver_account_id,
+            from: nearReceipt.predecessor_account_id,
+            value: BigNumber.from(stringValue).div(1e6).toString(),
+            timeStamp: BigNumber.from(nearReceipt.block_timestamp)
+              .div(1e9)
+              .toString(),
           })
         } else {
           return
@@ -174,8 +184,8 @@ export const updateTransactionsNearData = async ({
       transactions,
       explorerData: {
         fromToTxs: rlpExecuteTxs,
-        fromToInternal: [],
-        erc20Events: [],
+        fromToInternal: receiveNearTxs,
+        ftEvents,
         chainId,
       },
       tokenLists,

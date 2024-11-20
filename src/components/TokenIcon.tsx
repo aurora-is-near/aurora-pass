@@ -29,7 +29,7 @@ const TokenIcon = ({
   // Try to find an icon from token lists
   const allTokens = tokenLists ? Object.values(tokenLists).flat() : []
   const foundTokenLogoURI = allTokens.find(
-    (t) => t.symbol === token.symbol
+    (t) => t.symbol === token.symbol && t.logoURI?.length
   )?.logoURI
 
   if (foundTokenLogoURI) {
