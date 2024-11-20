@@ -15,13 +15,14 @@ module.exports = function withCustomAndroidManifest(config) {
 
     const application = manifest.application[0]
 
-    // Add tools:replace attribute for dataExtractionRules and fullBackupContent
+    // Add tools:replace attributes
     application.$["tools:replace"] =
-      "android:dataExtractionRules, android:fullBackupContent"
+      "android:dataExtractionRules, android:fullBackupContent, android:appComponentFactory"
 
-    // Set dataExtractionRules and fullBackupContent as attributes within <application>
+    // Set attributes within <application>
     application.$["android:dataExtractionRules"] =
       "@xml/secure_store_data_extraction_rules"
+
     application.$["android:fullBackupContent"] =
       "@xml/secure_store_backup_rules"
 
