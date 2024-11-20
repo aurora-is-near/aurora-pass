@@ -101,6 +101,7 @@ const config: ExpoConfig = {
     "expo-apple-authentication",
     "react-native-iap",
     "expo-secure-store",
+    "./plugins/withCustomAndroidManifest",
     [
       "expo-font",
       {
@@ -124,8 +125,8 @@ const config: ExpoConfig = {
       "expo-build-properties",
       {
         android: {
-          compileSdkVersion: 34,
-          targetSdkVersion: 34,
+          compileSdkVersion: 35,
+          targetSdkVersion: 35,
         },
         ios: {
           useFrameworks: "static",
