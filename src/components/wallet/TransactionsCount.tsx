@@ -45,10 +45,9 @@ const TransactionsCount = () => {
   const { colors } = useTheme()
   const { showBottomSheet } = useBottomSheet()
   const { iapProducts, purchase, isProcessingPurchase } = useIap()
-  const { freeTransactions, prepaidTransactions, nextResetDate } =
+  const { freeTransactions, prepaidTransactions, nextResetDate, isLoading } =
     useRemainingTransactions()
 
-  const productsAvailable = !!iapProducts.length
   const totalTransactions = (freeTransactions ?? 0) + (prepaidTransactions ?? 0)
 
   // Start counting down with the percentage once we're into the free transactions.
@@ -114,36 +113,33 @@ const TransactionsCount = () => {
               </View>
             </View>
           ))}
-          {product && (
-            <View className="flex-row items-center justify-between w-full p-4 rounded-xl bg-slate-100">
-              <Text className="text-base leading-none font-sans-medium text-slate-900">
-                {product.name}
-              </Text>
-              <Text className="text-base leading-none font-sans-medium text-slate-900">
-                {product.localizedPrice}
-              </Text>
-            </View>
-          )}
+          <View className="flex-row items-center justify-between w-full p-4 rounded-xl bg-slate-100">
+            <Text className="text-base leading-none font-sans-medium text-slate-900">
+              Total available
+            </Text>
+            <Text className="text-base leading-none font-sans-medium text-slate-900">
+              {totalTransactions}
+            </Text>
+          </View>
         </>
       ),
-      buttons: [
-        ...(product
-          ? [
-              <Button
-                onPress={() => purchase(product.sku)}
-                loading={isProcessingPurchase}
-              >
-                Buy transactions pack
-              </Button>,
-            ]
-          : []),
-      ],
+      buttons: product
+        ? [
+            <Button
+              onPress={() => purchase(product.sku)}
+              loading={isProcessingPurchase}
+            >
+              Buy transactions pack
+            </Button>,
+          ]
+        : [],
     })
   }, [
     nextResetDate,
     freeTransactions,
     prepaidTransactions,
     showBottomSheet,
+    totalTransactions,
     product,
     isProcessingPurchase,
     colors.slate,
@@ -159,15 +155,13 @@ const TransactionsCount = () => {
     >
       <View className="flex-row items-center justify-between px-4">
         <Pressable
-          onPress={productsAvailable ? openBuyMore : undefined}
+          onPress={openBuyMore}
           className="flex-row gap-x-0.5 py-2.5 pr-2.5"
         >
           <Text className="text-sm leading-none text-slate-500 font-sans-medium">
             Transactions
           </Text>
-          {productsAvailable && (
-            <ChevronRightIconSm size={14} color={colors.slate[500]} />
-          )}
+          <ChevronRightIconSm size={14} color={colors.slate[500]} />
         </Pressable>
       </View>
       <View className="relative h-[100] items-center overflow-hidden">
@@ -197,10 +191,10 @@ const TransactionsCount = () => {
             y: 1,
           }}
         />
-        {freeTransactions !== null && (
+        {!isLoading && (
           <View className="absolute items-center bottom-4">
             <Text className="text-2xl leading-7 tracking-tighter text-center font-sans-bold text-slate-900">
-              {freeTransactions}
+              {totalTransactions}
             </Text>
             <Text className="font-sans text-xs text-center text-slate-500">
               available
