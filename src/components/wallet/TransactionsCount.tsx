@@ -15,6 +15,7 @@ import {
 } from "../../providers/BottomSheetProvider"
 import Button from "../Button"
 import ClockIconOutline from "../../icons/ClockIconOutline"
+import ExclamationCircleIconSm from "../../icons/ExclamationCircleIconSm"
 
 cssInterop(LinearGradient, {
   className: {
@@ -151,12 +152,12 @@ const TransactionsCount = () => {
 
   return (
     <View
-      className="px-4 pt-1.5 bg-white rounded-xl shadow-light"
+      className="pt-1.5 bg-white rounded-xl shadow-light overflow-hidden"
       style={{
         elevation: 10,
       }}
     >
-      <View className="flex-row items-center justify-between">
+      <View className="flex-row items-center justify-between px-4">
         <Pressable
           onPress={productsAvailable ? openBuyMore : undefined}
           className="flex-row gap-x-0.5 py-2.5 pr-2.5"
@@ -207,6 +208,14 @@ const TransactionsCount = () => {
           </View>
         )}
       </View>
+      {freeTransactions === 0 && prepaidTransactions === 0 && (
+        <View className="bg-orange-100 w-full p-2 items-center justify-center flex-row">
+          <ExclamationCircleIconSm color={colors.orange[500]} size={16} />
+          <Text className="text-sm text-center text-orange-900 font-medium ml-1.5">
+            Top up now
+          </Text>
+        </View>
+      )}
     </View>
   )
 }
