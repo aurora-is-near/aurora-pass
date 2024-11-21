@@ -11,6 +11,7 @@ import { useRemainingTransactions } from "../../hooks/useRemainingTransactions"
 import { NUMBER_OF_FREE_TRANSACTIONS } from "../../utils/constants"
 import {
   BottomSheetHeading,
+  BottomSheetText,
   useBottomSheet,
 } from "../../providers/BottomSheetProvider"
 import Button from "../Button"
@@ -88,9 +89,15 @@ const TransactionsCount = () => {
     showBottomSheet({
       content: (
         <>
-          <BottomSheetHeading className="mb-4">
-            Your transactions
-          </BottomSheetHeading>
+          <View className="mb-4">
+            <BottomSheetHeading>Your transactions</BottomSheetHeading>
+            {totalTransactions === 0 && (
+              <BottomSheetText className="mt-2">
+                Refill your transactions to ensure a smooth and uninterrupted
+                service.
+              </BottomSheetText>
+            )}
+          </View>
           {items.map((item) => (
             <View
               key={item.title}
