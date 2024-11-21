@@ -10,17 +10,19 @@ import {
 import { featureFlags } from "../feature-flags"
 import { AURORA_CHAINS, EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
 import {
-  ExplorerData,
-  ExplorerFtEvent,
-  ExplorerTx,
-  InternalExplorerTx,
-  updateTransactionsEvmData,
-} from "./updateTransactionsEvmData"
-import {
   NearExplorerData,
   updateTransactionsNearData,
 } from "./updateTransactionsNearData"
 import { TokenListsType } from "../hooks/useBalances"
+import { logger } from "../logger"
+import { toError } from "./errors"
+import {
+  ExplorerData,
+  ExplorerFtEvent,
+  ExplorerTx,
+  InternalExplorerTx,
+} from "./history/explorerTypes"
+import { updateTransactionsEvmData } from "./updateTransactionsEvmData"
 
 export const saveTransaction = async (transaction: SavedTransaction) => {
   const transactions = await getTransactions()
@@ -238,6 +240,11 @@ export const syncTransactionsIndexedData = async ({
             }
           }
         } catch (error) {
+          logger.error(
+            `Failed to query chain ${chainId} explorer data: ${
+              toError(error).message
+            }`
+          )
           return {
             chainId,
             fromToTxs: null,

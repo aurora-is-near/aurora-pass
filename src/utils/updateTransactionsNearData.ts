@@ -3,13 +3,13 @@ import { SavedTransaction } from "../types/custom"
 import { EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
 import { logger } from "../logger"
 import { toError } from "./errors"
+import { TokenListsType } from "../hooks/useBalances"
 import {
   ExplorerFtEvent,
   ExplorerTx,
   InternalExplorerTx,
-  updateTransactionsEvmData,
-} from "./updateTransactionsEvmData"
-import { TokenListsType } from "../hooks/useBalances"
+} from "./history/explorerTypes"
+import { updateTransactionsEvmData } from "./updateTransactionsEvmData"
 
 export type NearExplorerReceipt = {
   receiver_account_id: string
