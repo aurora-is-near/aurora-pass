@@ -3,7 +3,7 @@ import { AnimatedCircularProgress } from "react-native-circular-progress"
 import { LinearGradient } from "expo-linear-gradient"
 import { cssInterop } from "nativewind"
 import { useCallback } from "react"
-import { format, formatDistance, isPast } from "date-fns"
+import { formatDistance, isPast } from "date-fns"
 import useTheme from "../../hooks/useTheme"
 import { useIap } from "../../providers/IapProvider"
 import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
@@ -11,10 +11,10 @@ import { useRemainingTransactions } from "../../hooks/useRemainingTransactions"
 import { NUMBER_OF_FREE_TRANSACTIONS } from "../../utils/constants"
 import {
   BottomSheetHeading,
-  BottomSheetText,
   useBottomSheet,
 } from "../../providers/BottomSheetProvider"
 import Button from "../Button"
+import ClockIconOutline from "../../icons/ClockIconOutline"
 
 cssInterop(LinearGradient, {
   className: {
@@ -22,52 +22,99 @@ cssInterop(LinearGradient, {
   },
 })
 
-function timeUntil(dateString: string | Date) {
-  if (Number.isNaN(new Date(dateString).getTime())) {
+function timeUntil(date: Date | null) {
+  if (!date) {
     return null
   }
 
-  if (isPast(new Date(dateString))) {
-    return "Renewing soon"
+  if (Number.isNaN(new Date(date).getTime())) {
+    return null
   }
 
-  const distance = formatDistance(new Date(), new Date(dateString))
+  if (isPast(new Date(date))) {
+    return "Refreshes soon"
+  }
 
-  return `Renews in ${distance}`
+  const distance = formatDistance(new Date(), new Date(date))
+
+  return `Refreshes in ${distance}`
 }
 
 const TransactionsCount = () => {
   const { colors } = useTheme()
   const { showBottomSheet } = useBottomSheet()
   const { iapProducts, purchase, isProcessingPurchase } = useIap()
-  const { freeTransactions, nextResetDate } = useRemainingTransactions()
+  const { freeTransactions, prepaidTransactions, nextResetDate } =
+    useRemainingTransactions()
 
   const productsAvailable = !!iapProducts.length
+  const totalTransactions = (freeTransactions ?? 0) + (prepaidTransactions ?? 0)
 
-  const percentage =
-    ((freeTransactions ?? 0) / NUMBER_OF_FREE_TRANSACTIONS) * 100
+  // Start counting down with the percentage once we're into the free transactions.
+  // Otherwise there is no total us such. People can buy unlimited transactions
+  // so to say we have 540 of n transactions does not make sense
+  // (i.e. what would the n be).
+  const percentage = Math.min(
+    (totalTransactions / NUMBER_OF_FREE_TRANSACTIONS) * 100,
+    100
+  )
 
   const product = iapProducts?.[0]
 
   const openBuyMore = useCallback(() => {
+    const items: {
+      title: string
+      time: string | null
+      numberRemaining: number
+      total: number | null
+    }[] = [
+      {
+        title: "Free monthly transactions",
+        time: timeUntil(nextResetDate),
+        numberRemaining: freeTransactions ?? 0,
+        total: NUMBER_OF_FREE_TRANSACTIONS,
+      },
+    ]
+
+    if (prepaidTransactions) {
+      items.push({
+        title: "Purchased transactions",
+        time: "Valid forever",
+        numberRemaining: prepaidTransactions ?? 0,
+        total: null,
+      })
+    }
+
     showBottomSheet({
       content: (
         <>
-          <BottomSheetHeading>Get more transactions</BottomSheetHeading>
-          <BottomSheetText className="mt-2">
-            {nextResetDate &&
-              `Your ${NUMBER_OF_FREE_TRANSACTIONS} free transactions will renew on ${format(
-                nextResetDate,
-                "dd/MM/yyyy"
-              )}. `}
-            Get a value pack as a backup to ensure a smooth and uninterrupted
-            experience.
-          </BottomSheetText>
-          <BottomSheetText className="mt-2">
-            The value pack transactions do not expire.
-          </BottomSheetText>
+          <BottomSheetHeading className="mb-4">
+            Your transactions
+          </BottomSheetHeading>
+          {items.map((item) => (
+            <View
+              key={item.title}
+              className="p-4 justify-between flex-row w-full text-sm border-t border-slate-200"
+            >
+              <View>
+                <Text className="text-slate-900 font-medium">{item.title}</Text>
+                <View className="flex-row items-end">
+                  <ClockIconOutline color={colors.slate[500]} size={16} />
+                  <Text className="text-slate-500 mt-1 ml-1">{item.time}</Text>
+                </View>
+              </View>
+              <View>
+                <Text className="text-slate-900 font-medium">
+                  {item.numberRemaining}
+                  <Text className="text-slate-600">
+                    {item.total === null ? "" : ` / ${item.total}`}
+                  </Text>
+                </Text>
+              </View>
+            </View>
+          ))}
           {product && (
-            <View className="flex-row items-center justify-between w-full p-4 mt-5 rounded-xl bg-slate-100">
+            <View className="flex-row items-center justify-between w-full p-4 rounded-xl bg-slate-100">
               <Text className="text-base leading-none font-sans-medium text-slate-900">
                 {product.name}
               </Text>
@@ -85,13 +132,22 @@ const TransactionsCount = () => {
                 onPress={() => purchase(product.sku)}
                 loading={isProcessingPurchase}
               >
-                Buy value pack
+                Buy transactions pack
               </Button>,
             ]
           : []),
       ],
     })
-  }, [showBottomSheet, isProcessingPurchase, product, purchase, nextResetDate])
+  }, [
+    nextResetDate,
+    freeTransactions,
+    prepaidTransactions,
+    showBottomSheet,
+    product,
+    isProcessingPurchase,
+    colors.slate,
+    purchase,
+  ])
 
   return (
     <View
@@ -106,17 +162,12 @@ const TransactionsCount = () => {
           className="flex-row gap-x-0.5 py-2.5 pr-2.5"
         >
           <Text className="text-sm leading-none text-slate-500 font-sans-medium">
-            Free transactions
+            Transactions
           </Text>
           {productsAvailable && (
             <ChevronRightIconSm size={14} color={colors.slate[500]} />
           )}
         </Pressable>
-        {nextResetDate && (
-          <Text className="text-xs leading-none font-sans-medium text-slate-400">
-            {timeUntil(nextResetDate)}
-          </Text>
-        )}
       </View>
       <View className="relative h-[100] items-center overflow-hidden">
         <AnimatedCircularProgress
@@ -149,13 +200,9 @@ const TransactionsCount = () => {
           <View className="absolute items-center bottom-4">
             <Text className="text-2xl leading-7 tracking-tighter text-center font-sans-bold text-slate-900">
               {freeTransactions}
-              <Text className="text-slate-300">/</Text>
-              <Text className="text-slate-400">
-                {NUMBER_OF_FREE_TRANSACTIONS}
-              </Text>
             </Text>
             <Text className="font-sans text-xs text-center text-slate-500">
-              available transactions
+              available
             </Text>
           </View>
         )}
