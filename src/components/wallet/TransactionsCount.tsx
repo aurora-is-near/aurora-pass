@@ -51,14 +51,9 @@ const TransactionsCount = () => {
 
   const totalTransactions = (freeTransactions ?? 0) + (prepaidTransactions ?? 0)
 
-  // Start counting down with the percentage once we're into the free transactions.
-  // Otherwise there is no total us such. People can buy unlimited transactions
-  // so to say we have 540 of n transactions does not make sense
-  // (i.e. what would the n be).
-  const percentage = Math.min(
-    (totalTransactions / NUMBER_OF_FREE_TRANSACTIONS) * 100,
-    100
-  )
+  const percentage =
+    ((prepaidTransactions ?? 0) + (freeTransactions ?? 0)) /
+    ((prepaidTransactions ?? 0) + NUMBER_OF_FREE_TRANSACTIONS)
 
   const product = iapProducts?.[0]
 
