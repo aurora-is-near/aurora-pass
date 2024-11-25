@@ -26,6 +26,7 @@ export type TokenInfo = {
   name: string
   decimals: number
   logoURI: string
+  id?: string // NEP-141 account of the address
 }
 
 export type Token = TokenInfo & {

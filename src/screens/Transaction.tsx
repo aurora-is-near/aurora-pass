@@ -9,7 +9,7 @@ import {
 import { BigNumber, utils } from "ethers"
 import { RootStackParamList } from "../types/navigation"
 import useTheme from "../hooks/useTheme"
-import { SavedTransaction, WalletTransaction } from "../types/custom"
+import { SavedTransaction, Token, WalletTransaction } from "../types/custom"
 import { getTransaction } from "../utils/localTransactions"
 import TransactionIcon from "../components/wallet/TransactionIcon"
 import TransactionTypeText from "../components/wallet/TransactionTypeText"
@@ -46,8 +46,8 @@ const Transaction = () => {
       return
     }
     return balances.find(
-      (token) =>
-        token.address.toLowerCase() ===
+      (token: Token) =>
+        (token.id ?? token.address).toLowerCase() ===
           transaction?.token?.address?.toLowerCase() &&
         token.chain === `eip155:${transaction.tx.chainId}`
     )

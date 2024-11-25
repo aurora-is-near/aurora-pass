@@ -50,14 +50,14 @@ const TokenModal = (
       if (
         ["send", "receive"].includes(transaction.type) &&
         transaction.token?.address.toLowerCase() ===
-          token?.address?.toLowerCase()
+          (token?.id ?? token?.address)?.toLowerCase()
       ) {
         result.push(transaction)
       }
     }
 
     return result
-  }, [transactions, token?.address])
+  }, [transactions, token])
 
   const coingeckoSymbol = getCoingeckoSymbol(token?.symbol)
   const coingeckoUrl = coingeckoSymbol
