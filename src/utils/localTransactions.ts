@@ -11,11 +11,10 @@ import { featureFlags } from "../feature-flags"
 import { AURORA_CHAINS, EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
 import {
   NearExplorerData,
+  NearExplorerReceipt,
   updateTransactionsNearData,
 } from "./updateTransactionsNearData"
 import { TokenListsType } from "../hooks/useBalances"
-import { logger } from "../logger"
-import { toError } from "./errors"
 import {
   ExplorerData,
   ExplorerFtEvent,
@@ -83,6 +82,179 @@ export const checkTransactionsStatus = async () => {
   return transactions
 }
 
+const fetchNearExplorerData = async ({
+  chainId,
+  wallet,
+}: {
+  chainId: TEIP155Chain
+  wallet: string
+}): Promise<NearExplorerData> => {
+  const nearblocksApi = `https://api${
+    chainId === "eip155:397" ? "" : "-testnet"
+  }.nearblocks.io`
+  let cursor: number | undefined
+  const perPage = 25
+  const allTxns: NearExplorerReceipt[] = []
+  let afterDate: string | undefined // YYYY-MM-DD
+  const syncInfo = await getTransactionsSyncInfo(chainId)
+  if (syncInfo?.blockTimestamp) {
+    const date = new Date(Number(syncInfo.blockTimestamp) / 1e6)
+    date.setDate(date.getDate() - 1)
+    ;[afterDate] = date.toISOString().split("T")
+  }
+  while (true) {
+    // NOTE: on 1st sync get all txns starting from the latest ones until rate limit is reached.
+    // kitwallet provides 150 requests per minute per user ip.
+    const url = new URL(
+      `/v1/kitwallet/account/${wallet}/receipts`,
+      nearblocksApi
+    )
+    url.searchParams.append("order", "desc")
+    url.searchParams.append("per_page", perPage.toString())
+    if (cursor) {
+      url.searchParams.append("cursor", cursor.toString())
+    }
+    if (afterDate) {
+      url.searchParams.append("after_date", afterDate)
+    }
+    const result: any = await fetch(url, { method: "GET" })
+    const resultJson: {
+      txns?: any
+      cursor?: number
+      message?: string
+    } = await result.json()
+    const { txns, cursor: nextCursor }: { txns?: any[]; cursor?: number } =
+      resultJson
+    if (txns?.length) {
+      allTxns.push(...txns)
+    }
+    if (!nextCursor) {
+      break
+    } else {
+      cursor = nextCursor
+    }
+  }
+  if (allTxns.length) {
+    await saveTransactionsSyncInfo({
+      chainId,
+      info: { blockTimestamp: allTxns[0].block_timestamp },
+    })
+  }
+  const nearReceipts: NearExplorerReceipt[] = allTxns.filter(
+    (tx) => tx.predecessor_account_id !== "system"
+  )
+  const nep141Events: {
+    cause: string
+    delta_amount: string
+    involved_account_id: string
+    affected_account_id: string
+    transaction_hash: string
+    block_timestamp: string
+    ft: {
+      contract: string
+      decimals: number
+      name: string
+      symbol: string
+    }
+  }[] = []
+  cursor = undefined
+  while (true) {
+    // NOTE: on 1st sync get all txns starting from the latest ones until rate limit is reached.
+    // kitwallet provides 150 requests per minute per user ip.
+    const url = new URL(`/v1/account/${wallet}/ft-txns`, nearblocksApi)
+    url.searchParams.append("order", "desc")
+    url.searchParams.append("per_page", perPage.toString())
+    if (cursor) {
+      url.searchParams.append("cursor", cursor.toString())
+    }
+    if (afterDate) {
+      url.searchParams.append("after_date", afterDate)
+    }
+    const result: any = await fetch(url, { method: "GET" })
+    const resultJson: {
+      txns?: any
+      cursor?: number
+      message?: string
+    } = await result.json()
+    const { txns, cursor: nextCursor }: { txns?: any[]; cursor?: number } =
+      resultJson
+    if (txns?.length) {
+      nep141Events.push(...txns)
+    }
+    if (!nextCursor) {
+      break
+    } else {
+      cursor = nextCursor
+    }
+  }
+  const ftEvents = nep141Events
+    .filter((e) => e.cause === "TRANSFER")
+    .map((e) => ({
+      to: e.delta_amount.startsWith("-")
+        ? e.involved_account_id
+        : e.affected_account_id,
+      from: e.delta_amount.startsWith("-")
+        ? e.affected_account_id
+        : e.involved_account_id,
+      input: "",
+      value: e.delta_amount.startsWith("-")
+        ? e.delta_amount.slice(1)
+        : e.delta_amount,
+      hash: e.transaction_hash,
+      timeStamp: BigNumber.from(e.block_timestamp).div(1e9).toString(),
+      contractAddress: e.ft.contract,
+      tokenDecimal: String(e.ft.decimals),
+      tokenName: e.ft.name,
+      tokenSymbol: e.ft.symbol,
+    }))
+  return {
+    chainId,
+    nearReceipts,
+    ftEvents,
+  }
+}
+
+const fetchEvmExplorerData = async ({
+  explorer,
+  wallet,
+  chainId,
+}: {
+  explorer: string
+  wallet: string
+  chainId: TEIP155Chain
+}): Promise<ExplorerData> => {
+  // All wallet transaction where from or to is the wallet.
+  const fromToResult = await fetch(
+    `${explorer}/api?module=account&action=txlist&address=${wallet}&sort=desc`,
+    { method: "GET" }
+  )
+  const { result: fromToTxs }: { result: ExplorerTx[] } =
+    await fromToResult.json()
+
+  // All internal transactions where from or to is the wallet. Since the wallet is EOA, this should only return results where to is the wallet (received ETH)
+  const fromToInternalResult = await fetch(
+    `${explorer}/api?module=account&action=txlistinternal&address=${wallet}&sort=desc`,
+    { method: "GET" }
+  )
+  const { result: fromToInternal }: { result: InternalExplorerTx[] } =
+    await fromToInternalResult.json()
+
+  // All ERC-20 transfers: some happened within fromToTxs transactions.
+  const erc20Results = await fetch(
+    `${explorer}/api?module=account&action=tokentx&address=${wallet}&sort=desc`,
+    { method: "GET" }
+  )
+  const { result: ftEvents }: { result: ExplorerFtEvent[] } =
+    await erc20Results.json()
+
+  return {
+    chainId,
+    fromToTxs,
+    fromToInternal,
+    ftEvents,
+  }
+}
+
 export const syncTransactionsIndexedData = async ({
   walletAddress,
   tokenLists,
@@ -97,154 +269,15 @@ export const syncTransactionsIndexedData = async ({
         const chain = EIP155_CHAINS[chainId]
         try {
           if (chainId === "eip155:398" || chainId === "eip155:397") {
-            const nearblocksApi = `https://api${
-              chainId === "eip155:397" ? "" : "-testnet"
-            }.nearblocks.io`
-            let cursor
-            const perPage = 25
-            const allTxns = []
-            let afterDate // YYYY-MM-DD
-            const lastSyncBlockTimestamp = await getTransactionsSyncInfo(
-              chainId
-            )
-            if (lastSyncBlockTimestamp) {
-              const date = new Date(Number(lastSyncBlockTimestamp) / 1e6)
-              date.setDate(date.getDate() - 1)
-              ;[afterDate] = date.toISOString().split("T")
-            }
-            while (true) {
-              // NOTE: on 1st sync get all txns starting from the latest ones until rate limit is reached.
-              // kitwallet provides 150 requests per minute per user ip.
-              const result: any = await fetch(
-                `${nearblocksApi}/v1/kitwallet/account/${wallet}/receipts?order=desc&per_page=${perPage}${
-                  cursor ? `&cursor=${cursor}` : ""
-                }${afterDate ? `&after_date=${afterDate}` : ""}`,
-                { method: "GET" }
-              )
-              const resultJson: {
-                txns?: any
-                cursor?: number
-                message?: string
-              } = await result.json()
-              const {
-                txns,
-                cursor: nextCursor,
-              }: { txns?: any[]; cursor?: number } = resultJson
-              if (txns?.length) {
-                allTxns.push(...txns)
-              }
-              if (!nextCursor) {
-                break
-              } else {
-                cursor = nextCursor
-              }
-            }
-            if (allTxns.length) {
-              await saveTransactionsSyncInfo({
-                chainId,
-                info: allTxns[0].block_timestamp,
-              })
-            }
-            const nearReceipts = allTxns.filter(
-              (tx) => tx.predecessor_account_id !== "system"
-            )
-            const nep141Events = []
-            cursor = undefined
-            while (true) {
-              // NOTE: on 1st sync get all txns starting from the latest ones until rate limit is reached.
-              // kitwallet provides 150 requests per minute per user ip.
-              const result: any = await fetch(
-                `${nearblocksApi}/v1/account/${wallet}/ft-txns?order=desc&per_page=${perPage}${
-                  cursor ? `&cursor=${cursor}` : ""
-                }${afterDate ? `&after_date=${afterDate}` : ""}`,
-                { method: "GET" }
-              )
-              const resultJson: {
-                txns?: any
-                cursor?: number
-                message?: string
-              } = await result.json()
-              const {
-                txns,
-                cursor: nextCursor,
-              }: { txns?: any[]; cursor?: number } = resultJson
-              if (txns?.length) {
-                nep141Events.push(...txns)
-              }
-              if (!nextCursor) {
-                break
-              } else {
-                cursor = nextCursor
-              }
-            }
-            const ftEvents = nep141Events
-              .filter((e) => e.cause === "TRANSFER")
-              .map((e) => ({
-                to:
-                  e.delta_amount[0] === "-"
-                    ? e.involved_account_id
-                    : e.affected_account_id,
-                from:
-                  e.delta_amount[0] === "-"
-                    ? e.affected_account_id
-                    : e.involved_account_id,
-                input: "",
-                value:
-                  e.delta_amount[0] === "-"
-                    ? e.delta_amount.slice(1)
-                    : e.delta_amount,
-                hash: e.transaction_hash,
-                timeStamp: BigNumber.from(e.block_timestamp)
-                  .div(1e9)
-                  .toString(),
-                contractAddress: e.ft.contract,
-                tokenDecimal: e.ft.decimals,
-                tokenName: e.ft.name,
-                tokenSymbol: e.ft.symbol,
-              }))
-            return {
-              chainId,
-              nearReceipts,
-              ftEvents,
-            }
+            return await fetchNearExplorerData({ chainId, wallet })
           } else {
-            // All wallet transaction where from or to is the wallet.
-            const fromToResult = await fetch(
-              `${chain.explorer}/api?module=account&action=txlist&address=${wallet}&sort=desc`,
-              { method: "GET" }
-            )
-            const { result: fromToTxs }: { result: ExplorerTx[] } =
-              await fromToResult.json()
-
-            // All internal transactions where from or to is the wallet. Since the wallet is EOA, this should only return results where to is the wallet (received ETH)
-            const fromToInternalResult = await fetch(
-              `${chain.explorer}/api?module=account&action=txlistinternal&address=${wallet}&sort=desc`,
-              { method: "GET" }
-            )
-            const { result: fromToInternal }: { result: InternalExplorerTx[] } =
-              await fromToInternalResult.json()
-
-            // All ERC-20 transfers: some happened within fromToTxs transactions.
-            const erc20Results = await fetch(
-              `${chain.explorer}/api?module=account&action=tokentx&address=${wallet}&sort=desc`,
-              { method: "GET" }
-            )
-            const { result: ftEvents }: { result: ExplorerFtEvent[] } =
-              await erc20Results.json()
-
-            return {
+            return await fetchEvmExplorerData({
+              explorer: chain.explorer,
+              wallet,
               chainId,
-              fromToTxs,
-              fromToInternal,
-              ftEvents,
-            }
+            })
           }
         } catch (error) {
-          logger.error(
-            `Failed to query chain ${chainId} explorer data: ${
-              toError(error).message
-            }`
-          )
           return {
             chainId,
             fromToTxs: null,
@@ -299,7 +332,7 @@ export const saveTransactions = async (transactions: SavedTransaction[]) => {
 
 export const getTransactionsSyncInfo = async (
   chainId: TEIP155Chain
-): Promise<string> => {
+): Promise<{ blockTimestamp: string } | undefined> => {
   const chainTransactionsSyncHeight = JSON.parse(
     (await AsyncStorage.getItem(CHAIN_TRANSACTIONS_SYNC_INFO)) ?? "{}"
   )
@@ -311,7 +344,7 @@ export const saveTransactionsSyncInfo = async ({
   info,
 }: {
   chainId: TEIP155Chain
-  info: string
+  info: { blockTimestamp: string }
 }) => {
   const chainTransactionsSyncInfo = JSON.parse(
     (await AsyncStorage.getItem(CHAIN_TRANSACTIONS_SYNC_INFO)) ?? "{}"

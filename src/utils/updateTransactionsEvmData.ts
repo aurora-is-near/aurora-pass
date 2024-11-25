@@ -24,7 +24,7 @@ export const updateTransactionsEvmData = async ({
   const { fromToTxs, fromToInternal, ftEvents, chainId } = explorerData
   try {
     if (!fromToTxs || !fromToInternal || !ftEvents) {
-      throw new Error(`Explorer data not available for chain: ${chainId}`)
+      return
     }
     const chain = EIP155_CHAINS[chainId]
     const nativeCurrency = {

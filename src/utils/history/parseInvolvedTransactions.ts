@@ -76,15 +76,13 @@ const parseInvolvedTransactions = ({
         (tx) => (tx.nearHash ?? tx.hash) === internalTx.transactionHash
       )
   )
-  // eslint-disable-next-line no-restricted-syntax
-  for (const event of involvedErc20Events) {
+  involvedErc20Events.forEach((event) => {
     const localTransaction = transactions.find(
       (localTx) => (localTx.nearHash ?? localTx.hash) === event.hash
     )
     if (localTransaction) {
       // Already processed and created a local transaction for this token transfer
-      // eslint-disable-next-line no-continue
-      continue
+      return
     }
     const txInvolvedEvents = involvedErc20Events.filter(
       (e) => e.hash === event.hash
@@ -163,17 +161,15 @@ const parseInvolvedTransactions = ({
         })
       )
     }
-  }
-  // eslint-disable-next-line no-restricted-syntax
-  for (const internalTx of receiveEth) {
+  })
+  receiveEth.forEach((internalTx) => {
     const localTransaction = transactions.find(
       (localTx) =>
         (localTx.nearHash ?? localTx.hash) === internalTx.transactionHash
     )
     if (localTransaction) {
       // Already processed and created a local transaction for this token transfer
-      // eslint-disable-next-line no-continue
-      continue
+      return
     }
     const txInvolvedEvents = involvedErc20Events.filter(
       (e) => e.hash === internalTx.transactionHash
@@ -241,7 +237,7 @@ const parseInvolvedTransactions = ({
         })
       )
     }
-  }
+  })
 }
 
 export default parseInvolvedTransactions

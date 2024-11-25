@@ -174,8 +174,6 @@ export const updateTransactionsNearData = async ({
               .div(1e9)
               .toString(),
           })
-        } else {
-          return
         }
       }
     })
