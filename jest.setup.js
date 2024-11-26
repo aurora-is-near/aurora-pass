@@ -111,3 +111,76 @@ jest.mock("@react-navigation/native", () => {
     }),
   }
 })
+
+jest.mock("react-native-reanimated", () => {
+  const { useState, createElement } = jest.requireActual("react")
+  const reanimatedMock = require("react-native-reanimated/mock")
+  const { View } = jest.requireActual("react-native")
+
+  const MockAnimation = {
+    delay: () => MockAnimation,
+    duration: () => MockAnimation,
+    withCallback: () => MockAnimation,
+    withInitialValues: () => MockAnimation,
+    randomDelay: () => MockAnimation,
+  }
+
+  return {
+    ...reanimatedMock,
+    FadeIn: MockAnimation,
+    FadeInRight: MockAnimation,
+    FadeInLeft: MockAnimation,
+    FadeInUp: MockAnimation,
+    FadeInDown: MockAnimation,
+    SlideInRight: MockAnimation,
+    SlideInLeft: MockAnimation,
+    SlideInUp: MockAnimation,
+    SlideInDown: MockAnimation,
+    SlideOutRight: MockAnimation,
+    SlideOutLeft: MockAnimation,
+    SlideOutUp: MockAnimation,
+    SlideOutDown: MockAnimation,
+    makeMutable: jest.fn(),
+    useWorkletCallback: jest.fn(),
+    isSharedValue: jest.fn(
+      (value) => typeof value === "object" && "value" in value
+    ),
+    useSharedValue: jest.fn((initialValue) => {
+      // Use React state for useSharedValue to trigger re-renders while testing.
+      const [value, setValue] = useState(initialValue)
+      const sharedValue = { value }
+
+      Object.defineProperty(sharedValue, "value", {
+        get() {
+          return value
+        },
+        set(x) {
+          setValue(x)
+        },
+      })
+
+      return sharedValue
+    }),
+    useAnimatedStyle: jest.fn((...args) =>
+      reanimatedMock.useAnimatedStyle(...args)
+    ),
+    useAnimatedProps: jest.fn((...args) =>
+      reanimatedMock.useAnimatedProps(...args)
+    ),
+    useReducedMotion: jest.fn(),
+    withTiming: jest.fn(reanimatedMock.withTiming),
+    withSpring: jest.fn(reanimatedMock.withSpring),
+    withDecay: jest.fn(reanimatedMock.withDecay),
+    withSequence: jest.fn(reanimatedMock.withSequence),
+    withRepeat: jest.fn(reanimatedMock.withRepeat),
+    withDelay: jest.fn(reanimatedMock.withDelay),
+    runOnUI: jest.fn(() => () => {}),
+    runOnJS: jest.fn((callback) => callback),
+    useFrameCallback: jest.fn((callback) => ({ setActive: jest.fn() })),
+    cancelAnimation: jest.fn(),
+    LayoutAnimationConfig: (props) => createElement(View, props),
+    useAnimatedReaction: (prepareFn, reactionFn) => {
+      reactionFn(prepareFn())
+    },
+  }
+})
