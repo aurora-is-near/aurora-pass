@@ -13,6 +13,7 @@ import { ANIMATION_DURATION_MEDIUM } from "../utils/constants"
 type CollapsibleProps = PropsWithChildren<{
   collapsed: boolean
   style?: ViewStyle
+  testID?: string
   collapsedHeight?: number
   renderChildrenCollapsed?: boolean
   onAnimationComplete?: (isCollapsed: boolean) => void
@@ -27,6 +28,7 @@ export const Collapsible = ({
   collapsed,
   children,
   style,
+  testID,
   collapsedHeight,
   renderChildrenCollapsed = true,
   onAnimationComplete,
@@ -97,7 +99,11 @@ export const Collapsible = ({
   }, [collapsed, toggleCollapsed])
 
   return (
-    <Animated.View className="overflow-hidden" style={bodyHeight}>
+    <Animated.View
+      testID={testID}
+      className="overflow-hidden"
+      style={bodyHeight}
+    >
       <View
         className="absolute left-0 top-0 right-0"
         style={style}
