@@ -20,6 +20,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Setup NPM token
+        run: echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> .npmrc
       - name: Install
         run: yarn install --frozen-lockfile --non-interactive --prefer-offline
       - name: Semantic release
