@@ -1,10 +1,8 @@
-import { Pressable, Text, View } from "react-native"
+import { Text, View } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useFocusEffect } from "@react-navigation/native"
 import { useCallback, useState } from "react"
 import { BACKUP_DISMISSED, BACKUP_DONE } from "../utils/constants"
-import useTheme from "../hooks/useTheme"
-import XIcon from "../icons/XIcon"
 import { navigate } from "../utils/RootNavigation"
 import Button from "./Button"
 import {
@@ -12,17 +10,16 @@ import {
   BottomSheetText,
   useBottomSheet,
 } from "../providers/BottomSheetProvider"
+import { DismissibleBanner } from "./DismissableBanner"
 
 const ONE_DAY = 60 * 60 * 24 * 1000
 
 const BackupPrompt = () => {
-  const { colors } = useTheme()
   const [show, setShow] = useState(false)
   const { showBottomSheet, hideBottomSheet } = useBottomSheet()
 
   const dismissBackupPrompt = async () => {
     await AsyncStorage.setItem(BACKUP_DISMISSED, Date.now().toString())
-    setShow(false)
   }
 
   const showBackupIntro = () => {
@@ -52,31 +49,20 @@ const BackupPrompt = () => {
 
   useFocusEffect(
     useCallback(() => {
-      let isActive = true
-
       const fetchBackupStatus = async () => {
-        const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
+        const [backupDone, backupDismissed] = await Promise.all([
+          AsyncStorage.getItem(BACKUP_DONE),
+          AsyncStorage.getItem(BACKUP_DISMISSED),
+        ])
 
         if (backupDone === "true") {
-          if (isActive) {
-            return setShow(false)
-          }
-        } else {
-          const backupDismissed = await AsyncStorage.getItem(BACKUP_DISMISSED)
-
-          if (Date.now() - Number(backupDismissed) > ONE_DAY) {
-            if (isActive) {
-              return setShow(true)
-            }
-          }
+          return
         }
+
+        setShow(Date.now() - Number(backupDismissed) > ONE_DAY)
       }
 
       fetchBackupStatus()
-
-      return () => {
-        isActive = false
-      }
     }, [])
   )
 
@@ -85,18 +71,7 @@ const BackupPrompt = () => {
   }
 
   return (
-    <View className="relative p-4 bg-orange-100 border border-orange-200 rounded-xl">
-      <Text className="text-sm leading-5 font-sans-medium text-slate-900">
-        Backup your wallet
-      </Text>
-      <Pressable
-        onPress={dismissBackupPrompt}
-        accessibilityLabel="Dismiss backup prompt"
-        hitSlop={8}
-        className="absolute items-center justify-center w-8 h-8 top-2 right-2"
-      >
-        <XIcon color={colors.slate[900]} size={12} />
-      </Pressable>
+    <DismissibleBanner title="Backup your wallet" onClose={dismissBackupPrompt}>
       <Text className="mt-1 font-sans text-sm leading-5 text-slate-500">
         Record your recovery phrase so you can {"\n"}restore your wallet in the
         future.
@@ -106,7 +81,7 @@ const BackupPrompt = () => {
           Backup now
         </Button>
       </View>
-    </View>
+    </DismissibleBanner>
   )
 }
 

@@ -27,3 +27,9 @@ export const NUMBER_OF_FREE_TRANSACTIONS = 50
 
 export const AURORA_PROTOCOL = "aurora:"
 export const ETHEREUM_PROTOCOL = "ethereum:"
+
+export const ANIMATION_DURATION_EXTRA_SLOW = 500
+export const ANIMATION_DURATION_SLOW = 300
+export const ANIMATION_DURATION_MEDIUM = 200
+export const ANIMATION_DURATION_FAST = 150
+export const ANIMATION_DURATION_EXTRA_FAST = 100
