@@ -91,10 +91,16 @@ const AppContent = () => {
     // This prevents the user from being able to navigate back to the previous
     // stack. Also, when the user logs out, the first screen of the relevant
     // stack will be displayed.
-    navigationRef.reset({
-      index: 0,
-      routes: [{ name: initialStackName }],
-    })
+    if (activeStackName) {
+      navigationRef.reset({
+        index: 0,
+        routes: [{ name: initialStackName }],
+      })
+
+      return
+    }
+
+    navigationRef.navigate(initialStackName)
   }, [initialStackName])
 
   return (
