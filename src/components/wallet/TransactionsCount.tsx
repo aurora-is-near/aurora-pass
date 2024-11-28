@@ -49,11 +49,12 @@ const TransactionsCount = () => {
   const { freeTransactions, prepaidTransactions, nextResetDate, isLoading } =
     useRemainingTransactions()
 
-  const totalTransactions = (freeTransactions ?? 0) + (prepaidTransactions ?? 0)
+  const freeTx = freeTransactions ?? 0
+  const prepaidTx = prepaidTransactions ?? 0
+  const totalTransactions = freeTx + prepaidTx
 
   const percentage =
-    ((prepaidTransactions ?? 0) + (freeTransactions ?? 0)) /
-    ((prepaidTransactions ?? 0) + NUMBER_OF_FREE_TRANSACTIONS)
+    ((prepaidTx + freeTx) / (prepaidTx + NUMBER_OF_FREE_TRANSACTIONS)) * 100
 
   const product = iapProducts?.[0]
 
@@ -67,7 +68,7 @@ const TransactionsCount = () => {
       {
         title: "Free monthly transactions",
         time: timeUntil(nextResetDate),
-        numberRemaining: freeTransactions ?? 0,
+        numberRemaining: freeTx,
         total: NUMBER_OF_FREE_TRANSACTIONS,
       },
     ]
@@ -76,7 +77,7 @@ const TransactionsCount = () => {
       items.push({
         title: "Purchased transactions",
         time: "Valid forever",
-        numberRemaining: prepaidTransactions ?? 0,
+        numberRemaining: prepaidTx,
         total: null,
       })
     }
@@ -138,12 +139,13 @@ const TransactionsCount = () => {
     })
   }, [
     nextResetDate,
-    freeTransactions,
+    freeTx,
     prepaidTransactions,
     showBottomSheet,
     totalTransactions,
     product,
     isProcessingPurchase,
+    prepaidTx,
     colors.slate,
     purchase,
   ])
