@@ -1,10 +1,10 @@
 import type { ExpoConfig } from "expo/config"
 import dotenv from "dotenv"
+import pkg from "./package.json"
+import version from "./.versionrc.json"
 
 dotenv.config()
 
-const VERSION = "2.1.0"
-const BUILD_NUMBER = 108
 const WEBSITE_DOMAIN = "aurorapass.app"
 
 const config: ExpoConfig = {
@@ -12,7 +12,7 @@ const config: ExpoConfig = {
   name: "Aurora Pass",
   slug: "aurora-pass",
   owner: "auroralabs",
-  version: VERSION,
+  version: pkg.version,
   orientation: "portrait",
   icon: "./assets/app-icon.png",
   userInterfaceStyle: "light",
@@ -27,7 +27,7 @@ const config: ExpoConfig = {
   assetBundlePatterns: ["**/*"],
   ios: {
     bundleIdentifier: "aurora.pass.app",
-    buildNumber: String(BUILD_NUMBER),
+    buildNumber: version.ios,
     associatedDomains: [`applinks:${WEBSITE_DOMAIN}`],
     googleServicesFile:
       process.env.FIREBASE_ENV === "production"
@@ -59,7 +59,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: "aurora.pass.android.app",
-    versionCode: BUILD_NUMBER,
+    versionCode: Number(version.android),
     allowBackup: false,
     googleServicesFile:
       process.env.FIREBASE_ENV === "production"
