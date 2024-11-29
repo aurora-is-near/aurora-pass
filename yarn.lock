@@ -20,10 +20,10 @@
     "@jridgewell/gen-mapping" "^0.3.5"
     "@jridgewell/trace-mapping" "^0.3.24"
 
-"@aurora-is-near/semantic-release-config@^1.4.0":
-  version "1.4.0"
-  resolved "https://npm.pkg.github.com/download/@aurora-is-near/semantic-release-config/1.4.0/07512ab93fd202e9693fc891445c03ae7be8d81b#07512ab93fd202e9693fc891445c03ae7be8d81b"
-  integrity sha512-JwGwQ/Y/ayn7n7rv8NSth2kVvg14tSC6EDLQ5y+CT+ZL+SyZKCYwz8D72sH9mtRgFH/BpzPDX/PKJzORFxiz9w==
+"@aurora-is-near/semantic-release-config@^1.4.1":
+  version "1.4.1"
+  resolved "https://npm.pkg.github.com/download/@aurora-is-near/semantic-release-config/1.4.1/5d1268471ca6f58f9b9a03c5c3e2843b7d158c3e#5d1268471ca6f58f9b9a03c5c3e2843b7d158c3e"
+  integrity sha512-MsTKrxcMebX+TfmtE5faZex7Qjs11e7cvXbxLcTwTaNF+3NykNCw8+LNfAQ4uQIM9jjLsxl49Ol5Puvq13N4Ag==
   dependencies:
     "@semantic-release/commit-analyzer" "^13.0.0"
     "@semantic-release/exec" "^6.0.3"
