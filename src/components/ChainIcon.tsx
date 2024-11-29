@@ -11,7 +11,7 @@ const ChainIcon = ({ chainId }: { chainId: string | number }) => {
   }
 
   return (
-    <View className="bg-gray-300 border-2 border-white rounded-full size-full">
+    <View className="bg-gray-300 border-2 border-white rounded-full size-full overflow-hidden">
       <Icon className="size-full" />
     </View>
   )
