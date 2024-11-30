@@ -18,6 +18,8 @@ jobs:
         run: yarn install --frozen-lockfile --non-interactive --prefer-offline
       - name: Check types
         run: yarn run typecheck
+      - name: Check node version files
+        run: ./bin/check-node-versions.sh
       - name: Lint
         run: yarn run lint
       - name: Test

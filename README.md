@@ -483,3 +483,19 @@ or for a CSV that contains emails or wallet addresses:
 ```text
 yarn lookup example.csv
 ```
+
+## Node version
+
+We need to define the supported Node version in various places. For example,
+for EAS we need to specify the version in the `eas.json` file, whereas for
+installing locally we need to specify the version in the package.json.
+
+To keep these files in sync the `.node-version` file should be considered the
+source of truth for defining the supported Node version. After updating the file
+run the following script to sync in all other files.
+
+```text
+./bin/sync-node-versions.sh
+```
+
+We run a CI check to assert that the version is in sync across the various files.
