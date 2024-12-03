@@ -1,8 +1,8 @@
-import { Text, View } from "react-native"
+import { Text, TouchableOpacity } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useFocusEffect } from "@react-navigation/native"
 import { useCallback, useState } from "react"
-import { BACKUP_DISMISSED, BACKUP_DONE, ONE_DAY } from "../utils/constants"
+import { BACKUP_DONE, ONE_DAY } from "../utils/constants"
 import { navigate } from "../utils/RootNavigation"
 import Button from "./Button"
 import {
@@ -10,15 +10,13 @@ import {
   BottomSheetText,
   useBottomSheet,
 } from "../providers/BottomSheetProvider"
-import { DismissibleBanner } from "./DismissableBanner"
+import ExclamationCircleIcon from "../icons/ExclamationCircleIcon"
+import useTheme from "../hooks/useTheme"
 
 const BackupPrompt = () => {
   const [show, setShow] = useState(false)
   const { showBottomSheet, hideBottomSheet } = useBottomSheet()
-
-  const dismissBackupPrompt = async () => {
-    await AsyncStorage.setItem(BACKUP_DISMISSED, Date.now().toString())
-  }
+  const { colors } = useTheme()
 
   const showBackupIntro = () => {
     showBottomSheet({
@@ -48,16 +46,13 @@ const BackupPrompt = () => {
   useFocusEffect(
     useCallback(() => {
       const fetchBackupStatus = async () => {
-        const [backupDone, backupDismissed] = await Promise.all([
-          AsyncStorage.getItem(BACKUP_DONE),
-          AsyncStorage.getItem(BACKUP_DISMISSED),
-        ])
+        const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
 
         if (backupDone === "true") {
           return
         }
 
-        setShow(Date.now() - Number(backupDismissed) > ONE_DAY)
+        setShow(true)
       }
 
       fetchBackupStatus()
@@ -69,21 +64,15 @@ const BackupPrompt = () => {
   }
 
   return (
-    <DismissibleBanner
-      title="Backup your wallet"
-      onClose={dismissBackupPrompt}
-      backgroundColor="orange"
+    <TouchableOpacity
+      className="bg-rose-100 py-2 px-4 rounded-xl flex flex-row justify-center"
+      onPress={showBackupIntro}
     >
-      <Text className="mt-1 font-sans text-sm leading-5 text-slate-500">
-        Record your recovery phrase so you can {"\n"}restore your wallet in the
-        future.
+      <ExclamationCircleIcon color={colors.rose[400]} size={20} />
+      <Text className="ml-2 text-sm text-rose-900 font-medium text-center">
+        Backup your wallet
       </Text>
-      <View className="items-start mt-2">
-        <Button type="dark" size="xs" onPress={() => showBackupIntro()}>
-          Backup now
-        </Button>
-      </View>
-    </DismissibleBanner>
+    </TouchableOpacity>
   )
 }
 

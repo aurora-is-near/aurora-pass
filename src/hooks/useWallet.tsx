@@ -9,7 +9,6 @@ import {
 import { utils, Wallet } from "ethers"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import {
-  BACKUP_DISMISSED,
   BACKUP_DONE,
   MNEMONIC,
   PRIVATE_KEYS,
@@ -138,7 +137,6 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       deleteNonces(),
       deleteTransactions(),
       AsyncStorage.removeItem(BACKUP_DONE),
-      AsyncStorage.removeItem(BACKUP_DISMISSED),
     ])
     updateWalletAddress(null)
   }, [deleteItem, updateWalletAddress])

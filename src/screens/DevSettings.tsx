@@ -7,7 +7,6 @@ import { useAlertModal } from "../providers/AlertModalProvider"
 import { toError } from "../utils/errors"
 import Container from "../components/Container"
 import {
-  BACKUP_DISMISSED,
   NOTIFICATIONS_LAST_ASKED,
   RECEIVE_ASSETS_INTRO_SHOWN,
   SEND_ASSETS_INTRO_SHOWN,
@@ -120,7 +119,6 @@ const DevSettings = () => {
     await AsyncStorage.multiRemove([
       SEND_ASSETS_INTRO_SHOWN,
       RECEIVE_ASSETS_INTRO_SHOWN,
-      BACKUP_DISMISSED,
       NOTIFICATIONS_LAST_ASKED,
       TURBO_PROMO_BANNER_DISMISSED,
     ])
