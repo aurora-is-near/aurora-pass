@@ -109,8 +109,8 @@ const Wallet = () => {
             <View className="h-5" />
             <View className="pb-5 gap-y-3">
               <Container className="gap-y-3">
-                <BackupPrompt />
                 <PromoBanner />
+                <BackupPrompt />
                 <TransactionsCount />
                 <Apps />
                 <Tokens />
