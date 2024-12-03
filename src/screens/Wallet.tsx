@@ -21,6 +21,7 @@ import useNotificationPermission from "../hooks/useNotificationPermission"
 import useTransactionHistory from "../hooks/useTransactionHistory"
 import LatestTransactions from "./LatestTransactions"
 import { useApps } from "../hooks/useApps"
+import PromoBanner from "../components/PromoBanner"
 
 cssInterop(Video, {
   className: {
@@ -109,6 +110,7 @@ const Wallet = () => {
             <View className="pb-5 gap-y-3">
               <Container className="gap-y-3">
                 <BackupPrompt />
+                <PromoBanner />
                 <TransactionsCount />
                 <Apps />
                 <Tokens />
