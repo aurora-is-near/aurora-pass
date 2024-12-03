@@ -13,6 +13,7 @@ export const SEND_ASSETS_INTRO_SHOWN = "sendAssetsIntroShown"
 export const RECEIVE_ASSETS_INTRO_SHOWN = "receiveAssetsIntroShown"
 export const LAST_PROMPTED_APP_VERSION = "lastPromptedAppVersion"
 export const LOCAL_AUTH_DISABLED = "localAuthDisabled"
+export const TURBO_PROMO_BANNER_DISMISSED = "turboPromoBannerDismissed"
 export const LAST_SYNC_TXS_TIME = "lastSyncTxsTime"
 
 export const NONCES_BY_CHAIN_ID = "@noncesByChainId"

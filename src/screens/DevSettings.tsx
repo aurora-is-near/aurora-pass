@@ -11,6 +11,7 @@ import {
   NOTIFICATIONS_LAST_ASKED,
   RECEIVE_ASSETS_INTRO_SHOWN,
   SEND_ASSETS_INTRO_SHOWN,
+  TURBO_PROMO_BANNER_DISMISSED,
 } from "../utils/constants"
 import { deleteTransactions } from "../utils/localTransactions"
 import useWallet from "../hooks/useWallet"
@@ -33,7 +34,8 @@ const DevSettings = () => {
 
       showAlertModal({
         title: "Success",
-        message: JSON.stringify(data, null, 2),
+        message:
+          typeof data === "object" ? JSON.stringify(data, null, 2) : data,
         buttons: [{ text: "Yay!" }],
         type: "success",
       })
@@ -120,6 +122,7 @@ const DevSettings = () => {
       RECEIVE_ASSETS_INTRO_SHOWN,
       BACKUP_DISMISSED,
       NOTIFICATIONS_LAST_ASKED,
+      TURBO_PROMO_BANNER_DISMISSED,
     ])
 
     return "Onboarding state reset successfully"

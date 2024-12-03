@@ -5,9 +5,7 @@ import { useCallback, useState } from "react"
 import { LinearGradient } from "expo-linear-gradient"
 import { cssInterop } from "nativewind"
 import { DismissibleBanner } from "./DismissableBanner"
-
-// If the promo changes we can change this key to show it to new users again
-const STORAGE_KEY = "turboPromoBannerDismissed"
+import { TURBO_PROMO_BANNER_DISMISSED } from "../utils/constants"
 
 cssInterop(LinearGradient, {
   className: {
@@ -19,13 +17,18 @@ const PromoBanner = () => {
   const [show, setShow] = useState(false)
 
   const onClose = useCallback(async () => {
-    await AsyncStorage.setItem(STORAGE_KEY, Date.now().toString())
+    await AsyncStorage.setItem(
+      TURBO_PROMO_BANNER_DISMISSED,
+      Date.now().toString()
+    )
   }, [])
 
   useFocusEffect(
     useCallback(() => {
       const fetchStatus = async () => {
-        const backupDismissed = await AsyncStorage.getItem(STORAGE_KEY)
+        const backupDismissed = await AsyncStorage.getItem(
+          TURBO_PROMO_BANNER_DISMISSED
+        )
 
         setShow(!backupDismissed)
       }
