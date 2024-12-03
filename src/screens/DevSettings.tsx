@@ -26,7 +26,7 @@ const DevSettings = () => {
   const { showAlertModal } = useAlertModal()
 
   const showSuccessModal = useCallback(
-    (data: Record<string, string | number>) => {
+    (data: Record<string, string | number> | string) => {
       if (!data) {
         return
       }
@@ -53,7 +53,7 @@ const DevSettings = () => {
   )
 
   const handleRequest = useCallback(
-    async (callback: Promise<Record<string, string | number>>) => {
+    async (callback: Promise<Record<string, string | number> | string>) => {
       try {
         showSuccessModal(await callback)
       } catch (err) {
@@ -114,16 +114,19 @@ const DevSettings = () => {
     handleRequest(handleDeleteWallet())
   }, [handleRequest, deleteWallet])
 
-  const resetOnboardingState = async () => {
-    await AsyncStorage.removeItem(SEND_ASSETS_INTRO_SHOWN)
-    await AsyncStorage.removeItem(RECEIVE_ASSETS_INTRO_SHOWN)
-    await AsyncStorage.removeItem(BACKUP_DISMISSED)
-    await AsyncStorage.removeItem(NOTIFICATIONS_LAST_ASKED)
-    return { message: "Onboarding state reset successfully" }
+  const clearAsyncStorage = async () => {
+    await AsyncStorage.multiRemove([
+      SEND_ASSETS_INTRO_SHOWN,
+      RECEIVE_ASSETS_INTRO_SHOWN,
+      BACKUP_DISMISSED,
+      NOTIFICATIONS_LAST_ASKED,
+    ])
+
+    return "Onboarding state reset successfully"
   }
 
   const onResetOnboardingState = useCallback(async () => {
-    handleRequest(resetOnboardingState())
+    handleRequest(clearAsyncStorage())
   }, [handleRequest])
 
   const handleDeleteTransactions = async () => {
