@@ -1,4 +1,4 @@
-import { Platform, ScrollView, View } from "react-native"
+import { Alert, Platform, ScrollView, View } from "react-native"
 import { useCallback } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import SettingsButton from "../components/SettingsButton"
@@ -97,11 +97,26 @@ const DevSettings = () => {
   }, [handleRequest, purchaseTransactionPack])
 
   const onSubmitSupportTicketPress = useCallback(async () => {
-    handleRequest(
-      submitSupportRequest({
-        subject: "Test subject",
-        body: "Test body",
-      })
+    Alert.alert(
+      "Submit support ticket",
+      "This will start a conversation with the support team in HelpScount. Are you sure you want to continue?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Submit",
+          onPress: () => {
+            handleRequest(
+              submitSupportRequest({
+                subject: "Test subject",
+                body: "Test body",
+              })
+            )
+          },
+        },
+      ]
     )
   }, [handleRequest, submitSupportRequest])
 
