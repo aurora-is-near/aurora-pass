@@ -2,7 +2,7 @@ import { Text, View } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useFocusEffect } from "@react-navigation/native"
 import { useCallback, useState } from "react"
-import { BACKUP_DISMISSED, BACKUP_DONE } from "../utils/constants"
+import { BACKUP_DISMISSED, BACKUP_DONE, ONE_DAY } from "../utils/constants"
 import { navigate } from "../utils/RootNavigation"
 import Button from "./Button"
 import {
@@ -11,8 +11,6 @@ import {
   useBottomSheet,
 } from "../providers/BottomSheetProvider"
 import { DismissibleBanner } from "./DismissableBanner"
-
-const ONE_DAY = 60 * 60 * 24 * 1000
 
 const BackupPrompt = () => {
   const [show, setShow] = useState(false)
@@ -71,7 +69,11 @@ const BackupPrompt = () => {
   }
 
   return (
-    <DismissibleBanner title="Backup your wallet" onClose={dismissBackupPrompt}>
+    <DismissibleBanner
+      title="Backup your wallet"
+      onClose={dismissBackupPrompt}
+      backgroundColor="orange"
+    >
       <Text className="mt-1 font-sans text-sm leading-5 text-slate-500">
         Record your recovery phrase so you can {"\n"}restore your wallet in the
         future.

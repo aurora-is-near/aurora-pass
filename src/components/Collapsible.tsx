@@ -8,11 +8,13 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated"
+import clsx from "clsx"
 import { ANIMATION_DURATION_MEDIUM } from "../utils/constants"
 
 type CollapsibleProps = PropsWithChildren<{
   collapsed: boolean
   style?: ViewStyle
+  className?: string
   testID?: string
   collapsedHeight?: number
   renderChildrenCollapsed?: boolean
@@ -28,6 +30,7 @@ export const Collapsible = ({
   collapsed,
   children,
   style,
+  className,
   testID,
   collapsedHeight,
   renderChildrenCollapsed = true,
@@ -38,7 +41,7 @@ export const Collapsible = ({
     null
   )
 
-  const [showTheKids, setShowTheKids] = useState(true)
+  const [showChildren, setShowChildren] = useState(true)
   const initialHeight = collapsedHeight ?? 0
 
   const bodyHeight = useAnimatedStyle(() => ({
@@ -58,7 +61,7 @@ export const Collapsible = ({
       }
 
       if (collapsed && !renderChildrenCollapsed) {
-        runOnJS(setShowTheKids)(false)
+        runOnJS(setShowChildren)(false)
       }
 
       onAnimationComplete?.(collapsed)
@@ -70,8 +73,8 @@ export const Collapsible = ({
     (isCollapsed: CollapsibleProps["collapsed"]) => {
       const nextValue = isCollapsed ? initialHeight : 1
 
-      if (!isCollapsed && !showTheKids) {
-        setShowTheKids(true)
+      if (!isCollapsed && !showChildren) {
+        setShowChildren(true)
       }
 
       sharedValue.value = withTiming(
@@ -80,7 +83,7 @@ export const Collapsible = ({
         onAnimationEnd
       )
     },
-    [initialHeight, showTheKids, sharedValue, onAnimationEnd]
+    [initialHeight, showChildren, sharedValue, onAnimationEnd]
   )
 
   const handleLayout = useCallback(
@@ -101,7 +104,7 @@ export const Collapsible = ({
   return (
     <Animated.View
       testID={testID}
-      className="overflow-hidden"
+      className={clsx("overflow-hidden", className)}
       style={bodyHeight}
     >
       <View
@@ -109,7 +112,7 @@ export const Collapsible = ({
         style={style}
         onLayout={handleLayout}
       >
-        {showTheKids && children}
+        {showChildren && children}
       </View>
     </Animated.View>
   )
