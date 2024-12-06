@@ -2,7 +2,7 @@ import { Text, TouchableOpacity } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useFocusEffect } from "@react-navigation/native"
 import { useCallback, useState } from "react"
-import { BACKUP_DONE, ONE_DAY } from "../utils/constants"
+import { BACKUP_DONE } from "../utils/constants"
 import { navigate } from "../utils/RootNavigation"
 import Button from "./Button"
 import {
