@@ -15,19 +15,6 @@ import Powergold from "../icons/networks/Powergold"
 import Turbo from "../icons/networks/Turbo"
 
 /**
- * Types
- */
-export type TEIP155Chain = keyof typeof EIP155_CHAINS
-export type AuroraChain =
-  | "eip155:1313161554"
-  | "eip155:1313161555"
-  | "eip155:1313161556"
-  | "eip155:1313161560"
-  | "eip155:1313161567"
-  | "eip155:398"
-  | "eip155:397"
-
-/**
  * Chains
  */
 export const EIP155_MAINNET_CHAINS = {
@@ -162,14 +149,16 @@ export const EIP155_TEST_CHAINS = {
 
 export const EIP155_CHAINS = { ...EIP155_MAINNET_CHAINS, ...EIP155_TEST_CHAINS }
 
-export const AURORA_CHAINS: AuroraChain[] = [
+export const AURORA_CHAINS = [
   "eip155:1313161554",
   "eip155:1313161555",
   "eip155:1313161556",
   "eip155:1313161560",
+  "eip155:1313161567",
   "eip155:398",
   "eip155:397",
-]
+] as const
+
 export const TESTNET_CHAINS = Object.keys(EIP155_TEST_CHAINS)
 
 /**
@@ -183,3 +172,9 @@ export const EIP155_SIGNING_METHODS = {
   ETH_SIGN_TYPED_DATA_V4: "eth_signTypedData_v4",
   ETH_SEND_TRANSACTION: "eth_sendTransaction",
 }
+
+/**
+ * Types
+ */
+export type TEIP155Chain = keyof typeof EIP155_CHAINS
+export type AuroraChain = (typeof AURORA_CHAINS)[number]
