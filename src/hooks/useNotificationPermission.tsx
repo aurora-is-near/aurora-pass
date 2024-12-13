@@ -5,7 +5,7 @@ import {
   allowsNotifications,
   requestNotificationsPermission,
 } from "../utils/notifications"
-import { NOTIFICATIONS_LAST_ASKED } from "../utils/constants"
+import { NOTIFICATIONS_LAST_ASKED, ONE_DAY } from "../utils/constants"
 import NotificationsBellIcon from "../icons/NotificationsBellIcon"
 import {
   BottomSheetHeading,
@@ -13,8 +13,6 @@ import {
   useBottomSheet,
 } from "../providers/BottomSheetProvider"
 import Button from "../components/Button"
-
-const ONE_DAY = 60 * 60 * 24 * 1000
 
 const useNotificationPermission = () => {
   const { colors } = useTheme()

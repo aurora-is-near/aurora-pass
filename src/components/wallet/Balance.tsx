@@ -1,8 +1,9 @@
-import { Pressable, Text, View } from "react-native"
+import { Pressable, Text, TouchableOpacity, View } from "react-native"
 import { useEffect, useState } from "react"
 import * as Clipboard from "expo-clipboard"
 import Animated from "react-native-reanimated"
 import clsx from "clsx"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import useTheme from "../../hooks/useTheme"
 import useBalances from "../../hooks/useBalances"
 import { navigate } from "../../utils/RootNavigation"
@@ -21,6 +22,8 @@ import ArrowUpRightIconSm from "../../icons/ArrowUpRightIconSm"
 import usePulseAnimation from "../../hooks/usePulseAnimation"
 import useOpenSendModal from "../../hooks/useOpenSendModal"
 import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
+import ExclamationCircleIcon from "../../icons/ExclamationCircleIcon"
+import { BACKUP_DONE } from "../../utils/constants"
 
 export const COPY_ADDRESS_TEXT = "Copy address"
 
@@ -31,6 +34,7 @@ const Balance = () => {
   const { portfolioValue, portfolioValueLoading } = useBalances()
   const analytics = useAnalytics()
   const [didCopy, setDidCopy] = useState(false)
+  const [isBackupRequired, setIsBackupRequired] = useState(false)
   const openSendModal = useOpenSendModal()
   const openReceiveModal = useOpenReceiveModal()
 
@@ -42,6 +46,18 @@ const Balance = () => {
       return () => clearTimeout(timeout)
     }
   }, [didCopy])
+
+  useEffect(() => {
+    const checkBackupDone = async () => {
+      const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
+
+      if (backupDone !== "true") {
+        setIsBackupRequired(true)
+      }
+    }
+
+    void checkBackupDone()
+  }, [])
 
   const copyAddress = async () => {
     if (!address) {
@@ -57,22 +73,27 @@ const Balance = () => {
     <Container>
       <View className="pt-2 pb-3">
         <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-x-2.5">
-            <Pressable
-              onPress={() => navigate("Settings")}
-              accessibilityLabel="Open settings"
-            >
-              <AvatarIcon size={32} />
-            </Pressable>
+          <TouchableOpacity
+            className="flex-row items-center gap-x-2.5"
+            onPress={() => {
+              navigate("Settings")
+            }}
+          >
+            <AvatarIcon size={32} accessibilityLabel="Open settings" />
             <View>
               <Text className="text-sm leading-none text-white font-sans-medium">
                 {userProfile?.email}
               </Text>
-              <Text className="text-xs leading-none mt-1.5 text-white/80 font-sans-medium">
-                {midTruncate(address)}
-              </Text>
+              <View className="flex-row items-center gap-x-1 mt-1">
+                {isBackupRequired && (
+                  <ExclamationCircleIcon size={16} color={colors.rose[400]} />
+                )}
+                <Text className="text-xs leading-[16px] text-white/80 font-sans-medium">
+                  {midTruncate(address)}
+                </Text>
+              </View>
             </View>
-          </View>
+          </TouchableOpacity>
           <View className="gap-x-2.5 flex-row">
             <Pressable
               onPress={copyAddress}

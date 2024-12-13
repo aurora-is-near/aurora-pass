@@ -6,7 +6,8 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "node": "20.8.1"
     },
     "development-simulator": {
       "extends": "development",
@@ -16,6 +17,7 @@
     },
     "internal": {
       "distribution": "internal",
+      "node": "20.8.1",
       "ios": {
         "resourceClass": "m-medium"
       },
@@ -28,6 +30,7 @@
     },
     "production": {
       "distribution": "store",
+      "node": "20.8.1",
       "ios": {
         "resourceClass": "m-medium"
       },

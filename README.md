@@ -2,6 +2,9 @@
 
 Built with [React Native](https://reactnative.dev/) and [Expo](https://expo.dev).
 
+This repository enforces semantic commit messages. For more details and examples
+see the [Conventional Commits Specification](https://www.conventionalcommits.org).
+
 ## Installation
 
 Install dependencies using [yarn](https://yarnpkg.com/):
@@ -79,7 +82,7 @@ See the [Expo CLI docs](https://docs.expo.dev/more/expo-cli/) for more details.
 ## Remote builds
 
 The easiest way to trigger a remote builds is via the GitHub Actions
-[Release App workflow](https://github.com/aurora-is-near/aurora-pass/actions/workflows/release.yml).
+[build workflow](./.github/workflows/build.yml).
 
 Select **Run Workflow** and choose the platform and profile.
 
@@ -322,34 +325,36 @@ Where the `sub` is the user's GUID, as specified as a claim in their JWT tokens
 (see the [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html)
 docs for more details).
 
-## App Store Submission
+## Release process
 
-To build for production you will need an [Expo](https://expo.dev/) account
-with access to the Aurora Pass organisation.
+This repository enforces [semantic commit](https://www.conventionalcommits.org)
+messages, which helps us to automate the release process. On merge into the main
+branch the build number is incremented using the
+[semantic-release-react-native](https://github.com/alexandermendes/semantic-release-react-native)
+package.
 
-Increment the `version`, `ios.buildNumber` and `android.versionCode`
-properties in the `app-config.ts` file and commit this change.
+If a new version was published we trigger the [build workflow](./.github/workflows/build.yml)
+to build for production for both platforms.
 
-Now follow the following process for each platform.
+Once built you can follow the guides below to submit to the stores for each
+platform.
 
 ### iOS
 
-To build for iOS you will need an
+To submit for iOS you will need an
 [Apple developer account](https://developer.apple.com/account)
 with access to the Aurora organisation.
 
 Then run the following steps.
 
-1. Run `npx eas-cli build -p ios --profile production` and follow the prompts.
-2. Once the build is complete run `npx eas-cli submit -p ios` and follow the prompts to
-select the latest build.
-3. Sign into [App Store Connect](https://appstoreconnect.apple.com/).
-4. Go to My Apps > Aurora Pass and click the plus icon towards the top left
-5. Enter the `version` number that you used earlier when updating the `app-config.ts` file.
-6. Find the build and select the build you submitted earlier.
-7. Fill in the "What's New in This Version" section.
-8. Click **Add for Review** and the top right.
-9. Click **Submit to App Review**.
+1. Run `npx eas-cli submit -p ios` and follow the prompts to select the latest build.
+2. Sign into [App Store Connect](https://appstoreconnect.apple.com/).
+3. Go to My Apps > Aurora Pass and click the plus icon towards the top left
+4. Enter latest `version` number from the [package.json](./package.json).
+5. Find the build and select the build you submitted earlier.
+6. Fill in the "What's New in This Version" section.
+7. Click **Add for Review** and the top right.
+8. Click **Submit to App Review**.
 
 Once the review is complete:
 
@@ -359,29 +364,40 @@ to the app version awaiting publication (as above).
 
 ### Android
 
-To build for Android you will need a [Google Play Console](https://play.google.com/console/about)
+To submit for Android you will need a [Google Play Console](https://play.google.com/console/about)
 account with access to the AuroraLabs organisation.
 
-1. Run `npx eas-cli build -p android --profile production` and follow the prompts.
-2. Once the build is complete sign into [Expo](https://expo.dev/), find the
+1. Once the build is complete sign into [Expo](https://expo.dev/), find the
 build and download it (it should be an `.aab` file).
-3. Sign into the [Google Play Console](https://play.google.com/console/about).
-4. Select the Aurora Pass app.
-5. From the sidebar on the left click **Production**
-6. Click **Create new release**.
-7. Upload your build under **App bundles**.
-8. Optionally, you can fill in the **Release notes** section
+2. Sign into the [Google Play Console](https://play.google.com/console/about).
+3. Select the Aurora Pass app.
+4. From the sidebar on the left click **Production**
+5. Click **Create new release**.
+6. Upload your build under **App bundles**.
+7. Optionally, you can fill in the **Release notes** section
 (although Google do not currently enforce this).
-9. Scroll down to the bottom and click **Next**.
-10. Scroll down to the bottom and click **Save**.
-11. In the modal that appears click **Go to overview**.
-12. Send the change(s) for review.
+8. Scroll down to the bottom and click **Next**.
+9. Scroll down to the bottom and click **Save**.
+10. In the modal that appears click **Go to overview**.
+11. Send the change(s) for review.
 
 Once the review is complete:
 
 1. Sign into the [Google Play Console](https://play.google.com/console/about).
 2. From the sidebar on the left click on **Publishing overview**.
 3. Click **Publish changes**.
+
+### Manual builds
+
+If the automated build process fails for some reason, or you want to build from
+a branch other than main, you can do so by running the following command:
+
+```text
+npx eas-cli build -p all --profile production
+```
+
+Note that you will need an [Expo](https://expo.dev/) account with access to the
+Aurora Pass organisation.
 
 ## Proxy API Queries
 
@@ -467,3 +483,19 @@ or for a CSV that contains emails or wallet addresses:
 ```text
 yarn lookup example.csv
 ```
+
+## Node version
+
+We need to define the supported Node version in various places. For example,
+for EAS we need to specify the version in the `eas.json` file, whereas for
+installing locally we need to specify the version in the package.json.
+
+To keep these files in sync the `.node-version` file should be considered the
+source of truth for defining the supported Node version. After updating the file
+run the following script to sync in all other files.
+
+```text
+./bin/sync-node-versions.sh
+```
+
+We run a CI check to assert that the version is in sync across the various files.

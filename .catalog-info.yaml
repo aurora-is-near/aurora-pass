@@ -1,0 +1,17 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: aurora-pass
+  tags:
+    - website
+  links:
+    - url: https://aurorapass.app/
+  annotations:
+    aurora.dev/security-tier: "2"
+spec:
+  owner: apps-team
+  type: website
+  lifecycle: production
+  dependsOn:
+    - component:aurora-staking
+    - component:aurora-treasury

@@ -1,43 +1,46 @@
-name: Release App
+name: Release
 
 on:
   workflow_dispatch:
-    inputs:
-      platform:
-        description: Platform
-        type: choice
-        default: android
-        options:
-          - all
-          - android
-          - ios
-      profile:
-        description: Profile
-        type: choice
-        default: internal
-        options:
-          - internal
-          - production
+  push:
+    branches:
+      - main
+      - canary/*
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   release:
+    needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Check for EXPO_TOKEN
-        run: |
-          if [ -z "${{ secrets.EXPO_TOKEN }}" ]; then
-            echo "You must provide an EXPO_TOKEN secret linked to this project's Expo account in this repo's secrets. Learn more: https://docs.expo.dev/eas-update/github-actions"
-            exit 1
-          fi
-      - name: Setup EAS
-        uses: expo/expo-github-action@v8
         with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+      - name: Setup NPM token
+        run: echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> .npmrc
       - name: Install
         run: yarn install --frozen-lockfile --non-interactive --prefer-offline
-      - name: Build
-        run: eas build --platform ${{ inputs.platform }} --profile ${{ inputs.profile }}
+      - name: Semantic release
+        id: semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_SEMANTIC_RELEASE_TOKEN }}
+        run: |
+          current_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo "null")
+          yarn run semantic-release
+          new_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo "null")
+          has_new_tag=$([ "$current_tag" != "$new_tag" ] && echo "true" || echo "")
+          echo "has_new_tag=${has_new_tag}" >> $GITHUB_OUTPUT
+      - name: Invoke build workflow
+        if: steps.semantic-release.outputs.has_new_tag && github.ref_name == 'main'
+        uses: benc-uk/workflow-dispatch@v1.2.4
+        with:
+          workflow: Build
+          inputs: '{"platform": "all", "profile": "production"}'

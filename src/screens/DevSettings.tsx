@@ -1,4 +1,4 @@
-import { Platform, ScrollView, View } from "react-native"
+import { Alert, Platform, ScrollView, View } from "react-native"
 import { useCallback } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import SettingsButton from "../components/SettingsButton"
@@ -7,10 +7,10 @@ import { useAlertModal } from "../providers/AlertModalProvider"
 import { toError } from "../utils/errors"
 import Container from "../components/Container"
 import {
-  BACKUP_DISMISSED,
   NOTIFICATIONS_LAST_ASKED,
   RECEIVE_ASSETS_INTRO_SHOWN,
   SEND_ASSETS_INTRO_SHOWN,
+  TURBO_PROMO_BANNER_DISMISSED,
 } from "../utils/constants"
 import { deleteTransactions } from "../utils/localTransactions"
 import useWallet from "../hooks/useWallet"
@@ -26,14 +26,15 @@ const DevSettings = () => {
   const { showAlertModal } = useAlertModal()
 
   const showSuccessModal = useCallback(
-    (data: Record<string, string | number>) => {
+    (data: Record<string, string | number> | string) => {
       if (!data) {
         return
       }
 
       showAlertModal({
         title: "Success",
-        message: JSON.stringify(data, null, 2),
+        message:
+          typeof data === "object" ? JSON.stringify(data, null, 2) : data,
         buttons: [{ text: "Yay!" }],
         type: "success",
       })
@@ -53,7 +54,7 @@ const DevSettings = () => {
   )
 
   const handleRequest = useCallback(
-    async (callback: Promise<Record<string, string | number>>) => {
+    async (callback: Promise<Record<string, string | number> | string>) => {
       try {
         showSuccessModal(await callback)
       } catch (err) {
@@ -97,11 +98,26 @@ const DevSettings = () => {
   }, [handleRequest, purchaseTransactionPack])
 
   const onSubmitSupportTicketPress = useCallback(async () => {
-    handleRequest(
-      submitSupportRequest({
-        subject: "Test subject",
-        body: "Test body",
-      })
+    Alert.alert(
+      "Submit support ticket",
+      "This will start a conversation with the support team in HelpScount. Are you sure you want to continue?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Submit",
+          onPress: () => {
+            handleRequest(
+              submitSupportRequest({
+                subject: "Test subject",
+                body: "Test body",
+              })
+            )
+          },
+        },
+      ]
     )
   }, [handleRequest, submitSupportRequest])
 
@@ -114,16 +130,19 @@ const DevSettings = () => {
     handleRequest(handleDeleteWallet())
   }, [handleRequest, deleteWallet])
 
-  const resetOnboardingState = async () => {
-    await AsyncStorage.removeItem(SEND_ASSETS_INTRO_SHOWN)
-    await AsyncStorage.removeItem(RECEIVE_ASSETS_INTRO_SHOWN)
-    await AsyncStorage.removeItem(BACKUP_DISMISSED)
-    await AsyncStorage.removeItem(NOTIFICATIONS_LAST_ASKED)
-    return { message: "Onboarding state reset successfully" }
+  const clearAsyncStorage = async () => {
+    await AsyncStorage.multiRemove([
+      SEND_ASSETS_INTRO_SHOWN,
+      RECEIVE_ASSETS_INTRO_SHOWN,
+      NOTIFICATIONS_LAST_ASKED,
+      TURBO_PROMO_BANNER_DISMISSED,
+    ])
+
+    return "Onboarding state reset successfully"
   }
 
   const onResetOnboardingState = useCallback(async () => {
-    handleRequest(resetOnboardingState())
+    handleRequest(clearAsyncStorage())
   }, [handleRequest])
 
   const handleDeleteTransactions = async () => {

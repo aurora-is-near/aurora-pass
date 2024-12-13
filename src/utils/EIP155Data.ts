@@ -12,18 +12,7 @@ import Goerli from "../icons/networks/Goerli"
 import NearMainnet from "../icons/networks/NearMainnet"
 import NearTestnet from "../icons/networks/NearTestnet"
 import Powergold from "../icons/networks/Powergold"
-
-/**
- * Types
- */
-export type TEIP155Chain = keyof typeof EIP155_CHAINS
-export type AuroraChain =
-  | "eip155:1313161554"
-  | "eip155:1313161555"
-  | "eip155:1313161556"
-  | "eip155:1313161560"
-  | "eip155:398"
-  | "eip155:397"
+import Turbo from "../icons/networks/Turbo"
 
 /**
  * Chains
@@ -81,6 +70,20 @@ export const EIP155_MAINNET_CHAINS = {
       name: "Ether",
       symbol: "ETH",
       logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
+    },
+  },
+  "eip155:1313161567": {
+    chainId: 1313161567,
+    name: "Turbo",
+    icon: Turbo,
+    rpc: "https://rpc-0x4e45415f.aurora-cloud.dev",
+    explorer: "https://explorer.turbo.aurora.dev",
+    nativeCurrency: {
+      decimals: 18,
+      name: "Turbo",
+      symbol: "TURBO",
+      logoURI:
+        "https://ipfs.io/ipfs/QmXUP4JFNX2ET2vZHh9p4a6wEVC5os13evrWtF65EUfNkn",
     },
   },
   "eip155:397": {
@@ -146,14 +149,16 @@ export const EIP155_TEST_CHAINS = {
 
 export const EIP155_CHAINS = { ...EIP155_MAINNET_CHAINS, ...EIP155_TEST_CHAINS }
 
-export const AURORA_CHAINS: AuroraChain[] = [
+export const AURORA_CHAINS = [
   "eip155:1313161554",
   "eip155:1313161555",
   "eip155:1313161556",
   "eip155:1313161560",
+  "eip155:1313161567",
   "eip155:398",
   "eip155:397",
-]
+] as const satisfies string[]
+
 export const TESTNET_CHAINS = Object.keys(EIP155_TEST_CHAINS)
 
 /**
@@ -167,3 +172,9 @@ export const EIP155_SIGNING_METHODS = {
   ETH_SIGN_TYPED_DATA_V4: "eth_signTypedData_v4",
   ETH_SEND_TRANSACTION: "eth_sendTransaction",
 }
+
+/**
+ * Types
+ */
+export type TEIP155Chain = keyof typeof EIP155_CHAINS
+export type AuroraChain = (typeof AURORA_CHAINS)[number]
