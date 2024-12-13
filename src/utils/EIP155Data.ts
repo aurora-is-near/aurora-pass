@@ -157,7 +157,7 @@ export const AURORA_CHAINS = [
   "eip155:1313161567",
   "eip155:398",
   "eip155:397",
-] as const
+] as const satisfies string[]
 
 export const TESTNET_CHAINS = Object.keys(EIP155_TEST_CHAINS)
 
