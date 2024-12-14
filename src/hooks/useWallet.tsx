@@ -37,7 +37,7 @@ export type UseWalletContextType = {
 
 const DEFAULT_PATH = "m/44'/60'/0'/0/0"
 
-export const UseWalletContext = createContext({} as UseWalletContextType)
+const UseWalletContext = createContext({} as UseWalletContextType)
 
 const useWallet = () => {
   const context = useContext(UseWalletContext)

@@ -24,7 +24,7 @@ const schema = Yup.object().shape({
   body: Yup.string().required("Message is required"),
 })
 
-export const Support = () => {
+const Support = () => {
   const { bottom } = useSafeAreaInsets()
   const {
     control,

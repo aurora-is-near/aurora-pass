@@ -7,7 +7,7 @@ import { QrCodeParsingError } from "../errors"
 /**
  * Converts hex to utf8 string if it is valid bytes
  */
-export const convertHexToUtf8 = (value: string) => {
+const convertHexToUtf8 = (value: string) => {
   if (utils.isHexString(value)) {
     return utils.toUtf8String(value)
   }
@@ -109,9 +109,6 @@ export const extractEOAAddress = (str: string) => {
 
   return null
 }
-
-export const hasEthereumProtocol = (str: string) =>
-  str.startsWith(ETHEREUM_PROTOCOL)
 
 const isAuroraChain = (chainId?: string): chainId is AuroraChain =>
   typeof chainId === "string" &&

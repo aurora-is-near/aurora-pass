@@ -25,15 +25,7 @@ type SessionProviderProps = {
   children: React.ReactNode
 }
 
-export const safeParseJSON = (value: string) => {
-  try {
-    return JSON.parse(value)
-  } catch (err) {
-    return
-  }
-}
-
-export const SessionContext = React.createContext<ISessionContext | undefined>(
+const SessionContext = React.createContext<ISessionContext | undefined>(
   undefined
 )
 

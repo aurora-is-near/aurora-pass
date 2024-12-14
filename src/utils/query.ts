@@ -1,10 +1,6 @@
 import invariant from "invariant"
 import qs from "qs"
 
-export function buildQueryString(input: Record<string, string>): string {
-  return qs.stringify(input)
-}
-
 export function getQueryParams(url: string): {
   errorCode: string | null
   params: { [key: string]: string }

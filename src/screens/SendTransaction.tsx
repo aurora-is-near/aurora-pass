@@ -32,9 +32,10 @@ import {
   WalletTransaction,
 } from "../types/custom"
 import useWallet from "../hooks/useWallet"
-import parseTxData, {
+import {
   ERC20_APPROVE_SIGHASH,
   erc20ApproveInterface,
+  parseTxData,
   TransactionDescription,
 } from "../utils/parseTxData"
 import useBalances from "../hooks/useBalances"

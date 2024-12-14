@@ -17,7 +17,7 @@ import Turbo from "../icons/networks/Turbo"
 /**
  * Chains
  */
-export const EIP155_MAINNET_CHAINS = {
+const EIP155_MAINNET_CHAINS = {
   "eip155:1": {
     chainId: 1,
     name: "Ethereum",

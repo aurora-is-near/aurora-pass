@@ -44,7 +44,7 @@ type IapAlertOptions = {
   onRetryPress?: () => void
 }
 
-export const IapContext = React.createContext<IIapContext>({
+const IapContext = React.createContext<IIapContext>({
   iapProducts: [],
   purchase: () => {},
   isProcessingPurchase: false,

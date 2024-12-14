@@ -45,7 +45,7 @@ const showAnimation = {
   transform: [{ translateY: 0 }],
 }
 
-export const AlertModalContext = React.createContext<IAlertModalContext>({
+const AlertModalContext = React.createContext<IAlertModalContext>({
   showAlertModal: () => {},
 })
 
