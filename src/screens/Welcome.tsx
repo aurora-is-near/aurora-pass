@@ -1,12 +1,12 @@
 import { useCallback } from "react"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import { Carousel } from "../components/Carousel"
 import { navigate } from "../utils/RootNavigation"
 import { WELCOME_SHOWN } from "../utils/constants"
+import { KeyValueStorage } from "../key-value-storage"
 
 const Welcome = () => {
-  const onContinueButtonPress = useCallback(async () => {
-    await AsyncStorage.setItem(WELCOME_SHOWN, "true")
+  const onContinueButtonPress = useCallback(() => {
+    KeyValueStorage.setItem(WELCOME_SHOWN, "true")
     navigate("Onboarding", { screen: "Login" })
   }, [])
 

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { Pressable, ScrollView, Text, View } from "react-native"
 import * as Clipboard from "expo-clipboard"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import useTheme from "../../hooks/useTheme"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import useWallet from "../../hooks/useWallet"
@@ -21,6 +20,7 @@ import Button from "../../components/Button"
 import CopyIconSolid from "../../icons/CopyIconSolid"
 import CheckIconSm from "../../icons/CheckIconSm"
 import { BACKUP_DONE } from "../../utils/constants"
+import { KeyValueStorage } from "../../key-value-storage"
 
 const MnemonicPhrase = ({
   children,
@@ -51,13 +51,11 @@ const Phrase = () => {
   const canGoBack = navigationRef.canGoBack()
 
   useEffect(() => {
-    ;(async () => {
-      const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
+    const backupDone = KeyValueStorage.getItem(BACKUP_DONE)
 
-      if (backupDone) {
-        setBackupDone(true)
-      }
-    })()
+    if (backupDone) {
+      setBackupDone(true)
+    }
   }, [])
 
   useEffect(() => {

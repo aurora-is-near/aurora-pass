@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useCallback } from "react"
 import { NavigatorScreenParams } from "@react-navigation/native"
 import { Text, View } from "react-native"
@@ -12,6 +11,7 @@ import {
   useBottomSheet,
 } from "../providers/BottomSheetProvider"
 import Button from "../components/Button"
+import { KeyValueStorage } from "../key-value-storage"
 
 type Options = {
   screen?: keyof SendStackParamList
@@ -24,7 +24,7 @@ const useOpenSendModal = () => {
   const openSendModal = useCallback(
     async (options?: Options) => {
       const { screen = "ChooseToken", params } = options || {}
-      const introShown = await AsyncStorage.getItem(SEND_ASSETS_INTRO_SHOWN)
+      const introShown = KeyValueStorage.getItem(SEND_ASSETS_INTRO_SHOWN)
 
       const showSecondIntro = async () => {
         showBottomSheet({
@@ -50,7 +50,7 @@ const useOpenSendModal = () => {
           buttons: [
             <Button
               onPress={async () => {
-                await AsyncStorage.setItem(SEND_ASSETS_INTRO_SHOWN, "true")
+                KeyValueStorage.setItem(SEND_ASSETS_INTRO_SHOWN, "true")
                 hideBottomSheet()
                 navigate("SendModal", {
                   screen,
