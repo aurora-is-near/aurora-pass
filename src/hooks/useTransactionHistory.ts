@@ -13,6 +13,7 @@ import { logger } from "../logger"
 import { useUserProfile } from "./useUserProfile"
 import { EIP155_TEST_CHAINS } from "../utils/EIP155Data"
 import { LAST_SYNC_TXS_TIME } from "../utils/constants"
+import useBalances from "./useBalances"
 
 const TEN_SECONDS = 1000 * 10
 const FIVE_MINUTES = 1000 * 60 * 5
@@ -21,6 +22,7 @@ const useTransactionHistory = () => {
   const { walletAddress } = useWallet()
   const queryClient = useQueryClient()
   const { userProfile } = useUserProfile()
+  const { tokenLists } = useBalances()
   const showTestnetAssets = userProfile?.show_testnet_assets ?? true
 
   const {
@@ -50,12 +52,15 @@ const useTransactionHistory = () => {
 
         // Only call this every 5 minutes since it's expensive
         if (
-          !lastSyncTxTime ||
-          currentTime - Number(lastSyncTxTime) > FIVE_MINUTES
+          tokenLists &&
+          walletAddress &&
+          (!lastSyncTxTime ||
+            currentTime - Number(lastSyncTxTime) > FIVE_MINUTES)
         ) {
-          transactions = await syncTransactionsIndexedData(
-            walletAddress as string
-          )
+          transactions = await syncTransactionsIndexedData({
+            walletAddress,
+            tokenLists,
+          })
 
           await AsyncStorage.setItem(LAST_SYNC_TXS_TIME, Date.now().toString())
         }

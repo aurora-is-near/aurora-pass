@@ -6,6 +6,7 @@ export const ERC20_APPROVE_SIGHASH = "0x095ea7b3"
 export const ERC20_TRANSFER_SIGHASH = "0xa9059cbb"
 export const erc20ApproveInterface = new utils.Interface([
   "function approve(address spender, uint amount) public",
+  "function transfer(address,uint)",
 ])
 export const ethereumAccountInterface = new utils.Interface([
   "function functionCall(string receiver_id, string method_name, bytes args, uint64 gas, uint32 yoctoNear) payable",
@@ -14,8 +15,8 @@ export const ethereumAccountInterface = new utils.Interface([
   "function deleteKey(uint8 public_key_kind, bytes public_key) external",
 ])
 
-export type TransactionDescription = EthersTransactionDescription & {
-  nearData?: string
+export type TransactionDescription = Partial<EthersTransactionDescription> & {
+  nearData?: any
   nearFunctionName?: string
   nearReceiverId?: string
 }
@@ -33,12 +34,14 @@ export const parseTxData = async (
   tx: { to: string; data: string; value?: BigNumberish },
   chainId: TEIP155Chain
 ): Promise<TransactionDescription> => {
-  if (tx.data.startsWith(ERC20_APPROVE_SIGHASH)) {
+  if (
+    tx.data.startsWith(ERC20_APPROVE_SIGHASH) ||
+    tx.data.startsWith(ERC20_TRANSFER_SIGHASH)
+  ) {
     const parsedData = erc20ApproveInterface.parseTransaction({
       data: tx.data,
       value: tx.value,
     })
-
     if (parsedData) {
       return parsedData
     }

@@ -9,7 +9,7 @@ import {
 import { BigNumber, utils } from "ethers"
 import { RootStackParamList } from "../types/navigation"
 import useTheme from "../hooks/useTheme"
-import { SavedTransaction, WalletTransaction } from "../types/custom"
+import { SavedTransaction, Token, WalletTransaction } from "../types/custom"
 import { getTransaction } from "../utils/localTransactions"
 import TransactionIcon from "../components/wallet/TransactionIcon"
 import TransactionTypeText from "../components/wallet/TransactionTypeText"
@@ -41,15 +41,17 @@ const Transaction = () => {
   const { navigate } = useNavigation<NavigationProp<ParamList>>()
   const { balances } = useBalances()
 
-  const balancesToken = useMemo(
-    () =>
-      balances.find(
-        (token) =>
-          token.address.toLowerCase() ===
-          transaction?.token?.address?.toLowerCase()
-      ),
-    [balances, transaction?.token?.address]
-  )
+  const balancesToken = useMemo(() => {
+    if (!transaction?.token?.address) {
+      return
+    }
+    return balances.find(
+      (token: Token) =>
+        (token.id ?? token.address).toLowerCase() ===
+          transaction?.token?.address?.toLowerCase() &&
+        token.chain === `eip155:${transaction.tx.chainId}`
+    )
+  }, [balances, transaction])
   const hasBalance = balancesToken?.balance?.gt(0)
 
   const loadTransaction = useCallback(async () => {
