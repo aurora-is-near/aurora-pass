@@ -1,5 +1,4 @@
 import { ScrollView, Text, View } from "react-native"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useCallback } from "react"
 import Toast from "react-native-toast-message"
@@ -26,6 +25,7 @@ import { featureFlags } from "../../feature-flags"
 import { useRequiredContext } from "../../hooks/useRequiredContext"
 import { LocalAuthContext } from "../../providers/LocalAuthProvider"
 import { useAlertModal } from "../../providers/AlertModalProvider"
+import { KeyValueStorage } from "../../key-value-storage"
 
 const Account = () => {
   const { userProfile, deleteUserProfile } = useUserProfile()
@@ -38,7 +38,7 @@ const Account = () => {
     useRequiredContext(LocalAuthContext)
 
   const deleteAccount = async () => {
-    const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
+    const backupDone = KeyValueStorage.getItem(BACKUP_DONE)
 
     if (backupDone) {
       showDeleteBottomSheet()

@@ -1,7 +1,7 @@
 import { Text, TouchableOpacity } from "react-native"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useFocusEffect } from "@react-navigation/native"
 import { useCallback, useState } from "react"
+import { KeyValueStorage } from "../key-value-storage"
 import { BACKUP_DONE } from "../utils/constants"
 import { navigate } from "../utils/RootNavigation"
 import Button from "./Button"
@@ -45,17 +45,13 @@ const BackupPrompt = () => {
 
   useFocusEffect(
     useCallback(() => {
-      const fetchBackupStatus = async () => {
-        const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
+      const backupDone = KeyValueStorage.getItem(BACKUP_DONE)
 
-        if (backupDone === "true") {
-          return
-        }
-
-        setShow(true)
+      if (backupDone === "true") {
+        return
       }
 
-      fetchBackupStatus()
+      setShow(true)
     }, [])
   )
 

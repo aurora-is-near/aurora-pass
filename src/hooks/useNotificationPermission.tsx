@@ -1,5 +1,4 @@
 import { useCallback, useEffect } from "react"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import useTheme from "./useTheme"
 import {
   allowsNotifications,
@@ -13,6 +12,7 @@ import {
   useBottomSheet,
 } from "../providers/BottomSheetProvider"
 import Button from "../components/Button"
+import { KeyValueStorage } from "../key-value-storage"
 
 const useNotificationPermission = () => {
   const { colors } = useTheme()
@@ -36,14 +36,11 @@ const useNotificationPermission = () => {
         return
       }
 
-      const lastAsked = await AsyncStorage.getItem(NOTIFICATIONS_LAST_ASKED)
+      const lastAsked = KeyValueStorage.getItem(NOTIFICATIONS_LAST_ASKED)
 
       if (Date.now() - Number(lastAsked) > ONE_DAY) {
         // Set new last asked date and show prompt
-        await AsyncStorage.setItem(
-          NOTIFICATIONS_LAST_ASKED,
-          Date.now().toString()
-        )
+        KeyValueStorage.setItem(NOTIFICATIONS_LAST_ASKED, Date.now().toString())
 
         showBottomSheet({
           content: (

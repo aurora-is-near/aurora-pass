@@ -1,12 +1,12 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import Login from "../screens/Login"
 import EmailSent from "../screens/EmailSent"
 import Welcome from "../screens/Welcome"
 import { WELCOME_SHOWN } from "../utils/constants"
 import { Loader } from "../components/Loader"
 import { OnboardingStackParamList } from "../types/navigation"
+import { KeyValueStorage } from "../key-value-storage"
 
 const Stack = createNativeStackNavigator<OnboardingStackParamList>()
 
@@ -14,8 +14,8 @@ export const OnboardingStack = () => {
   const [welcomeShown, setWelcomeShown] = useState(false)
   const [wasBootstrapped, setWasBootstrapped] = useState(false)
 
-  const bootstrap = useCallback(async () => {
-    const welcomeShownJson = await AsyncStorage.getItem(WELCOME_SHOWN)
+  const bootstrap = useCallback(() => {
+    const welcomeShownJson = KeyValueStorage.getItem(WELCOME_SHOWN)
 
     setWelcomeShown(JSON.parse(welcomeShownJson ?? "false"))
     setWasBootstrapped(true)
