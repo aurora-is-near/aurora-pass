@@ -158,6 +158,23 @@ module.exports = {
         "react-native/no-color-literals": "off",
         "@typescript-eslint/unbound-method": "off",
         "react/jsx-no-constructed-context-values": "off",
+        "@typescript-eslint/no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: ["react-native-mmkv"],
+                importNames: ["MMKV"],
+                message: "Use our custom KeyValueStorage interface instead",
+              },
+              {
+                group: ["@react-native-async-storage/async-storage"],
+                importNames: ["default"],
+                message: "Use our custom KeyValueStorage interface instead",
+              },
+            ],
+          },
+        ],
       },
     },
     {

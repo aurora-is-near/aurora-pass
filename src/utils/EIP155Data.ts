@@ -83,7 +83,7 @@ const EIP155_MAINNET_CHAINS = {
       name: "Turbo",
       symbol: "TURBO",
       logoURI:
-        "https://ipfs.io/ipfs/QmXUP4JFNX2ET2vZHh9p4a6wEVC5os13evrWtF65EUfNkn",
+        "https://raw.githubusercontent.com/aurora-is-near/bridge-assets/master/tokens/turbo.svg",
     },
   },
   "eip155:397": {

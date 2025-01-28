@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import React, {
   createContext,
   useCallback,
@@ -7,6 +6,7 @@ import React, {
   useState,
 } from "react"
 import { LOCAL_AUTH_DISABLED } from "../utils/constants"
+import { KeyValueStorage } from "../key-value-storage"
 
 interface ILocalAuthContext {
   toggleLocalAuth: () => void
@@ -27,7 +27,7 @@ export const LocalAuthProvider: React.FC<LocalAuthProviderProps> = ({
   const [isLocalAuthDisabled, setIsLocalAuthDisabled] = useState(false)
 
   const isDisabled = useCallback(async () => {
-    const isDisabled = await AsyncStorage.getItem(LOCAL_AUTH_DISABLED)
+    const isDisabled = KeyValueStorage.getItem(LOCAL_AUTH_DISABLED)
 
     return isDisabled === "true"
   }, [])
@@ -35,13 +35,13 @@ export const LocalAuthProvider: React.FC<LocalAuthProviderProps> = ({
   const toggleLocalAuth = useCallback(async () => {
     if (await isDisabled()) {
       setIsLocalAuthDisabled(false)
-      await AsyncStorage.removeItem(LOCAL_AUTH_DISABLED)
+      KeyValueStorage.removeItem(LOCAL_AUTH_DISABLED)
 
       return
     }
 
     setIsLocalAuthDisabled(true)
-    await AsyncStorage.setItem(LOCAL_AUTH_DISABLED, "true")
+    KeyValueStorage.setItem(LOCAL_AUTH_DISABLED, "true")
   }, [isDisabled])
 
   useEffect(() => {

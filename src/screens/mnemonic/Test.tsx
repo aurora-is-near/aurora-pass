@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Animated, Pressable, ScrollView, Text, View } from "react-native"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import clsx from "clsx"
 import { navigate, navigationRef } from "../../utils/RootNavigation"
 import useTheme from "../../hooks/useTheme"
@@ -13,6 +12,7 @@ import ModalScreen from "../../components/ModalScreen"
 import Container from "../../components/Container"
 import ArrowLeftSmIcon from "../../icons/ArrowLeftSmIcon"
 import useMixpanel from "../../hooks/useMixpanel"
+import { KeyValueStorage } from "../../key-value-storage"
 
 const Test = () => {
   const { colors } = useTheme()
@@ -77,11 +77,9 @@ const Test = () => {
       return
     }
 
-    ;(async () => {
-      await AsyncStorage.setItem(BACKUP_DONE, "true")
-      trackEvent("Backup done")
-      navigate("MnemonicComplete")
-    })()
+    KeyValueStorage.setItem(BACKUP_DONE, "true")
+    trackEvent("Backup done")
+    navigate("MnemonicComplete")
   }, [selectedWords, setItem, trackEvent])
 
   const shuffledMnemonic = useMemo(

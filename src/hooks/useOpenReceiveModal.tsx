@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useCallback } from "react"
 import { View } from "react-native"
 import { RECEIVE_ASSETS_INTRO_SHOWN } from "../utils/constants"
@@ -9,6 +8,7 @@ import {
   useBottomSheet,
 } from "../providers/BottomSheetProvider"
 import Button from "../components/Button"
+import { KeyValueStorage } from "../key-value-storage"
 
 const useOpenReceiveModal = () => {
   const { showBottomSheet, hideBottomSheet } = useBottomSheet()
@@ -32,7 +32,7 @@ const useOpenReceiveModal = () => {
       buttons: [
         <Button
           onPress={async () => {
-            await AsyncStorage.setItem(RECEIVE_ASSETS_INTRO_SHOWN, "true")
+            KeyValueStorage.setItem(RECEIVE_ASSETS_INTRO_SHOWN, "true")
             hideBottomSheet()
             navigate("ReceiveAssets")
           }}
@@ -63,7 +63,7 @@ const useOpenReceiveModal = () => {
   }, [showBottomSheet, showSecondIntro])
 
   const openReceiveModal = useCallback(async () => {
-    const introShown = await AsyncStorage.getItem(RECEIVE_ASSETS_INTRO_SHOWN)
+    const introShown = KeyValueStorage.getItem(RECEIVE_ASSETS_INTRO_SHOWN)
 
     if (introShown === "true") {
       navigate("ReceiveAssets")

@@ -1,6 +1,5 @@
 import { Alert, Platform, ScrollView, View } from "react-native"
 import { useCallback } from "react"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import SettingsButton from "../components/SettingsButton"
 import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
 import { useAlertModal } from "../providers/AlertModalProvider"
@@ -14,6 +13,7 @@ import {
 } from "../utils/constants"
 import { deleteTransactions } from "../utils/localTransactions"
 import useWallet from "../hooks/useWallet"
+import { KeyValueStorage } from "../key-value-storage"
 
 const DevSettings = () => {
   const {
@@ -131,12 +131,12 @@ const DevSettings = () => {
   }, [handleRequest, deleteWallet])
 
   const clearAsyncStorage = async () => {
-    await AsyncStorage.multiRemove([
+    ;[
       SEND_ASSETS_INTRO_SHOWN,
       RECEIVE_ASSETS_INTRO_SHOWN,
       NOTIFICATIONS_LAST_ASKED,
       TURBO_PROMO_BANNER_DISMISSED,
-    ])
+    ].forEach(KeyValueStorage.removeItem)
 
     return "Onboarding state reset successfully"
   }

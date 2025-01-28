@@ -7,7 +7,7 @@ import {
   useState,
 } from "react"
 import { utils, Wallet } from "ethers"
-import AsyncStorage from "@react-native-async-storage/async-storage"
+import { KeyValueStorage } from "../key-value-storage"
 import {
   BACKUP_DONE,
   MNEMONIC,
@@ -118,7 +118,7 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
   const importWallet = useCallback(
     async (mnemonic: string): Promise<void> => {
       await saveWallet(mnemonic)
-      await AsyncStorage.setItem(BACKUP_DONE, "true")
+      KeyValueStorage.setItem(BACKUP_DONE, "true")
     },
     [saveWallet]
   )
@@ -136,8 +136,8 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       deleteItem(PRIVATE_KEYS),
       deleteNonces(),
       deleteTransactions(),
-      AsyncStorage.removeItem(BACKUP_DONE),
     ])
+    KeyValueStorage.removeItem(BACKUP_DONE)
     updateWalletAddress(null)
   }, [deleteItem, updateWalletAddress])
 

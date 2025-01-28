@@ -1,6 +1,6 @@
 {
   "name": "aurora-pass",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "main": "index.js",
   "private": true,
   "scripts": {
@@ -26,7 +26,6 @@
     "@gorhom/bottom-sheet": "^4.6.1",
     "@hookform/resolvers": "^3.3.4",
     "@json-rpc-tools/utils": "^1.7.6",
-    "@react-native-async-storage/async-storage": "1.23.1",
     "@react-native-community/netinfo": "11.3.1",
     "@react-native-firebase/analytics": "^19.2.2",
     "@react-native-firebase/app": "^19.2.2",
@@ -79,6 +78,7 @@
     "react-native-gifted-charts": "^1.4.29",
     "react-native-iap": "^12.15.3",
     "react-native-keyboard-controller": "^1.14.2",
+    "react-native-mmkv": "^3.1.0",
     "react-native-modal": "^13.0.1",
     "react-native-pager-view": "6.3.0",
     "react-native-qrcode-styled": "^0.3.2",

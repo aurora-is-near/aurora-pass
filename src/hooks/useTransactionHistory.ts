@@ -1,7 +1,6 @@
 import { useMemo } from "react"
 import { useQuery, useQueryClient } from "react-query"
 import { format } from "date-fns"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import {
   checkTransactionsStatus,
   getTransactions,
@@ -13,6 +12,7 @@ import { logger } from "../logger"
 import { useUserProfile } from "./useUserProfile"
 import { EIP155_TEST_CHAINS } from "../utils/EIP155Data"
 import { LAST_SYNC_TXS_TIME } from "../utils/constants"
+import { KeyValueStorage } from "../key-value-storage"
 
 const TEN_SECONDS = 1000 * 10
 const FIVE_MINUTES = 1000 * 60 * 5
@@ -45,7 +45,7 @@ const useTransactionHistory = () => {
           queryClient.setQueryData("transactions", transactions)
         }
 
-        const lastSyncTxTime = await AsyncStorage.getItem(LAST_SYNC_TXS_TIME)
+        const lastSyncTxTime = KeyValueStorage.getItem(LAST_SYNC_TXS_TIME)
         const currentTime = Date.now()
 
         // Only call this every 5 minutes since it's expensive
@@ -57,7 +57,7 @@ const useTransactionHistory = () => {
             walletAddress as string
           )
 
-          await AsyncStorage.setItem(LAST_SYNC_TXS_TIME, Date.now().toString())
+          KeyValueStorage.setItem(LAST_SYNC_TXS_TIME, Date.now().toString())
         }
 
         return transactions

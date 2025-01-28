@@ -1,11 +1,11 @@
 import { Image, Linking, Pressable, Text, View } from "react-native"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useFocusEffect } from "@react-navigation/native"
 import { useCallback, useState } from "react"
 import { LinearGradient } from "expo-linear-gradient"
 import { cssInterop } from "nativewind"
 import { DismissibleBanner } from "./DismissableBanner"
 import { TURBO_PROMO_BANNER_DISMISSED } from "../utils/constants"
+import { KeyValueStorage } from "../key-value-storage"
 
 cssInterop(LinearGradient, {
   className: {
@@ -16,24 +16,17 @@ cssInterop(LinearGradient, {
 const PromoBanner = () => {
   const [show, setShow] = useState(false)
 
-  const onClose = useCallback(async () => {
-    await AsyncStorage.setItem(
-      TURBO_PROMO_BANNER_DISMISSED,
-      Date.now().toString()
-    )
+  const onClose = useCallback(() => {
+    KeyValueStorage.setItem(TURBO_PROMO_BANNER_DISMISSED, Date.now().toString())
   }, [])
 
   useFocusEffect(
     useCallback(() => {
-      const fetchStatus = async () => {
-        const backupDismissed = await AsyncStorage.getItem(
-          TURBO_PROMO_BANNER_DISMISSED
-        )
+      const backupDismissed = KeyValueStorage.getItem(
+        TURBO_PROMO_BANNER_DISMISSED
+      )
 
-        setShow(!backupDismissed)
-      }
-
-      fetchStatus()
+      setShow(!backupDismissed)
     }, [])
   )
 

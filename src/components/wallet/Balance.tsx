@@ -3,7 +3,6 @@ import { useEffect, useState } from "react"
 import * as Clipboard from "expo-clipboard"
 import Animated from "react-native-reanimated"
 import clsx from "clsx"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import useTheme from "../../hooks/useTheme"
 import useBalances from "../../hooks/useBalances"
 import { navigate } from "../../utils/RootNavigation"
@@ -24,6 +23,7 @@ import useOpenSendModal from "../../hooks/useOpenSendModal"
 import useOpenReceiveModal from "../../hooks/useOpenReceiveModal"
 import ExclamationCircleIcon from "../../icons/ExclamationCircleIcon"
 import { BACKUP_DONE } from "../../utils/constants"
+import { KeyValueStorage } from "../../key-value-storage"
 
 export const COPY_ADDRESS_TEXT = "Copy address"
 
@@ -48,15 +48,11 @@ const Balance = () => {
   }, [didCopy])
 
   useEffect(() => {
-    const checkBackupDone = async () => {
-      const backupDone = await AsyncStorage.getItem(BACKUP_DONE)
+    const backupDone = KeyValueStorage.getItem(BACKUP_DONE)
 
-      if (backupDone !== "true") {
-        setIsBackupRequired(true)
-      }
+    if (backupDone !== "true") {
+      setIsBackupRequired(true)
     }
-
-    void checkBackupDone()
   }, [])
 
   const copyAddress = async () => {

@@ -1,5 +1,4 @@
 import { providers } from "ethers"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
 import {
   LAST_SYNC_TXS_TIME,
@@ -19,6 +18,7 @@ import {
   NearExplorerData,
   updateTransactionsNearData,
 } from "./updateTransactionsNearData"
+import { KeyValueStorage } from "../key-value-storage"
 
 export const saveTransaction = async (transaction: SavedTransaction) => {
   const transactions = await getTransactions()
@@ -29,20 +29,20 @@ export const saveTransaction = async (transaction: SavedTransaction) => {
 }
 
 export const deleteTransactions = async () => {
-  await AsyncStorage.removeItem(TRANSACTIONS)
+  KeyValueStorage.removeItem(TRANSACTIONS)
   let chunk = 0
   while (true) {
     const transactionChunk: SavedTransaction[] = JSON.parse(
-      (await AsyncStorage.getItem(`${TRANSACTIONS}_${chunk}`)) ?? "[]"
+      KeyValueStorage.getItem(`${TRANSACTIONS}_${chunk}`) ?? "[]"
     )
     if (transactionChunk.length > 0) {
-      await AsyncStorage.removeItem(`${TRANSACTIONS}_${chunk}`)
+      KeyValueStorage.removeItem(`${TRANSACTIONS}_${chunk}`)
     } else {
       break
     }
     chunk++
   }
-  await AsyncStorage.removeItem(LAST_SYNC_TXS_TIME)
+  KeyValueStorage.removeItem(LAST_SYNC_TXS_TIME)
 }
 
 export const checkTransactionsStatus = async () => {
@@ -159,7 +159,7 @@ const saveTransactions = async (transactions: SavedTransaction[]) => {
   const chunkCount =
     Math.floor(transactions.length / TRANSACTIONS_CHUNK_SIZE) + 1
   for (let chunk = 0; chunk < chunkCount; chunk++) {
-    await AsyncStorage.setItem(
+    KeyValueStorage.setItem(
       `${TRANSACTIONS}_${chunk}`,
       JSON.stringify(
         transactions.slice(
@@ -178,7 +178,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
   let chunk = 0
   while (true) {
     const transactionChunk: SavedTransaction[] = JSON.parse(
-      (await AsyncStorage.getItem(`${TRANSACTIONS}_${chunk}`)) ?? "[]"
+      KeyValueStorage.getItem(`${TRANSACTIONS}_${chunk}`) ?? "[]"
     )
     transactions.push(...transactionChunk)
     if (transactionChunk.length < TRANSACTIONS_CHUNK_SIZE) {
@@ -189,7 +189,7 @@ export const getTransactions = async (): Promise<SavedTransaction[]> => {
   if (transactions.length === 0) {
     // NOTE: get legacy transactions because they haven't yet been saved to the chunck format.
     transactions.push(
-      ...JSON.parse((await AsyncStorage.getItem(TRANSACTIONS)) ?? "[]")
+      ...JSON.parse(KeyValueStorage.getItem(TRANSACTIONS) ?? "[]")
     )
   }
   if (!featureFlags.getAsBoolean("example_transactions")) {
