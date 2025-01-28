@@ -15,7 +15,6 @@ export const LOCAL_AUTH_DISABLED = "localAuthDisabled"
 export const TURBO_PROMO_BANNER_DISMISSED = "turboPromoBannerDismissed"
 export const LAST_SYNC_TXS_TIME = "lastSyncTxsTime"
 
-export const NONCES_BY_CHAIN_ID = "@noncesByChainId"
 export const TRANSACTIONS = "@transactions"
 export const TRANSACTIONS_CHUNK_SIZE = 500
 

@@ -14,7 +14,6 @@ import {
   PRIVATE_KEYS,
   SIGNERS,
 } from "../utils/constants"
-import { deleteNonces } from "../utils/localNonces"
 import { deleteTransactions } from "../utils/localTransactions"
 import { useSecureUserStorage } from "./useSecureUserStorage"
 import { useUserProfile } from "./useUserProfile"
@@ -134,7 +133,6 @@ export const UseWalletProvider = ({ children }: { children: ReactNode }) => {
       deleteItem(MNEMONIC),
       deleteItem(SIGNERS),
       deleteItem(PRIVATE_KEYS),
-      deleteNonces(),
       deleteTransactions(),
     ])
     KeyValueStorage.removeItem(BACKUP_DONE)

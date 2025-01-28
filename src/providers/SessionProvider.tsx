@@ -9,7 +9,6 @@ import React, {
 import { useQueryClient } from "react-query"
 import analytics from "@react-native-firebase/analytics"
 import { supabase } from "../supabase"
-import { deleteNonces } from "../utils/localNonces"
 import { logger } from "../logger"
 import { AuthError } from "../errors"
 
@@ -50,7 +49,6 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
   const endSession = useCallback(async () => {
     await supabase.auth.signOut()
     queryClient.clear() // Clear the React Query cache
-    await deleteNonces() // Reset local nonces.
   }, [queryClient])
 
   const handleAuthCallback = useCallback(
