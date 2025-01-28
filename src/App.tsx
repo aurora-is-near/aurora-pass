@@ -18,7 +18,6 @@ import { useEffect } from "react"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 import { UseWalletConnectProvider } from "./hooks/useWalletConnect"
-import { UseWalletProvider } from "./hooks/useWallet"
 import { UseBalancesProvider } from "./hooks/useBalances"
 import { SessionProvider } from "./providers/SessionProvider"
 import { logger } from "./logger"
@@ -34,6 +33,7 @@ import { useInAppUpdates } from "./hooks/useInAppUpdates"
 import { LocalAuthProvider } from "./providers/LocalAuthProvider"
 import { BottomSheetProvider } from "./providers/BottomSheetProvider"
 import MixpanelProvider from "./providers/MixpanelProvider"
+import { WalletProvider } from "./providers/WalletProvider"
 
 const queryClient = new QueryClient()
 
@@ -101,7 +101,7 @@ const App = () => {
                   <NavigationContainer>
                     <MixpanelProvider>
                       <IapProvider>
-                        <UseWalletProvider>
+                        <WalletProvider>
                           <UseBalancesProvider>
                             <GestureHandlerRootView style={{ flex: 1 }}>
                               <BottomSheetProvider>
@@ -113,7 +113,7 @@ const App = () => {
                               </BottomSheetProvider>
                             </GestureHandlerRootView>
                           </UseBalancesProvider>
-                        </UseWalletProvider>
+                        </WalletProvider>
                       </IapProvider>
                     </MixpanelProvider>
                   </NavigationContainer>

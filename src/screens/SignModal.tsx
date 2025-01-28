@@ -15,7 +15,7 @@ import {
 } from "../utils/EIP155RequestHelperUtil"
 import useWalletConnect from "../hooks/useWalletConnect"
 import Icon from "../components/Icon"
-import useWallet from "../hooks/useWallet"
+import { useWallet } from "../hooks/useWallet"
 import { EIP155_SIGNING_METHODS } from "../utils/EIP155Data"
 import ErrorScreen from "../components/ErrorScreen"
 import { logger } from "../logger"

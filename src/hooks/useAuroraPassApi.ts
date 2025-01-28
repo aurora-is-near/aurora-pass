@@ -9,7 +9,7 @@ import {
   IapProductDetails,
   RemainingTransactionsResponse,
 } from "../types/custom"
-import { useAlertModal } from "../providers/AlertModalProvider"
+import { useAlertModal } from "../hooks/useAlertModal"
 
 export const useAuroraPassApi = () => {
   const { showAlertModal } = useAlertModal()

@@ -5,7 +5,7 @@ import { env } from "../env"
 import { Token, TokenInfo } from "../types/custom"
 import coingeckoTokensMap from "../utils/coingeckoTokensMap"
 import useTokenPrices from "./useTokenPrices"
-import useWallet from "./useWallet"
+import { useWallet } from "./useWallet"
 import {
   AURORA_CHAINS,
   AuroraChain,

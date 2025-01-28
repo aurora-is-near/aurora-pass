@@ -9,7 +9,7 @@ import { supabase } from "../supabase"
 import { env } from "../env"
 import { AUTH_CALLBACK_URL } from "../utils/constants"
 import { logger } from "../logger"
-import { useAlertModal } from "../providers/AlertModalProvider"
+import { useAlertModal } from "../hooks/useAlertModal"
 import { getQueryParams } from "../utils/query"
 import Button from "./Button"
 

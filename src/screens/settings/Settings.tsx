@@ -5,8 +5,6 @@ import { useCallback } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
 import useTheme from "../../hooks/useTheme"
 import { navigate } from "../../utils/RootNavigation"
-import { useSession } from "../../providers/SessionProvider"
-import { useAlertModal } from "../../providers/AlertModalProvider"
 import SettingsButton from "../../components/SettingsButton"
 import { featureFlags } from "../../feature-flags"
 import { useInAppUpdates } from "../../hooks/useInAppUpdates"
@@ -21,6 +19,8 @@ import Button from "../../components/Button"
 import SignOutIcon from "../../icons/SignOutIcon"
 import RefreshIcon from "../../icons/RefreshIcon"
 import useMixpanel from "../../hooks/useMixpanel"
+import { useSession } from "../../hooks/useSession"
+import { useAlertModal } from "../../hooks/useAlertModal"
 
 type RouteItem = {
   icon: React.ElementType

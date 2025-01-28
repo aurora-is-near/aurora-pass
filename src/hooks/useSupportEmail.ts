@@ -3,7 +3,7 @@ import * as Device from "expo-device"
 import Constants from "expo-constants"
 import { useCallback } from "react"
 import Toast from "react-native-toast-message"
-import { useSession } from "../providers/SessionProvider"
+import { useSession } from "./useSession"
 
 const EMAIL_ADDRESS = "support@aurora.dev"
 const NEW_LINE = "\n"

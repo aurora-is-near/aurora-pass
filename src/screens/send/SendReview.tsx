@@ -7,7 +7,7 @@ import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { SendStackParamList } from "../../types/navigation"
 import useTheme from "../../hooks/useTheme"
 
-import useWallet from "../../hooks/useWallet"
+import { useWallet } from "../../hooks/useWallet"
 
 import TokenAmount from "../../components/TokenAmount"
 import TokenIcon from "../../components/TokenIcon"

@@ -6,9 +6,9 @@ import {
   useMemo,
 } from "react"
 import { Mixpanel } from "mixpanel-react-native"
-import { useSession } from "./SessionProvider"
 import { useAppVisibilityListener } from "../hooks/useAppVisibilityListener"
 import { env } from "../env"
+import { useSession } from "../hooks/useSession"
 
 type Event = {
   "Connect to dApp": { name: string }

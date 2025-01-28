@@ -30,7 +30,7 @@ import {
   TokenInfo,
   WalletTransaction,
 } from "../types/custom"
-import useWallet from "../hooks/useWallet"
+import { useWallet } from "../hooks/useWallet"
 import {
   ERC20_APPROVE_SIGHASH,
   erc20ApproveInterface,

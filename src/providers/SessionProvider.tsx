@@ -1,11 +1,5 @@
 import type { Session, User } from "@supabase/supabase-js"
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react"
+import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { useQueryClient } from "react-query"
 import analytics from "@react-native-firebase/analytics"
 import { supabase } from "../supabase"
@@ -24,7 +18,7 @@ type SessionProviderProps = {
   children: React.ReactNode
 }
 
-const SessionContext = React.createContext<ISessionContext | undefined>(
+export const SessionContext = React.createContext<ISessionContext | undefined>(
   undefined
 )
 
@@ -146,14 +140,4 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
   return (
     <SessionContext.Provider value={ctx}>{children}</SessionContext.Provider>
   )
-}
-
-export const useSession = () => {
-  const context = useContext(SessionContext)
-
-  if (!context) {
-    throw new Error("useSession must be used within SessionContext")
-  }
-
-  return context
 }
