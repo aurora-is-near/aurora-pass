@@ -7,8 +7,9 @@ import {
   TokenTransfer,
 } from "../types/custom"
 import { EIP155_CHAINS, TEIP155Chain } from "./EIP155Data"
-import parseTxData, {
+import {
   ERC20_TRANSFER_SIGHASH,
+  parseTxData,
   TransactionDescription,
 } from "./parseTxData"
 import { logger } from "../logger"

@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react"
+import React, { useCallback, useEffect, useMemo, useState } from "react"
 import {
   ErrorCode,
   finishTransaction,
@@ -24,10 +18,10 @@ import { Platform } from "react-native"
 import { IapProductDetails } from "../types/custom"
 import { useUserProfile } from "../hooks/useUserProfile"
 import { logger } from "../logger"
-import { useAlertModal } from "./AlertModalProvider"
 import { isError } from "../utils/errors"
 import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
 import { useIapProducts } from "../hooks/useIapProducts"
+import { useAlertModal } from "../hooks/useAlertModal"
 
 interface IIapContext {
   iapProducts: IapProductDetails[]
@@ -299,14 +293,4 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
   )
 
   return <IapContext.Provider value={value}>{children}</IapContext.Provider>
-}
-
-export const useIap = () => {
-  const context = useContext(IapContext)
-
-  if (!context) {
-    throw new Error("useIap must be used within IapContext")
-  }
-
-  return context
 }

@@ -7,7 +7,7 @@ export const ERC20_TRANSFER_SIGHASH = "0xa9059cbb"
 export const erc20ApproveInterface = new utils.Interface([
   "function approve(address spender, uint amount) public",
 ])
-export const ethereumAccountInterface = new utils.Interface([
+const ethereumAccountInterface = new utils.Interface([
   "function functionCall(string receiver_id, string method_name, bytes args, uint64 gas, uint32 yoctoNear) payable",
   "function transfer(string receiver_id, uint32 yoctoNear) payable",
   "function addKey(uint8 public_key_kind, bytes public_key, uint64 nonce, bool is_full_access, bool is_limited_allowance, uint128 allowance, string receiver_id, string[] method_names) external",
@@ -95,5 +95,3 @@ export const parseTxData = async (
 
   return parsedData
 }
-
-export default parseTxData

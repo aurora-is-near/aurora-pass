@@ -5,7 +5,7 @@ import { BOREALIS_AUTH_TOKENS } from "./constants"
 // a login message. Transactions sent with this authToken are sponsored by the
 // dApp.
 
-export const BOREALIS_AUTH_TOKEN_PREFIX = "BOREALIS_AUTH_TOKEN="
+const BOREALIS_AUTH_TOKEN_PREFIX = "BOREALIS_AUTH_TOKEN="
 const SIGN_MESSAGE_PATTERN = new RegExp(
   `^${BOREALIS_AUTH_TOKEN_PREFIX}([0-9a-zA-Z]{44})`
 )

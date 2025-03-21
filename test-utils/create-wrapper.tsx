@@ -1,7 +1,6 @@
 import { ReactNode } from "react"
 import { QueryCache, QueryClient, QueryClientProvider } from "react-query"
 import { createQueryClient } from "./create-query-client"
-import { UseWalletContext, UseWalletContextType } from "../src/hooks/useWallet"
 import {
   ISessionContext,
   SessionContext,
@@ -11,13 +10,17 @@ import {
   AlertModalContext,
   IAlertModalContext,
 } from "../src/providers/AlertModalProvider"
+import {
+  WalletContext,
+  WalletContextType,
+} from "../src/providers/WalletProvider"
 
 type CreateWrapperProps = {
   queryClient?: QueryClient
   queryCache?: QueryCache
   sessionContext?: Partial<ISessionContext>
   alertModalContext?: Partial<IAlertModalContext>
-  walletContext?: Partial<UseWalletContextType>
+  walletContext?: Partial<WalletContextType>
 }
 
 type WrapperProps = {
@@ -63,7 +66,7 @@ export const createWrapper = ({
               ...alertModalContext,
             }}
           >
-            <UseWalletContext.Provider
+            <WalletContext.Provider
               value={{
                 walletAddress: "0x1234567890",
                 createWallet: async () => {},
@@ -75,7 +78,7 @@ export const createWrapper = ({
               }}
             >
               {children}
-            </UseWalletContext.Provider>
+            </WalletContext.Provider>
           </AlertModalContext.Provider>
         </SessionContext.Provider>
       </QueryClientProvider>

@@ -8,7 +8,7 @@ import Container from "../components/Container"
 import ModalScreen from "../components/ModalScreen"
 import Button from "../components/Button"
 
-export const EmailPreferences = () => {
+const EmailPreferences = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const navigation = useNavigation()
   const { updateUserProfile, userProfile } = useUserProfile()

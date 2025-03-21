@@ -2,8 +2,8 @@ import { useQuery, useQueryClient } from "react-query"
 import { useCallback } from "react"
 import { RemainingTransactionsResponse } from "../types/custom"
 import { useAuroraPassApi } from "./useAuroraPassApi"
-import { useSession } from "../providers/SessionProvider"
 import { NUMBER_OF_FREE_TRANSACTIONS } from "../utils/constants"
+import { useSession } from "./useSession"
 
 const CACHE_KEY = ["remaining-transactions"]
 

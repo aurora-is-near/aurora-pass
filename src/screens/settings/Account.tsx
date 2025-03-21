@@ -9,8 +9,6 @@ import {
 import { navigate } from "../../utils/RootNavigation"
 import { useUserProfile } from "../../hooks/useUserProfile"
 import useWalletConnect from "../../hooks/useWalletConnect"
-import useWallet from "../../hooks/useWallet"
-import { useSession } from "../../providers/SessionProvider"
 import Container from "../../components/Container"
 import AvatarIcon from "../../icons/AvatarIcon"
 import SettingsButton from "../../components/SettingsButton"
@@ -24,8 +22,10 @@ import Button from "../../components/Button"
 import { featureFlags } from "../../feature-flags"
 import { useRequiredContext } from "../../hooks/useRequiredContext"
 import { LocalAuthContext } from "../../providers/LocalAuthProvider"
-import { useAlertModal } from "../../providers/AlertModalProvider"
 import { KeyValueStorage } from "../../key-value-storage"
+import { useWallet } from "../../hooks/useWallet"
+import { useSession } from "../../hooks/useSession"
+import { useAlertModal } from "../../hooks/useAlertModal"
 
 const Account = () => {
   const { userProfile, deleteUserProfile } = useUserProfile()

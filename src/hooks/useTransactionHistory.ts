@@ -7,7 +7,7 @@ import {
   syncTransactionsIndexedData,
 } from "../utils/localTransactions"
 import { SavedTransaction, WalletTransaction } from "../types/custom"
-import useWallet from "./useWallet"
+import { useWallet } from "./useWallet"
 import { logger } from "../logger"
 import { useUserProfile } from "./useUserProfile"
 import { EIP155_TEST_CHAINS } from "../utils/EIP155Data"

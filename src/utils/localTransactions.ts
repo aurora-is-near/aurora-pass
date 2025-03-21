@@ -155,7 +155,7 @@ export const syncTransactionsIndexedData = async (walletAddress: string) => {
   return transactions
 }
 
-export const saveTransactions = async (transactions: SavedTransaction[]) => {
+const saveTransactions = async (transactions: SavedTransaction[]) => {
   const chunkCount =
     Math.floor(transactions.length / TRANSACTIONS_CHUNK_SIZE) + 1
   for (let chunk = 0; chunk < chunkCount; chunk++) {

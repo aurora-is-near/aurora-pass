@@ -2,7 +2,7 @@ import { Alert, Platform, ScrollView, View } from "react-native"
 import { useCallback } from "react"
 import SettingsButton from "../components/SettingsButton"
 import { useAuroraPassApi } from "../hooks/useAuroraPassApi"
-import { useAlertModal } from "../providers/AlertModalProvider"
+import { useAlertModal } from "../hooks/useAlertModal"
 import { toError } from "../utils/errors"
 import Container from "../components/Container"
 import {
@@ -12,7 +12,7 @@ import {
   TURBO_PROMO_BANNER_DISMISSED,
 } from "../utils/constants"
 import { deleteTransactions } from "../utils/localTransactions"
-import useWallet from "../hooks/useWallet"
+import { useWallet } from "../hooks/useWallet"
 import { KeyValueStorage } from "../key-value-storage"
 
 const DevSettings = () => {

@@ -14,7 +14,6 @@ import { RootStackParamList } from "../types/navigation"
 import { EIP155_CHAINS, TEIP155Chain } from "../utils/EIP155Data"
 import { navigate } from "../utils/RootNavigation"
 import { midTruncate } from "../utils/helpers"
-import { saveLatestNonce } from "../utils/localNonces"
 import { saveTransaction } from "../utils/localTransactions"
 import {
   approveEIP155Request,
@@ -31,10 +30,11 @@ import {
   TokenInfo,
   WalletTransaction,
 } from "../types/custom"
-import useWallet from "../hooks/useWallet"
-import parseTxData, {
+import { useWallet } from "../hooks/useWallet"
+import {
   ERC20_APPROVE_SIGHASH,
   erc20ApproveInterface,
+  parseTxData,
   TransactionDescription,
 } from "../utils/parseTxData"
 import useBalances from "../hooks/useBalances"
@@ -314,11 +314,6 @@ const SendTransaction = ({ route, navigation }: Props) => {
         throw error
       }
 
-      if (error.body?.includes("ERR_INCORRECT_NONCE")) {
-        // NOTE: Reset local nonce, the queried nonce will be used next time.
-        await saveLatestNonce(transaction.from, chainId as TEIP155Chain, 0)
-      }
-
       const errDetails = error.body ?? error.message ?? error.toString()
 
       if (error.body?.includes("Gas price too low")) {
@@ -346,11 +341,6 @@ const SendTransaction = ({ route, navigation }: Props) => {
       status = "failed"
     }
 
-    await saveLatestNonce(
-      transaction.from,
-      chainId as TEIP155Chain,
-      transaction.nonce + 1
-    )
     // Update transaction containing hash.
     setTransaction(() => result.tx)
     await saveTransaction({

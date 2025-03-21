@@ -2,7 +2,7 @@ import { BigNumber, Contract, providers, utils } from "ethers"
 import { Token, TokenInfo } from "../types/custom"
 import { TEIP155Chain } from "./EIP155Data"
 
-export const getBalance = async (
+const getBalance = async (
   erc20Address: string,
   userAddress: string,
   provider: providers.JsonRpcProvider

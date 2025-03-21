@@ -8,9 +8,9 @@ import {
   extractEOAAddress,
   extractEOAAddressFromQrCode,
 } from "../../utils/helpers"
-import { useAlertModal } from "../../providers/AlertModalProvider"
 import { toError } from "../../utils/errors"
 import { QrCodeParsingError } from "../../errors"
+import { useAlertModal } from "../../hooks/useAlertModal"
 
 type Props = NativeStackScreenProps<SendStackParamList, "ReadAddress">
 
