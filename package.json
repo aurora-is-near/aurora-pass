@@ -10,7 +10,8 @@
     "ios": "expo run:ios",
     "setup": "yarn install && yarn allow-scripts",
     "lookup": "node ./bin/lookup.js",
-    "test": "jest"
+    "test": "jest",
+    "eas-build-pre-install": "echo '//npm.pkg.github.com/:_authToken=${NPM_TOKEN}' >> .npmrc"
   },
   "engines": {
     "node": ">=20.8.1"
