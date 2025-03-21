@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "react-query"
 import { useEffect } from "react"
-import { useSession } from "../providers/SessionProvider"
 import { supabase } from "../supabase"
 import { UserProfile } from "../types/custom"
 import { useAuroraPassApi } from "./useAuroraPassApi"
+import { useSession } from "./useSession"
 
 type PartialProfile = {
   wallet_address?: string | null

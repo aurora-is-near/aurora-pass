@@ -6,7 +6,7 @@ import {
   WHEN_UNLOCKED_THIS_DEVICE_ONLY,
 } from "expo-secure-store"
 import { useCallback } from "react"
-import { useSession } from "../providers/SessionProvider"
+import { useSession } from "./useSession"
 
 export const useSecureUserStorage = () => {
   const { user } = useSession()

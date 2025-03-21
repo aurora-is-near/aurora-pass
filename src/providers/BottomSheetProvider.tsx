@@ -73,7 +73,7 @@ export const BottomSheetText = ({
   </Text>
 )
 
-export const BottomSheetContext = createContext<IBottomSheetContext>({
+const BottomSheetContext = createContext<IBottomSheetContext>({
   showBottomSheet: () => {},
   hideBottomSheet: () => {},
 })

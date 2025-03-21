@@ -5,7 +5,6 @@ import { cssInterop } from "nativewind"
 import { useCallback } from "react"
 import { formatDistance, isPast } from "date-fns"
 import useTheme from "../../hooks/useTheme"
-import { useIap } from "../../providers/IapProvider"
 import ChevronRightIconSm from "../../icons/ChevronRightIconSm"
 import { useRemainingTransactions } from "../../hooks/useRemainingTransactions"
 import { NUMBER_OF_FREE_TRANSACTIONS } from "../../utils/constants"
@@ -17,6 +16,7 @@ import {
 import Button from "../Button"
 import ClockIconOutline from "../../icons/ClockIconOutline"
 import ExclamationCircleIconSm from "../../icons/ExclamationCircleIconSm"
+import { useIap } from "../../hooks/useIap"
 
 cssInterop(LinearGradient, {
   className: {

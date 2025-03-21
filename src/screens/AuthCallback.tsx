@@ -1,12 +1,12 @@
 import { RouteProp, useFocusEffect, useRoute } from "@react-navigation/native"
 import { useCallback } from "react"
-import { useSession } from "../providers/SessionProvider"
 import { RootStackParamList } from "../types/navigation"
 import { logger } from "../logger"
 import { navigationRef } from "../utils/RootNavigation"
 import { toError } from "../utils/errors"
 import { AuthError } from "../errors"
 import { useInitialStackName } from "../hooks/useInitialStackName"
+import { useSession } from "../hooks/useSession"
 
 type RoutingFallbackRouteProp = RouteProp<RootStackParamList, "AuthCallback">
 

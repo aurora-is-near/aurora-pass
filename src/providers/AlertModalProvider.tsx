@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useMemo, useState } from "react"
+import React, { useCallback, useMemo, useState } from "react"
 import { Text, View } from "react-native"
 import Modal from "react-native-modal"
 import clsx from "clsx"
@@ -174,14 +174,4 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
       </Modal>
     </AlertModalContext.Provider>
   )
-}
-
-export const useAlertModal = () => {
-  const context = useContext(AlertModalContext)
-
-  if (!context) {
-    throw new Error("useAlertModal must be used within AlertModalContext")
-  }
-
-  return context
 }

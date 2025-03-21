@@ -7,12 +7,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useSupportEmail } from "../../hooks/useSupportEmail"
 import { logger } from "../../logger"
 import { useAuroraPassApi } from "../../hooks/useAuroraPassApi"
-import { useAlertModal } from "../../providers/AlertModalProvider"
 import Container from "../../components/Container"
 import Button from "../../components/Button"
 import TextInput from "../../components/TextInput"
 import KeyboardPaddingView from "../../components/KeyboardPaddingView"
 import { navigationRef } from "../../utils/RootNavigation"
+import { useAlertModal } from "../../hooks/useAlertModal"
 
 type FormData = {
   subject: string
@@ -24,7 +24,7 @@ const schema = Yup.object().shape({
   body: Yup.string().required("Message is required"),
 })
 
-export const Support = () => {
+const Support = () => {
   const { bottom } = useSafeAreaInsets()
   const {
     control,

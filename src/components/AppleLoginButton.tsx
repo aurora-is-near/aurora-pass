@@ -8,8 +8,8 @@ import { supabase } from "../supabase"
 import { JwtTokenSet } from "../types/jwt"
 import { env } from "../env"
 import { logger } from "../logger"
-import { useAlertModal } from "../providers/AlertModalProvider"
 import Button from "./Button"
+import { useAlertModal } from "../hooks/useAlertModal"
 
 class AppleSignInError extends Error {
   description: string

@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from "react"
 import { logger } from "../logger"
 import { useWalletConnectUri } from "./useWalletConnectUri"
-import { useAlertModal } from "../providers/AlertModalProvider"
+import { useAlertModal } from "./useAlertModal"
 import useWalletConnect from "./useWalletConnect"
 import { usePairingProvider } from "./usePairingProvider"
 

@@ -7,12 +7,11 @@ import { navigate, navigationRef } from "../../utils/RootNavigation"
 import { SendStackParamList } from "../../types/navigation"
 import useTheme from "../../hooks/useTheme"
 
-import useWallet from "../../hooks/useWallet"
+import { useWallet } from "../../hooks/useWallet"
 
 import TokenAmount from "../../components/TokenAmount"
 import TokenIcon from "../../components/TokenIcon"
 import { EIP155_CHAINS } from "../../utils/EIP155Data"
-import { saveLatestNonce } from "../../utils/localNonces"
 import { saveTransaction } from "../../utils/localTransactions"
 import Success from "../../components/Success"
 import getBigNumberAmount from "../../utils/getBigNumberAmount"
@@ -139,11 +138,6 @@ const SendReview = ({ route }: Props) => {
         throw error
       }
 
-      if (error.body?.includes("ERR_INCORRECT_NONCE")) {
-        // NOTE: Reset local nonce, the queried nonce will be used next time.
-        await saveLatestNonce(walletAddress, token.chain, 0)
-      }
-
       if (
         error.body?.includes("Gas price too low") &&
         chain.name === "Aurora Mainnet"
@@ -171,7 +165,6 @@ const SendReview = ({ route }: Props) => {
       return
     }
 
-    await saveLatestNonce(walletAddress, token.chain, tx.nonce + 1)
     await saveTransaction({
       hash,
       type: "send",

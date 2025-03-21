@@ -2,7 +2,7 @@ import Toast from "react-native-toast-message"
 import useWalletConnect from "../hooks/useWalletConnect"
 import { isValidUri } from "../utils/validation"
 import QRReader from "./QRReader"
-import { useAlertModal } from "../providers/AlertModalProvider"
+import { useAlertModal } from "../hooks/useAlertModal"
 import { toError } from "../utils/errors"
 
 const WalletConnect = () => {
