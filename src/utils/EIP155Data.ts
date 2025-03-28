@@ -11,7 +11,6 @@ import AuroraTestnet from "../icons/networks/AuroraTestnet"
 import Goerli from "../icons/networks/Goerli"
 import NearMainnet from "../icons/networks/NearMainnet"
 import NearTestnet from "../icons/networks/NearTestnet"
-import Powergold from "../icons/networks/Powergold"
 import Turbo from "../icons/networks/Turbo"
 
 /**
@@ -57,19 +56,6 @@ const EIP155_MAINNET_CHAINS = {
       name: "InnoToken",
       symbol: "INNO",
       logoURI: "https://auroracloud.dev/static/tokens/INNO.svg",
-    },
-  },
-  "eip155:1313161560": {
-    chainId: 1313161560,
-    name: "PowerGold",
-    icon: Powergold,
-    rpc: "https://powergold.aurora.dev",
-    explorer: "https://explorer.powergold.aurora.dev",
-    nativeCurrency: {
-      decimals: 18,
-      name: "Ether",
-      symbol: "ETH",
-      logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
   },
   "eip155:1313161567": {
@@ -153,7 +139,6 @@ export const AURORA_CHAINS = [
   "eip155:1313161554",
   "eip155:1313161555",
   "eip155:1313161556",
-  "eip155:1313161560",
   "eip155:1313161567",
   "eip155:398",
   "eip155:397",

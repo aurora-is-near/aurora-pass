@@ -36,7 +36,6 @@ describe("ReadAddress", () => {
       `ethereum:${TO_ADDRESS}@1313161554`,
       `ethereum:${TO_ADDRESS}@1313161555`,
       `ethereum:${TO_ADDRESS}@1313161556`,
-      `ethereum:${TO_ADDRESS}@1313161560`,
       `ethereum:0xAaAAAA20D9E0e2461697782ef11675f668207961@1313161554/transfer?address=${TO_ADDRESS}`,
       `aurora:${TO_ADDRESS}`,
       `aurora:${TO_ADDRESS}@1313161554`,
