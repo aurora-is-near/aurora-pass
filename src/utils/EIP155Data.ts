@@ -11,6 +11,7 @@ import AuroraTestnet from "../icons/networks/AuroraTestnet"
 import Goerli from "../icons/networks/Goerli"
 import NearMainnet from "../icons/networks/NearMainnet"
 import NearTestnet from "../icons/networks/NearTestnet"
+import Rhodes from "../icons/networks/Rhodes"
 import Turbo from "../icons/networks/Turbo"
 
 /**
@@ -56,6 +57,19 @@ const EIP155_MAINNET_CHAINS = {
       name: "InnoToken",
       symbol: "INNO",
       logoURI: "https://auroracloud.dev/static/tokens/INNO.svg",
+    },
+  },
+  "eip155:1313161565": {
+    chainId: 1313161565,
+    name: "Rhodes",
+    icon: Rhodes,
+    rpc: "https://rpc-0x4e45415d.aurora-cloud.dev",
+    explorer: "https://explorer.rhodes.aurora.dev",
+    nativeCurrency: {
+      decimals: 18,
+      name: "Ether",
+      symbol: "ETH",
+      logoURI: "https://rainbowbridge.app/static/tokens/eth.svg",
     },
   },
   "eip155:1313161567": {
@@ -139,6 +153,7 @@ export const AURORA_CHAINS = [
   "eip155:1313161554",
   "eip155:1313161555",
   "eip155:1313161556",
+  "eip155:1313161565",
   "eip155:1313161567",
   "eip155:398",
   "eip155:397",
