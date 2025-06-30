@@ -141,21 +141,21 @@ const config: ExpoConfig = {
   ],
   extra: {
     SUPABASE_URL:
-      process.env.SUPABASE_URL ?? "https://fxaswgyrcqnnzibvrvme.supabase.co",
+      process.env.SUPABASE_URL || "https://fxaswgyrcqnnzibvrvme.supabase.co",
     SUPABASE_ANON_KEY:
-      process.env.SUPABASE_ANON_KEY ??
+      process.env.SUPABASE_ANON_KEY ||
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4YXN3Z3lyY3FubnppYnZydm1lIiwicm9sZSI6ImFub24iLCJpYXQiOjE2ODExMjU3NzMsImV4cCI6MTk5NjcwMTc3M30.gnJGKZN1FEkU8ReBIfQDKaHitH-dwIa0RSA6fHNrGgM",
-    APP_ENV: process.env.APP_ENV ?? "testnet",
+    APP_ENV: process.env.APP_ENV || "testnet",
     WALLETCONNECT_PROJECT_ID:
-      process.env.WALLETCONNECT_PROJECT_ID ??
+      process.env.WALLETCONNECT_PROJECT_ID ||
       "97759fb422ac761dea95179fffbf541c",
     AURORA_PLUS_API_URL:
-      process.env.AURORA_PLUS_API_URL ?? "https://aurora.plus/api",
+      process.env.AURORA_PLUS_API_URL || "https://aurora.plus/api",
     MIXPANEL_PROJECT_TOKEN_DEV:
-      process.env.MIXPANEL_PROJECT_TOKEN_DEV ??
+      process.env.MIXPANEL_PROJECT_TOKEN_DEV ||
       "0975cba9be176470d448ea424d28d398",
     MIXPANEL_PROJECT_TOKEN:
-      process.env.MIXPANEL_PROJECT_TOKEN ?? "87e48a76b677290b35838f08b09ffb2a",
+      process.env.MIXPANEL_PROJECT_TOKEN || "87e48a76b677290b35838f08b09ffb2a",
     eas: {
       projectId: "1bec8fff-241b-4728-a194-604cc530392d",
     },
