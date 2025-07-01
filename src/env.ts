@@ -6,7 +6,6 @@ const environmentVariableKeys = [
   "APP_ENV",
   "WALLETCONNECT_PROJECT_ID",
   "AURORA_PLUS_API_URL",
-  "MIXPANEL_PROJECT_TOKEN_DEV",
   "MIXPANEL_PROJECT_TOKEN",
 ] as const
 

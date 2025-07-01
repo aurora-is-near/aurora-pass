@@ -31,9 +31,7 @@ type MixpanelContextType = {
   reset: () => void
 }
 
-const mixpanelToken = __DEV__
-  ? env.MIXPANEL_PROJECT_TOKEN_DEV
-  : env.MIXPANEL_PROJECT_TOKEN
+const mixpanelToken = env.MIXPANEL_PROJECT_TOKEN
 
 export const MixpanelContext = createContext<MixpanelContextType | undefined>(
   undefined
