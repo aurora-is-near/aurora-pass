@@ -23,9 +23,6 @@
       },
       "android": {
         "buildType": "apk"
-      },
-      "env": {
-        "APP_ENV": "mainnet"
       }
     },
     "production": {
@@ -36,7 +33,6 @@
         "image": "macos-sequoia-15.3-xcode-16.2"
       },
       "env": {
-        "APP_ENV": "mainnet",
         "FIREBASE_ENV": "production",
         "SUPABASE_URL": "https://fxaswgyrcqnnzibvrvme.supabase.co",
         "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4YXN3Z3lyY3FubnppYnZydm1lIiwicm9sZSI6ImFub24iLCJpYXQiOjE2ODExMjU3NzMsImV4cCI6MTk5NjcwMTc3M30.gnJGKZN1FEkU8ReBIfQDKaHitH-dwIa0RSA6fHNrGgM",

@@ -3,7 +3,6 @@ import Constants from "expo-constants"
 const environmentVariableKeys = [
   "SUPABASE_URL",
   "SUPABASE_ANON_KEY",
-  "APP_ENV",
   "WALLETCONNECT_PROJECT_ID",
   "AURORA_PLUS_API_URL",
   "MIXPANEL_PROJECT_TOKEN",

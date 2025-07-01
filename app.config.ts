@@ -145,7 +145,6 @@ const config: ExpoConfig = {
     SUPABASE_ANON_KEY:
       process.env.SUPABASE_ANON_KEY ||
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4YXN3Z3lyY3FubnppYnZydm1lIiwicm9sZSI6ImFub24iLCJpYXQiOjE2ODExMjU3NzMsImV4cCI6MTk5NjcwMTc3M30.gnJGKZN1FEkU8ReBIfQDKaHitH-dwIa0RSA6fHNrGgM",
-    APP_ENV: process.env.APP_ENV || "testnet",
     WALLETCONNECT_PROJECT_ID:
       process.env.WALLETCONNECT_PROJECT_ID ||
       "97759fb422ac761dea95179fffbf541c",
