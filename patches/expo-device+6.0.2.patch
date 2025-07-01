@@ -1,5 +1,5 @@
 diff --git a/node_modules/expo-device/ios/UIDevice.swift b/node_modules/expo-device/ios/UIDevice.swift
-index 7d58ee8..8e717c9 100644
+index 7d58ee8..a17d9ec 100644
 --- a/node_modules/expo-device/ios/UIDevice.swift
 +++ b/node_modules/expo-device/ios/UIDevice.swift
 @@ -185,7 +185,13 @@ public extension UIDevice {
@@ -10,7 +10,7 @@ index 7d58ee8..8e717c9 100644
 +// This patch can go once we upgrade Expo, see:
 +// https://github.com/expo/expo/commit/a6c1fc09e33d780b6c80a7be0ba6d710f4e2b8db
 +#if targetEnvironment(simulator)
-+    return trueAdd commentMore actions
++    return true
 +#else
 +    return false
 +#endif
