@@ -13,7 +13,7 @@
     "knip": "knip --production --exclude types",
     "test": "jest",
     "eas-build-pre-install": "[[ -n \"$NPM_TOKEN\" ]] && echo '//npm.pkg.github.com/:_authToken=${NPM_TOKEN}' >> .npmrc || true",
-    "postinstall": "patch-package"
+    "eas-build-post-install": "patch-package"
   },
   "engines": {
     "node": ">=20.8.1"
