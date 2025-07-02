@@ -45,7 +45,8 @@ the [Expo docs](https://docs.expo.dev/develop/development-builds/introduction/).
 
 ### Simulators
 
-To install the app on a simulator run the following command to build locally:
+To install the app on a simulator run the following command(s) to build locally
+for the desired platform(s):
 
 ```txt
 npx eas-cli build -p ios --profile development-simulator --local
@@ -58,8 +59,8 @@ a `.tar.gz` file (which will need to be decompressed first).
 
 ### Real devices
 
-To install the app on a real device run the following command to trigger a remote
-build via EAS
+To install the app on a real device run the following command(s) to trigger a
+remote build via EAS:
 
 ```txt
 npx eas-cli build -p ios --profile development
@@ -123,17 +124,82 @@ npx eas-cli build -p android --profile production
 npx eas-cli build -p ios --profile production
 ```
 
-Once you have built for production you should increment the following properties
-in the `app.config.ts` file:
+Once you have a production build follow the release process for each platform,
+as described below.
 
-```ts
-version
-ios.buildNumber
-android.versionCode
+## Release process
+
+This repository enforces [semantic commit](https://www.conventionalcommits.org)
+messages, which helps us to automate the release process. On merge into the main
+branch the build number is incremented using the
+[semantic-release-react-native](https://github.com/alexandermendes/semantic-release-react-native)
+package.
+
+If a new version was published we trigger the [build workflow](./.github/workflows/build.yml)
+to build for production for both platforms.
+
+Once built you can follow the guides below to submit to the stores for each
+platform.
+
+### iOS
+
+To submit for iOS you will need an
+[Apple developer account](https://developer.apple.com/account)
+with access to the Aurora organisation.
+
+Then run the following steps.
+
+1. Run `npx eas-cli submit -p ios` and follow the prompts to select the latest build.
+2. Sign into [App Store Connect](https://appstoreconnect.apple.com/).
+3. Go to My Apps > Aurora Pass and click the plus icon towards the top left
+4. Enter latest `version` number from the [package.json](./package.json).
+5. Find the build and select the build you submitted earlier.
+6. Fill in the "What's New in This Version" section.
+7. Click **Add for Review** and the top right.
+8. Click **Submit to App Review**.
+
+Once the review is complete:
+
+1. Sign into [App Store Connect](https://appstoreconnect.apple.com/) and navigate
+to the app version awaiting publication (as above).
+2. Click **Release this version**.
+
+### Android
+
+To submit for Android you will need a [Google Play Console](https://play.google.com/console/about)
+account with access to the AuroraLabs organisation.
+
+1. Once the build is complete sign into [Expo](https://expo.dev/), find the
+build and download it (it should be an `.aab` file).
+2. Sign into the [Google Play Console](https://play.google.com/console/about).
+3. Select the Aurora Pass app.
+4. From the sidebar on the left click **Production**
+5. Click **Create new release**.
+6. Upload your build under **App bundles**.
+7. Optionally, you can fill in the **Release notes** section
+(although Google do not currently enforce this).
+8. Scroll down to the bottom and click **Next**.
+9. Scroll down to the bottom and click **Save**.
+10. In the modal that appears click **Go to overview**.
+11. Send the change(s) for review.
+
+Once the review is complete:
+
+1. Sign into the [Google Play Console](https://play.google.com/console/about).
+2. From the sidebar on the left click on **Publishing overview**.
+3. Click **Publish changes**.
+
+### Manual builds
+
+If the automated build process fails for some reason, or you want to build from
+a branch other than main, you can do so by running the following command:
+
+```text
+npx eas-cli build -p all --profile production
 ```
 
-Then **commit this change**. See [App version management](https://docs.expo.dev/build-reference/app-versions/)
-for more details.
+Note that you will need an [Expo](https://expo.dev/) account with access to the
+Aurora Pass organisation.
 
 ## Local Supabase
 
@@ -324,80 +390,6 @@ the following policy for all operations on the `profile` table:
 Where the `sub` is the user's GUID, as specified as a claim in their JWT tokens
 (see the [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html)
 docs for more details).
-
-## Release process
-
-This repository enforces [semantic commit](https://www.conventionalcommits.org)
-messages, which helps us to automate the release process. On merge into the main
-branch the build number is incremented using the
-[semantic-release-react-native](https://github.com/alexandermendes/semantic-release-react-native)
-package.
-
-If a new version was published we trigger the [build workflow](./.github/workflows/build.yml)
-to build for production for both platforms.
-
-Once built you can follow the guides below to submit to the stores for each
-platform.
-
-### iOS
-
-To submit for iOS you will need an
-[Apple developer account](https://developer.apple.com/account)
-with access to the Aurora organisation.
-
-Then run the following steps.
-
-1. Run `npx eas-cli submit -p ios` and follow the prompts to select the latest build.
-2. Sign into [App Store Connect](https://appstoreconnect.apple.com/).
-3. Go to My Apps > Aurora Pass and click the plus icon towards the top left
-4. Enter latest `version` number from the [package.json](./package.json).
-5. Find the build and select the build you submitted earlier.
-6. Fill in the "What's New in This Version" section.
-7. Click **Add for Review** and the top right.
-8. Click **Submit to App Review**.
-
-Once the review is complete:
-
-1. Sign into [App Store Connect](https://appstoreconnect.apple.com/) and navigate
-to the app version awaiting publication (as above).
-2. Click **Release this version**.
-
-### Android
-
-To submit for Android you will need a [Google Play Console](https://play.google.com/console/about)
-account with access to the AuroraLabs organisation.
-
-1. Once the build is complete sign into [Expo](https://expo.dev/), find the
-build and download it (it should be an `.aab` file).
-2. Sign into the [Google Play Console](https://play.google.com/console/about).
-3. Select the Aurora Pass app.
-4. From the sidebar on the left click **Production**
-5. Click **Create new release**.
-6. Upload your build under **App bundles**.
-7. Optionally, you can fill in the **Release notes** section
-(although Google do not currently enforce this).
-8. Scroll down to the bottom and click **Next**.
-9. Scroll down to the bottom and click **Save**.
-10. In the modal that appears click **Go to overview**.
-11. Send the change(s) for review.
-
-Once the review is complete:
-
-1. Sign into the [Google Play Console](https://play.google.com/console/about).
-2. From the sidebar on the left click on **Publishing overview**.
-3. Click **Publish changes**.
-
-### Manual builds
-
-If the automated build process fails for some reason, or you want to build from
-a branch other than main, you can do so by running the following command:
-
-```text
-npx eas-cli build -p all --profile production
-```
-
-Note that you will need an [Expo](https://expo.dev/) account with access to the
-Aurora Pass organisation.
 
 ## Proxy API Queries
 
