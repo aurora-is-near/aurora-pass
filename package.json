@@ -12,7 +12,6 @@
     "lookup": "node ./bin/lookup.js",
     "knip": "knip --production --exclude types",
     "test": "jest",
-    "eas-build-pre-install": "[[ -n \"$NPM_TOKEN\" ]] && echo '//npm.pkg.github.com/:_authToken=${NPM_TOKEN}' >> .npmrc || true",
     "eas-build-post-install": "patch-package"
   },
   "engines": {
@@ -98,7 +97,7 @@
     "yup": "^1.1.1"
   },
   "devDependencies": {
-    "@aurora-is-near/semantic-release-config": "^1.4.3",
+    "@aurora-is-near/semantic-release-config": "^1.5.3",
     "@babel/core": "^7.12.9",
     "@lavamoat/allow-scripts": "^3.3.0",
     "@lavamoat/preinstall-always-fail": "^2.1.0",

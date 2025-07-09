@@ -20,10 +20,10 @@
     "@jridgewell/gen-mapping" "^0.3.5"
     "@jridgewell/trace-mapping" "^0.3.24"
 
-"@aurora-is-near/semantic-release-config@^1.4.3":
-  version "1.4.3"
-  resolved "https://npm.pkg.github.com/download/@aurora-is-near/semantic-release-config/1.4.3/7bfd59c88b1c671ab685df78d672d736d34a4894#7bfd59c88b1c671ab685df78d672d736d34a4894"
-  integrity sha512-a1pk7XWN/lQhdm84hC+a0hbQKqZOI7BXnVbYDMD1UU+5qIu0yPibf+MonIhBQbKlnf3Xx4IJVPO2Cd3K88NTOA==
+"@aurora-is-near/semantic-release-config@^1.5.3":
+  version "1.5.3"
+  resolved "https://registry.yarnpkg.com/@aurora-is-near/semantic-release-config/-/semantic-release-config-1.5.3.tgz#e1276d6f91bdb18aef6907baaa2bd9ed4419e195"
+  integrity sha512-2tcsdoksguqg9Wy8q3Xnsr53UDj68o1WDwl09QY5DnVuxhmPU1mGXmFP6S88qN56FmAHiYijRev7MABHUQW/Mg==
   dependencies:
     "@semantic-release/commit-analyzer" "^13.0.0"
     "@semantic-release/exec" "^6.0.3"
@@ -31,7 +31,8 @@
     "@semantic-release/github" "^11.0.1"
     "@semantic-release/npm" "^12.0.1"
     "@semantic-release/release-notes-generator" "^14.0.1"
-    semantic-release-react-native "^1.12.1"
+    app-root-path "^3.1.0"
+    semantic-release-react-native "^1.12.2"
 
 "@babel/code-frame@7.10.4", "@babel/code-frame@~7.10.4":
   version "7.10.4"
@@ -4750,7 +4751,7 @@ apisauce@^2.1.1:
   dependencies:
     axios "^0.21.4"
 
-app-root-path@^3.0.0:
+app-root-path@^3.0.0, app-root-path@^3.1.0:
   version "3.1.0"
   resolved "https://registry.yarnpkg.com/app-root-path/-/app-root-path-3.1.0.tgz#5971a2fc12ba170369a7a1ef018c71e6e47c2e86"
   integrity sha512-biN3PwB2gUtjaYy/isrU3aNWI5w+fAfvHkSvCKeQGxhmYpwKFUxudR3Yya+KqVRHBmEDYh+/lTozYCFbmzX4nA==
@@ -13478,10 +13479,10 @@ selfsigned@^2.4.1:
     "@types/node-forge" "^1.3.0"
     node-forge "^1"
 
-semantic-release-react-native@^1.12.1:
-  version "1.12.1"
-  resolved "https://registry.yarnpkg.com/semantic-release-react-native/-/semantic-release-react-native-1.12.1.tgz#31e9e90a52331653b0ee5b3e39ddf22f4119f8e7"
-  integrity sha512-jCk6UVq6OpSN9rXE7XviXGVKALvTQe/dFmSxMQd9F6oSoX3K0HAjD24dZcLsChGbobupegMXxusARfr76ZpCzg==
+semantic-release-react-native@^1.12.2:
+  version "1.12.2"
+  resolved "https://registry.yarnpkg.com/semantic-release-react-native/-/semantic-release-react-native-1.12.2.tgz#cf1136d81a9a33440d9978c97f1e7a10a1bd2776"
+  integrity sha512-WOjywQ2NjhcNzLrFyX6LUn91BdLPEK236cxV4663m+/KDL5XBi4brYTbX9wkA2e9pOYbvH4oeYYXO/LKpTvZlg==
   dependencies:
     app-root-path "^3.0.0"
     deepmerge "^4.2.2"
