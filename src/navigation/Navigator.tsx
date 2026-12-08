@@ -17,6 +17,16 @@ import { RootStackParamList } from "../types/navigation"
 
 const Stack = createNativeStackNavigator<RootStackParamList>()
 
+/**
+ * Treat each WalletConnect request as its own screen, so that navigating to a
+ * different request never reuses (and overwrites) one that is already open.
+ */
+const getRequestId = ({
+  params,
+}: {
+  params: RootStackParamList["SignModal" | "SendTransaction"]
+}) => String(params.requestEvent.id)
+
 type ScreenProps = {
   initialRouteName?: keyof RootStackParamList
 }
@@ -31,10 +41,18 @@ export const Navigator = ({ initialRouteName }: ScreenProps) => (
     <Stack.Screen name="HomeTabs" component={HomeTabs} />
 
     <Stack.Group screenOptions={{ presentation: "modal", headerShown: false }}>
-      <Stack.Screen name="SendTransaction" component={SendTransaction} />
+      <Stack.Screen
+        name="SendTransaction"
+        component={SendTransaction}
+        getId={getRequestId}
+      />
       <Stack.Screen name="Connection" component={ConnectionStack} />
       <Stack.Screen name="Mnemonic" component={MnemonicStack} />
-      <Stack.Screen name="SignModal" component={SignModal} />
+      <Stack.Screen
+        name="SignModal"
+        component={SignModal}
+        getId={getRequestId}
+      />
       <Stack.Screen name="ReceiveAssets" component={ReceiveAssets} />
       <Stack.Screen name="TokenModal" component={TokenModal} />
       <Stack.Screen name="SendModal" component={SendStack} />

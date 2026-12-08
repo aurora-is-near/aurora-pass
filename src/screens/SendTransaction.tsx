@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import {
   Alert,
   Keyboard,
@@ -67,7 +67,7 @@ const REJECT_TEXT = "Reject"
 const CONFIRM_TEXT = "Confirm"
 const SPENDING_CAP_TEXT = "Set spending cap"
 
-const SendTransaction = ({ route, navigation }: Props) => {
+const SendTransaction = ({ route }: Props) => {
   const { userProfile } = useUserProfile()
   const { walletAddress, getSignerWallet } = useWallet()
   const { tokenLists, balances, refetch } = useBalances()
@@ -81,9 +81,15 @@ const SendTransaction = ({ route, navigation }: Props) => {
   const [transaction, setTransaction] = useState<WalletTransaction>()
   const [parsedData, setParsedData] = useState<TransactionDescription>()
   const [failingTxWarning, setFailingTxWarning] = useState<string | undefined>()
-  const [swipeListenerReady, setSwipeListenerReady] = useState(false)
-  const { client } = useWalletConnect()
+  const { respondToRequest, completeRequest } = useWalletConnect()
   const { requestEvent, requestSession } = route.params
+
+  // However this screen is closed (approved, rejected or swiped away) the
+  // request is finished with. Any request left unanswered is rejected.
+  useEffect(
+    () => () => completeRequest(requestEvent),
+    [completeRequest, requestEvent]
+  )
   const analytics = useAnalytics()
   const isApprove = parsedData?.sighash === ERC20_APPROVE_SIGHASH
 
@@ -102,24 +108,6 @@ const SendTransaction = ({ route, navigation }: Props) => {
   // Get required request data
   const { topic, params } = requestEvent
   const { request, chainId } = params
-
-  // Reject request when user swipe away.
-  useLayoutEffect(() => {
-    const unsubscribe = navigation.addListener("transitionEnd", () => {
-      if (swipeListenerReady) {
-        const rejectResponse = rejectEIP155Request(requestEvent)
-
-        client?.respondSessionRequest({
-          topic,
-          response: rejectResponse,
-        })
-      } else {
-        setSwipeListenerReady(true)
-      }
-    })
-
-    return unsubscribe
-  }, [navigation, swipeListenerReady, client, requestEvent, topic])
 
   useEffect(() => {
     if (!requestSession) {
@@ -232,7 +220,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         const errDetails = error.body ?? error.message ?? error.toString()
 
         setErrorDetails(`${errDetails.slice(0, 200)}`)
-        await client?.respondSessionRequest({
+        await respondToRequest({
           topic,
           response: formatJsonRpcError(requestEvent.id, errDetails),
         })
@@ -240,7 +228,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     })()
   }, [
     chainId,
-    client,
+    respondToRequest,
     request,
     requestEvent,
     requestSession,
@@ -324,7 +312,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         setErrorDetails(errDetails)
       }
 
-      await client?.respondSessionRequest({
+      await respondToRequest({
         topic,
         response: formatJsonRpcError(requestEvent.id, errDetails),
       })
@@ -356,7 +344,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     })
     setCompleted(true)
     setSending(false)
-    await client?.respondSessionRequest({
+    await respondToRequest({
       topic,
       response,
     })
@@ -373,7 +361,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
     userProfile?.borealis_api_token,
     parsedData,
     requestSession,
-    client,
+    respondToRequest,
     refetch,
     refreshRemainingTransactions,
     isApprove,
@@ -389,7 +377,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
       try {
         const response = rejectEIP155Request(requestEvent)
 
-        await client?.respondSessionRequest({
+        await respondToRequest({
           topic,
           response,
         })
@@ -397,7 +385,7 @@ const SendTransaction = ({ route, navigation }: Props) => {
         logger.error(error)
       }
     }
-  }, [analytics, requestEvent, client, topic])
+  }, [analytics, requestEvent, respondToRequest, topic])
 
   const approvedToken = tokenLists?.[chainId as TEIP155Chain]?.find(
     (t: TokenInfo) => t.address.toLowerCase() === transaction?.to?.toLowerCase()

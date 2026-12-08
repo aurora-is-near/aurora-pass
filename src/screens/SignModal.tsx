@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { formatJsonRpcError } from "@json-rpc-tools/utils"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { ScrollView, Text, View } from "react-native"
@@ -37,16 +37,22 @@ type Props = NativeStackScreenProps<RootStackParamList, "SignModal">
 const REJECT_TEXT = "Reject"
 const APPROVE_TEXT = "Approve"
 
-const SignModal = ({ route, navigation }: Props) => {
+const SignModal = ({ route }: Props) => {
   const [signing, setSigning] = useState(false)
-  const [swipeListenerReady, setSwipeListenerReady] = useState(false)
   const [error, setError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [message, setMessage] = useState<string>("")
   const { walletAddress, getSignerWallet } = useWallet()
-  const { client } = useWalletConnect()
+  const { respondToRequest, completeRequest } = useWalletConnect()
   const analytics = useAnalytics()
   const { requestEvent, requestSession } = route.params
+
+  // However this screen is closed (approved, rejected or swiped away) the
+  // request is finished with. Any request left unanswered is rejected.
+  useEffect(
+    () => () => completeRequest(requestEvent),
+    [completeRequest, requestEvent]
+  )
 
   const resetRequest = useCallback(() => {
     setSigning(false)
@@ -58,24 +64,6 @@ const SignModal = ({ route, navigation }: Props) => {
   // Get required request data
   const { topic, params } = requestEvent
   const { request } = params
-
-  // Reject request when user swipe away.
-  useLayoutEffect(() => {
-    const unsubscribe = navigation.addListener("transitionEnd", () => {
-      if (swipeListenerReady) {
-        const rejectResponse = rejectEIP155Request(requestEvent)
-
-        client?.respondSessionRequest({
-          topic,
-          response: rejectResponse,
-        })
-      } else {
-        setSwipeListenerReady(true)
-      }
-    })
-
-    return unsubscribe
-  }, [navigation, swipeListenerReady, client, requestEvent, topic])
 
   useEffect(() => {
     try {
@@ -100,12 +88,19 @@ const SignModal = ({ route, navigation }: Props) => {
       const errorDetails = error.body ?? error.message ?? error.toString()
 
       setErrorMessage(errorDetails)
-      client?.respondSessionRequest({
+      respondToRequest({
         topic,
         response: formatJsonRpcError(requestEvent.id, errorDetails),
       })
     }
-  }, [client, request, requestEvent.id, resetRequest, topic, walletAddress])
+  }, [
+    respondToRequest,
+    request,
+    requestEvent.id,
+    resetRequest,
+    topic,
+    walletAddress,
+  ])
 
   // Handle approve action (logic varies based on request method)
   const onApprove = useCallback(async () => {
@@ -164,7 +159,7 @@ const SignModal = ({ route, navigation }: Props) => {
     setSigning(false)
     navigate("HomeTabs")
 
-    await client?.respondSessionRequest({
+    await respondToRequest({
       topic,
       response,
     })
@@ -177,7 +172,7 @@ const SignModal = ({ route, navigation }: Props) => {
     )
   }, [
     analytics,
-    client,
+    respondToRequest,
     getSignerWallet,
     requestEvent,
     topic,
@@ -196,7 +191,7 @@ const SignModal = ({ route, navigation }: Props) => {
     navigate("HomeTabs")
     const response = rejectEIP155Request(requestEvent)
 
-    await client?.respondSessionRequest({
+    await respondToRequest({
       topic,
       response,
     })
