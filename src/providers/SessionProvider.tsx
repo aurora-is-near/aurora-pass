@@ -1,7 +1,11 @@
 import type { Session, User } from "@supabase/supabase-js"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { useQueryClient } from "react-query"
-import analytics from "@react-native-firebase/analytics"
+import {
+  getAnalytics,
+  logLogin,
+  setUserId,
+} from "@react-native-firebase/analytics"
 import { supabase } from "../supabase"
 import { logger } from "../logger"
 import { AuthError } from "../errors"
@@ -82,7 +86,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
         refresh_token: refreshToken,
       })
 
-      analytics().logLogin({ method: "email" })
+      void logLogin(getAnalytics(), { method: "email" })
     },
     []
   )
@@ -92,7 +96,7 @@ export const SessionProvider: React.FC<SessionProviderProps> = ({
 
     // Set the user ID for analytics and logging.
     await Promise.all([
-      analytics().setUserId(newSession?.user.id ?? null),
+      setUserId(getAnalytics(), newSession?.user.id ?? null),
       logger.setUserId(newSession?.user.id ?? ""),
     ])
   }, [])

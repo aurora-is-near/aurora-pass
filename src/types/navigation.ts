@@ -75,12 +75,9 @@ export type RootStackParamList = {
   SendTransaction: SessionRequestParams
   Transaction: { hash: string }
   Settings?: NavigatorScreenParams<SettingsStackParamList>
-  DevSettings: undefined
   ReceiveAssets: undefined
   SendModal?: NavigatorScreenParams<SendStackParamList>
   TokenModal: { token: Token }
-  IapProducts: undefined
-  TransactionsExplainer: undefined
   AuthCallback: undefined
   DeeplinkConnection: { appId: string }
 }

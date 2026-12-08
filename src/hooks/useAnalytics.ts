@@ -1,4 +1,7 @@
-import analytics from "@react-native-firebase/analytics"
+import {
+  getAnalytics,
+  logEvent as logAnalyticsEvent,
+} from "@react-native-firebase/analytics"
 import { useCallback } from "react"
 
 export type AnalyticsEvent = {
@@ -29,7 +32,7 @@ export const useAnalytics = () => {
       eventName: T,
       data?: AnalyticsEvent[T]
     ) => {
-      analytics().logEvent(eventName, data)
+      void logAnalyticsEvent(getAnalytics(), eventName as string, data)
     },
     []
   )

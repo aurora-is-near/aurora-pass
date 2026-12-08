@@ -7,7 +7,7 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "node": "20.8.1"
+      "node": "24.22.2"
     },
     "development-simulator": {
       "extends": "development",
@@ -17,7 +17,7 @@
     },
     "internal": {
       "distribution": "internal",
-      "node": "20.8.1",
+      "node": "24.22.2",
       "ios": {
         "resourceClass": "m-medium"
       },
@@ -31,10 +31,9 @@
     },
     "production": {
       "distribution": "store",
-      "node": "20.8.1",
+      "node": "24.22.2",
       "ios": {
-        "resourceClass": "m-medium",
-        "image": "macos-sequoia-15.3-xcode-16.2"
+        "resourceClass": "m-medium"
       },
       "env": {
         "FIREBASE_ENV": "production",

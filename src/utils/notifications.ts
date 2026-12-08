@@ -29,7 +29,6 @@ export const requestNotificationsPermission = async () => {
       allowAlert: true,
       allowBadge: true,
       allowSound: true,
-      allowAnnouncements: true,
     },
   })
 }

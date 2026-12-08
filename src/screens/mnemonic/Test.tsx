@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Animated, Pressable, ScrollView, Text, View } from "react-native"
 import clsx from "clsx"
-import { navigate, navigationRef } from "../../utils/RootNavigation"
+import { NavigationProp, useNavigation } from "@react-navigation/native"
+import { navigationRef } from "../../utils/RootNavigation"
+import { MnemonicStackParamList } from "../../types/navigation"
 import useTheme from "../../hooks/useTheme"
 import { useWallet } from "../../hooks/useWallet"
 import { BACKUP_DONE } from "../../utils/constants"
@@ -15,6 +17,7 @@ import useMixpanel from "../../hooks/useMixpanel"
 import { KeyValueStorage } from "../../key-value-storage"
 
 const Test = () => {
+  const navigation = useNavigation<NavigationProp<MnemonicStackParamList>>()
   const { colors } = useTheme()
   const [mnemonicIndexes, setMnemonicIndexes] = useState<number[]>([])
   const [selectedWords, setSelectedWords] = useState<string[]>([])
@@ -79,8 +82,8 @@ const Test = () => {
 
     KeyValueStorage.setItem(BACKUP_DONE, "true")
     trackEvent("Backup done")
-    navigate("MnemonicComplete")
-  }, [selectedWords, setItem, trackEvent])
+    navigation.navigate("MnemonicComplete")
+  }, [navigation, selectedWords, setItem, trackEvent])
 
   const shuffledMnemonic = useMemo(
     () => [...mnemonic].sort(() => Math.random() - 0.5),

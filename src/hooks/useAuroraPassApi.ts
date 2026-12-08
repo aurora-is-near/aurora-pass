@@ -1,5 +1,4 @@
 import { useCallback } from "react"
-import { Purchase } from "react-native-iap"
 import { Platform } from "react-native"
 import * as Device from "expo-device"
 import Constants from "expo-constants"
@@ -15,10 +14,7 @@ export const useAuroraPassApi = () => {
   const { showAlertModal } = useAlertModal()
 
   const purchaseTransactionPack = useCallback(
-    async (
-      productDetails: IapProductDetails,
-      transactionReceipt: Purchase["transactionReceipt"]
-    ) => {
+    async (productDetails: IapProductDetails, transactionReceipt: string) => {
       const { data, error } = await supabase.functions.invoke("purchase", {
         body: {
           numberOfTransactions: productDetails.numberOfTransactions,

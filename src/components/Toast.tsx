@@ -1,4 +1,4 @@
-import { FunctionComponent, ReactNode, useState } from "react"
+import { FunctionComponent, ReactElement, ReactNode, useState } from "react"
 import ToastMessage, {
   BaseToast,
   ToastShowParams,
@@ -82,7 +82,7 @@ const WarningIcon = () => (
 
 const NoIcon = () => <></>
 
-const getIcon = (type?: ToastType): (() => JSX.Element) => {
+const getIcon = (type?: ToastType): (() => ReactElement) => {
   switch (type) {
     case "success":
       return SuccessIcon

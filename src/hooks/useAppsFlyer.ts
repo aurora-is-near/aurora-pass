@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react"
-import appsFlyer, {
-  ConversionData,
-  UnifiedDeepLinkData,
-} from "react-native-appsflyer"
+import appsFlyer, { ConversionData, DeepLinkData } from "react-native-appsflyer"
 import { logger } from "../logger"
 import { useInternalLink } from "./useInternalLink"
 import { RootNavigationRef } from "../utils/RootNavigation"
@@ -11,15 +8,28 @@ import { APP_DETAILS } from "../screens/DeeplinkConnection"
 const APPS_FLYER_APP_ID = "6447244286"
 const APPS_FLYER_DEV_KEY = "QnhnX6TcV96dEBu9KqznM7"
 
+const getString = (value: unknown): string | undefined =>
+  typeof value === "string" && value ? value : undefined
+
+/**
+ * Conversion data may arrive either as a flat object or nested under a `data`
+ * key, depending on the platform and SDK version.
+ */
+const getConversionAttributes = (res: ConversionData) =>
+  (typeof res.data === "object" && res.data ? res.data : res) as Record<
+    string,
+    unknown
+  >
+
 export const useAppsFlyer = (navigationRef: RootNavigationRef) => {
   const { navigateToInternalLink } = useInternalLink(navigationRef)
-  const [pendingDeepLinkData, setPendingDeepLinkData] = useState<
-    UnifiedDeepLinkData | undefined
+  const [pendingDeepLinkValue, setPendingDeepLinkValue] = useState<
+    string | undefined
   >()
 
   useEffect(() => {
-    const deepLinkCallback = (res: UnifiedDeepLinkData) => {
-      const deepLinkValue = res.data.deep_link_value
+    const onDeepLinking = (res: DeepLinkData) => {
+      const deepLinkValue = getString(res.deepLink?.deep_link_value)
 
       // If no `deep_link_value` was specified then this is not an AppsFlyer
       // deep link.
@@ -27,7 +37,7 @@ export const useAppsFlyer = (navigationRef: RootNavigationRef) => {
         return
       }
 
-      logger.debug(`Received AppsFlyer deep link: ${res.data.link}`)
+      logger.debug(`Received AppsFlyer deep link: ${res.deepLink?.link}`)
       logger.debug(`AppsFlyer deep link value: ${deepLinkValue}`)
 
       // If the navigation ref isn't ready yet then store the deep link data for
@@ -37,7 +47,7 @@ export const useAppsFlyer = (navigationRef: RootNavigationRef) => {
           "AppsFlyer deep link marked as pending until navigation ref is ready"
         )
 
-        setPendingDeepLinkData(res)
+        setPendingDeepLinkValue(deepLinkValue)
 
         return
       }
@@ -45,14 +55,13 @@ export const useAppsFlyer = (navigationRef: RootNavigationRef) => {
       void navigateToInternalLink(deepLinkValue)
     }
 
-    const onDeepLinkUnsubscribe = appsFlyer.onDeepLink(deepLinkCallback)
+    const onConversionDataSuccess = (res: ConversionData) => {
+      const { af_status: status, campaign } = getConversionAttributes(res)
 
-    appsFlyer.onInstallConversionData((res: ConversionData) => {
-      if (res.data.af_status === "Organic") {
+      if (status === "Organic") {
         return
       }
 
-      const { campaign } = res.data
       const appId = Object.entries(APP_DETAILS).find(
         ([, { appsFlyerCampaignName }]) => appsFlyerCampaignName === campaign
       )?.[0]
@@ -64,27 +73,32 @@ export const useAppsFlyer = (navigationRef: RootNavigationRef) => {
       }
 
       navigationRef.navigate("DeeplinkConnection", { appId })
+    }
+
+    // The deep link listener must be registered before the SDK is initialised
+    // otherwise any deep link that launched the app is dropped.
+    void appsFlyer.registerDeepLinkListener({ onDeepLinking })
+
+    appsFlyer
+      .init({ devKey: APPS_FLYER_DEV_KEY, appId: APPS_FLYER_APP_ID })
+      .then(() => {
+        logger.debug("AppsFlyer initialised successfully")
+      }, logger.error)
+
+    void appsFlyer.registerConversionListener({ onConversionDataSuccess })
+
+    // The SDK no longer starts itself, it must be started once the native
+    // session is ready.
+    void appsFlyer.registerSessionReadyListener(() => {
+      appsFlyer.start().catch(logger.error)
     })
 
-    appsFlyer.initSdk(
-      {
-        devKey: APPS_FLYER_DEV_KEY,
-        appId: APPS_FLYER_APP_ID,
-        isDebug: false,
-        onInstallConversionDataListener: true,
-        timeToWaitForATTUserAuthorization: 10,
-        onDeepLinkListener: true,
-      },
-      () => {
-        logger.debug("AppsFlyer initialised successfully")
-      },
-      logger.error
-    )
-
     return () => {
-      onDeepLinkUnsubscribe()
+      // Listeners can only be unregistered on Android, the call rejects on iOS.
+      appsFlyer.unregisterDeepLinkListener().catch(() => {})
+      appsFlyer.unregisterConversionListener().catch(() => {})
     }
   }, [navigateToInternalLink, navigationRef])
 
-  return { pendingDeepLinkData }
+  return { pendingDeepLinkValue }
 }

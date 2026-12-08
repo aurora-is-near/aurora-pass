@@ -8,4 +8,5 @@ const config = getDefaultConfig(__dirname, {
 module.exports = withNativeWind(config, {
   input: "./global.css",
   inlineRem: 16,
+  typescriptEnvPath: "src/types/nativewind-env.d.ts",
 })

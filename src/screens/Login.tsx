@@ -2,11 +2,11 @@ import {
   Image,
   Keyboard,
   Pressable,
-  SafeAreaView,
   ScrollView,
   Text,
   View,
 } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 import * as Yup from "yup"
 import { isAuthError } from "@supabase/supabase-js"
 import { Controller, useForm } from "react-hook-form"

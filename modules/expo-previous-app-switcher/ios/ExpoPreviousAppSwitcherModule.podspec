@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.description      = 'A local Expo module for switching to the previous app'
   s.author           = 'Alex Mendes'
   s.homepage         = 'https://docs.expo.dev/modules/'
-  s.platforms        = { :ios => '13.0' }
+  s.platforms        = { :ios => '16.4' }
   s.swift_version    = '5.4'
   s.source           = { git: '' }
   s.static_framework = true

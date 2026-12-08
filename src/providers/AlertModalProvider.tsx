@@ -1,11 +1,9 @@
 import React, { useCallback, useMemo, useState } from "react"
-import { Text, View } from "react-native"
-import Modal from "react-native-modal"
+import { Modal, Pressable, Text, View } from "react-native"
 import clsx from "clsx"
 import useTheme from "../hooks/useTheme"
 import ErrorIcon from "../icons/ErrorIcon"
 import CheckIcon from "../icons/CheckIcon"
-import { ALERT_MODAL_ANIMATION_DURATION } from "../utils/constants"
 import Button from "../components/Button"
 
 type AlertModalType = "error" | "success"
@@ -29,20 +27,6 @@ export interface IAlertModalContext {
 
 type AlertModalProviderProps = {
   children: React.ReactNode
-}
-
-const hideAnimation = {
-  opacity: 0,
-  scaleX: 0.95,
-  scaleY: 0.95,
-  transform: [{ translateY: 15 }],
-}
-
-const showAnimation = {
-  opacity: 1,
-  scaleX: 1,
-  scaleY: 1,
-  transform: [{ translateY: 0 }],
 }
 
 export const AlertModalContext = React.createContext<IAlertModalContext>({
@@ -98,23 +82,22 @@ export const AlertModalProvider: React.FC<AlertModalProviderProps> = ({
     <AlertModalContext.Provider value={ctx}>
       {children}
       <Modal
-        isVisible={isAlertModalVisible}
-        onBackdropPress={dismissAlertModal}
-        onSwipeComplete={dismissAlertModal}
-        animationIn={{
-          0: hideAnimation,
-          1: showAnimation,
-          easing: "ease-out",
-        }}
-        animationOut={{
-          0: showAnimation,
-          1: hideAnimation,
-          easing: "ease-out",
-        }}
-        animationInTiming={ALERT_MODAL_ANIMATION_DURATION}
-        animationOutTiming={ALERT_MODAL_ANIMATION_DURATION}
+        visible={isAlertModalVisible}
+        onRequestClose={dismissAlertModal}
+        animationType="fade"
+        transparent
+        statusBarTranslucent
+        navigationBarTranslucent
       >
-        <View className="z-50 items-center justify-center flex-1">
+        <Pressable
+          accessible={false}
+          onPress={dismissAlertModal}
+          className="absolute top-0 bottom-0 left-0 right-0 bg-black/70"
+        />
+        <View
+          pointerEvents="box-none"
+          className="z-50 items-center justify-center flex-1 px-5"
+        >
           <View className="relative items-center justify-center w-full p-4 bg-white border border-slate-100 rounded-xl max-w-96">
             <View
               className={clsx(

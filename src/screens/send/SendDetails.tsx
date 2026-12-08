@@ -6,6 +6,7 @@ import {
   Pressable,
   Text,
   TextInput,
+  type TextInputInstance,
   View,
 } from "react-native"
 import { NativeStackScreenProps } from "@react-navigation/native-stack"
@@ -79,7 +80,7 @@ const SendDetails = ({ route }: Props) => {
     [chain, userProfile?.borealis_api_token]
   )
 
-  const toInputRef = useRef<TextInput>(null)
+  const toInputRef = useRef<TextInputInstance>(null)
   const focusInput = () => toInputRef.current?.focus()
 
   const {

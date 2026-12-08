@@ -11,32 +11,29 @@ jest.mock("./src/env", () => ({
 }))
 
 jest.mock("@react-native-firebase/remote-config", () => ({
-  __esModule: true,
-  default: jest.fn(() => ({
-    getValue: jest.fn(() => ({
-      asBoolean: () => true,
-      asString: () => true,
-    })),
+  getRemoteConfig: jest.fn(() => ({})),
+  fetchAndActivate: jest.fn(),
+  getValue: jest.fn(() => ({
+    asBoolean: () => true,
+    asString: () => true,
   })),
 }))
 
 jest.mock("@react-native-firebase/crashlytics", () => ({
-  __esModule: true,
-  default: jest.fn(() => ({
-    log: jest.fn(),
-    recordError: jest.fn(),
-    setUserId: jest.fn(),
-  })),
+  getCrashlytics: jest.fn(() => ({})),
+  log: jest.fn(),
+  recordError: jest.fn(),
+  setUserId: jest.fn(),
+  setAttribute: jest.fn(),
+  setAttributes: jest.fn(),
 }))
 
 jest.mock("@react-native-firebase/analytics", () => ({
-  __esModule: true,
-  default: jest.fn(() => ({
-    logScreenView: jest.fn(),
-    logLogin: jest.fn(),
-    logEvent: jest.fn(),
-    setUserId: jest.fn(),
-  })),
+  getAnalytics: jest.fn(() => ({})),
+  logScreenView: jest.fn(),
+  logLogin: jest.fn(),
+  logEvent: jest.fn(),
+  setUserId: jest.fn(),
 }))
 
 jest.mock("@supabase/supabase-js", () => {
@@ -111,6 +108,17 @@ jest.mock("@react-navigation/native", () => {
     }),
   }
 })
+
+// MMKV falls back to an in-memory store under Jest, but still imports Nitro.
+jest.mock("react-native-nitro-modules", () => ({
+  NitroModules: {
+    createHybridObject: jest.fn(),
+  },
+}))
+
+jest.mock("react-native-worklets", () =>
+  require("react-native-worklets/lib/module/mock")
+)
 
 jest.mock("react-native-reanimated", () => {
   const { useState, createElement } = jest.requireActual("react")

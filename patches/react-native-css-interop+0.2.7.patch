@@ -1,0 +1,34 @@
+diff --git a/node_modules/react-native-css-interop/dist/runtime/native/native-interop.js b/node_modules/react-native-css-interop/dist/runtime/native/native-interop.js
+index 254b7ba..64be05f 100644
+--- a/node_modules/react-native-css-interop/dist/runtime/native/native-interop.js
++++ b/node_modules/react-native-css-interop/dist/runtime/native/native-interop.js
+@@ -14,6 +14,12 @@ function interop(component, configs, originalProps, ref) {
+     const inheritedVariables = (0, react_1.useContext)(styles_1.VariableContext);
+     const inheritedContainers = (0, react_1.useContext)(globals_1.containerContext);
+     const props = { ...originalProps };
++    // Patched: a style function (e.g. Pressable's `({ pressed }) => style`)
++    // can't be merged as an object, so set it aside and re-apply it below.
++    const styleFn = typeof props.style === "function" ? props.style : undefined;
++    if (styleFn) {
++        delete props.style;
++    }
+     const sharedState = (0, react_1.useState)({
+         initialRender: true,
+         originalProps,
+@@ -168,7 +174,15 @@ function interop(component, configs, originalProps, ref) {
+     }, []);
+     sharedState.originalProps = originalProps;
+     sharedState.initialRender = false;
+-    return (0, render_component_1.renderComponent)(component, sharedState, { ref, ...props, ...memoOutput.handlers }, memoOutput.possiblyAnimatedProps, variables, containers);
++    let possiblyAnimatedProps = memoOutput.possiblyAnimatedProps;
++    if (styleFn && sharedState.animated === render_component_1.UpgradeState.NONE) {
++        const interopStyle = possiblyAnimatedProps.style;
++        possiblyAnimatedProps = {
++            ...possiblyAnimatedProps,
++            style: (state) => interopStyle ? [interopStyle, styleFn(state)] : styleFn(state),
++        };
++    }
++    return (0, render_component_1.renderComponent)(component, sharedState, { ref, ...props, ...memoOutput.handlers }, possiblyAnimatedProps, variables, containers);
+ }
+ function initReducer({ dispatch, config, reducer, className, }) {
+     return reducer({

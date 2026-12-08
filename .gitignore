@@ -12,6 +12,8 @@ web-build/
 *.app
 /android/
 /ios/
+modules/*/android/build/
+modules/*/android/.gradle/
 
 # Secret keys
 *.jks

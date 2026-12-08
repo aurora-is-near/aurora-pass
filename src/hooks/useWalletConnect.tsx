@@ -51,6 +51,7 @@ const sendNotification = async () => {
       body: "Tap to open.",
     },
     trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: 5,
     },
   })

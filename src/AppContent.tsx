@@ -1,28 +1,42 @@
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { StatusBar } from "expo-status-bar"
-import { NavigationState, useNavigationState } from "@react-navigation/native"
+import { NavigationState } from "@react-navigation/native"
 import { SplashScreen } from "./components/splash/SplashScreen"
 import { Toast } from "./components/Toast"
 import { navigationRef } from "./utils/RootNavigation"
 import { useInitialStackName } from "./hooks/useInitialStackName"
 import { Navigator } from "./navigation/Navigator"
 
-const getActiveRouteName = (state?: NavigationState): string | null => {
-  if (!state?.routes || state.routes.length === 0) {
-    return null
-  }
+/**
+ * Get the name of the currently focused route.
+ *
+ * This component is rendered outside of any navigator, so we subscribe to the
+ * navigation container rather than reading the state from context.
+ */
+const useActiveRouteName = (): string | null => {
+  const [activeRouteName, setActiveRouteName] = useState<string | null>(null)
 
-  const route = state.routes[state.index]
+  useEffect(() => {
+    const update = () => {
+      setActiveRouteName(
+        navigationRef.isReady()
+          ? navigationRef.getCurrentRoute()?.name ?? null
+          : null
+      )
+    }
 
-  if (!route) {
-    return null
-  }
+    update()
 
-  if (route.state) {
-    return getActiveRouteName(route.state as NavigationState)
-  }
+    const unsubscribeFromState = navigationRef.addListener("state", update)
+    const unsubscribeFromReady = navigationRef.addListener("ready", update)
 
-  return route.name
+    return () => {
+      unsubscribeFromState()
+      unsubscribeFromReady()
+    }
+  }, [])
+
+  return activeRouteName
 }
 
 const getActiveStackName = (state?: NavigationState): string | null => {
@@ -43,7 +57,7 @@ const getActiveStackName = (state?: NavigationState): string | null => {
  * screen once we are ready to present the app.
  */
 const AppContent = () => {
-  const activeRouteName = useNavigationState(getActiveRouteName)
+  const activeRouteName = useActiveRouteName()
   const { initialStackName, isLoading: isLoadingInitialStackName } =
     useInitialStackName()
 
@@ -100,12 +114,12 @@ const AppContent = () => {
       return
     }
 
-    navigationRef.navigate(initialStackName)
+    navigationRef.navigate(initialStackName, undefined, { pop: true })
   }, [initialStackName])
 
   return (
     <>
-      <StatusBar style={statusBarStyle} translucent />
+      <StatusBar style={statusBarStyle} />
       <SplashScreen hide={!isLoadingInitialStackName}>
         {!isLoadingInitialStackName && (
           <Navigator initialRouteName={initialStackName} />

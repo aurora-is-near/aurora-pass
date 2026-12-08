@@ -6,7 +6,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated"
-import { LinearGradient } from "expo-linear-gradient"
+import { LinearGradient, type LinearGradientProps } from "expo-linear-gradient"
 import clsx from "clsx"
 import { Collapsible } from "./Collapsible"
 import { ANIMATION_DURATION_MEDIUM } from "../utils/constants"
@@ -21,8 +21,8 @@ type DismissibleBannerProps = {
   backgroundColor?: "orange"
   label?: string
   linearGradient?: {
-    colors: string[]
-    locations?: number[]
+    colors: LinearGradientProps["colors"]
+    locations?: LinearGradientProps["locations"]
   }
 }
 
@@ -52,12 +52,9 @@ export const DismissibleBanner = ({
     )
   }, [opacity, onClose])
 
-  const style = useAnimatedStyle(
-    () => ({
-      opacity: isCollapsed ? 0 : opacity.value,
-    }),
-    [opacity]
-  )
+  const style = useAnimatedStyle(() => ({
+    opacity: isCollapsed ? 0 : opacity.value,
+  }))
 
   return (
     <Collapsible

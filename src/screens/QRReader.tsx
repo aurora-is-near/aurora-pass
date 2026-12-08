@@ -105,7 +105,7 @@ const QRReader = ({ onQrCodeRead, onPaste }: QRReaderProps) => {
           barcodeScannerSettings={{
             barcodeTypes: ["qr"],
           }}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
           mute
         />
       )}

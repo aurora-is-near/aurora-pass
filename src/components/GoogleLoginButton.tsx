@@ -1,5 +1,5 @@
 import Constants from "expo-constants"
-import analytics from "@react-native-firebase/analytics"
+import { getAnalytics, logLogin } from "@react-native-firebase/analytics"
 import * as AuthSession from "expo-auth-session"
 import { openAuthSessionAsync } from "expo-web-browser"
 import qs from "qs"
@@ -104,7 +104,7 @@ const signInViaBrowser = async (provider: "google") => {
     throw new Error(`${sessionError.message} ${stringifiedResult}`)
   }
 
-  analytics().logLogin({ method: "google" })
+  void logLogin(getAnalytics(), { method: "google" })
 }
 
 const GoogleLoginButton = () => {

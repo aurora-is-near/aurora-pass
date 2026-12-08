@@ -1,6 +1,6 @@
 import { NavigationContainer as RnNavigationContainer } from "@react-navigation/native"
 import { ReactNode, useCallback, useRef } from "react"
-import analytics from "@react-native-firebase/analytics"
+import { getAnalytics, logScreenView } from "@react-native-firebase/analytics"
 import { navigationRef } from "../utils/RootNavigation"
 import { useAppsFlyer } from "../hooks/useAppsFlyer"
 import { useInternalLink } from "../hooks/useInternalLink"
@@ -11,8 +11,8 @@ type NavigationContainerProps = {
 }
 
 export const NavigationContainer = ({ children }: NavigationContainerProps) => {
-  const routeNameRef = useRef<string>()
-  const { pendingDeepLinkData } = useAppsFlyer(navigationRef)
+  const routeNameRef = useRef<string | undefined>(undefined)
+  const { pendingDeepLinkValue } = useAppsFlyer(navigationRef)
   const { navigateToInternalLink } = useInternalLink()
 
   const onStateChange = useCallback(async () => {
@@ -24,19 +24,19 @@ export const NavigationContainer = ({ children }: NavigationContainerProps) => {
       routeNameRef.current = currentRouteName
 
       // Log the screen view
-      await analytics().logScreenView({ screen_name: currentRouteName })
+      await logScreenView(getAnalytics(), { screen_name: currentRouteName })
     }
   }, [])
 
   const onReady = useCallback(() => {
     routeNameRef.current = navigationRef.getCurrentRoute()?.name
 
-    if (pendingDeepLinkData) {
-      void navigateToInternalLink(pendingDeepLinkData.data.deep_link_value)
+    if (pendingDeepLinkValue) {
+      void navigateToInternalLink(pendingDeepLinkValue)
 
       return
     }
-  }, [navigateToInternalLink, pendingDeepLinkData])
+  }, [navigateToInternalLink, pendingDeepLinkValue])
 
   return (
     <RnNavigationContainer

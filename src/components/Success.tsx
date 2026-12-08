@@ -40,7 +40,7 @@ const Success = ({
             loop={false}
             duration={2000}
             source={require("../../assets/confetti.json")}
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
           />
           <View />
           <View className="items-center">

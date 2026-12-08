@@ -4,6 +4,7 @@ import {
   TextInput as RnTextInput,
   TextInputProps as RnTextInputProps,
   Text,
+  type TextInputInstance,
   View,
 } from "react-native"
 import clsx from "clsx"
@@ -15,7 +16,7 @@ type TextInputProps = RnTextInputProps & {
 }
 
 const TextInput = ({ label, className, error, ...rest }: TextInputProps) => {
-  const inputRef = useRef<RnTextInput>(null)
+  const inputRef = useRef<TextInputInstance>(null)
   const focusInput = () => inputRef.current?.focus()
 
   return (

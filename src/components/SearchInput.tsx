@@ -1,5 +1,10 @@
 import { useRef } from "react"
-import { Pressable, TextInput, View } from "react-native"
+import {
+  Pressable,
+  TextInput,
+  type TextInputInstance,
+  View,
+} from "react-native"
 import clsx from "clsx"
 import SearchIcon from "../icons/SearchIcon"
 import useTheme from "../hooks/useTheme"
@@ -17,7 +22,7 @@ const SearchInput = ({
   className?: string
 }) => {
   const { colors } = useTheme()
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<TextInputInstance>(null)
   const focusInput = () => inputRef.current?.focus()
 
   return (

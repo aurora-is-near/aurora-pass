@@ -19,9 +19,14 @@ import clsx from "clsx"
 import Container from "../components/Container"
 import useTheme from "../hooks/useTheme"
 
+type BottomSheetButton = ReactElement<{
+  className?: string
+  children?: ReactNode
+}>
+
 type BottomSheetProps = {
   content: ReactNode
-  buttons?: ReactElement[]
+  buttons?: BottomSheetButton[]
 }
 
 export interface IBottomSheetContext {
@@ -83,7 +88,7 @@ export const BottomSheetProvider: React.FC<BottomSheetProviderProps> = ({
 }) => {
   const { colors } = useTheme()
   const [content, setContent] = useState<ReactNode>()
-  const [buttons, setButtons] = useState<ReactElement[]>()
+  const [buttons, setButtons] = useState<BottomSheetButton[]>()
   const { bottom } = useSafeAreaInsets()
   const bottomSheetRef = useRef<BottomSheet>(null)
 
@@ -126,7 +131,7 @@ export const BottomSheetProvider: React.FC<BottomSheetProviderProps> = ({
             opacity={0.7}
             style={[
               { backgroundColor: colors.slate[900] },
-              StyleSheet.absoluteFillObject,
+              StyleSheet.absoluteFill,
             ]}
           />
         )}
@@ -148,7 +153,7 @@ export const BottomSheetProvider: React.FC<BottomSheetProviderProps> = ({
                 {buttons.map((button) => {
                   const buttonWithClassName = cloneElement(button, {
                     className: `${button.props.className} flex-grow`,
-                    key: button.props.children,
+                    key: String(button.props.children),
                   })
 
                   return buttonWithClassName

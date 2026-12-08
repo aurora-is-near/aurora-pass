@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react"
 import { Pressable, ScrollView, Text, View } from "react-native"
 import * as Clipboard from "expo-clipboard"
+import { NavigationProp, useNavigation } from "@react-navigation/native"
 import useTheme from "../../hooks/useTheme"
-import { navigate, navigationRef } from "../../utils/RootNavigation"
+import { navigationRef } from "../../utils/RootNavigation"
+import { MnemonicStackParamList } from "../../types/navigation"
 import { useWallet } from "../../hooks/useWallet"
 import { logger } from "../../logger"
 import { SecureScreen } from "../../components/SecureScreen"
@@ -42,6 +44,7 @@ const MnemonicPhrase = ({
 )
 
 const Phrase = () => {
+  const navigation = useNavigation<NavigationProp<MnemonicStackParamList>>()
   const { colors } = useTheme()
   const [checked, setChecked] = useState(false)
   const [didCopy, setDidCopy] = useState(false)
@@ -191,7 +194,7 @@ const Phrase = () => {
                 />
                 <Button
                   disabled={!checked || !mnemonic.length}
-                  onPress={() => navigate("MnemonicTest")}
+                  onPress={() => navigation.navigate("MnemonicTest")}
                 >
                   Continue
                 </Button>

@@ -10,20 +10,21 @@ import PagerView from "react-native-pager-view"
 import Animated from "react-native-reanimated"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { cssInterop } from "nativewind"
-import { AVPlaybackSource, ResizeMode, Video } from "expo-av"
+import { type VideoSource } from "expo-video"
 import { Circle, Defs, Mask, Rect, Svg } from "react-native-svg"
 import { usePagerView } from "../hooks/usePagerView"
 import Button from "./Button"
 import AuroraTriangleGradient from "../icons/AuroraTriangleGradient"
 import Container from "./Container"
 import { CarouselPagination } from "./CarouselPagination"
+import { BackgroundVideo } from "./BackgroundVideo"
 import useTheme from "../hooks/useTheme"
 
 interface CarouselProps {
   continueButtonText?: string
   onContinueButtonPress?: () => void
   showAuroraLogo?: boolean
-  backgroundVideoSource?: AVPlaybackSource
+  backgroundVideoSource?: VideoSource
   items: {
     heading: string
     paragraph: ReactNode
@@ -34,11 +35,6 @@ interface CarouselProps {
 const AnimatedPager = Animated.createAnimatedComponent(PagerView)
 
 cssInterop(AnimatedPager, {
-  className: {
-    target: "style",
-  },
-})
-cssInterop(Video, {
   className: {
     target: "style",
   },
@@ -78,13 +74,9 @@ export const Carousel: FC<CarouselProps> = ({
     <View className="flex-grow bg-slate-800">
       {backgroundVideoSource && (
         <View className="absolute top-0 aspect-square w-[200%] -left-1/2">
-          <Video
+          <BackgroundVideo
             className="w-full h-full"
             source={backgroundVideoSource}
-            useNativeControls={false}
-            resizeMode={ResizeMode.COVER}
-            isLooping
-            shouldPlay
           />
         </View>
       )}

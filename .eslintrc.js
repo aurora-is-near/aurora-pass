@@ -164,7 +164,7 @@ module.exports = {
             patterns: [
               {
                 group: ["react-native-mmkv"],
-                importNames: ["MMKV"],
+                importNames: ["MMKV", "createMMKV"],
                 message: "Use our custom KeyValueStorage interface instead",
               },
               {

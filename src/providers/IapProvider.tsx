@@ -2,15 +2,15 @@ import React, { useCallback, useEffect, useMemo, useState } from "react"
 import {
   ErrorCode,
   finishTransaction,
-  ProductPurchase,
+  getReceiptDataIOS,
   Purchase,
   PurchaseError,
   purchaseErrorListener,
   purchaseUpdatedListener,
-  RequestPurchase,
   requestPurchase,
-  Sku,
-} from "react-native-iap"
+  RequestPurchaseProps,
+  requestReceiptRefreshIOS,
+} from "expo-iap"
 import { useNavigation } from "@react-navigation/native"
 import { useMutation, useQueryClient } from "react-query"
 import { useNetInfo } from "@react-native-community/netinfo"
@@ -44,8 +44,27 @@ export const IapContext = React.createContext<IIapContext>({
   isProcessingPurchase: false,
 })
 
-const getErrorNameFromCode = (errorCode?: ErrorCode) =>
-  errorCode ? ErrorCode[errorCode] : "Unknown Error"
+/**
+ * Get the receipt that our API validates for a purchase.
+ *
+ * On iOS this is the base64 encoded App Store receipt and on Android it is the
+ * original purchase JSON returned by Google Play.
+ */
+const getTransactionReceipt = async (
+  purchase: Purchase
+): Promise<string | null> => {
+  if (Platform.OS === "ios") {
+    // The receipt may not have been written to disk yet immediately after a
+    // first purchase, in which case we have to ask Apple for it.
+    return (await getReceiptDataIOS()) || requestReceiptRefreshIOS()
+  }
+
+  if ("dataAndroid" in purchase && purchase.dataAndroid) {
+    return purchase.dataAndroid
+  }
+
+  return purchase.purchaseToken ?? null
+}
 
 export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
   const { iapProducts } = useIapProducts()
@@ -79,25 +98,24 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
     [showAlertModal]
   )
 
-  const getPurchaseData = useCallback(
-    (sku: Sku): RequestPurchase => {
-      if (Platform.OS === "android") {
-        return { skus: [sku] }
-      }
-
-      if (Platform.OS === "ios") {
-        return {
-          sku,
-          andDangerouslyFinishTransactionAutomaticallyIOS: false,
-          obfuscatedAccountIdAndroid: String(userProfile?.id),
-          obfuscatedProfileIdAndroid: "",
-        }
-      }
-
+  const getPurchaseData = useCallback((sku: string): RequestPurchaseProps => {
+    if (Platform.OS !== "android" && Platform.OS !== "ios") {
       throw new Error(`Platform not supported: ${Platform.OS}`)
-    },
-    [userProfile]
-  )
+    }
+
+    return {
+      type: "in-app",
+      request: {
+        apple: {
+          sku,
+          andDangerouslyFinishTransactionAutomatically: false,
+        },
+        google: {
+          skus: [sku],
+        },
+      },
+    }
+  }, [])
 
   const handlePurchaseError = useCallback(
     (error: PurchaseError | Error) => {
@@ -105,14 +123,12 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
 
       if (
         errorCode &&
-        [ErrorCode.E_USER_CANCELLED, ErrorCode.E_ALREADY_OWNED].includes(
-          errorCode
-        )
+        [ErrorCode.UserCancelled, ErrorCode.AlreadyOwned].includes(errorCode)
       ) {
         return
       }
 
-      if (errorCode === ErrorCode.E_DEFERRED_PAYMENT) {
+      if (errorCode === ErrorCode.DeferredPayment) {
         showAlertModal({
           title: "Purchase deferred",
           message:
@@ -126,9 +142,7 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
       // specified via the error code returned from the IAP library. If not
       // just log the error message directly.
       const errorMessage = errorCode
-        ? `An error occurred processing an in-app payment: ${getErrorNameFromCode(
-            errorCode
-          )} (error code ${errorCode})`
+        ? `An error occurred processing an in-app payment: ${error.message} (error code ${errorCode})`
         : error.message
 
       logger.error(errorMessage)
@@ -183,8 +197,17 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
   )
 
   const { mutate: updatePrepaidTransactions } = useMutation(
-    (data: { product: IapProductDetails; purchase: Purchase }) =>
-      purchaseTransactionPack(data.product, data.purchase.transactionReceipt)
+    async (data: { product: IapProductDetails; purchase: Purchase }) => {
+      const transactionReceipt = await getTransactionReceipt(data.purchase)
+
+      if (!transactionReceipt) {
+        throw new Error(
+          `No receipt found for purchase of ${data.purchase.productId}`
+        )
+      }
+
+      return purchaseTransactionPack(data.product, transactionReceipt)
+    }
   )
 
   const processPurchase = useCallback<(purchase: Purchase) => void>(
@@ -257,14 +280,13 @@ export const IapProvider: React.FC<IapProviderProps> = ({ children }) => {
   )
 
   const handlePurchase = useCallback(
-    (purchase: ProductPurchase) => {
-      const acknowledged = !!purchase.isAcknowledgedAndroid
+    (purchase: Purchase) => {
+      const acknowledged =
+        "isAcknowledgedAndroid" in purchase && !!purchase.isAcknowledgedAndroid
 
-      if (
-        !purchase.transactionReceipt ||
-        !purchase.transactionId ||
-        acknowledged
-      ) {
+      // Pending purchases (e.g. those awaiting external approval) will be
+      // delivered again once they have actually been paid for.
+      if (purchase.purchaseState !== "purchased" || acknowledged) {
         return
       }
 

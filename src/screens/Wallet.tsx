@@ -1,7 +1,6 @@
 import { Platform, RefreshControl, ScrollView, View } from "react-native"
 import { useCallback, useEffect, useState } from "react"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { ResizeMode, Video } from "expo-av"
 import { cssInterop } from "nativewind"
 import { LinearGradient } from "expo-linear-gradient"
 import clsx from "clsx"
@@ -22,12 +21,8 @@ import useTransactionHistory from "../hooks/useTransactionHistory"
 import LatestTransactions from "./LatestTransactions"
 import { useApps } from "../hooks/useApps"
 import PromoBanner from "../components/PromoBanner"
+import { BackgroundVideo } from "../components/BackgroundVideo"
 
-cssInterop(Video, {
-  className: {
-    target: "style",
-  },
-})
 cssInterop(LinearGradient, {
   className: {
     target: "style",
@@ -66,13 +61,9 @@ const Wallet = () => {
         edges={["top", "left", "right"]}
         className="flex-1 bg-black"
       >
-        <Video
+        <BackgroundVideo
           className="absolute top-0 left-0 right-0 h-96"
           source={require("../../assets/videos/aurora-borealis-background.mp4")}
-          useNativeControls={false}
-          resizeMode={ResizeMode.COVER}
-          isLooping
-          shouldPlay
         />
         <LinearGradient
           className="absolute top-0 w-full h-32"

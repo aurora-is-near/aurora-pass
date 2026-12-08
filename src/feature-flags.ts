@@ -1,4 +1,8 @@
-import remoteConfig from "@react-native-firebase/remote-config"
+import {
+  fetchAndActivate,
+  getRemoteConfig,
+  getValue as getRemoteValue,
+} from "@react-native-firebase/remote-config"
 
 type Flags = {
   notifications_enabled: boolean
@@ -42,16 +46,16 @@ const getValue = (key: FlagKeys) => {
     }
   }
 
-  return remoteConfig().getValue(key)
+  return getRemoteValue(getRemoteConfig(), key)
 }
 
 export const featureFlags = {
   async init() {
-    await remoteConfig()
-      .setDefaults(productionDefaults)
-      .then(async () => {
-        await remoteConfig().fetchAndActivate()
-      })
+    const remoteConfig = getRemoteConfig()
+
+    remoteConfig.defaultConfig = productionDefaults
+
+    await fetchAndActivate(remoteConfig)
   },
   getAsBoolean: (key: keyof Flags): boolean => getValue(key).asBoolean(),
   getAsString: (key: keyof Flags): string => getValue(key).asString(),

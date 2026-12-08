@@ -73,7 +73,7 @@ export const useInAppUpdates = () => {
       KeyValueStorage.getItem(LAST_PROMPTED_APP_VERSION),
     ])
 
-    if (!result?.shouldUpdate) {
+    if (!result?.shouldUpdate || !result.storeVersion) {
       return
     }
 

@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { Platform } from "react-native"
 import * as Device from "expo-device"
-import {
-  endConnection,
-  getProducts,
-  initConnection,
-  Product,
-} from "react-native-iap"
+import { endConnection, fetchProducts, initConnection, Product } from "expo-iap"
 import { useNetInfo } from "@react-native-community/netinfo"
 import { toError } from "../utils/errors"
 import { logger } from "../logger"
@@ -59,29 +54,32 @@ export const useIapProducts = () => {
   /**
    * Retrieves the product details from the stores.
    */
-  const fetchProducts = useCallback(
+  const fetchProductDetails = useCallback(
     async ({
       retryCount = 0,
     }: {
       retryCount?: number
     } = {}): Promise<IapProductDetails[]> => {
-      let products: Product[] | undefined
+      let products: Product[] | null | undefined
       let errorMessage
 
       try {
-        products = await getProducts({ skus: SKUS })
+        products = (await fetchProducts({
+          skus: SKUS,
+          type: "in-app",
+        })) as Product[] | null
       } catch (error) {
         errorMessage = toError(error).message
       }
 
-      const returnedProductIds = products?.map((product) => product.productId)
+      const returnedProductIds = products?.map((product) => product.id)
       const allProductsReturned = !!(SKUS ?? []).every((productId) =>
         returnedProductIds?.includes(productId)
       )
 
       if (errorMessage || !allProductsReturned) {
         if (retryCount < FETCH_PRODUCTS_RETRY_COUNT) {
-          return fetchProducts({ retryCount: retryCount + 1 })
+          return fetchProductDetails({ retryCount: retryCount + 1 })
         }
 
         if (errorMessage) {
@@ -93,9 +91,7 @@ export const useIapProducts = () => {
 
       // Combine our base product details with the prices returned from the stores.
       return PRODUCT_DETAILS.map((productDetails) => {
-        const product = products?.find(
-          ({ productId }) => productId === productDetails.sku
-        )
+        const product = products?.find(({ id }) => id === productDetails.sku)
 
         if (!product) {
           logger.error(`No product was returned for SKU: ${productDetails.sku}`)
@@ -105,8 +101,8 @@ export const useIapProducts = () => {
 
         return {
           ...productDetails,
-          price: product.price,
-          localizedPrice: product.localizedPrice,
+          price: String(product.price ?? ""),
+          localizedPrice: product.displayPrice,
         }
       }).filter((item): item is IapProductDetails => !!item)
     },
@@ -156,7 +152,7 @@ export const useIapProducts = () => {
       await connectToAppStore()
 
       try {
-        setIapProducts(await fetchProducts())
+        setIapProducts(await fetchProductDetails())
       } catch (err) {
         logger.error(err)
       }
@@ -165,7 +161,7 @@ export const useIapProducts = () => {
     return () => {
       void endConnection()
     }
-  }, [connectToAppStore, fetchProducts, isConnected])
+  }, [connectToAppStore, fetchProductDetails, isConnected])
 
   return { iapProducts }
 }

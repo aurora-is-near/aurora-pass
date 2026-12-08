@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react-native"
+import { act, fireEvent, render, screen } from "@testing-library/react-native"
 import { createContextSpy } from "../../test-utils/create-context-spy"
 import { AlertModalContext, AlertModalProvider } from "./AlertModalProvider"
 
@@ -12,18 +12,20 @@ describe("AlertModalProvider", () => {
       </AlertModalProvider>
     )
 
-    getContext().showAlertModal({
-      title: "Some error",
-      message: "Some error message",
-      buttons: [
-        {
-          text: "OK",
-        },
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-      ],
+    act(() => {
+      getContext().showAlertModal({
+        title: "Some error",
+        message: "Some error message",
+        buttons: [
+          {
+            text: "OK",
+          },
+          {
+            text: "Cancel",
+            style: "cancel",
+          },
+        ],
+      })
     })
 
     expect(screen.getByText("Some error")).toBeOnTheScreen()
@@ -43,23 +45,43 @@ describe("AlertModalProvider", () => {
       </AlertModalProvider>
     )
 
-    getContext().showAlertModal({
-      title: "Some error",
-      message: "Some error message",
-      buttons: [
-        {
-          text: "OK",
-          onPress: onOkPress,
-        },
-        {
-          text: "Cancel",
-          style: "cancel",
-          onPress: onCancelPress,
-        },
-      ],
+    act(() => {
+      getContext().showAlertModal({
+        title: "Some error",
+        message: "Some error message",
+        buttons: [
+          {
+            text: "OK",
+            onPress: onOkPress,
+          },
+          {
+            text: "Cancel",
+            style: "cancel",
+            onPress: onCancelPress,
+          },
+        ],
+      })
     })
 
+    // The modal is dismissed as soon as any button is pressed, so each button
+    // is checked against a freshly shown modal.
     fireEvent.press(screen.getByText("OK"))
+
+    expect(screen.queryByText("Cancel")).not.toBeOnTheScreen()
+
+    act(() => {
+      getContext().showAlertModal({
+        title: "Some error",
+        buttons: [
+          {
+            text: "Cancel",
+            style: "cancel",
+            onPress: onCancelPress,
+          },
+        ],
+      })
+    })
+
     fireEvent.press(screen.getByText("Cancel"))
 
     expect(onOkPress).toHaveBeenCalled()
@@ -75,9 +97,11 @@ describe("AlertModalProvider", () => {
       </AlertModalProvider>
     )
 
-    getContext().showAlertModal({
-      title: "Some error",
-      message: ["Message one", "Message two"],
+    act(() => {
+      getContext().showAlertModal({
+        title: "Some error",
+        message: ["Message one", "Message two"],
+      })
     })
 
     expect(screen.getByText("Some error")).toBeOnTheScreen()

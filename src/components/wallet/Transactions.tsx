@@ -100,7 +100,9 @@ const Transactions = () => {
             backgroundColor: colors.white,
           }}
           refreshing={isRefetching}
-          onRefresh={refetch}
+          onRefresh={async () => {
+            await refetch()
+          }}
           tintColor={colors.slate[300]}
           colors={[colors.slate[900]]}
         />

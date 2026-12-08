@@ -124,7 +124,7 @@ const DeeplinkConnection = () => {
   }, [appDetails, params])
 
   const onCloseModalPress = useCallback(() => {
-    navigation.navigate("HomeTabs")
+    navigation.navigate("HomeTabs", undefined, { pop: true })
   }, [navigation])
 
   const onScanQrCodePress = useCallback(() => {

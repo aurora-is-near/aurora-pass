@@ -2,6 +2,7 @@ import { Pressable, ScrollView, Text, View } from "react-native"
 import Constants from "expo-constants"
 import * as Linking from "expo-linking"
 import { useCallback } from "react"
+import { NavigationProp, useNavigation } from "@react-navigation/native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import useTheme from "../../hooks/useTheme"
 import { navigate } from "../../utils/RootNavigation"
@@ -47,6 +48,7 @@ const routes: RouteItem[] = [
 ]
 
 const Settings = () => {
+  const navigation = useNavigation<NavigationProp<SettingsStackParamList>>()
   const { colors } = useTheme()
   const { user, endSession } = useSession()
   const { showAlertModal } = useAlertModal()
@@ -60,9 +62,9 @@ const Settings = () => {
 
   const openDevSettings = useCallback(() => {
     if (featureFlags.getAsBoolean("dev_settings_enabled")) {
-      navigate("DevSettings")
+      navigation.navigate("DevSettings")
     }
-  }, [])
+  }, [navigation])
 
   const onCheckForUpdatesPress = useCallback(async () => {
     const result = await checkForUpdates()

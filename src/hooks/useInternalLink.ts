@@ -43,7 +43,11 @@ export const useInternalLink = (navigationRef?: RootNavigationRef) => {
         throw new Error("Failed to parse the path to a navigation state.")
       }
 
-      const action = getActionFromState(state, linking.config)
+      // Use the same action builder as incoming deep links, so internal links
+      // also go back to an existing screen rather than stacking a duplicate.
+      const action = linking.getActionFromState
+        ? linking.getActionFromState(state, linking.config)
+        : getActionFromState(state, linking.config)
 
       if (action) {
         navigation.dispatch(action)
@@ -51,7 +55,7 @@ export const useInternalLink = (navigationRef?: RootNavigationRef) => {
         return
       }
 
-      CommonActions.reset(state)
+      navigation.dispatch(CommonActions.reset(state))
     },
     [navigation]
   )

@@ -1,5 +1,5 @@
 import { Platform } from "react-native"
-import analytics from "@react-native-firebase/analytics"
+import { getAnalytics, logLogin } from "@react-native-firebase/analytics"
 import * as AppleAuthentication from "expo-apple-authentication"
 import { useCallback } from "react"
 import AppleIcon from "../icons/AppleIcon"
@@ -109,7 +109,7 @@ const signInWithApple = async () => {
     throw new Error(sessionError.message)
   }
 
-  analytics().logLogin({ method: "apple" })
+  void logLogin(getAnalytics(), { method: "apple" })
 }
 
 const AppleLoginButton = () => {

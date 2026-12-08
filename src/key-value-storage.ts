@@ -1,7 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
-import { MMKV } from "react-native-mmkv"
+import { createMMKV } from "react-native-mmkv"
 
-const storage = new MMKV()
+const storage = createMMKV()
 
 /**
  * An interface for interacting with key-value storage.
@@ -19,7 +19,7 @@ export const KeyValueStorage = {
     return storage.set(key, value)
   },
   removeItem: (key: string) => {
-    return storage.delete(key)
+    storage.remove(key)
   },
   getAllKeys: () => {
     return storage.getAllKeys()

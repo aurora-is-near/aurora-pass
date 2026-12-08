@@ -1,10 +1,17 @@
 /* eslint-disable no-console */
-import crashlytics from "@react-native-firebase/crashlytics"
+import {
+  getCrashlytics,
+  log,
+  recordError,
+  setAttribute,
+  setAttributes,
+  setUserId,
+} from "@react-native-firebase/crashlytics"
 import { toError } from "./utils/errors"
 
 const logger = {
   setUserId: async (userId: string) => {
-    await crashlytics().setUserId(userId)
+    await setUserId(getCrashlytics(), userId)
   },
 
   error: (err: unknown) => {
@@ -14,7 +21,7 @@ const logger = {
     // feedback in the Crashalytics dashboard.
     const jsErrorName = error.message
 
-    crashlytics().recordError(error, jsErrorName)
+    recordError(getCrashlytics(), error, jsErrorName)
 
     console.error(error)
   },
@@ -24,7 +31,7 @@ const logger = {
       console.warn(message)
     }
 
-    crashlytics().log(message)
+    log(getCrashlytics(), message)
   },
 
   log: (message: string) => {
@@ -32,7 +39,7 @@ const logger = {
       console.log(message)
     }
 
-    crashlytics().log(message)
+    log(getCrashlytics(), message)
   },
 
   debug: (message: string) => {
@@ -40,7 +47,7 @@ const logger = {
       console.debug(message)
     }
 
-    crashlytics().log(message)
+    log(getCrashlytics(), message)
   },
 
   setAttribute: async (name: string, attribute: string) => {
@@ -48,7 +55,7 @@ const logger = {
       return
     }
 
-    await crashlytics().setAttribute(name, attribute)
+    await setAttribute(getCrashlytics(), name, attribute)
   },
 
   setAttributes: async (attributes: Record<string, string>) => {
@@ -56,7 +63,7 @@ const logger = {
       return
     }
 
-    await crashlytics().setAttributes(attributes)
+    await setAttributes(getCrashlytics(), attributes)
   },
 }
 

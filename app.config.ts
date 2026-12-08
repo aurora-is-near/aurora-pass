@@ -1,4 +1,5 @@
 import type { ExpoConfig } from "expo/config"
+import { type ConfigPlugin, withAndroidManifest } from "expo/config-plugins"
 import dotenv from "dotenv"
 import pkg from "./package.json"
 import version from "./.versionrc.json"
@@ -22,6 +23,47 @@ const environmentVariables = {
     process.env.MIXPANEL_PROJECT_TOKEN || "0975cba9be176470d448ea424d28d398",
 }
 
+/**
+ * Ensure our own Android backup settings win the manifest merge.
+ *
+ * Some third-party SDKs (e.g. AppsFlyer) declare their own, more permissive,
+ * backup rules. As a wallet we never want app data to be backed up, so the
+ * values set by this app (and Expo Secure Store) must take precedence.
+ */
+const withAppBackupRules: ConfigPlugin = (expoConfig) =>
+  withAndroidManifest(expoConfig, (manifestConfig) => {
+    const { manifest } = manifestConfig.modResults
+    const application = manifest.application?.[0]
+
+    if (!application) {
+      return manifestConfig
+    }
+
+    manifest.$["xmlns:tools"] = "http://schemas.android.com/tools"
+
+    const attributes = application.$ as Record<string, string | undefined>
+    const replaced = new Set(
+      (attributes["tools:replace"] ?? "")
+        .split(",")
+        .map((attribute) => attribute.trim())
+        .filter(Boolean)
+    )
+
+    const backupAttributes = [
+      "android:allowBackup",
+      "android:dataExtractionRules",
+      "android:fullBackupContent",
+    ]
+
+    backupAttributes
+      .filter((attribute) => attributes[attribute] !== undefined)
+      .forEach((attribute) => replaced.add(attribute))
+
+    attributes["tools:replace"] = [...replaced].join(",")
+
+    return manifestConfig
+  })
+
 const config: ExpoConfig = {
   scheme: "aurora-pass",
   name: "Aurora Pass",
@@ -31,11 +73,6 @@ const config: ExpoConfig = {
   orientation: "portrait",
   icon: "./assets/app-icon.png",
   userInterfaceStyle: "light",
-  splash: {
-    image: "./assets/splash.png",
-    resizeMode: "contain",
-    backgroundColor: "#1e293b",
-  },
   updates: {
     fallbackToCacheTimeout: 0,
   },
@@ -114,8 +151,20 @@ const config: ExpoConfig = {
     "@react-native-firebase/app",
     "@react-native-firebase/crashlytics",
     "expo-apple-authentication",
-    "react-native-iap",
+    "expo-iap",
     "expo-secure-store",
+    [
+      "expo-splash-screen",
+      {
+        image: "./assets/splash.png",
+        resizeMode: "contain",
+        backgroundColor: "#1e293b",
+        ios: {
+          // The splash image is a full screen image rather than an icon.
+          enableFullScreenImage_legacy: true,
+        },
+      },
+    ],
     [
       "expo-font",
       {
@@ -138,12 +187,9 @@ const config: ExpoConfig = {
     [
       "expo-build-properties",
       {
-        android: {
-          compileSdkVersion: 34,
-          targetSdkVersion: 34,
-        },
         ios: {
-          useFrameworks: "static",
+          // Firebase is only distributed via SPM, which requires dynamic linkage.
+          useFrameworks: "dynamic",
         },
       },
     ],
@@ -162,4 +208,4 @@ const config: ExpoConfig = {
   },
 }
 
-export default config
+export default withAppBackupRules(config)

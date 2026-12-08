@@ -14,10 +14,11 @@ type AuthenticateOptions = LocalAuthentication.LocalAuthenticationOptions & {
 const AUTHENTICATION_BUFFER = 60
 
 export const useLocalAuthentication = () => {
-  const lastAuthenticatedResult =
-    useRef<LocalAuthentication.LocalAuthenticationResult>()
+  const lastAuthenticatedResult = useRef<
+    LocalAuthentication.LocalAuthenticationResult | undefined
+  >(undefined)
 
-  const lastAuthenticatedResultTime = useRef<number>()
+  const lastAuthenticatedResultTime = useRef<number | undefined>(undefined)
   const { isLocalAuthDisabled } = useRequiredContext(LocalAuthContext)
 
   const resetLastAuthenticatedTime = useCallback(() => {
